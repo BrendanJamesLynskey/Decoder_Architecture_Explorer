@@ -111,6 +111,9 @@ module tb_golden_compare;
       for (h = 0; h < N_HEADS; h = h + 1) begin
         $fwrite(fd, "probs%0d", h); for (t = 0; t <= p; t = t + 1) $fwrite(fd, " %h", dut.u_decoder.u_mha.head_probs[h][t]); $fwrite(fd, "\n");
       end
+      for (h = 0; h < N_HEADS; h = h + 1) begin
+        $fwrite(fd, "probsfull%0d", h); for (t = 0; t < MAX_SEQ_LEN; t = t + 1) $fwrite(fd, " %h", dut.u_decoder.u_mha.head_probs[h][t]); $fwrite(fd, "\n");
+      end
       $fwrite(fd, "head_out");  for (h = 0; h < N_HEADS; h = h + 1) for (i = 0; i < D_HEAD; i = i + 1) $fwrite(fd, " %h", dut.u_decoder.u_mha.head_out[h][i]); $fwrite(fd, "\n");
       $fwrite(fd, "attn_out");  for (i = 0; i < D_MODEL; i = i + 1) $fwrite(fd, " %h", dut.u_decoder.attn_out[i]); $fwrite(fd, "\n");
       $fwrite(fd, "residual1"); for (i = 0; i < D_MODEL; i = i + 1) $fwrite(fd, " %h", dut.u_decoder.residual1[i]); $fwrite(fd, "\n");

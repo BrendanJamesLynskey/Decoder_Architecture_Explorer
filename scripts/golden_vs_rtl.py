@@ -12,6 +12,7 @@ the final output AND every internal intermediate of every token with the golden 
 Profiles (chosen per seed, see make_case): real = gaussian weights, sd 0.1..0.5 in real units;
 mixed = real, but Wq/Wk/W1/b1 uniform over the full int16 range; full = every tensor and the tokens full range.
 A seed >= 4 also runs a second sequence from position 0 without reset (stale KV memory, see GOLDEN_NOTES.md).
+Also asserts, on the RTL dump, the D1/D2 regression at seq_pos 0 (softmax [1.0, 0, ...], head_out == V).
 Last line: GOLDEN_VS_RTL tokens=<n> mismatches=<m>   (a token mismatches if ANY compared field differs).
 """
 import argparse
@@ -108,6 +109,7 @@ def expected_fields(g):
     for h in range(N_HEADS):
         f["scores%d" % h] = I["scores"][h]
         f["probs%d" % h] = I["probs"][h]
+        f["probsfull%d" % h] = I["softmax"][h]["probs_full"]
     return f
 
 
@@ -152,6 +154,7 @@ def compare(seed, layer, tokens, dump):
     rtl = parse_dump(dump) if os.path.exists(dump) else []
     bad = bad_final = 0
     layer.clear_cache()
+    pos0_checked = [0]
     for i, (p, emb) in enumerate(tokens):
         layer.step(emb, p)
         exp = expected_fields(layer)
@@ -167,6 +170,16 @@ def compare(seed, layer, tokens, dump):
                 n = sum(1 for a, b in zip(g or [], e) if a != b) + abs(len(e) - len(g or []))
                 first = next((j for j, (a, b) in enumerate(zip(g or [], e)) if a != b), 0)
                 diffs.append("%s[%d..] n=%d rtl=%s gold=%s" % (name, first, n, (g or [None])[first:first + 1], e[first:first + 1]))
+        # Regression for D1 and D2 (asserted on the RTL dump itself): at seq_pos 0 every head's softmax output is
+        # exactly [1.0, 0, 0, ...] and head_out equals that head's V for position 0.
+        if p == 0:
+            for h in range(N_HEADS):
+                pf = got.get("probsfull%d" % h)
+                if pf != [0x0100] + [0] * 127:
+                    diffs.append("REGRESSION pos0 head %d softmax is not [1.0,0,...]: %s" % (h, (pf or [])[:3]))
+                if got.get("head_out", [])[h * D_HEAD:(h + 1) * D_HEAD] != got["v"][h * D_HEAD:(h + 1) * D_HEAD]:
+                    diffs.append("REGRESSION pos0 head %d head_out != V[0]" % h)
+            pos0_checked[0] += 1
         fin = got.get("final") != exp["final"]
         if diffs:
             bad += 1
@@ -174,6 +187,7 @@ def compare(seed, layer, tokens, dump):
             bad_final += 1
         print("seed %d token %2d pos %3d: %s  cycles=%d%s" % (seed, i, p, "OK" if not diffs else "MISMATCH",
               got["cycles"], "" if not diffs else "\n    " + "\n    ".join(diffs[:6])))
+    print("seed %d pos0 regression (softmax==[1.0,0..], head_out==V) checked on %d token(s)" % (seed, pos0_checked[0]))
     return len(tokens), bad, bad_final
 
 

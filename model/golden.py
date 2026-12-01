@@ -5,8 +5,10 @@ Mirrors rtl/decoder/transformer_decoder_top_stream.sv and everything below it: t
 multi_head_attention_stream.sv, feed_forward_stream.sv, softmax_unit.sv, layer_norm.sv, kv_cache_bram.sv.
 LayerNorm and the package helpers are reused from the already-proven spec/layer_norm/ref_model.py.
 
-Every truncation, wrap and saturation of the RTL is mirrored; the RTL's quirks (including ones that look like bugs)
-are reproduced, not fixed. They are listed with file:line references in model/GOLDEN_NOTES.md.
+Every truncation, wrap and saturation of the RTL is mirrored. This is the FIXED behaviour (defects D1-D6 of
+docs/defect_log.md): the current K/V are in the cache before scoring, softmax covers positions 0..pos only, the PWL
+exp has the intended precedence, FFN bias adds saturate, the score is scaled once, the reciprocal takes the full
+sum. The pre-fix behaviour is in git (commit 11cbe7c). Details in model/GOLDEN_NOTES.md.
 
 Weight layout is the RTL's: row-major, W[j][d] with j the INPUT index and d the OUTPUT index
 (Wq, Wk, Wv, Wo: 64 x 64; W1: 64 x 256; W2: 256 x 64). All values are signed 16-bit Q8.8 integers.
@@ -28,7 +30,6 @@ D_FF = 256
 MAX_SEQ_LEN = 128
 FRAC = 8
 SCALE_FACTOR = 0x0040            # multi_head_attention_stream.sv:110, 0.25 in Q8.8
-NEG_INF = -0x0800                # multi_head_attention_stream.sv:111, -8.0 in Q8.8 (NOT a true -inf)
 
 # softmax_unit.sv:108-144, entry k = round(2^14 / (0.5 + k/64)) in Q2.14
 RECIP_LUT = [
@@ -43,24 +44,24 @@ IMAGE_WORDS = 0xC240
 
 
 def approx_exp(x: int) -> int:
-    """softmax_unit.sv:86-100. NB operator precedence: `a + (x+b) >>> n` is `(a + x + b) >>> n` (shift binds
-    looser than +), so the two ramps are not the ones the comments describe. Reproduced as written."""
+    """softmax_unit.sv approx_exp. D3 fix: `a + ((x + b) >>> n)` as the comments describe."""
     if x >= 0:
         return 0x0100
     if x > -0x0100:
         return to16(0x0100 + x)
     if x > -0x0200:
-        r = to16(0x0060 + (x + 0x0100)) >> 1
+        r = to16(0x0060 + (to16(x + 0x0100) >> 1))
         return r if r > 0 else 4
     if x > -0x0400:
-        r = to16(0x0020 + (x + 0x0200)) >> 2
+        r = to16(0x0020 + (to16(x + 0x0200) >> 2))
         return r if r > 0 else 4
     return 4
 
 
 def compute_reciprocal(s: int) -> int:
-    """softmax_unit.sv:174-226. s is exp_sum[15:0] (unsigned). Returns a Q8.8 value (non-negative here)."""
-    s &= 0xFFFF
+    """softmax_unit.sv compute_reciprocal. s is the full 32-bit exp_sum, saturated to 16 bits (D6; the sum is at
+    most 128 * 256 so it never saturates). Returns a Q8.8 value (non-negative here)."""
+    s = 0xFFFF if s > 0xFFFF else s
     if s <= 1:
         return 0x7FFF
     lz = clz16(s)
@@ -77,14 +78,15 @@ def compute_reciprocal(s: int) -> int:
 
 
 def softmax_unit(scores):
-    """softmax_unit.sv with VEC_LEN = 128. scores: 128 signed ints. Returns (probs, exps, exp_sum, recip)."""
+    """softmax_unit.sv over valid_len = len(scores) slots (D2: masked slots are not in the vector at all and get
+    probability 0). Returns (probs, exps, exp_sum, recip)."""
     mx = scores[0]
     for v in scores[1:]:
         if v > mx:
             mx = v
     exps = [approx_exp(to16(v - mx)) for v in scores]
     exp_sum = to32(sum(exps))                    # 32-bit accumulate; max 128*256 so never wraps
-    recip = compute_reciprocal(exp_sum & 0xFFFF)
+    recip = compute_reciprocal(exp_sum)
     probs = [fp_mul(e, recip) if exp_sum != 0 else 0 for e in exps]
     return probs, exps, exp_sum, recip
 
@@ -162,31 +164,28 @@ class GoldenDecoderLayer:
         v = _dot_cols(ln1, self.Wv, D_MODEL, D_MODEL)
         I["q"], I["k"], I["v"] = q, k, v
 
-        # KV write. The RTL writes the BRAM over 64 cycles AFTER the first K read of the score loop has been
-        # issued, so at pos 0 head 0 reads the OLD content of K[0] (GOLDEN_NOTES.md, oddity 1).
-        k_old_row0 = list(self.kmem[pos])
+        # KV write. D1 fix: the score loop waits for the write to finish, so the current K/V are read.
         self.kmem[pos] = list(k)
         self.vmem[pos] = list(v)
 
-        # Scores (multi_head_attention_stream.sv:264-286). head_scores[h][t], t = 0..pos
+        # Scores (multi_head_attention_stream.sv). head_scores[h][t], t = 0..pos
         scores = [[0] * (pos + 1) for _ in range(N_HEADS)]
         for h in range(N_HEADS):
             for t in range(pos + 1):
-                krow = k_old_row0 if (h == 0 and pos == 0) else self.kmem[t]
+                krow = self.kmem[t]
                 acc = 0
                 for dd in range(D_HEAD):
                     acc += q[h * D_HEAD + dd] * krow[h * D_HEAD + dd]
-                scores[h][t] = fp_mul(to16(to32(acc) >> FRAC), SCALE_FACTOR)
+                scores[h][t] = to16(to32(acc) >> (FRAC + 2))   # D5: one truncation, scale 0.25 = shift 2
         I["scores"] = scores
 
-        # Softmax over all 128 slots; slots beyond pos carry NEG_INF (not removed): lines 289-297
+        # Softmax over positions 0..pos only (D2); slots above pos are exactly 0
         probs = []
         sm_extra = []
         for h in range(N_HEADS):
-            vec = scores[h] + [NEG_INF] * (MAX_SEQ_LEN - pos - 1)
-            p, exps, esum, recip = softmax_unit(vec)
-            probs.append(p[:pos + 1])
-            sm_extra.append({"exp_sum": esum, "recip": recip, "probs_full": p})
+            p, exps, esum, recip = softmax_unit(scores[h])
+            probs.append(p)
+            sm_extra.append({"exp_sum": esum, "recip": recip, "probs_full": p + [0] * (MAX_SEQ_LEN - pos - 1)})
         I["probs"] = probs
         I["softmax"] = sm_extra
 
@@ -212,13 +211,13 @@ class GoldenDecoderLayer:
         ln2, _ = layer_norm(res1, self.ln2_g, self.ln2_b)
         I["ln2"] = ln2
 
-        # FFN (feed_forward_stream.sv:142-182): bias add is a plain 16-bit wrapping add, no saturation
+        # FFN (feed_forward_stream.sv): D4 fix, the bias adds saturate
         pre = []
         for hcol in range(D_FF):
             acc = 0
             for j in range(D_MODEL):
                 acc += ln2[j] * self.W1[j][hcol]
-            pre.append(to16(to16(to32(acc) >> FRAC) + self.b1[hcol]))
+            pre.append(fp_sat_add(to16(to32(acc) >> FRAC), self.b1[hcol]))
         I["ffn_hidden_pre"] = pre
         hidden = [0 if v < 0 else v for v in pre]                 # ReLU on the sign bit
         I["ffn_hidden"] = hidden
@@ -227,7 +226,7 @@ class GoldenDecoderLayer:
             acc = 0
             for j in range(D_FF):
                 acc += hidden[j] * self.W2[j][d]
-            ffn.append(to16(to16(to32(acc) >> FRAC) + self.b2[d]))
+            ffn.append(fp_sat_add(to16(to32(acc) >> FRAC), self.b2[d]))
         I["ffn_out"] = ffn
 
         # Residual 2 (transformer_decoder_stream.sv:197): saturating

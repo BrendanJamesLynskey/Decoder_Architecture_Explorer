@@ -11,36 +11,36 @@ Loading weights via bus...
   Decoder completed!
 [PASS] Streaming decoder produced valid output
   Output embedding (first 8 dims):
-    out_emb[0] = 0097 (0.5898)
-    out_emb[1] = ff7f (-0.5039)
-    out_emb[2] = 0097 (0.5898)
-    out_emb[3] = ff7f (-0.5039)
-    out_emb[4] = 0097 (0.5898)
-    out_emb[5] = ff7f (-0.5039)
-    out_emb[6] = 0097 (0.5898)
-    out_emb[7] = ff7f (-0.5039)
+    out_emb[0] = 00b6 (0.7109)
+    out_emb[1] = ff60 (-0.6250)
+    out_emb[2] = 00b6 (0.7109)
+    out_emb[3] = ff60 (-0.6250)
+    out_emb[4] = 00b6 (0.7109)
+    out_emb[5] = ff60 (-0.6250)
+    out_emb[6] = 00b6 (0.7109)
+    out_emb[7] = ff60 (-0.6250)
 [PASS] Output is non-zero
 
 --- Test 2: KV Cache functional check (token at position 1) ---
-CYCLES seq_pos=0 cycles=44865
+CYCLES seq_pos=0 cycles=42900
   Second token completed!
 [PASS] Sequential streaming inference works
   Output (first 8 dims):
-    out_emb[0] = 0130 (1.1875)
-    out_emb[1] = fff3 (-0.0508)
+    out_emb[0] = 0145 (1.2695)
+    out_emb[1] = ffe5 (-0.1055)
     out_emb[2] = ffff (-0.0039)
-    out_emb[3] = 0122 (1.1328)
+    out_emb[3] = 0127 (1.1523)
     out_emb[4] = ffff (-0.0039)
-    out_emb[5] = fff3 (-0.0508)
-    out_emb[6] = 0130 (1.1875)
-    out_emb[7] = fff3 (-0.0508)
+    out_emb[5] = ffe5 (-0.1055)
+    out_emb[6] = 0145 (1.2695)
+    out_emb[7] = ffe5 (-0.1055)
 [PASS] KV cache active: token-1 output differs from token-0
-CYCLES seq_pos=1 cycles=45001
-CYCLES seq_pos=2 cycles=45137
-CYCLES seq_pos=3 cycles=45273
-CYCLES seq_pos=4 cycles=45409
+CYCLES seq_pos=1 cycles=43052
+CYCLES seq_pos=2 cycles=43204
+CYCLES seq_pos=3 cycles=43356
+CYCLES seq_pos=4 cycles=43508
 
 ============================================
   Results: 4 PASSED, 0 FAILED
 ============================================
-tb/decoder/tb_transformer_decoder_stream.sv:354: $finish called at 3251795000 (1ps)
+tb/decoder/tb_transformer_decoder_stream.sv:354: $finish called at 3155145000 (1ps)
