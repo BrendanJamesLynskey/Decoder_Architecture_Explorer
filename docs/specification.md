@@ -81,6 +81,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 | REQ-PWR-4 | Each low-power technique is measured as an A/B change in energy per token, and kept only if REQ-ACC-1 still passes. Techniques: block-RAM enables only on reads, clock enables on idle units (no gated clocks on 7-series), DSP48 pipeline registers, skipping FFN multiplies for zero ReLU outputs. | A table of energy per token, LUT, FF and Fmax with and without each technique, from REQ-PWR-1 runs. | A | Pending |
 | REQ-PWR-5 | *(SHOULD, later)* Whole-board energy per token is measured above idle with a USB power meter. | Decoding vs idle energy-counter readings over at least 60 minutes each, divided by tokens generated; method and meter named. | D | Pending (no meter yet) |
 | REQ-PWR-6 | Every power or energy figure states its method, clock, layers and position range. | Inspection of README, site and results files; the site build fails on an unlabelled power number. | I | Pending |
+| REQ-PWR-7 | *(SHOULD, stretch)* The engine is also estimated as an ASIC on open process kits: sky130 (130 nm) and ASAP7 (7 nm, predictive). Logic area, timing and energy per token come from Yosys and OpenSTA with switching activity from the token simulations. Weight and KV memories are modelled as SRAM macros (OpenRAM on sky130, fake-RAM on ASAP7). Logic and memory energy are reported separately. | Reports per kit and corner in the repo; every figure labelled "tool estimate, <kit>, <corner>, with switching activity", post-synthesis. | A | Pending |
 
 ## Resources and build
 
@@ -122,7 +123,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 
 | Date | ID | Original | Revised | Reason and evidence |
 |---|---|---|---|---|
-| — | — | — | — | No changes since approval. |
+| 1 Dec 2026 | REQ-PWR-7 | — (new) | Added as a stretch requirement | Owner asked for estimates on other technologies using public PDKs; reuses the design-space agent's sky130 flow. |
 
 ## Traceability
 
@@ -237,6 +238,14 @@ includes regulators and USB chips. Both are reported, clearly separated.
 
 Power figures are easy to misread. Stating the method, clock and conditions every time keeps estimates from being
 taken for measurements.
+
+### REQ-PWR-7: the same RTL as an ASIC estimate
+
+Inference hardware is usually prototyped on an FPGA and then built as an ASIC. Running the same RTL through an open
+standard-cell flow shows what the design would cost as a chip: multipliers become standard cells and memories become
+SRAM macros, and the energy split moves accordingly. It reuses the open-PDK flow of the hardware design-space agent
+project and adds switching activity from real token simulations. It is a stretch goal because it is an estimate on a
+second toolchain and not needed for the FPGA result.
 
 ### REQ-RES-1: fit with margin
 
