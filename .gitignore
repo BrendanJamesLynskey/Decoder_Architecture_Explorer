@@ -6,3 +6,6 @@ build/
 __pycache__/
 *.vcd
 clockInfo.txt
+.venv/
+data/
+*.pt
