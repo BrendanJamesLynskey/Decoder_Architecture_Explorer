@@ -139,6 +139,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 | REQ-VER-6 | The same harness runs chains of blocks (for example LayerNorm → attention → residual, or a full layer → LM head → sampler) to check the interfaces and interactions between them. | Each listed chain passes its golden-vector set on the board; the chain list is part of the verification plan. | T | Pending |
 | REQ-VER-7 | Contingency: if the full model cannot fit or close timing (REQ-RES-1, REQ-PERF-1), verification on the board continues through REQ-VER-5 and REQ-VER-6. The full model is then demonstrated in simulation only, and that is stated plainly. | Decision recorded in this document with the failing build's numbers. | I | Pending (not triggered) |
 | REQ-ALG-1 | *(SHOULD, stretch)* Model-level optimisations are explored on a GPU before any hardware is built. These are: the precision of each kind of value (weights, activations, KV cache, attention scores and softmax, accumulators; Q8.8, INT8 with scales, INT4 weights, FP8 and MX formats); attention variants (multi-query and grouped-query, sliding window, a linear-attention variant, position schemes); and FFN width and ReLU sparsity. | A sweep report: each variant's quality (perplexity, next-token agreement with the float model, several seeds) against hardware proxies (bits stored, KV-cache bytes, multiplies per token). The variants feed the REQ-DSE-1 models, and a shortlist of 1 to 3 is approved by the owner before RTL is built. Notebook, configurations and results are in the repo. | A | Pending |
+| REQ-HWSW-1 | *(SHOULD)* Hybrid hardware/software implementations are explored. For at least 3 components (candidates: sampler argmax/top-k over 512 logits, MoE router top-k, sparse-attention indexer top-k, softmax normalisation, LayerNorm rsqrt, multi-token-prediction accept logic, a whole layer in software), at least 3 partitions are compared: plain software on BRV32P; software with BRV32P's DSP extension; a custom instruction (a verified component wrapped as a BRV32P function unit); and a fabric accelerator on the register bus. | Per component and partition: cycles per call, energy per call (switching-activity estimate), area, and the break-even problem size. Inputs are measured, and the comparison uses the FPGA Force HW/SW partitioning cost model with every input sourced. Engine-level effect on tokens/s and energy per token by Amdahl's law. A recommended partition for each component, with the reason. | A | Pending |
 | REQ-DSE-1 | *(SHOULD, stretch)* A design-space exploration maps the engine's trade-off between performance (tokens/s), energy per token and area. Knobs: multiply-array size, number format, clock, concurrency, low-power techniques, FPGA vs ASIC target. It uses the owner's hardware design-space agent, extended with a token-engine family. | A report with an interactive 3D plot (area × tokens/s × energy per token) and its three 2D projections, Pareto front marked. Each point is labelled "built and measured" (Vivado or Yosys/OpenSTA with switching activity) or "model estimate" with its calibration. The cost model is fitted to at least 12 built configurations; the shipped configuration is shown relative to the front. | A | Pending |
 | REQ-AGT-1 | The pipelined LayerNorm is produced by an FPGA design agent from its own sub-specification (`spec/layer_norm/`). It is accepted only if it passes this repository's bit-exact unit bench and meets 50 MHz and its power budget. A hand-written version is kept as the fallback. | Agent run record, the block's reports, and this repo's unit-bench log at the accepted commit. | D | Pending |
 
@@ -151,6 +152,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 | 1 Dec 2026 | REQ-ALG-1 | — (new) | Added as a stretch requirement | Owner asked to explore reduced precision per variable type and alternative attention mechanisms, tested on a GPU (Colab) first. |
 | 1 Dec 2026 | Purpose; REQ-ARCH-1..6 | Purpose: one token engine | Purpose: exploration of autoregressive transformer decoder architectures, with the token engine as backbone; architecture catalogue added (core: at least 8 tier-B components) | Owner direction: implement the popular options in RTL, verify, test each component on hardware, build the PPA trade-space; AWS F2 for larger blocks. |
 | 1 Dec 2026 | REQ-ARCH-1 | Catalogue as added above | Adds innovative architectures: latent attention with decoupled RoPE, shared-plus-routed MoE (promoted to tier B), multi-token prediction with self-speculative decoding, indexer-based sparse attention (tier B); linear/DeltaNet hybrids, SSM, looped blocks, encoder-only prefill (tier A). Core stays at least 8 components. | Owner asked to explore innovative architectures such as DeepSeek's. |
+| 1 Dec 2026 | REQ-HWSW-1 | — (new) | Added as a SHOULD requirement | Owner asked to explore hybrid hardware/software implementations. |
 
 ## Traceability
 
@@ -383,6 +385,15 @@ weights, activations and the KV cache tolerate different formats, and the KV cac
 contexts. Attention variants such as grouped-query or linear attention change the KV-cache cost itself. Running
 the sweep first, then the design-space models, then building only a shortlist, mirrors how inference hardware is
 co-designed with its models.
+
+### REQ-HWSW-1: where the hardware/software line should sit
+
+Not everything belongs in fabric. Control-heavy, low-arithmetic steps (selecting the top-k of 512 logits, routing a
+token to experts, accepting speculative tokens) may cost less area and energy as software, or as a single custom
+instruction, than as a dedicated accelerator. Dense matrix-vector work clearly belongs in hardware. Measuring each
+candidate in several partitions turns that intuition into numbers: cycles, energy, area and the problem size where
+one choice overtakes another. It reuses the FPGA Force partitioning model and custom-instruction generator, and
+BRV32P's DSP extension. It is a SHOULD because it depends on BRV32P integration.
 
 ### REQ-DSE-1: the trade-off space, not just one point
 
