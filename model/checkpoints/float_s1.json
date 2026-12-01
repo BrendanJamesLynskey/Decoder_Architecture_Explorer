@@ -1,0 +1,136 @@
+{
+ "config": {
+  "train": "data/train.bin",
+  "val": "data/val.bin",
+  "out": "model/checkpoints/float_s1",
+  "steps": 15000,
+  "batch": 64,
+  "lr": 0.003,
+  "min_lr": 0.0003,
+  "warmup": 300,
+  "wd": 0.1,
+  "seed": 1,
+  "eval_every": 1000,
+  "eval_batches": 100,
+  "threads": 4
+ },
+ "model": {
+  "vocab": 512,
+  "d_model": 64,
+  "n_heads": 4,
+  "d_ff": 256,
+  "n_layers": 2,
+  "ctx": 128,
+  "ln_eps": 0.00390625,
+  "d_head": 16
+ },
+ "params": 140544,
+ "evals": [
+  {
+   "step": 1000,
+   "train_loss": 2.4654,
+   "val_loss": 2.4009,
+   "val_ppl": 11.033,
+   "elapsed_s": 338.7
+  },
+  {
+   "step": 2000,
+   "train_loss": 2.2154,
+   "val_loss": 2.1954,
+   "val_ppl": 8.984,
+   "elapsed_s": 678.1
+  },
+  {
+   "step": 3000,
+   "train_loss": 2.1175,
+   "val_loss": 2.1251,
+   "val_ppl": 8.374,
+   "elapsed_s": 1011.5
+  },
+  {
+   "step": 4000,
+   "train_loss": 2.0682,
+   "val_loss": 2.0842,
+   "val_ppl": 8.038,
+   "elapsed_s": 1343.2
+  },
+  {
+   "step": 5000,
+   "train_loss": 2.0539,
+   "val_loss": 2.0466,
+   "val_ppl": 7.741,
+   "elapsed_s": 1665.5
+  },
+  {
+   "step": 6000,
+   "train_loss": 2.0167,
+   "val_loss": 2.0124,
+   "val_ppl": 7.481,
+   "elapsed_s": 1953.0
+  },
+  {
+   "step": 7000,
+   "train_loss": 1.9951,
+   "val_loss": 1.9916,
+   "val_ppl": 7.327,
+   "elapsed_s": 2235.6
+  },
+  {
+   "step": 8000,
+   "train_loss": 1.9556,
+   "val_loss": 1.9653,
+   "val_ppl": 7.137,
+   "elapsed_s": 2577.4
+  },
+  {
+   "step": 9000,
+   "train_loss": 1.9424,
+   "val_loss": 1.9385,
+   "val_ppl": 6.948,
+   "elapsed_s": 2900.8
+  },
+  {
+   "step": 10000,
+   "train_loss": 1.9282,
+   "val_loss": 1.9194,
+   "val_ppl": 6.817,
+   "elapsed_s": 3236.9
+  },
+  {
+   "step": 11000,
+   "train_loss": 1.9015,
+   "val_loss": 1.8967,
+   "val_ppl": 6.664,
+   "elapsed_s": 3585.9
+  },
+  {
+   "step": 12000,
+   "train_loss": 1.8261,
+   "val_loss": 1.8774,
+   "val_ppl": 6.536,
+   "elapsed_s": 3923.0
+  },
+  {
+   "step": 13000,
+   "train_loss": 1.9194,
+   "val_loss": 1.8596,
+   "val_ppl": 6.421,
+   "elapsed_s": 4243.7
+  },
+  {
+   "step": 14000,
+   "train_loss": 1.9621,
+   "val_loss": 1.8501,
+   "val_ppl": 6.361,
+   "elapsed_s": 4636.4
+  },
+  {
+   "step": 15000,
+   "train_loss": 1.8082,
+   "val_loss": 1.8435,
+   "val_ppl": 6.318,
+   "elapsed_s": 4999.6
+  }
+ ],
+ "checkpoint_sha256": "fd6a8e7882d5637c025430445b152cbcb293a0bd23a132121bae0103465dd73d"
+}

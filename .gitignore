@@ -9,3 +9,4 @@ clockInfo.txt
 .venv/
 data/
 *.pt
+!model/checkpoints/*.pt
