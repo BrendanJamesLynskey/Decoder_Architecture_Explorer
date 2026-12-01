@@ -117,6 +117,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 | REQ-VER-5 | A synthesisable on-board test harness (the same approach as BRV32P's in-FPGA test harness) runs any single block (LayerNorm, attention, FFN, LM head, sampler, KV cache) against golden vectors stored in block RAM. It runs at the design clock and reports pass/fail, mismatches and cycles over UART. | Every block passes its golden-vector set on the board, with log and bitstream hash in `doc/board_evidence/`. | T | Pending |
 | REQ-VER-6 | The same harness runs chains of blocks (for example LayerNorm → attention → residual, or a full layer → LM head → sampler) to check the interfaces and interactions between them. | Each listed chain passes its golden-vector set on the board; the chain list is part of the verification plan. | T | Pending |
 | REQ-VER-7 | Contingency: if the full model cannot fit or close timing (REQ-RES-1, REQ-PERF-1), verification on the board continues through REQ-VER-5 and REQ-VER-6. The full model is then demonstrated in simulation only, and that is stated plainly. | Decision recorded in this document with the failing build's numbers. | I | Pending (not triggered) |
+| REQ-DSE-1 | *(SHOULD, stretch)* A design-space exploration maps the engine's trade-off between performance (tokens/s), energy per token and area. Knobs: multiply-array size, number format, clock, concurrency, low-power techniques, FPGA vs ASIC target. It uses the owner's hardware design-space agent, extended with a token-engine family. | A report with an interactive 3D plot (area × tokens/s × energy per token) and its three 2D projections, Pareto front marked. Each point is labelled "built and measured" (Vivado or Yosys/OpenSTA with switching activity) or "model estimate" with its calibration. The cost model is fitted to at least 12 built configurations; the shipped configuration is shown relative to the front. | A | Pending |
 | REQ-AGT-1 | The pipelined LayerNorm is produced by an FPGA design agent from its own sub-specification (`spec/layer_norm/`). It is accepted only if it passes this repository's bit-exact unit bench and meets 50 MHz and its power budget. A hand-written version is kept as the fallback. | Agent run record, the block's reports, and this repo's unit-bench log at the accepted commit. | D | Pending |
 
 ## Change record
@@ -124,6 +125,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 | Date | ID | Original | Revised | Reason and evidence |
 |---|---|---|---|---|
 | 1 Dec 2026 | REQ-PWR-7 | — (new) | Added as a stretch requirement | Owner asked for estimates on other technologies using public PDKs; reuses the design-space agent's sky130 flow. |
+| 1 Dec 2026 | REQ-DSE-1 | — (new) | Added as a stretch requirement | Owner proposed a performance/power/area trade-space report with a 3D plot, using and extending the design-space agent. |
 
 ## Traceability
 
@@ -316,6 +318,13 @@ board isolates an interface fault to one boundary, which a full-model mismatch c
 
 The 1 Dec numbers suggest two layers fit, but that is not yet proven with BRV32P alongside. Stating the fallback in
 advance means a size or timing failure changes what is demonstrated, not whether the work is verified.
+
+### REQ-DSE-1: the trade-off space, not just one point
+
+One measured design shows what was built; a mapped trade-off space shows why it was built that way. The design-space
+agent already goes from analytical models to calibrated, built points with provenance on every number, and lets an
+agent choose where to explore while code produces every figure. A 3D view gives the overall shape and the 2D
+projections give readable numbers. It is a stretch goal because it needs many extra builds.
 
 ### REQ-AGT-1: an agent-built block
 
