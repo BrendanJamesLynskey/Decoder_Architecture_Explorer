@@ -26,7 +26,8 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `scripts/synth_impl_ooc.tcl` | Vivado out-of-context synthesis, place and route on xc7a100tcsg324-1 |
 | `scripts/verify_behavioral.py` | Bit-accurate Python model of the decoder arithmetic |
 | `results/` | Reports and logs |
-| `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (draft for approval) |
+| `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
+| `docs/verification_plan.md` | How each requirement is checked: golden model, levels, block chains, coverage, formal, mutation, CI, power method |
 
 ## Origin
 
