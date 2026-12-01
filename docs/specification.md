@@ -112,6 +112,9 @@ It also states the clock, number of layers and positions. Estimates are always l
 | REQ-VER-2 | Formal properties hold on the control logic. KV-cache addresses stay in bound; sampler output < 512; the token handshake follows its protocol; no weight-memory write during inference. | Properties proved, unbounded or to a stated depth, with the tool and depth recorded. | A | Pending |
 | REQ-VER-3 | The regression catches injected faults. | At least 20 RTL mutants *(proposed)*, each detected by the regression. | T | Pending |
 | REQ-VER-4 | Lint, unit and integration regressions run in CI on every push. | GitHub Actions job green at the commit each result quotes. | T | Pending |
+| REQ-VER-5 | A synthesisable on-board test harness (the same approach as BRV32P's in-FPGA test harness) runs any single block (LayerNorm, attention, FFN, LM head, sampler, KV cache) against golden vectors stored in block RAM. It runs at the design clock and reports pass/fail, mismatches and cycles over UART. | Every block passes its golden-vector set on the board, with log and bitstream hash in `doc/board_evidence/`. | T | Pending |
+| REQ-VER-6 | The same harness runs chains of blocks (for example LayerNorm → attention → residual, or a full layer → LM head → sampler) to check the interfaces and interactions between them. | Each listed chain passes its golden-vector set on the board; the chain list is part of the verification plan. | T | Pending |
+| REQ-VER-7 | Contingency: if the full model cannot fit or close timing (REQ-RES-1, REQ-PERF-1), verification on the board continues through REQ-VER-5 and REQ-VER-6. The full model is then demonstrated in simulation only, and that is stated plainly. | Decision recorded in this document with the failing build's numbers. | I | Pending (not triggered) |
 | REQ-AGT-1 | The pipelined LayerNorm is produced by an FPGA design agent from its own sub-specification (`spec/layer_norm/`). It is accepted only if it passes this repository's bit-exact unit bench and meets 50 MHz and its power budget. A hand-written version is kept as the fallback. | Agent run record, the block's reports, and this repo's unit-bench log at the accepted commit. | D | Pending |
 
 ## Traceability
@@ -281,6 +284,22 @@ Mutation testing checks that the tests can fail: a regression that misses inject
 ### REQ-VER-4: continuous integration
 
 Every quoted result names a commit whose CI run is green.
+
+### REQ-VER-5: blocks verified on the board, one at a time
+
+Simulation proves the RTL; the board proves the build, the clocking and the memories at speed. A harness that
+tests one block against stored golden vectors brings each block onto the board early, long before the whole model
+is integrated. It is also the way to check a block that will not fit beside everything else.
+
+### REQ-VER-6: chains of blocks, to test the interfaces
+
+Most integration bugs sit between blocks: handshakes, fixed-point scaling and ordering. Running short chains on the
+board isolates an interface fault to one boundary, which a full-model mismatch cannot do.
+
+### REQ-VER-7: a stated fallback if the whole model does not fit
+
+The 1 Dec numbers suggest two layers fit, but that is not yet proven with BRV32P alongside. Stating the fallback in
+advance means a size or timing failure changes what is demonstrated, not whether the work is verified.
 
 ### REQ-AGT-1: an agent-built block
 
