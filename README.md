@@ -1,11 +1,19 @@
-# LLM Token Engine on an FPGA
+# Decoder Architecture Explorer
 
-A complete tiny decoder-only language model running in FPGA fabric: **token ID in, token ID out**. The embedding
-lookup, decoder layers with KV cache, LM head and sampler all run on the chip. A soft RISC-V core sequences it, and a
-host-side OpenAI-style API lets an agent call it. Target board: Nexys A7-100T (Artix-7 XC7A100T).
+An exploration of autoregressive LLM transformer decoder architectures in hardware. The popular options are each
+implemented as RTL: attention variants, position schemes, normalisation, FFN types, softmax methods, number formats
+and decoding. Each is verified against a bit-exact model and tested on an FPGA board, and their performance, power
+and area build a trade-off space.
 
-> **Status: work in progress.** The first step characterises the existing decoder block on the target part
-> (resources, Fmax, cycles per token, estimated power). No board results yet.
+**The backbone is the LLM Token Engine:** a small decoder-only language model running entirely in FPGA fabric.
+- Token ID in, token ID out: embedding, decoder layers with KV cache, LM head and sampler all run on the chip.
+- A soft RISC-V core sequences it.
+- A host-side OpenAI-style API lets an agent call it.
+
+Target boards: Nexys A7-100T (Artix-7 XC7A100T); AWS F2 for larger blocks.
+
+> **Status: work in progress.** The specification and verification plan are approved. The first step characterised
+> the existing decoder block on the target part. No board results yet.
 
 ## Measured results
 

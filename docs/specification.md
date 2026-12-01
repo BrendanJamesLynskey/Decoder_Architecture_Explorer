@@ -1,4 +1,4 @@
-# LLM Token Engine specification: requirements, verification and status
+# Decoder Architecture Explorer specification: requirements, verification and status
 
 > **Specified and approved before implementation, 1 Dec 2026.** The targets proposed in the draft were
 > accepted as written. A target that proves infeasible is revised only through the change record at the end of this
@@ -6,11 +6,20 @@
 > relabelled as a pass. Requirements marked *(SHOULD, stretch)* or *(SHOULD, later)* are stretch goals; all others are
 > core requirements.
 
-This is the specification of the LLM Token Engine: a small decoder-only language model running entirely in the
-fabric of an Artix-7 XC7A100T (Nexys A7-100T board).
+This project explores autoregressive LLM transformer decoder architectures in hardware. The popular options
+(attention variants, position schemes, normalisation, FFN types, softmax methods, number formats, decoding) are
+each implemented as RTL. Each is verified against a bit-exact model and tested on an FPGA board, and the resulting
+performance, power and area (PPA) build a trade-off space.
+
+**The backbone** is the LLM Token Engine: a small decoder-only model running entirely in the fabric of an Artix-7
+XC7A100T (Nexys A7-100T).
 - **The engine:** a token ID goes in and the next token ID comes out. Embedding lookup, decoder layers, KV cache,
   LM head and sampler are all on chip.
-- **Around it:** a soft RISC-V core (BRV32P) sequences the engine. An OpenAI-style API on the host lets an agent call it.
+- **Around it:** a soft RISC-V core (BRV32P) sequences the engine. An OpenAI-style API on the host lets an agent
+  call it.
+- **Its role:** it is the baseline every variant is measured against and the integration target variants plug into.
+
+Blocks too large for the Nexys A7 are tested on an AWS F2 FPGA instance.
 
 **How the work is divided.** People write and approve the requirements and the verification plan in this document.
 They review the evidence against each requirement. Agents write RTL, benches and scripts under those requirements,
@@ -18,9 +27,10 @@ and one block (REQ-AGT-1) is produced by an FPGA design agent from its own sub-s
 records which check, run by what, backs each requirement.
 
 **Primary goals, in order:**
-1. Correct, measured token-in/token-out inference.
-2. **Low energy per token**, with idle power near the device floor.
-3. Verification strong enough that every published number is reproducible from this repository.
+1. Correct, measured token-in/token-out inference on the board (the backbone).
+2. A like-for-like PPA comparison of decoder architecture options, each verified and tested on hardware.
+3. **Low energy per token**, with idle power near the device floor.
+4. Verification strong enough that every published number is reproducible from this repository.
 
 **Status words:**
 - **Met:** a measurement, proof or CI job in this repository backs it.
@@ -36,6 +46,17 @@ records which check, run by what, backs each requirement.
 - *board measurement*.
 
 It also states the clock, number of layers and positions. Estimates are always labelled as estimates.
+
+## Architecture catalogue
+
+| ID | Requirement | Acceptance criterion | M | Status |
+|---|---|---|---|---|
+| REQ-ARCH-1 | The catalogue of decoder options is implemented in RTL as tier-B components. At least 8 meet REQ-ARCH-2 to REQ-ARCH-4 (core); all of them is the stretch goal. Tier-B list: MHA (baseline), MQA, GQA, multi-head latent attention, sliding-window attention; learned positions (baseline), RoPE; LayerNorm (agent-built), RMSNorm; ReLU FFN (baseline), SwiGLU; PWL softmax (baseline), online/streaming softmax; precision variants Q8.8, INT8 with scales, INT4 weights, INT8/INT4 KV cache; greedy/top-k sampler (baseline). Tier A (GPU quality + modelled cost only, REQ-ALG-1): linear attention, ALiBi, GELU, mixture of experts, FP8/MX, speculative decoding; any of these may be promoted to tier B. | A catalogue table in the repo lists each component's tier and its evidence for REQ-ARCH-2..4; at least 8 rows complete. | I | Pending |
+| REQ-ARCH-2 | Each tier-B component has a bit-exact Python model, a unit bench and functional coverage. | Directed cases plus at least 10,000 random vectors bit-exact; coverage report; in CI. | T | Pending |
+| REQ-ARCH-3 | Each tier-B component is tested on an FPGA board through the on-board harness (REQ-VER-5), at its design clock. Components too large for the Nexys A7 are tested on an AWS F2 instance. | Zero mismatches on its golden-vector set on the board; log with the bitstream or AFI identifier. | T | Pending |
+| REQ-ARCH-4 | Each tier-B component has PPA figures from the same flow: Vivado out-of-context post-route LUT, FF, BRAM and DSP; Fmax; energy per operation from switching activity at a stated clock and duty cycle; the vectorless figure alongside. | A PPA table row per component, read by the site from a data file. | A | Pending |
+| REQ-ARCH-5 | *(SHOULD, stretch)* Interface-compatible variants swap into the token engine, and engine-level cycles and energy per token are reported for each swap. | Engine-level REQ-ACC-1 run (with that variant's golden model) and REQ-PWR-1 figure per swapped variant. | T | Pending |
+| REQ-ARCH-6 | *(SHOULD)* Components or full engines too large for the Nexys A7 are built and tested on AWS F2 (VU47P with HBM). That includes larger model configurations, such as an open ~15M-parameter model with weights in HBM. | AFI build record, on-instance harness log with zero mismatches, and cycle counts. | T | Pending |
 
 ## Model
 
@@ -128,12 +149,44 @@ It also states the clock, number of layers and positions. Estimates are always l
 | 1 Dec 2026 | REQ-PWR-7 | — (new) | Added as a stretch requirement | Owner asked for estimates on other technologies using public PDKs; reuses the design-space agent's sky130 flow. |
 | 1 Dec 2026 | REQ-DSE-1 | — (new) | Added as a stretch requirement | Owner proposed a performance/power/area trade-space report with a 3D plot, using and extending the design-space agent. |
 | 1 Dec 2026 | REQ-ALG-1 | — (new) | Added as a stretch requirement | Owner asked to explore reduced precision per variable type and alternative attention mechanisms, tested on a GPU (Colab) first. |
+| 1 Dec 2026 | Purpose; REQ-ARCH-1..6 | Purpose: one token engine | Purpose: exploration of autoregressive transformer decoder architectures, with the token engine as backbone; architecture catalogue added (core: at least 8 tier-B components) | Owner direction: implement the popular options in RTL, verify, test each component on hardware, build the PPA trade-space; AWS F2 for larger blocks. |
 
 ## Traceability
 
 To be filled as checks land: ID | check | result | evidence (path) | Board (board evidence path or —).
 
 ## Rationale
+
+### REQ-ARCH-1: a catalogue, not a single design
+
+Comparing decoder options is only fair when each is built and measured the same way. Implementing the popular
+options as interchangeable components turns opinions about architectures into a PPA table. The core commitment is
+eight complete components; the full list is a stretch, so the project stands on what is finished.
+
+### REQ-ARCH-2: bit-exact models and benches per component
+
+Every component gets the same oracle-based verification as the engine, so no number in the comparison comes from a
+less-checked block.
+
+### REQ-ARCH-3: every component on a real board
+
+Board tests catch build, clocking and memory faults that simulation cannot. The block harness makes this cheap per
+component, and AWS F2 covers blocks the Nexys A7 cannot hold.
+
+### REQ-ARCH-4: one PPA flow for all
+
+A trade-off space needs comparable points: same part, same tools, same clock definition, and power from the same
+switching-activity method.
+
+### REQ-ARCH-5: variants inside the engine
+
+Component PPA shows local cost. Swapping a variant into the engine shows its effect on what matters end to end:
+cycles and energy per token.
+
+### REQ-ARCH-6: larger blocks and models on AWS F2
+
+Some options (latent attention at realistic sizes, larger models) exceed the Artix-7. F2's larger device and HBM
+extend the exploration without changing the method.
 
 ### REQ-MOD-1: a model small enough to live on chip
 
