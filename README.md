@@ -27,6 +27,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `scripts/verify_behavioral.py` | Bit-accurate Python model of the decoder arithmetic |
 | `results/` | Reports and logs |
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
+| `spec/layer_norm/` | Sub-specification pack for the agent-built pipelined LayerNorm (spec, YAML, bit-exact reference, vectors) |
 | `docs/verification_plan.md` | How each requirement is checked: golden model, levels, block chains, coverage, formal, mutation, CI, power method |
 
 ## Origin
