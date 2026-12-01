@@ -33,6 +33,8 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `scripts/run_stream_sim.sh` | iverilog run of the streaming testbench; prints cycles per token |
 | `scripts/synth_impl_ooc.tcl` | Vivado out-of-context synthesis, place and route on xc7a100tcsg324-1 |
 | `scripts/verify_behavioral.py` | Bit-accurate Python model of the decoder arithmetic |
+| `model/golden.py`, `model/GOLDEN_NOTES.md` | Bit-exact golden model of the streaming decoder layer, and the RTL oddities it mirrors |
+| `scripts/golden_vs_rtl.py`, `tb/decoder/tb_golden_compare.sv` | Random-weight comparison of the golden model against the RTL in iverilog (intermediates included) |
 | `results/` | Reports and logs |
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
 | `spec/layer_norm/` | Sub-specification pack for the agent-built pipelined LayerNorm (spec, YAML, bit-exact reference, vectors) |
