@@ -1,0 +1,289 @@
+# LLM Token Engine specification: requirements, verification and status
+
+> **DRAFT for the owner's approval (1 Dec 2026).** Numbers marked *(proposed)* are targets for the owner to accept or
+> change. Once approved, this line becomes: "Specified and approved before implementation, <date>." From then on an
+> acceptance criterion is never changed to turn a fail into a pass. An unmet requirement stays as an open target with
+> a "Next:" plan.
+
+This is the specification of the LLM Token Engine: a small decoder-only language model running entirely in the
+fabric of an Artix-7 XC7A100T (Nexys A7-100T board).
+- **The engine:** a token ID goes in and the next token ID comes out. Embedding lookup, decoder layers, KV cache,
+  LM head and sampler are all on chip.
+- **Around it:** a soft RISC-V core (BRV32P) sequences the engine. An OpenAI-style API on the host lets an agent call it.
+
+**How the work is divided.** People write and approve the requirements and the verification plan in this document.
+They review the evidence against each requirement. Agents write RTL, benches and scripts under those requirements,
+and one block (REQ-AGT-1) is produced by an FPGA design agent from its own sub-specification. The traceability table
+records which check, run by what, backs each requirement.
+
+**Primary goals, in order:**
+1. Correct, measured token-in/token-out inference.
+2. **Low energy per token**, with idle power near the device floor.
+3. Verification strong enough that every published number is reproducible from this repository.
+
+**Status words:**
+- **Met:** a measurement, proof or CI job in this repository backs it.
+- **Partly met:** met in part, or checked to a bound; the gap is stated.
+- **Not met:** the design does not meet it today.
+- **Pending:** specified, not built or not run.
+
+**Verification methods** (the M column): **T** test, **A** analysis, **I** inspection, **D** demonstration.
+
+**Every power or energy figure states its method:**
+- *vectorless tool estimate*, or
+- *tool estimate with switching activity* (SAIF from a token-generation simulation), or
+- *board measurement*.
+
+It also states the clock, number of layers and positions. Estimates are always labelled as estimates.
+
+## Model
+
+| ID | Requirement | Acceptance criterion | M | Status |
+|---|---|---|---|---|
+| REQ-MOD-1 | The model is a pre-norm decoder-only transformer. Dimensions: 2 layers, d_model 64, 4 heads of 16, FFN 256 with ReLU, context 128, vocabulary 512 (byte-pair encoding), tied input/output embedding. | The trained model's configuration file and the RTL package parameters match these values. | I | Pending |
+| REQ-MOD-2 | The model is trained on TinyStories, then fine-tuned with quantisation in the loop for Q8.8 weights and activations. | The training script and the float and Q8.8 checkpoints are in the repo with their hashes; one command reproduces training from a fixed seed. | I | Pending |
+| REQ-MOD-3 | Weights live in block RAM and load at run time; they are not synthesised as constants. | Loading a second, different weight set without rebuilding changes the outputs to that set's golden outputs (REQ-ACC-1 run on both sets). | T | Pending |
+
+## Function: token in, token out
+
+| ID | Requirement | Acceptance criterion | M | Status |
+|---|---|---|---|---|
+| REQ-FUN-1 | Given a token ID and a position, the engine returns the next token ID. Embedding, every layer, the KV cache, the LM head and the sampler all run in the fabric. | The integration bench drives only token IDs and reads only token IDs and status; no embedding or logits cross the interface. | T | Pending |
+| REQ-FUN-2 | The sampler supports greedy (argmax) and top-k (k from 1 to 8) with an on-chip pseudo-random source. A seed register makes it deterministic. | For 1,000 random (prompt, k, seed) cases, the sampled tokens equal the golden model's. | T | Pending |
+| REQ-FUN-3 | A prompt is processed token by token (prefill), filling the KV cache, then generation continues. Positions 0 to 127 are supported. At 128 the engine raises a context-full status and accepts no further tokens. | Bench covers positions 0, 1, 63, 126, 127 and the attempted 128th token; status and refusal checked. | T | Pending |
+| REQ-FUN-4 | A sequence reset clears the position counter so a new prompt starts at position 0. Old KV entries are never read by the new sequence. | Two different prompts run back to back give the same tokens as each run alone. | T | Pending |
+
+## Accuracy and bit-exactness
+
+| ID | Requirement | Acceptance criterion | M | Status |
+|---|---|---|---|---|
+| REQ-ACC-1 | The RTL is bit-exact to the Python Q8.8 golden model. | In simulation, 1,000 randomised prompts run to position 127. Every sampled token and every final-layer logit equals the golden model's (zero mismatches). | T | Pending |
+| REQ-ACC-2 | The board is bit-exact to the golden model. | Board soak of at least 10,000 prompts with zero token mismatches; log and bitstream hash in `doc/board_evidence/`. | T | Pending |
+| REQ-ACC-3 | Q8.8 quantisation keeps the float model's behaviour. | On 2,000 held-out TinyStories positions: Q8.8 greedy next token equals the float model's at least 95% of the time *(proposed)*, and perplexity rises by at most 10% *(proposed)*. | A | Pending |
+
+## Performance
+
+| ID | Requirement | Acceptance criterion | M | Status |
+|---|---|---|---|---|
+| REQ-PERF-1 | The engine with BRV32P closes timing at 50 MHz on xc7a100tcsg324-1. | Post-route worst negative slack ≥ 0 at 20 ns, full board build. | T | Not met (one layer alone: 30.5 MHz, 1 Dec; LayerNorm path) |
+| REQ-PERF-2 | Single-sequence decode costs at most 100,000 cycles per token *(proposed)*. This covers both layers, LM head and sampler, from token-in accepted to token-out valid. | Hardware cycle counter, positions 0 and 127, reported separately; at 50 MHz this is ≥ 500 tokens/s. | T | Pending (one layer: 44,865 + 136 × position cycles, simulation, 1 Dec) |
+| REQ-PERF-3 | *(SHOULD, stretch)* Four sequences decode concurrently, sharing the engine, each with its own KV cache. | Aggregate tokens/s ≥ 3× single-sequence *(proposed)*, and per-sequence time per token ≤ 1.5× single-sequence *(proposed)*. | T | Pending |
+| REQ-PERF-4 | Hardware counters give cycles per stage (embedding, each layer's attention and FFN, LM head, sampler), readable over the register interface. | Counter totals equal the end-to-end cycle count in the bench to within 0 cycles. | T | Pending |
+
+## Power and energy
+
+| ID | Requirement | Acceptance criterion | M | Status |
+|---|---|---|---|---|
+| REQ-PWR-1 | Energy per token is reported as on-chip power × time per token, at a stated clock. On-chip power comes from Vivado with switching activity (SAIF) from a token-generation simulation of the routed design. | Report and SAIF for 128-token generation at 50 MHz are in the repo; the figure is labelled "tool estimate with switching activity". | A | Pending (vectorless only: 0.306 W, one layer, 1 Dec) |
+| REQ-PWR-2 | Energy per token is at most 0.40 mJ *(proposed)*, 2 layers at 50 MHz, averaged over positions 0 to 127. | REQ-PWR-1 figure ≤ 0.40 mJ/token. | A | Pending |
+| REQ-PWR-3 | Compute only on events: idle units draw no dynamic power. With no token in flight, the engine's dynamic power is at most 10% of its dynamic power while decoding *(proposed)*. | SAIF of a 10,000-cycle idle window vs a decoding window, same routed design. | A | Pending |
+| REQ-PWR-4 | Each low-power technique is measured as an A/B change in energy per token, and kept only if REQ-ACC-1 still passes. Techniques: block-RAM enables only on reads, clock enables on idle units (no gated clocks on 7-series), DSP48 pipeline registers, skipping FFN multiplies for zero ReLU outputs. | A table of energy per token, LUT, FF and Fmax with and without each technique, from REQ-PWR-1 runs. | A | Pending |
+| REQ-PWR-5 | *(SHOULD, later)* Whole-board energy per token is measured above idle with a USB power meter. | Decoding vs idle energy-counter readings over at least 60 minutes each, divided by tokens generated; method and meter named. | D | Pending (no meter yet) |
+| REQ-PWR-6 | Every power or energy figure states its method, clock, layers and position range. | Inspection of README, site and results files; the site build fails on an unlabelled power number. | I | Pending |
+
+## Resources and build
+
+| ID | Requirement | Acceptance criterion | M | Status |
+|---|---|---|---|---|
+| REQ-RES-1 | Engine plus BRV32P fit the XC7A100T with margin. | Full build: LUT ≤ 80%, block RAM ≤ 85%, DSP ≤ 50% *(proposed)*. | T | Pending (one layer alone: 37% LUT, 24% BRAM, 11% DSP, 1 Dec) |
+| REQ-RES-2 | Builds are reproducible from scripts with pinned tool versions. | One script runs synthesis, implementation and reports from a clean clone; Vivado version and part recorded in each report. | I | Partly met (out-of-context script, 1 Dec) |
+
+## Interfaces
+
+| ID | Requirement | Acceptance criterion | M | Status |
+|---|---|---|---|---|
+| REQ-IF-1 | The engine sits behind a register-map wrapper on BRV32P's extension bus (`x_slot`, `x_addr[7:0]`, `x_rd`, `x_wr`, `x_wdata[31:0]`, `x_rdata[31:0]`). Registers: control/status, token in/out, position, seed, k, weight-load window, counters. | Register map section in this document; a cocotb bench of the wrapper covers every register and every status bit. | T | Pending |
+| REQ-IF-2 | Weights load over the BRV32P loader's framed UART protocol (0xC3 frames, CRC-16) at 921,600 baud. The full model loads in at most 10 s. | Timed load of the full weight set on the board. | T | Pending |
+| REQ-IF-3 | Loaded weights are checked. | A CRC-32 over each weight memory, read through the register map, equals the host's CRC of the file. | T | Pending |
+| REQ-IF-4 | Every output's latency is stated from a named input event. | Interface table lists, per output, the triggering input event and the cycle count or bound. | I | Pending |
+
+## API and agents
+
+| ID | Requirement | Acceptance criterion | M | Status |
+|---|---|---|---|---|
+| REQ-API-1 | A host shim serves an OpenAI-compatible `/v1/completions` endpoint backed by the board. Inputs: prompt, `max_tokens`, `top_k`, `seed`. Outputs: text, token usage and per-token hardware cycle counts. | API tests against the board and against the golden model give identical text for the same seed. | T | Pending |
+| REQ-API-2 | An agent loop drives the board through REQ-API-1 for a scripted multi-step task. | Recorded trace (requests, responses, cycles, wall time) in the repo; replay reproduces it. | D | Pending |
+
+## Verification and the agentic flow
+
+| ID | Requirement | Acceptance criterion | M | Status |
+|---|---|---|---|---|
+| REQ-VER-1 | The verification plan is written and approved before the RTL it covers. Each block has a unit bench against the golden model. The integration bench runs randomised constrained prompts. | Coverage report: all positions 0-127, every k value, context-full, reset mid-sequence, back-to-back tokens. | T | Pending |
+| REQ-VER-2 | Formal properties hold on the control logic. KV-cache addresses stay in bound; sampler output < 512; the token handshake follows its protocol; no weight-memory write during inference. | Properties proved, unbounded or to a stated depth, with the tool and depth recorded. | A | Pending |
+| REQ-VER-3 | The regression catches injected faults. | At least 20 RTL mutants *(proposed)*, each detected by the regression. | T | Pending |
+| REQ-VER-4 | Lint, unit and integration regressions run in CI on every push. | GitHub Actions job green at the commit each result quotes. | T | Pending |
+| REQ-AGT-1 | The pipelined LayerNorm is produced by an FPGA design agent from its own sub-specification (`spec/layer_norm/`). It is accepted only if it passes this repository's bit-exact unit bench and meets 50 MHz and its power budget. A hand-written version is kept as the fallback. | Agent run record, the block's reports, and this repo's unit-bench log at the accepted commit. | D | Pending |
+
+## Traceability
+
+To be filled as checks land: ID | check | result | evidence (path) | Board (board evidence path or —).
+
+## Rationale
+
+### REQ-MOD-1: a model small enough to live on chip
+
+Two layers at d_model 64 hold about 98k layer weights plus a 32k tied embedding. At 16 bits that is about 260 KiB, which
+fits in block RAM beside BRV32P (one layer used 32.5 of 135 tiles on 1 Dec). Keeping everything on chip makes the
+whole decode loop hardware-only, which is the point of the demonstration. A larger model would need the board's
+DDR2, at least a week more work. Text quality will be modest at this size, so REQ-ACC-3 measures fidelity to the
+float model, not prose quality.
+
+### REQ-MOD-2: trained, not random, weights
+
+Random weights prove the datapath but not that the arithmetic preserves a real model's behaviour. TinyStories is
+the standard small-model corpus; quantisation-aware fine-tuning closes most of the gap a straight Q8.8 cast would
+leave.
+
+### REQ-MOD-3: weights loaded, not hard-wired
+
+Loadable weights keep one bitstream valid for any model of the same shape. That is the general-purpose engine case.
+Hard-wiring weights as constants is a separate experiment that can be compared later.
+
+### REQ-FUN-1: the whole loop on chip
+
+If embeddings or logits cross to a host, the host sits in every token's critical path. Token IDs alone on the
+interface prove there is no hidden host step.
+
+### REQ-FUN-2: sampling in hardware, deterministic by seed
+
+Top-k sampling keeps generation varied. The seed register makes every run reproducible, so the board can be
+compared token for token with the golden model.
+
+### REQ-FUN-3: prefill and a hard context limit
+
+Prefill writes the KV cache the same way decode does, so one datapath serves both. A defined refusal at position 128
+is easier to verify than wrap-around, and the bench can prove it.
+
+### REQ-FUN-4: sequence reset
+
+Agents issue many short, independent calls. Stale cache entries leaking into a new sequence would be a silent
+correctness bug, and back-to-back equivalence catches it.
+
+### REQ-ACC-1: bit-exact in simulation
+
+A bit-exact golden model turns "looks right" into a pass/fail check on every token and logit. It is the oracle every
+other test relies on.
+
+### REQ-ACC-2: bit-exact on the board
+
+Simulation cannot catch build, clocking or loading faults. A long randomised soak on the board, with the bitstream
+hash recorded, does. This follows BRV32P's board-soak method.
+
+### REQ-ACC-3: quantisation fidelity
+
+Bit-exactness proves the hardware matches the Q8.8 model. This requirement proves the Q8.8 model still matches the
+float one, a disclosure readers expect.
+
+### REQ-PERF-1: 50 MHz
+
+BRV32P ships at 50 MHz, so one clock domain avoids a crossing. The 1 Dec build reached 30.5 MHz because the
+LayerNorm reciprocal square root runs in a single cycle (25 logic levels). Pipelining it is REQ-AGT-1.
+
+### REQ-PERF-2: cycles per token
+
+One layer took 44,865 cycles at position 0 on 1 Dec. Two layers plus a 512-way LM head would exceed 120,000 cycles
+as built, so 100,000 requires real improvement in the matrix-vector path. Cycles are the clock-independent figure;
+tokens/s follows from the clock.
+
+### REQ-PERF-3: concurrency
+
+At batch 1 the 16-PE array does about 1.1 multiply-accumulates per cycle (about 7% busy), because decode is
+matrix-vector work. Sharing each weight fetch across four sequences is how inference hardware raises throughput at
+concurrency. This is the measured version of that argument.
+
+### REQ-PERF-4: per-stage counters
+
+Per-stage counters show where cycles and therefore energy go. Matching their sum to the end-to-end count proves
+nothing is missed.
+
+### REQ-PWR-1: energy per token with real activity
+
+A vectorless estimate assumes generic toggle rates and can be far off. Activity from a real token-generation
+simulation is the strongest figure available without a board meter. Multiplying by time per token gives the metric
+that matters for inference: joules per token at a stated clock.
+
+### REQ-PWR-2: an energy budget
+
+The 1 Dec vectorless figure implies about 0.55 mJ per token for two layers at 50 MHz. The budget asks for about a
+quarter less, which the techniques in REQ-PWR-4 must earn. The number is set before the design so the result is a
+pass or fail, not a description.
+
+### REQ-PWR-3: compute only on events
+
+Power should track useful tokens. Idle logic that keeps toggling, such as free-running memory reads or unused
+pipeline stages, wastes energy between calls, and agent workloads have many idle gaps.
+
+### REQ-PWR-4: measured techniques
+
+Each lever is shown as a measured change, so the write-up says what each technique bought and at what cost in area
+or clock. Clock enables rather than gated clocks follow the 7-series guidance.
+
+### REQ-PWR-5: a board reading later
+
+A whole-board meter reading complements the tool estimate. The estimate covers only the FPGA core; the meter
+includes regulators and USB chips. Both are reported, clearly separated.
+
+### REQ-PWR-6: labelled power numbers
+
+Power figures are easy to misread. Stating the method, clock and conditions every time keeps estimates from being
+taken for measurements.
+
+### REQ-RES-1: fit with margin
+
+Margin keeps place and route stable at 50 MHz and leaves room for the concurrency stretch.
+
+### REQ-RES-2: reproducible builds
+
+Every published number must be reproducible from a clean clone with the stated tools.
+
+### REQ-IF-1: a register map on the existing bus
+
+BRV32P's extension bus already carries the STFT peripheral, so the engine follows the same pattern. The Arm/RISC-V
+work wires the core side.
+
+### REQ-IF-2: weight loading
+
+The existing framed UART loader is proven by a 431,759-program soak. About 260 KiB at 921,600 baud takes about 3 s,
+so 10 s leaves margin for framing and retries.
+
+### REQ-IF-3: weight integrity
+
+A wrong weight gives plausible but wrong text, which is the hardest failure to spot. A CRC read-back rules it out
+before any accuracy test.
+
+### REQ-IF-4: latency from named events
+
+A latency number means nothing without its start and end events, so the interface table names them.
+
+### REQ-API-1: a standard API
+
+An OpenAI-compatible endpoint lets any agent framework call the board unchanged. Returning hardware cycles with each
+token ties API latency to measured hardware time.
+
+### REQ-API-2: an agent in the loop
+
+Agent workloads are many short calls with idle gaps between them. Driving the board from a real agent loop shows the
+engine in its intended use and exercises REQ-FUN-4 and REQ-PWR-3.
+
+### REQ-VER-1: plan first, golden model as oracle
+
+Writing the plan before the RTL keeps the tests independent of the implementation's assumptions.
+
+### REQ-VER-2: formal properties
+
+Randomised tests sample; properties cover every input up to their depth. Control logic (addresses, handshakes,
+bounds) is where formal pays best.
+
+### REQ-VER-3: mutation testing
+
+Mutation testing checks that the tests can fail: a regression that misses injected bugs proves little.
+
+### REQ-VER-4: continuous integration
+
+Every quoted result names a commit whose CI run is green.
+
+### REQ-AGT-1: an agent-built block
+
+LayerNorm is the block holding back the clock, and it has a crisp specification and a bit-exact oracle. That makes
+it a fair test of an agent. The human writes the sub-specification and owns acceptance; the agent writes RTL and
+tests. The hand-written fallback keeps the schedule independent of the agent's result.
