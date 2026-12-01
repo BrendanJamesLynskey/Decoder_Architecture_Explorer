@@ -4,3 +4,5 @@ build/
 !results/*.log
 .Xil/
 __pycache__/
+*.vcd
+clockInfo.txt

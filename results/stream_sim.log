@@ -1,0 +1,46 @@
+============================================
+  Streaming Decoder Integration Test
+  D_MODEL=64, N_HEADS=4, D_FF=256
+============================================
+VCD info: dumpfile stream_decoder_tb.vcd opened for output.
+
+Loading weights via bus...
+  Weight loading complete.
+
+--- Test 1: Single token at position 0 ---
+  Decoder completed!
+[PASS] Streaming decoder produced valid output
+  Output embedding (first 8 dims):
+    out_emb[0] = 0097 (0.5898)
+    out_emb[1] = ff7f (-0.5039)
+    out_emb[2] = 0097 (0.5898)
+    out_emb[3] = ff7f (-0.5039)
+    out_emb[4] = 0097 (0.5898)
+    out_emb[5] = ff7f (-0.5039)
+    out_emb[6] = 0097 (0.5898)
+    out_emb[7] = ff7f (-0.5039)
+[PASS] Output is non-zero
+
+--- Test 2: KV Cache functional check (token at position 1) ---
+CYCLES seq_pos=0 cycles=44865
+  Second token completed!
+[PASS] Sequential streaming inference works
+  Output (first 8 dims):
+    out_emb[0] = 0130 (1.1875)
+    out_emb[1] = fff3 (-0.0508)
+    out_emb[2] = ffff (-0.0039)
+    out_emb[3] = 0122 (1.1328)
+    out_emb[4] = ffff (-0.0039)
+    out_emb[5] = fff3 (-0.0508)
+    out_emb[6] = 0130 (1.1875)
+    out_emb[7] = fff3 (-0.0508)
+[PASS] KV cache active: token-1 output differs from token-0
+CYCLES seq_pos=1 cycles=45001
+CYCLES seq_pos=2 cycles=45137
+CYCLES seq_pos=3 cycles=45273
+CYCLES seq_pos=4 cycles=45409
+
+============================================
+  Results: 4 PASSED, 0 FAILED
+============================================
+tb/decoder/tb_transformer_decoder_stream.sv:354: $finish called at 3251795000 (1ps)

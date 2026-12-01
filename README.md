@@ -9,7 +9,7 @@ host-side OpenAI-style API lets an agent call it. Target board: Nexys A7-100T (A
 
 ## Measured results
 
-None yet. Each figure will name its start and end events, what lies on the path and how it was measured.
+First characterisation of one decoder layer on the target part: see [results/quickwin_2026-12-01.md](results/quickwin_2026-12-01.md). Each figure will name its start and end events, what lies on the path and how it was measured.
 
 ## Specification and verification
 

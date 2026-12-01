@@ -43,13 +43,15 @@ module tb_transformer_decoder_stream;
   // Cycle counter (token engine repo): clock cycles from start to the first valid,
   // reported per token with its sequence position.
   integer cyc = 0, t_start = 0;
+  integer pos_at_start = 0;
   logic   valid_d = 1'b0;
+  // start is driven with blocking assignments from the initial block, so sample it on its own edge (race-free).
+  always @(posedge start) begin t_start = cyc; pos_at_start = seq_pos; end
   always @(posedge clk) begin
     cyc <= cyc + 1;
     valid_d <= valid;
-    if (start) t_start <= cyc;
     if (valid && !valid_d)
-      $display("CYCLES seq_pos=%0d cycles=%0d", seq_pos, cyc - t_start);
+      $display("CYCLES seq_pos=%0d cycles=%0d", pos_at_start, cyc - t_start);
   end
 
   integer i, j;
@@ -327,6 +329,19 @@ module tb_transformer_decoder_stream;
         $display("[FAIL] KV cache check: token-1 output identical to token-0 (cache inactive?)");
         fail_count = fail_count + 1;
       end
+    end
+
+    // Cycle-count sweep (token engine repo): more positions to measure the per-position cost of attention.
+    for (j = 2; j <= 4; j = j + 1) begin
+      for (i = 0; i < LCL_D_MODEL; i = i + 1)
+        token_emb[i] = ((i + j) % 4 == 0) ? 16'sh0080 : 16'sh0000;
+      seq_pos = j[6:0];
+      repeat (3) @(posedge clk);
+      start = 1;
+      @(posedge clk);
+      start = 0;
+      wait(valid);
+      repeat (2) @(posedge clk);
     end
 
     // Summary
