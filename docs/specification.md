@@ -1,6 +1,6 @@
 # LLM Token Engine specification: requirements, verification and status
 
-> **Specified and approved before implementation, 1 Dec 2026.** Targets marked  in the draft were
+> **Specified and approved before implementation, 1 Dec 2026.** The targets proposed in the draft were
 > accepted as written. A target that proves infeasible is revised only through the change record at the end of this
 > document, which keeps the original target, the new one, the reason and the evidence. A failed result is never
 > relabelled as a pass. Requirements marked *(SHOULD, stretch)* or *(SHOULD, later)* are stretch goals; all others are
