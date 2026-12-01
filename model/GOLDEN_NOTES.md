@@ -60,9 +60,8 @@ intermediate. Run on the commit that adds this file (see `git log -- model/GOLDE
    not read by the weighted sum (loop stops at `seq_pos`), so only the dilution reaches the output.
 3. **PWL exponential ramps are not the ones in the comments.** `softmax_unit.sv:93,96`:
    `16'sh0060 + (x + 16'sh0100) >>> 1` parses as `(0x60 + x + 0x100) >>> 1` because `>>>` binds looser than `+`
-   (same for the `>>> 2` segment). The result is 0x30 at x = -1.0 and falls to 0.5 at x = -1.376, while the
-   segment above it ends at 0x01 (x = -0.996): the curve is discontinuous (0x01 to 0x30 at x = -1) and clamps to
-   4 where the sum is not positive.
+   (same for the `>>> 2` segment). The result is 0x30 at x = -1.0 while the segment above it ends at 0x01
+   (x = -0.996): the curve is discontinuous, and it clamps to 4 where the shifted sum is not positive.
 4. **Softmax reciprocal uses `exp_sum[15:0]`** (`softmax_unit.sv:288`). The sum is at most 128 * 256 = 32768 so
    nothing is lost in practice. `compute_reciprocal` returns 0x7FFF for sums of 0 or 1 and when `lz > 14`
    (unreachable here: the sum is at least 512).
