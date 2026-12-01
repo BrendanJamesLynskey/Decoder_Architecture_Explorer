@@ -3,13 +3,14 @@
 `model/golden.py` is a bit-exact Python model of the streaming decoder layer
 (`rtl/decoder/transformer_decoder_top_stream.sv` and everything below it). LayerNorm and the package helpers
 (`to16`, `fp_mul`, `fp_sat_add`, `fp_inv_sqrt`) come from the already-proven `spec/layer_norm/ref_model.py`.
-No RTL was changed. The oddities below are mirrored, not fixed.
+It models the FIXED RTL (defects D1-D6, see below).
 
 ## How to run
 
 ```
 python3 scripts/golden_vs_rtl.py                               # seeds 1-4, 16 positions each (+3 restart tokens on seed 4)
 python3 scripts/golden_vs_rtl.py --seeds 1,2,3 --positions 16 --jobs 3
+python3 scripts/golden_vs_rtl.py --seeds 5 --zerokv 0          # X-initialised KV BRAM
 python3 scripts/golden_vs_rtl.py --check-model-only            # golden only, no simulation
 ```
 
@@ -23,59 +24,74 @@ cycles per token and a few seconds of wall time per token pair.
 
 For every token, the RTL's internal registers (hierarchical reads at `valid`) are dumped and compared word for word
 with `GoldenDecoderLayer.last`: `token_emb`, `ln1`, `q`, `k`, `v`, `scores` and `probs` (per head, positions
-0..pos), `head_out`, `attn_out`, `residual1`, `ln2`, `ffn_hidden` (after ReLU), `ffn_out` and the final `out_emb`.
+0..pos), `probsfull` (all 128 slots per head: slots above pos must be exactly 0), `head_out`, `attn_out`, `residual1`, `ln2`, `ffn_hidden` (after ReLU), `ffn_out` and the final `out_emb`.
 A token counts as a mismatch if any of these differs.
 
 Seeds: 1 and 2 `real` (gaussian weights, sd 0.1 to 0.5 per tensor, tokens sd 0.3 to 1.5); 3 `mixed` (Wq, Wk, W1, b1
 uniform over the full int16 range, so scores, softmax range and the FFN saturate and wrap); 4 `full` (every tensor
 and every third token full range, LayerNorm parameters included), followed by a restart at positions 0, 1, 2
-without reset (exercises oddity 1).
+without reset (a second sequence over stale KV memory).
 
 ## Result
 
 ```
-GOLDEN_VS_RTL tokens=67 mismatches=0
+GOLDEN_VS_RTL tokens=67 mismatches=0     (seeds 1-4)
+GOLDEN_VS_RTL tokens=19 mismatches=0     (seed 5, --zerokv 0)
 ```
-4 seeds, 16 positions each plus 3 restart tokens on seed 4; zero mismatches in the final output and in every
-intermediate. Run on the commit that adds this file (see `git log -- model/GOLDEN_NOTES.md`).
+Zero mismatches in the final output and in every intermediate, on the fixed RTL (commit 6ecc46b). The script also
+asserts on the RTL dump, at every seq_pos 0 token, that each head's softmax output is exactly [0x0100, 0, 0, ...]
+and that head_out equals that head's V (the regression that would have caught D1 and D2).
 
-## RTL oddities (mirrored in golden.py, RTL untouched)
+## Defects fixed (D1-D6, commit 6ecc46b)
 
-1. **K cache read races the K cache write at position 0.** `multi_head_attention_stream.sv:245-255` raises
-   `cache_wr_en` in `S_WRITE_CACHE`; `kv_cache_bram.sv:85-137` then writes the 64 elements one per cycle, starting
-   a cycle later. The score loop starts at once (`S_SCORE_ADDR`, lines 257-269) and reads dimension d of head 0 at
-   cycle d, one cycle before it is written (the BRAM is read-first, `bram_dp.sv` port B). At `seq_pos = 0` head 0
-   therefore scores against the OLD content of K[0], not the new key. Heads 1 to 3 (and every position above 0)
-   read after the write. The KV BRAMs have no reset and no init, so the first token of a fresh simulation reads X
-   (the testbench zeroes them; with `--zerokv 0` the RTL output of token 0 differs from the model), and a second
-   sequence started at position 0 without a memory clear uses the previous sequence's K[0]. Modelled with the
-   persistent `kmem` and `k_old_row0`.
-2. **The causal mask is -8.0, not minus infinity, and the softmax runs over all 128 slots.**
-   `multi_head_attention_stream.sv:111,289-297` fills slots above `seq_pos` with `NEG_INF = -0x0800`; the
-   unmasked slots are not excluded from the sum. Each masked slot contributes `approx_exp = 4` (0.0156) when the
-   shifted value is below -4.0, so the sum carries `4 * (127 - pos)` of leakage: at position 0 the sum is 764 and
-   the single valid probability is 85/256 = 0.33 instead of 1.0, and probabilities add up to less than 1 for
-   every position. Worse, the fill value is not shifted relative to the real scores: if the maximum score is
-   below about -4.0 the masked slots shift to above -4.0 and get weights up to 0x30. Masked probabilities are
-   not read by the weighted sum (loop stops at `seq_pos`), so only the dilution reaches the output.
-3. **PWL exponential ramps are not the ones in the comments.** `softmax_unit.sv:93,96`:
-   `16'sh0060 + (x + 16'sh0100) >>> 1` parses as `(0x60 + x + 0x100) >>> 1` because `>>>` binds looser than `+`
-   (same for the `>>> 2` segment). The result is 0x30 at x = -1.0 while the segment above it ends at 0x01
-   (x = -0.996): the curve is discontinuous, and it clamps to 4 where the shifted sum is not positive.
-4. **Softmax reciprocal uses `exp_sum[15:0]`** (`softmax_unit.sv:288`). The sum is at most 128 * 256 = 32768 so
-   nothing is lost in practice. `compute_reciprocal` returns 0x7FFF for sums of 0 or 1 and when `lz > 14`
-   (unreachable here: the sum is at least 512).
-5. **FFN bias adds wrap, they do not saturate.** `feed_forward_stream.sv:149` (hidden) and `:179` (output):
-   `to_data(acc >>> 8) + b` is a 16-bit wrapping add. A positive overflow in the hidden layer becomes negative and
-   ReLU zeroes it. The two residual adds do saturate (`transformer_decoder_stream.sv:190,197`).
-6. **Scores are truncated twice.** `head_scores = fp_mul(to16(acc >>> 8), 0x0040)`
-   (`multi_head_attention_stream.sv:273`): the 0.25 scale is applied to an already truncated Q8.8 value, so the
-   two floors compound. The weighted sum and the projections each truncate once (`:329`, `:235-237`, `:365`).
-7. **Attention probabilities for `t > seq_pos` are stale** in `head_probs` (not cleared between tokens) but are
-   never read.
+The first version of this model mirrored six defects of the inherited RTL (see `docs/defect_log.md`; the pre-fix
+model is at git commit 11cbe7c, with the file:line detail of each defect). All six are now fixed in the RTL and in
+the model, and the two are bit-exact again.
 
-None of these makes the RTL disagree with itself, but items 1 and 2 are functional defects against a standard
-causal attention: position 0 attends with a stale key, and probabilities are diluted by the masked slots.
+1. **D1, stale K/V at the current position.** `multi_head_attention_stream.sv`: new state `S_WAIT_CACHE` after
+   `S_WRITE_CACHE`; the score loop starts on the `wr_done` pulse of the KV cache (new input `cache_wr_done`,
+   wired from `kv_cache_bram.wr_done` in `transformer_decoder_top_stream.sv` through `transformer_decoder_stream.sv`).
+   Costs about 66 cycles per token. Works with X-initialised BRAM (`--zerokv 0`).
+2. **D2, masking.** `softmax_unit.sv` has a new input `valid_len` (8 bits, 1..VEC_LEN, latched at start): max, exp,
+   sum and normalise run over slots 0..valid_len-1 only; all other `probs` are cleared to exactly 0 at start. The
+   attention passes `seq_pos + 1`. The -8.0 `NEG_INF` path is gone. Scores, softmax and the weighted sum now all
+   run to `seq_pos`, so cycles scale with position (slope per position: 136 cycles before, 152 after).
+3. **D3, PWL exp precedence.** `a + ((x + b) >>> n)` in both middle segments. Breakpoints and constants unchanged.
+   Measured against exp(x) over x in [-8, 0] in Q8.8 steps (`scripts/pwl_exp_error.py`, 2049 points):
+   **max absolute error 0.3654** (at x = -0.996: the segment [-1, 0) gives 1 + x = 0.0039 against exp = 0.369),
+   **max relative error 45.6** (4558 %, at x = -8: the floor 0x0004 = 0.0156 against exp = 0.00034). Per segment:
+   [-1, 0) abs 0.365; [-2, -1) abs 0.172; [-4, -2) abs 0.080; [-8, -4) abs 0.0153. The curve is still discontinuous
+   at x = -1 (0.0039 below, 0.375 above) because the breakpoints and constants were kept as commented; re-fitting
+   the segments is a separate step.
+4. **D4, FFN bias adds** (`feed_forward_stream.sv`, hidden and output): `fp_sat_add`, as in the residual adds.
+5. **D5, double truncation.** `head_scores = to_data(score_acc >>> (FRAC_BITS + 2))`: the 0.25 scale is a shift in
+   the accumulator, one truncation. `SCALE_FACTOR` is no longer used.
+6. **D6, tidy.** `compute_reciprocal` takes the full 32-bit `exp_sum` (saturated to 16 bits; the sum is at most
+   128 * 256, so it never saturates). Stale `head_probs` above `seq_pos` no longer exist (cleared by D2).
+
+Files changed: `rtl/decoder/multi_head_attention_stream.sv`, `softmax_unit.sv`, `feed_forward_stream.sv`,
+`transformer_decoder_stream.sv` and `transformer_decoder_top_stream.sv` (the `cache_wr_done` wiring). The
+non-streaming reference `multi_head_attention.sv` shares `softmax_unit.sv`: it only gained `.valid_len(8'd128)`
+(it still softmaxes all 128 slots with its own masking, unfixed); `feed_forward.sv` is separate and untouched. Both
+still compile.
+
+Not changed and still true: items of the arithmetic list below, except that the max is over valid slots only, the
+bias adds saturate, and the score is one truncation.
+
+## Float sanity check
+
+`python3 scripts/golden_vs_float.py` compares `golden.py` with a float64 reference of the same pre-norm layer (true
+softmax over 0..pos, eps = 1/256 LayerNorm, scale 0.25, ReLU FFN with biases): seed 1, gaussian weights sd 0.1,
+16 positions, 64 outputs each, real units.
+
+```
+before (11cbe7c)  max abs err 1.1710   mean abs err 0.1603
+after             max abs err 0.3358   mean abs err 0.0645   (position 0: max 0.0174, mean 0.0058)
+```
+
+The remaining error at positions 1+ is mostly the coarse PWL exp (D3 above). Weights with sd 0.1-0.5 (the
+`golden_vs_rtl.py` profiles) push the proven LayerNorm out of its Q8.8 range (`fp_mul(c, c)` wraps above |c| = 11.3),
+so the float check uses sd 0.1.
 
 ## Non-obvious arithmetic details (all mirrored)
 
@@ -87,11 +103,11 @@ causal attention: position 0 attends with a stale key, and probabilities are dil
   can wrap, and wrapping addition is order independent, so the RTL's serial order (j ascending; positions
   ascending in the weighted sum) does not change any result and is not reproduced loop for loop.
 - Q/K/V, attention output, FFN projections: one truncation each (`>>> 8` floors toward minus infinity).
-- Softmax: max over 128 signed scores; `shifted = score - max` wrapped to 16 bits; PWL exp (oddity 3); 32-bit sum;
+- Softmax: max over the valid (0..pos) signed scores; `shifted = score - max` wrapped to 16 bits; PWL exp (D3 fixed form); 32-bit sum;
   reciprocal by CLZ, 32-entry Q2.14 LUT, one Newton-Raphson step with 16-bit wraps (`correction`, `prod16`);
   `probs = fp_mul(exp, recip)` where `recip` is the raw `65536/sum` integer.
 - LayerNorm: uses the proven model, including 16-bit wrap of `x - mean`, `var + 1`, and the `fp_inv_sqrt` edge cases.
-- ReLU tests the sign bit of the 16-bit hidden value after the wrapping bias add.
+- ReLU tests the sign bit of the 16-bit hidden value after the saturating bias add.
 - Residual 1 adds the token embedding (not the LayerNorm output) to the attention output; residual 2 adds
   `residual1` to the FFN output. LayerNorm 2 reads `residual1`.
 - The current position's K and V are in the cache before scoring, so a token attends to itself (positions 0..pos).
