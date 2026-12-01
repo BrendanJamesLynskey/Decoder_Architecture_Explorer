@@ -1,0 +1,29 @@
+# Out-of-context synthesis + place + route of the streaming decoder block on the Nexys A7-100T part.
+# Usage: vivado -mode batch -nojournal -log build/ooc/vivado.log -source scripts/synth_impl_ooc.tcl -tclargs <period_ns> <threads>
+# Outputs: results/ooc_<period>ns_{util,timing,power}.rpt and results/ooc_<period>ns_summary.txt
+set period  [expr {[llength $argv] > 0 ? [lindex $argv 0] : 20.0}]
+set threads [expr {[llength $argv] > 1 ? [lindex $argv 1] : 2}]
+set_param general.maxThreads $threads
+set part xc7a100tcsg324-1
+set root [file normalize [file dirname [info script]]/..]
+set R $root/rtl/decoder
+set out $root/results
+file mkdir $out
+foreach f {transformer_pkg bram_sp bram_dp kv_cache_bram processing_element systolic_array softmax_unit layer_norm
+           multi_head_attention_stream feed_forward_stream transformer_decoder_stream transformer_decoder_top_stream} {
+  read_verilog -sv $R/$f.sv
+}
+set tag ooc_${period}ns
+synth_design -top transformer_decoder_top_stream -part $part -mode out_of_context
+create_clock -name clk -period $period [get_ports clk]
+opt_design
+place_design
+route_design
+report_utilization    -file $out/${tag}_util.rpt
+report_utilization    -hierarchical -hierarchical_depth 3 -file $out/${tag}_util_hier.rpt
+report_timing_summary -max_paths 10 -file $out/${tag}_timing.rpt
+report_power          -file $out/${tag}_power.rpt
+set wns [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]]
+set fh [open $out/${tag}_summary.txt w]
+puts $fh "part $part period_ns $period wns_ns $wns fmax_mhz_est [format %.1f [expr {1000.0/($period - $wns)}]]"
+close $fh

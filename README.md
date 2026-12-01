@@ -1,0 +1,37 @@
+# LLM Token Engine on an FPGA
+
+A complete tiny decoder-only language model running in FPGA fabric: **token ID in, token ID out**. The embedding
+lookup, decoder layers with KV cache, LM head and sampler all run on the chip. A soft RISC-V core sequences it, and a
+host-side OpenAI-style API lets an agent call it. Target board: Nexys A7-100T (Artix-7 XC7A100T).
+
+> **Status: work in progress.** The first step characterises the existing decoder block on the target part
+> (resources, Fmax, cycles per token, estimated power). No board results yet.
+
+## Measured results
+
+None yet. Each figure will name its start and end events, what lies on the path and how it was measured.
+
+## Specification and verification
+
+To be written before the build: requirements with an evidence table, a bit-exact golden model, a randomised token
+soak against the golden model, and accuracy of the Q8.8 model against floating point.
+
+## Layout
+
+| Path | Contents |
+|------|----------|
+| `rtl/decoder/` | Decoder block RTL (pre-norm, KV cache, systolic array, PWL softmax, LayerNorm), Q8.8; see `PROVENANCE.md` |
+| `tb/decoder/` | Streaming-decoder testbench, with a cycles-per-token counter |
+| `scripts/run_stream_sim.sh` | iverilog run of the streaming testbench; prints cycles per token |
+| `scripts/synth_impl_ooc.tcl` | Vivado out-of-context synthesis, place and route on xc7a100tcsg324-1 |
+| `scripts/verify_behavioral.py` | Bit-accurate Python model of the decoder arithmetic |
+| `results/` | Reports and logs |
+
+## Origin
+
+The decoder RTL comes from [LLM_Transformer_Decoder_RTL](https://github.com/BrendanJamesLynskey/LLM_Transformer_Decoder_RTL)
+(same author, MIT). This repository extends it into a full model on a board.
+
+## License
+
+MIT. See `LICENSE`.
