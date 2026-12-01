@@ -28,6 +28,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `results/` | Reports and logs |
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
 | `spec/layer_norm/` | Sub-specification pack for the agent-built pipelined LayerNorm (spec, YAML, bit-exact reference, vectors) |
+| `docs/site_plan.md` | Plan for the project website: main page, one sub-page per variant, links to the explainer sites |
 | `docs/verification_plan.md` | How each requirement is checked: golden model, levels, block chains, coverage, formal, mutation, CI, power method |
 
 ## Origin
