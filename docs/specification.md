@@ -1,9 +1,10 @@
 # LLM Token Engine specification: requirements, verification and status
 
-> **DRAFT for the owner's approval (1 Dec 2026).** Numbers marked *(proposed)* are targets for the owner to accept or
-> change. Once approved, this line becomes: "Specified and approved before implementation, <date>." From then on an
-> acceptance criterion is never changed to turn a fail into a pass. An unmet requirement stays as an open target with
-> a "Next:" plan.
+> **Specified and approved before implementation, 1 Dec 2026.** Targets marked  in the draft were
+> accepted as written. A target that proves infeasible is revised only through the change record at the end of this
+> document, which keeps the original target, the new one, the reason and the evidence. A failed result is never
+> relabelled as a pass. Requirements marked *(SHOULD, stretch)* or *(SHOULD, later)* are stretch goals; all others are
+> core requirements.
 
 This is the specification of the LLM Token Engine: a small decoder-only language model running entirely in the
 fabric of an Artix-7 XC7A100T (Nexys A7-100T board).
@@ -59,15 +60,15 @@ It also states the clock, number of layers and positions. Estimates are always l
 |---|---|---|---|---|
 | REQ-ACC-1 | The RTL is bit-exact to the Python Q8.8 golden model. | In simulation, 1,000 randomised prompts run to position 127. Every sampled token and every final-layer logit equals the golden model's (zero mismatches). | T | Pending |
 | REQ-ACC-2 | The board is bit-exact to the golden model. | Board soak of at least 10,000 prompts with zero token mismatches; log and bitstream hash in `doc/board_evidence/`. | T | Pending |
-| REQ-ACC-3 | Q8.8 quantisation keeps the float model's behaviour. | On 2,000 held-out TinyStories positions: Q8.8 greedy next token equals the float model's at least 95% of the time *(proposed)*, and perplexity rises by at most 10% *(proposed)*. | A | Pending |
+| REQ-ACC-3 | Q8.8 quantisation keeps the float model's behaviour. | On 2,000 held-out TinyStories positions: Q8.8 greedy next token equals the float model's at least 95% of the time , and perplexity rises by at most 10% . | A | Pending |
 
 ## Performance
 
 | ID | Requirement | Acceptance criterion | M | Status |
 |---|---|---|---|---|
 | REQ-PERF-1 | The engine with BRV32P closes timing at 50 MHz on xc7a100tcsg324-1. | Post-route worst negative slack ≥ 0 at 20 ns, full board build. | T | Not met (one layer alone: 30.5 MHz, 1 Dec; LayerNorm path) |
-| REQ-PERF-2 | Single-sequence decode costs at most 100,000 cycles per token *(proposed)*. This covers both layers, LM head and sampler, from token-in accepted to token-out valid. | Hardware cycle counter, positions 0 and 127, reported separately; at 50 MHz this is ≥ 500 tokens/s. | T | Pending (one layer: 44,865 + 136 × position cycles, simulation, 1 Dec) |
-| REQ-PERF-3 | *(SHOULD, stretch)* Four sequences decode concurrently, sharing the engine, each with its own KV cache. | Aggregate tokens/s ≥ 3× single-sequence *(proposed)*, and per-sequence time per token ≤ 1.5× single-sequence *(proposed)*. | T | Pending |
+| REQ-PERF-2 | Single-sequence decode costs at most 100,000 cycles per token . This covers both layers, LM head and sampler, from token-in accepted to token-out valid. | Hardware cycle counter, positions 0 and 127, reported separately; at 50 MHz this is ≥ 500 tokens/s. | T | Pending (one layer: 44,865 + 136 × position cycles, simulation, 1 Dec) |
+| REQ-PERF-3 | *(SHOULD, stretch)* Four sequences decode concurrently, sharing the engine, each with its own KV cache. | Aggregate tokens/s ≥ 3× single-sequence , and per-sequence time per token ≤ 1.5× single-sequence . | T | Pending |
 | REQ-PERF-4 | Hardware counters give cycles per stage (embedding, each layer's attention and FFN, LM head, sampler), readable over the register interface. | Counter totals equal the end-to-end cycle count in the bench to within 0 cycles. | T | Pending |
 
 ## Power and energy
@@ -75,8 +76,8 @@ It also states the clock, number of layers and positions. Estimates are always l
 | ID | Requirement | Acceptance criterion | M | Status |
 |---|---|---|---|---|
 | REQ-PWR-1 | Energy per token is reported as on-chip power × time per token, at a stated clock. On-chip power comes from Vivado with switching activity (SAIF) from a token-generation simulation of the routed design. | Report and SAIF for 128-token generation at 50 MHz are in the repo; the figure is labelled "tool estimate with switching activity". | A | Pending (vectorless only: 0.306 W, one layer, 1 Dec) |
-| REQ-PWR-2 | Energy per token is at most 0.40 mJ *(proposed)*, 2 layers at 50 MHz, averaged over positions 0 to 127. | REQ-PWR-1 figure ≤ 0.40 mJ/token. | A | Pending |
-| REQ-PWR-3 | Compute only on events: idle units draw no dynamic power. With no token in flight, the engine's dynamic power is at most 10% of its dynamic power while decoding *(proposed)*. | SAIF of a 10,000-cycle idle window vs a decoding window, same routed design. | A | Pending |
+| REQ-PWR-2 | Energy per token is at most 0.40 mJ , 2 layers at 50 MHz, averaged over positions 0 to 127. | REQ-PWR-1 figure ≤ 0.40 mJ/token. | A | Pending |
+| REQ-PWR-3 | Compute only on events: idle units draw no dynamic power. With no token in flight, the engine's dynamic power is at most 10% of its dynamic power while decoding . | SAIF of a 10,000-cycle idle window vs a decoding window, same routed design. | A | Pending |
 | REQ-PWR-4 | Each low-power technique is measured as an A/B change in energy per token, and kept only if REQ-ACC-1 still passes. Techniques: block-RAM enables only on reads, clock enables on idle units (no gated clocks on 7-series), DSP48 pipeline registers, skipping FFN multiplies for zero ReLU outputs. | A table of energy per token, LUT, FF and Fmax with and without each technique, from REQ-PWR-1 runs. | A | Pending |
 | REQ-PWR-5 | *(SHOULD, later)* Whole-board energy per token is measured above idle with a USB power meter. | Decoding vs idle energy-counter readings over at least 60 minutes each, divided by tokens generated; method and meter named. | D | Pending (no meter yet) |
 | REQ-PWR-6 | Every power or energy figure states its method, clock, layers and position range. | Inspection of README, site and results files; the site build fails on an unlabelled power number. | I | Pending |
@@ -85,7 +86,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 
 | ID | Requirement | Acceptance criterion | M | Status |
 |---|---|---|---|---|
-| REQ-RES-1 | Engine plus BRV32P fit the XC7A100T with margin. | Full build: LUT ≤ 80%, block RAM ≤ 85%, DSP ≤ 50% *(proposed)*. | T | Pending (one layer alone: 37% LUT, 24% BRAM, 11% DSP, 1 Dec) |
+| REQ-RES-1 | Engine plus BRV32P fit the XC7A100T with margin. | Full build: LUT ≤ 80%, block RAM ≤ 85%, DSP ≤ 50% . | T | Pending (one layer alone: 37% LUT, 24% BRAM, 11% DSP, 1 Dec) |
 | REQ-RES-2 | Builds are reproducible from scripts with pinned tool versions. | One script runs synthesis, implementation and reports from a clean clone; Vivado version and part recorded in each report. | I | Partly met (out-of-context script, 1 Dec) |
 
 ## Interfaces
@@ -110,12 +111,18 @@ It also states the clock, number of layers and positions. Estimates are always l
 |---|---|---|---|---|
 | REQ-VER-1 | The verification plan is written and approved before the RTL it covers. Each block has a unit bench against the golden model. The integration bench runs randomised constrained prompts. | Coverage report: all positions 0-127, every k value, context-full, reset mid-sequence, back-to-back tokens. | T | Pending |
 | REQ-VER-2 | Formal properties hold on the control logic. KV-cache addresses stay in bound; sampler output < 512; the token handshake follows its protocol; no weight-memory write during inference. | Properties proved, unbounded or to a stated depth, with the tool and depth recorded. | A | Pending |
-| REQ-VER-3 | The regression catches injected faults. | At least 20 RTL mutants *(proposed)*, each detected by the regression. | T | Pending |
+| REQ-VER-3 | The regression catches injected faults. | At least 20 RTL mutants , each detected by the regression. | T | Pending |
 | REQ-VER-4 | Lint, unit and integration regressions run in CI on every push. | GitHub Actions job green at the commit each result quotes. | T | Pending |
 | REQ-VER-5 | A synthesisable on-board test harness (the same approach as BRV32P's in-FPGA test harness) runs any single block (LayerNorm, attention, FFN, LM head, sampler, KV cache) against golden vectors stored in block RAM. It runs at the design clock and reports pass/fail, mismatches and cycles over UART. | Every block passes its golden-vector set on the board, with log and bitstream hash in `doc/board_evidence/`. | T | Pending |
 | REQ-VER-6 | The same harness runs chains of blocks (for example LayerNorm → attention → residual, or a full layer → LM head → sampler) to check the interfaces and interactions between them. | Each listed chain passes its golden-vector set on the board; the chain list is part of the verification plan. | T | Pending |
 | REQ-VER-7 | Contingency: if the full model cannot fit or close timing (REQ-RES-1, REQ-PERF-1), verification on the board continues through REQ-VER-5 and REQ-VER-6. The full model is then demonstrated in simulation only, and that is stated plainly. | Decision recorded in this document with the failing build's numbers. | I | Pending (not triggered) |
 | REQ-AGT-1 | The pipelined LayerNorm is produced by an FPGA design agent from its own sub-specification (`spec/layer_norm/`). It is accepted only if it passes this repository's bit-exact unit bench and meets 50 MHz and its power budget. A hand-written version is kept as the fallback. | Agent run record, the block's reports, and this repo's unit-bench log at the accepted commit. | D | Pending |
+
+## Change record
+
+| Date | ID | Original | Revised | Reason and evidence |
+|---|---|---|---|---|
+| — | — | — | — | No changes since approval. |
 
 ## Traceability
 
