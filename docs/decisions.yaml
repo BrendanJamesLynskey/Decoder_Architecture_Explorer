@@ -152,6 +152,20 @@ entries:
     why: Precision sets memory, multiplier size and energy per token; a GPU answers the accuracy question in hours, RTL takes days per format. Runs only on the owner's personal Colab.
     evidence: [model/precision_sweep.py, notebooks/precision_sweep_colab.ipynb]
 
+  - id: DEC-08
+    date: 2026-12-02
+    kind: decision
+    title: Show the trade-off space, then how it moves with scale
+    question: How should the site connect small, verified components to the systems real models run on?
+    options:
+      - Show only what was built and measured
+      - Show the measured trade-off space, then step through larger tiers (FPGA at realistic sizes, ASIC, one device, a server, a rack), each projected from fitted trends and labelled as a projection
+    chosen_options: [1]
+    chosen: "The 3D trade-off plot (REQ-DSE-1) followed by \"From block to rack\", a stepped projection (REQ-SCALE-1); the system tiers link into the Hardware System Design Explorer with the projected device loaded"
+    decided_by: owner
+    why: Only the smaller components can be built and verified here, yet the questions that matter are about full-size models and racks. Projections from measured trends, labelled as such and checked against one large measured point on AWS F2, answer them without overstating the evidence.
+    evidence: [docs/site_plan.md, docs/specification.md]
+
   - id: INV-07
     date: 2026-12-02
     kind: investigation

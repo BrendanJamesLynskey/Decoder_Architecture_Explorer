@@ -19,7 +19,20 @@ Protected until the owner releases the project; the owner runs production deploy
 5. **Verification.** Golden model, levels, formal, mutation, the on-board block harness, the soak.
 6. **Energy.** Energy per token, a before/after row per technique, idle vs active, ASIC estimates.
 7. **Trade-off space.** Interactive 3D plot (area × tokens/s × energy per token), the three 2D projections, Pareto
-   front.
+   front. Every point labelled "built and measured" or "model estimate" (REQ-DSE-1).
+7a. **From block to rack (projection).** How the trade-off space shifts as the system grows (owner direction,
+   2 Dec 2026; REQ-SCALE-1). A step control walks through the scale tiers, redrawing the 3D plot at each:
+   1. block as measured on the Artix-7 (built and measured);
+   2. the engine at realistic model sizes on one FPGA or AWS F2 (fitted trend, checked by one measured F2 point);
+   3. the same RTL as an ASIC (sky130 / ASAP7 tool estimates, REQ-PWR-7);
+   4. one accelerator device running a realistic model (projection);
+   5. a server and a rack of such devices (projection, through the Hardware System Design Explorer).
+   Each tier names its evidence type, and the point where measurement stops and projection begins is drawn on the
+   control, with the reason: only the smaller components can be built and verified here. Each tier from 4 up links
+   to the Hardware System Design Explorer (https://hw-system-design-explorer.vercel.app/) with a deep link
+   (`#d=<example>,<field>:<value>,...`) that loads the projected device in the explorer's LLM examples (`llmdc`,
+   `llmserve`, `nvl72`), so a reader can change the system around it: memory, fabric, rack power, users. The
+   explorer stays the system-level model; this site supplies the per-device figures it is fed with.
 8. **Agents.** An agent calling the board through the API; the agent-built LayerNorm.
 9. **Built for agents.** The token mask for constrained decoding (REQ-FUN-5) and the prefill mode (REQ-FUN-6): what
    each does, why agent workloads need it, the interface, the exact rules, measured cycles, verification, cost in area
