@@ -169,7 +169,8 @@ entries:
   - id: INV-07
     date: 2026-12-02
     kind: investigation
-    title: Precision sweep (running)
-    finding: "Smoke test only (2 fine-tuning steps): the Q8.8 emulation scores 93.4% against the bit-exact engine's 93.2%, which validates the emulation. Full results pending from the Colab run"
-    status: in progress
-    evidence: [model/precision_sweep.py]
+    title: "Precision sweep: INT8 with per-row and per-token scales beats the built Q8.8"
+    question: Which number formats keep the model's accuracy, and at what memory and multiplier cost?
+    finding: "Eleven configurations, 3 seeds, 32,768 held-out positions, fake quantisation on a T4 GPU. The emulation of the built Q8.8 engine scores 93.2%, the same as the bit-exact engine, which validates the harness. INT8 weights (scale per row), activations (scale per token) and KV cache score 96.9% after fine-tuning with half the weight memory (142.8 KB against 274.5 KB) and 288 KV bytes per token against 512. A 4-bit KV cache costs about 8 points (89.0%); FP8 scores 89.3%, MXFP8 85.8%; 4-bit weights 78.3% to 79.5% after a short 300-step fine-tune; MXFP4 throughout 55.6%"
+    why_it_matters: "Recommended RTL shortlist, for owner approval: INT8 (w8a8) as the new baseline; INT4 KV cache as an option on top; a longer fine-tune on the GPU before any 4-bit weights"
+    evidence: [results/precision_sweep/README.md, results/precision_sweep/summary.md, results/precision_sweep/summary.json, model/precision_sweep.py]

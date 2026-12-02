@@ -407,7 +407,16 @@ def formats_html(ents):
                + table_html(["Configuration", "Agreement, as is (PTQ)", "Agreement after QAT", "Perplexity rise after QAT", "Weights (KB)", "KV bytes per token", "Multiply"], rt, "Precision sweep results", "results/precision_sweep"))
     else:
         res = '<p><span class="st prog">In progress</span> The full run is on the owner\'s personal Colab. Its results table appears here when <code>results/precision_sweep/summary.json</code> is in the repository.</p>'
-    return {"fmtresults": res, "fmttable": tbl, "fmtdec": entry_body(ents["DEC-07"]), "fmtinv": entry_body(ents["INV-07"])}
+    chart, find = "", ""
+    if os.path.exists(summ):
+        from charts import hbar
+        cls = {"q88_hw": "c1", "w8a8": "c3"}
+        bars = [(r["config"], 100 * r["qat_agree"][0], f'{100 * r["qat_agree"][0]:.1f}%', cls.get(r["config"], "c2")) for r in rows if r["config"] != "float"]
+        chart = ('<div class="fig">' + hbar(bars, 100, "%", "Agreement with the float model after fine-tuning, per configuration", width=560)
+                 + '<p class="src">Agreement after 300-step quantisation-aware fine-tuning, mean of 3 seeds, 32,768 positions. Q8.8 as built in light blue, INT8 with scales in green. Simulation of the numerics on a GPU.</p></div>')
+        pre, dr = md_drawers(strip_title(read("results/precision_sweep/README.md")), 2, "results/precision_sweep", "fmt-")
+        find = dr
+    return {"fmtchart": chart, "fmtfind": find, "fmtresults": res, "fmttable": tbl, "fmtdec": entry_body(ents["DEC-07"]), "fmtinv": entry_body(ents["INV-07"])}
 
 
 def all_sections():

@@ -26,6 +26,9 @@ All in simulation or out-of-context Vivado builds so far; no board results yet.
 - **Built for agents:** a token mask for constrained decoding and a prefill mode (prompt tokens 28% cheaper at
   position 0; a 5-token mask makes a generated token 27% cheaper), bit-exact on 80 tokens:
   [results/agent_features_2026-12-02.md](results/agent_features_2026-12-02.md).
+- **Number formats:** INT8 with a scale per row (weights) and per token (activations) scores 96.9% agreement after
+  fine-tuning against 95.4% for Q8.8, with half the weight memory (GPU sweep of 11 formats, 3 seeds):
+  [results/precision_sweep/README.md](results/precision_sweep/README.md).
 - **Not met yet:** cycles per token (REQ-PERF-2: 119,701 to 158,309 against 100,000).
 - First characterisation of one decoder layer: [results/quickwin_2026-12-01.md](results/quickwin_2026-12-01.md).
 
@@ -66,6 +69,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `docs/site_plan.md` | Plan for the project website: main page, one sub-page per variant, links to the explainer sites |
 | `model/precision_sweep.py`, [`notebooks/precision_sweep_colab.ipynb`](notebooks/precision_sweep_colab.ipynb) | Precision sweep (REQ-ALG-1): Q8.8, INT8, INT4 (per row and per 32), FP8, MXFP8, MXFP4 for weights, activations and KV cache; PTQ and QAT over 3 seeds; Colab notebook (GPU, resumable on Drive) |
 | [`docs/site_agent_features.md`](docs/site_agent_features.md) | Site copy for "Built for agents": token mask and prefill mode, why agents need them, interface, rules, cycles, verification, limits |
+| [`results/precision_sweep/README.md`](results/precision_sweep/README.md) | Precision sweep (REQ-ALG-1): 11 number formats × 3 seeds on a T4 GPU, PTQ and QAT; findings and the RTL shortlist for approval; per-run JSON and summary |
 | [`results/agent_features_2026-12-02.md`](results/agent_features_2026-12-02.md), `results/agent_features_2026-12-02.json` | Token mask and prefill mode: bit-exact run (80 tokens), cycle formulae, area and timing; the JSON is the site's data file |
 | `docs/verification_plan.md` | How each requirement is checked: golden model, levels, block chains, coverage, formal, mutation, CI, power method |
 

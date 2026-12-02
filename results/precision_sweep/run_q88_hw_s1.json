@@ -1,0 +1,40 @@
+{
+ "config": "q88_hw",
+ "seed": 1,
+ "description": "Q8.8 everywhere, the built hardware (qat.forward_hw)",
+ "proxies": {
+  "weight_kbytes": 274.5,
+  "weight_bits_per_matrix_value": 16.0,
+  "kv_bytes_per_token": 512.0,
+  "kv_bytes_full_context": 65536,
+  "macs_per_token_excl_attention": 131072,
+  "multiply": "int16 x int16"
+ },
+ "method": "fake quantisation (PyTorch, straight-through); hardware arithmetic emulation",
+ "recipe": {
+  "steps": 300,
+  "lr": 0.0001,
+  "batch": 32,
+  "alpha": 0.1,
+  "schedule": "cosine",
+  "teacher": "model/checkpoints/float_s1.pt"
+ },
+ "device": "cuda",
+ "torch": "2.14.1+cu130",
+ "ptq": {
+  "agree": 0.9317,
+  "ppl_float": 6.1722,
+  "ppl_q": 6.2879,
+  "ppl_rise": 0.0188,
+  "positions": 32768
+ },
+ "train_seconds": 12.2,
+ "qat": {
+  "agree": 0.9528,
+  "ppl_float": 6.1722,
+  "ppl_q": 6.1892,
+  "ppl_rise": 0.0028,
+  "positions": 32768
+ },
+ "teacher_sha256": "fd6a8e7882d5637c025430445b152cbcb293a0bd23a132121bae0103465dd73d"
+}

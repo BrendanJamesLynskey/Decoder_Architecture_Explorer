@@ -30,7 +30,7 @@ FORBIDDEN = ["added later", "post hoc", "post-hoc", "posthoc", "labelled as adde
 WORDS = re.compile(r"\b(we|our|us)\b", re.I)
 SOURCES = ["docs/*.md", "docs/decisions.yaml", "results/*.md", "results/*.json", "results/ln_power/README.md", "results/ooc_token_engine_20.0ns_summary.txt",
            "spec/layer_norm/spec.md", "spec/layer_norm/spec.yaml", "model/precision_sweep.py", "notebooks/precision_sweep_colab.ipynb", "README.md",
-           ".github/workflows/regression.yml", "results/precision_sweep/summary.json", "results/precision_sweep/summary.md"]
+           ".github/workflows/regression.yml", "results/precision_sweep/*.json", "results/precision_sweep/*.md"]
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 
 
@@ -83,7 +83,7 @@ def check_page(page):
         for f in glob.glob(os.path.join(ROOT, pat)):
             corpus |= numbers_in(open(f, encoding="utf-8", errors="replace").read())
     ok = corpus | set(allowed()) | {norm(k) for k in sections.DERIVED}
-    bad = sorted({t for t in numbers_in(text) if t not in ok}, key=lambda s: float(s))
+    bad = sorted({t for t in numbers_in(text) if t not in ok}, key=lambda s: [float(x) for x in s.split(".") if x] if s.count(".") > 1 else [float(s)])
     if bad:
         errors.append("numbers shown that are in no source file (add the source, or an entry with a reason to site/numbers_allow.txt): " + ", ".join(bad))
     return errors

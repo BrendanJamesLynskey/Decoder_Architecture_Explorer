@@ -1,0 +1,40 @@
+{
+ "config": "mxfp4w_mxfp8a",
+ "seed": 3,
+ "description": "MXFP4 (E2M1) weights, MXFP8 activations and KV",
+ "proxies": {
+  "weight_kbytes": 74.8,
+  "weight_bits_per_matrix_value": 4.25,
+  "kv_bytes_per_token": 264.0,
+  "kv_bytes_full_context": 33792,
+  "macs_per_token_excl_attention": 131072,
+  "multiply": "fp4 x fp8"
+ },
+ "method": "fake quantisation (PyTorch, straight-through); softmax, LayerNorm, accumulators and residual stream at full precision",
+ "recipe": {
+  "steps": 300,
+  "lr": 0.0001,
+  "batch": 32,
+  "alpha": 0.1,
+  "schedule": "cosine",
+  "teacher": "model/checkpoints/float_s1.pt"
+ },
+ "device": "cuda",
+ "torch": "2.14.1+cu130",
+ "ptq": {
+  "agree": 0.5156,
+  "ppl_float": 6.1722,
+  "ppl_q": 14.9427,
+  "ppl_rise": 1.421,
+  "positions": 32768
+ },
+ "train_seconds": 9.4,
+ "qat": {
+  "agree": 0.7371,
+  "ppl_float": 6.1722,
+  "ppl_q": 7.9351,
+  "ppl_rise": 0.2856,
+  "positions": 32768
+ },
+ "teacher_sha256": "fd6a8e7882d5637c025430445b152cbcb293a0bd23a132121bae0103465dd73d"
+}
