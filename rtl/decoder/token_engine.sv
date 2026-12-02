@@ -5,7 +5,7 @@
 // Specification: model/golden_engine.py (bit-exact), arithmetic choices in model/ENGINE_NOTES.md.
 //
 //   embedding  e[d] = sat(tok[id][d] + pos[p][d])
-//   layers     two transformer_decoder_top_stream instances (each with its own weights and KV cache)
+//   layers     one transformer_decoder_top_stream core run twice (N_LAYERS = 2: weights and KV cache banked by layer)
 //   final LN   layer_norm (D7/D11 exact-variance version)
 //   LM head    logit[v] = sat16((sum_j f[j] * tok[v][j]) >>> 8), 40-bit accumulator; tok BRAM shared with the
 //              embedding (tied weights). One MAC per cycle in this first version (512 x 64 cycles).
@@ -87,16 +87,20 @@ module token_engine
   // ---------------------------------------------------------------------------------------------------------------
   // Layers and final LayerNorm
   // ---------------------------------------------------------------------------------------------------------------
-  logic signed [D-1:0][DATA_WIDTH-1:0] emb, l0_out, l1_out, lnf_out;
-  logic l0_start, l1_start, lnf_start;
-  wire  l0_valid, l1_valid, lnf_valid;
+  logic signed [D-1:0][DATA_WIDTH-1:0] emb, l0_out, lnf_out;
+  wire  signed [D-1:0][DATA_WIDTH-1:0] core_out, l1_out;
+  logic core_start, cur_layer, lnf_start;
+  wire  lnf_valid;
+  wire  core_valid;
 
-  transformer_decoder_top_stream u_l0 (
-    .clk(clk), .rst_n(rst_n), .wl_en(wl_l0), .wl_addr(wl_addr[15:0]), .wl_data(wl_data),
-    .start(l0_start), .token_emb(emb), .seq_pos(pos[6:0]), .out_emb(l0_out), .valid(l0_valid));
-  transformer_decoder_top_stream u_l1 (
-    .clk(clk), .rst_n(rst_n), .wl_en(wl_l1), .wl_addr(wl_addr[15:0]), .wl_data(wl_data),
-    .start(l1_start), .token_emb(l0_out), .seq_pos(pos[6:0]), .out_emb(l1_out), .valid(l1_valid));
+  // One decoder core time-shared by the two layers (they run one after the other anyway): weights, LN parameters
+  // and KV cache are banked by layer inside transformer_decoder_top_stream (N_LAYERS = 2).
+  transformer_decoder_top_stream #(.N_LAYERS(2)) u_core (
+    .clk(clk), .rst_n(rst_n), .layer(cur_layer), .wl_layer(wl_addr[16]),
+    .wl_en(wl_l0 | wl_l1), .wl_addr(wl_addr[15:0]), .wl_data(wl_data),
+    .start(core_start), .token_emb(cur_layer ? l0_out : emb), .seq_pos(pos[6:0]),
+    .out_emb(core_out), .valid(core_valid));
+  assign l1_out = core_out;     // valid after layer 1, held until the next token
   layer_norm #(.VEC_LEN(D)) u_lnf (
     .clk(clk), .rst_n(rst_n), .start(lnf_start), .x_in(l1_out), .gamma(lnf_gamma), .beta(lnf_beta),
     .y_out(lnf_out), .valid(lnf_valid));
@@ -120,7 +124,7 @@ module token_engine
   // Sequencer
   // ---------------------------------------------------------------------------------------------------------------
   localparam [3:0] S_IDLE = 0, S_EMB = 1, S_L0 = 2, S_L0W = 3, S_L1 = 4, S_L1W = 5, S_LNF = 6, S_LNFW = 7,
-                   S_LMH = 8, S_SM = 9, S_SMW = 10, S_DRAW = 11, S_PICK = 12, S_DONE = 13;
+                   S_LMH = 8, S_SM = 9, S_SMW = 10, S_DRAW = 11, S_PICK = 12, S_DONE = 13, S_L1D = 14;
   reg [3:0]  state;
   reg [8:0]  tok_id_r;
   reg [3:0]  k_r;
@@ -177,14 +181,14 @@ module token_engine
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       state <= S_IDLE; valid <= 0; refused <= 0; context_full <= 0; pos <= 0; token_out <= 0;
-      l0_start <= 0; l1_start <= 0; lnf_start <= 0; sm_start <= 0;
+      core_start <= 0; cur_layer <= 0; lnf_start <= 0; sm_start <= 0;
       d_cnt <= 0; v_cnt <= 0; j_cnt <= 0; lm_acc <= 0; logit <= 0; best_id <= 0; best_val <= 0;
       rng <= SEED_ZERO_SUBST; r_draw <= 0; total <= 0; tk_n <= 0; k_r <= 1; topk_r <= 0; tok_id_r <= 0;
       tok_raddr <= 0; pos_raddr <= 0;
       for (t2 = 0; t2 < TOPK_MAX; t2++) begin tk_id[t2] <= 0; tk_val[t2] <= 0; end
-      for (t2 = 0; t2 < D; t2++) emb[t2] <= 0;
+      for (t2 = 0; t2 < D; t2++) begin emb[t2] <= 0; l0_out[t2] <= 0; end
     end else begin
-      valid <= 0; refused <= 0; l0_start <= 0; l1_start <= 0; lnf_start <= 0; sm_start <= 0;
+      valid <= 0; refused <= 0; core_start <= 0; lnf_start <= 0; sm_start <= 0;
       if (seed_wr) rng <= (seed_data == 0) ? SEED_ZERO_SUBST : seed_data;
 
       case (state)
@@ -217,10 +221,11 @@ module token_engine
           d_cnt <= d_cnt + 1;
         end
 
-        S_L0:  begin l0_start <= 1; state <= S_L0W; end
-        S_L0W: if (l0_valid && !l0_start) state <= S_L1;
-        S_L1:  begin l1_start <= 1; state <= S_L1W; end
-        S_L1W: if (l1_valid && !l1_start) state <= S_LNF;
+        S_L0:  begin cur_layer <= 0; core_start <= 1; state <= S_L0W; end
+        S_L0W: if (core_valid && !core_start) begin l0_out <= core_out; cur_layer <= 1; state <= S_L1; end
+        S_L1:  begin core_start <= 1; state <= S_L1W; end
+        S_L1W: if (core_valid && !core_start) state <= S_L1D;
+        S_L1D: if (!core_valid) state <= S_LNF;   // let the core's valid drop before the next stage
         S_LNF: begin lnf_start <= 1; state <= S_LNFW; end
         S_LNFW: if (lnf_valid && !lnf_start) begin
           state     <= S_LMH;

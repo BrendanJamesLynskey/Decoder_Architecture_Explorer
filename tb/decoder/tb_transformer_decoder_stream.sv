@@ -34,6 +34,7 @@ module tb_transformer_decoder_stream;
 
   // DUT
   transformer_decoder_top_stream dut (
+    .layer(1'b0), .wl_layer(1'b0),
     .clk(clk), .rst_n(rst_n),
     .wl_en(wl_en), .wl_addr(wl_addr), .wl_data(wl_data),
     .start(start), .token_emb(token_emb), .seq_pos(seq_pos),

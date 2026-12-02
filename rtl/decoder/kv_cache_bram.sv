@@ -24,10 +24,12 @@
 module kv_cache_bram
   import transformer_pkg::*;
 #(
-  parameter INIT_FILE = ""
+  parameter INIT_FILE = "",
+  parameter int N_LAYERS = 1                // one bank of MAX_SEQ_LEN x D_MODEL per layer
 )(
   input  logic                              clk,
   input  logic                              rst_n,
+  input  logic                              layer,        // bank for both ports (0 when N_LAYERS = 1)
 
   // --- Write interface (port A): write a full vector at seq_pos ---
   input  logic                              wr_start,     // Pulse to begin write
@@ -42,8 +44,11 @@ module kv_cache_bram
   output reg signed [15:0]                             rd_data       // Data (1-cycle latency)
 );
 
-  localparam int DEPTH  = MAX_SEQ_LEN * D_MODEL;
+  localparam int BANK   = MAX_SEQ_LEN * D_MODEL;
+  localparam int DEPTH  = BANK * N_LAYERS;
   localparam int ADDR_W = $clog2(DEPTH);
+
+  wire lbank = (N_LAYERS > 1) ? layer : 1'b0;
 
   // Dual-port BRAM signals
   logic                  a_we;
@@ -127,7 +132,7 @@ module kv_cache_bram
   always @(*) begin
     if (wr_state == WR_ACTIVE && wr_dim_idx < D_MODEL) begin
       a_we    = 1'b1;
-      a_addr  = ({1'b0, wr_pos_reg} * D_MODEL + wr_dim_idx);
+      a_addr  = ({1'b0, wr_pos_reg} * D_MODEL + wr_dim_idx) + lbank * BANK;
       a_wdata = wr_vec[wr_dim_idx];
     end else begin
       a_we    = 1'b0;
@@ -141,7 +146,7 @@ module kv_cache_bram
   // =========================================================================
   assign b_we    = 1'b0;
   assign b_wdata = 0;
-  assign b_addr  = ({1'b0, rd_pos} * D_MODEL + {1'b0, rd_dim});
+  assign b_addr  = ({1'b0, rd_pos} * D_MODEL + {1'b0, rd_dim}) + lbank * BANK;
   assign rd_data = to_data(b_rdata);
 
 endmodule
