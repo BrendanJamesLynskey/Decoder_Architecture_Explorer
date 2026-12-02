@@ -1,9 +1,9 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
-| Date             : Tue Dec  1 16:21:19 2026
+| Date             : Wed Dec  2 01:42:48 2026
 | Host             : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
-| Command          : report_power -file /home/brendan/Claude_sandbox/LLM_Token_Engine_FPGA/results/ooc_20.0ns_power.rpt
+| Command          : report_power -file /home/brendan/Claude_sandbox/Decoder_Architecture_Explorer/results/ooc_20.0ns_power.rpt
 | Design           : transformer_decoder_top_stream
 | Device           : xc7a100tcsg324-1
 | Design State     : routed
@@ -30,10 +30,10 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.306        |
+| Total On-Chip Power (W)  | 0.297        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.220        |
+| Dynamic (W)              | 0.211        |
 | Device Static (W)        | 0.086        |
 | Effective TJA (C/W)      | 4.6          |
 | Max Ambient (C)          | 83.6         |
@@ -53,18 +53,18 @@ Table of Contents
 | On-Chip        | Power (W) | Used     | Available | Utilization (%) |
 +----------------+-----------+----------+-----------+-----------------+
 | Clocks         |     0.051 |        3 |       --- |             --- |
-| Slice Logic    |     0.047 |    77452 |       --- |             --- |
-|   LUT as Logic |     0.042 |    23181 |     63400 |           36.56 |
-|   CARRY4       |     0.002 |     1025 |     15850 |            6.47 |
-|   Register     |     0.001 |    46820 |    126800 |           36.92 |
-|   F7/F8 Muxes  |     0.001 |     3920 |     63400 |            6.18 |
+| Slice Logic    |     0.045 |    81628 |       --- |             --- |
+|   LUT as Logic |     0.040 |    23629 |     63400 |           37.27 |
+|   CARRY4       |     0.002 |     1145 |     15850 |            7.22 |
+|   Register     |     0.001 |    48607 |    126800 |           38.33 |
+|   F7/F8 Muxes  |     0.001 |     5001 |     63400 |            7.89 |
 |   Others       |     0.000 |       49 |       --- |             --- |
 |   BUFG         |     0.000 |        1 |        32 |            3.13 |
-| Signals        |     0.070 |    63835 |       --- |             --- |
-| Block RAM      |     0.039 |     32.5 |       135 |           24.07 |
-| DSPs           |     0.013 |       26 |       240 |           10.83 |
+| Signals        |     0.064 |    65299 |       --- |             --- |
+| Block RAM      |     0.042 |     32.5 |       135 |           24.07 |
+| DSPs           |     0.009 |       22 |       240 |            9.17 |
 | Static Power   |     0.086 |          |           |                 |
-| Total          |     0.306 |          |           |                 |
+| Total          |     0.297 |          |           |                 |
 +----------------+-----------+----------+-----------+-----------------+
 
 
@@ -74,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     0.233 |       0.217 |      0.016 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     0.224 |       0.207 |      0.016 |       NA    | Unspecified | NA         |
 | Vccaux    |       1.800 |     0.018 |       0.000 |      0.018 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
@@ -143,17 +143,17 @@ Table of Contents
 +--------------------------------+-----------+
 | Name                           | Power (W) |
 +--------------------------------+-----------+
-| transformer_decoder_top_stream |     0.220 |
-|   u_decoder                    |     0.173 |
-|     u_ffn                      |     0.036 |
-|     u_ln1                      |     0.020 |
-|     u_ln2                      |     0.023 |
-|     u_mha                      |     0.084 |
-|       u_softmax                |     0.019 |
-|   u_k_cache                    |     0.007 |
-|     u_bram                     |     0.007 |
-|   u_v_cache                    |     0.007 |
-|     u_bram                     |     0.007 |
+| transformer_decoder_top_stream |     0.211 |
+|   u_decoder                    |     0.161 |
+|     u_ffn                      |     0.038 |
+|     u_ln1                      |     0.021 |
+|     u_ln2                      |     0.022 |
+|     u_mha                      |     0.070 |
+|       u_softmax                |     0.010 |
+|   u_k_cache                    |     0.009 |
+|     u_bram                     |     0.008 |
+|   u_v_cache                    |     0.009 |
+|     u_bram                     |     0.008 |
 |   u_w1                         |     0.008 |
 |   u_w2                         |     0.009 |
 |   u_wk                         |     0.002 |

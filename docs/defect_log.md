@@ -122,7 +122,21 @@ Evidence:
   figure is in `..._before_d8_d11.json`). The perplexity limit (at most +10%) is met. The agreement target (at
   least 95%) is not yet met: the engine now equals the floor set by Q8.8 weights alone (93.3%), so the remaining
   gap is in the weights. Quantisation-aware fine-tuning is the next step.
-- **Area and timing.** See `results/` (Vivado 2025.2, the same flow as the 1 Dec baseline).
+- **Area and timing.** Vivado 2025.2, out of context on xc7a100t at a 20 ns target: the same flow and tool as
+  the 1 Dec baseline (`results/ooc_20.0ns_*`).
+
+  | | 1 Dec baseline | After D7-D11 |
+  |---|---|---|
+  | LUT | 23,181 | 23,629 (+1.9%) |
+  | FF | 46,820 | 48,607 (+3.8%; mostly the 24-bit centred values in each LayerNorm) |
+  | BRAM | 32.5 | 32.5 |
+  | DSP | 26 | 22 |
+  | Fmax (estimate) | 30.5 MHz | 34.4 MHz |
+  | Power (vectorless) | 0.306 W | 0.297 W |
+
+  The critical path is now the LayerNorm normalise step: `centered → c' × inv → γ × z → y_out`, two multiplies in
+  one cycle. Splitting it with one register is the first step toward REQ-PERF-1 (50 MHz). A D9-only run on Vivado
+  2026.1 gave 21,055 LUT and 30.3 MHz, but a different tool version makes it not comparable, so it is not used.
 
 Note: the agent-built LayerNorm spec pack (`spec/layer_norm`) still describes the old arithmetic (v1). It must move
 to the `layer_norm_v2` arithmetic before FPGA Force builds from it.

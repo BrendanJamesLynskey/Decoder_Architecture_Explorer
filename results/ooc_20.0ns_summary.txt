@@ -1,1 +1,1 @@
-part xc7a100tcsg324-1 period_ns 20.0 wns_ns -12.776 fmax_mhz_est 30.5
+part xc7a100tcsg324-1 period_ns 20.0 wns_ns -9.094 fmax_mhz_est 34.4
