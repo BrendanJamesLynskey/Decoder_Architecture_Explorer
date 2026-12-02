@@ -60,7 +60,7 @@ def forward_hw(m, idx):
     c = m.c
     B, T = idx.shape
     x = sat(rq(m.tok.weight)[idx] + rq(m.pos.weight)[:T])
-    mask = torch.tril(torch.ones(T, T, dtype=torch.bool))
+    mask = torch.tril(torch.ones(T, T, dtype=torch.bool, device=idx.device))
     for blk in m.blocks:
         a = ln_hw(x, blk.ln1.weight, blk.ln1.bias, c.ln_eps)
         at = blk.attn

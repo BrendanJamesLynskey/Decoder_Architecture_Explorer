@@ -63,6 +63,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | [`results/ln_power/README.md`](results/ln_power/README.md) | Fallback LayerNorm alone: area, timing, latency, active/idle/vectorless power |
 | `docs/defect_log.md` | Defects found by verification, with effect, fix and evidence |
 | `docs/site_plan.md` | Plan for the project website: main page, one sub-page per variant, links to the explainer sites |
+| `model/precision_sweep.py`, [`notebooks/precision_sweep_colab.ipynb`](notebooks/precision_sweep_colab.ipynb) | Precision sweep (REQ-ALG-1): Q8.8, INT8, INT4 (per row and per 32), FP8, MXFP8, MXFP4 for weights, activations and KV cache; PTQ and QAT over 3 seeds; Colab notebook (GPU, resumable on Drive) |
 | [`docs/site_agent_features.md`](docs/site_agent_features.md) | Site copy for "Built for agents": token mask and prefill mode, why agents need them, interface, rules, cycles, verification, limits |
 | [`results/agent_features_2026-12-02.md`](results/agent_features_2026-12-02.md), `results/agent_features_2026-12-02.json` | Token mask and prefill mode: bit-exact run (80 tokens), cycle formulae, area and timing; the JSON is the site's data file |
 | `docs/verification_plan.md` | How each requirement is checked: golden model, levels, block chains, coverage, formal, mutation, CI, power method |
