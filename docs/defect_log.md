@@ -21,6 +21,7 @@ independent seed (0 mismatches). Details and line references: [model/GOLDEN_NOTE
 | D8 | Accuracy | softmax_unit.sv (PWL exp) | The 4-segment PWL exp is coarse (max abs error 0.365 at x = −0.996; discontinuous at x = −1, 0.0039 vs 0.375). | Now the largest remaining source of error against float attention. | Re-fit segments (continuous, more breakpoints or a small LUT), then re-measure against the float model. | Open |
 | D9 | Range | multi_head_attention_stream.sv (score), softmax_unit.sv (x − max) | Scores are truncated to 16 bits (wrap), not saturated; the trained baseline reaches 166 in layer 0 (Q8.8 limit 128). The x − max subtraction also wraps when the score spread exceeds 128. | The most confident attention scores wrap to large negative values, inverting attention where it matters most. Found by the activation-range check on the trained model (results/range_check_float_s1.json). | Saturate scores to the Q8.8 range and saturate x − max (exp of anything below −8 is ~0 anyway); train with the same clamp in quantisation-aware fine-tuning. | Fixed (see D9/D10 evidence below; QAT with the clamp still to do) |
 | D10 | Range | multi_head_attention_stream.sv (score accumulator) | Found while fixing D9: the 32-bit score accumulator can wrap before the new saturation sees it (16 products of two int16 reach 2^34). | With large Q or K the saturation would clamp to the wrong sign. | 36-bit score accumulator. | Fixed (with D9) |
+| D11 | Accuracy | layer_norm.sv (variance, inv_std); spec/layer_norm | Each centred value is squared with `fp_mul(c, c)`, truncated to Q8.8, so any \|c\| below 1/16 squares to 0. The variance is then itself only Q8.8 and goes through a 32-entry LUT inverse square root. The trained model's embeddings have a small spread (max LN-input deviation 0.51 at layer 0), so the variance is badly underestimated and the normalised output is too large. | The largest single loss of accuracy in the Q8.8 engine. Found by the arithmetic ablation of 2 Dec 2026 (`scripts/arith_ablation.py`, `scripts/ln_variants.py`). | Accumulate the full c × c products (36 bits); variance with 16 fractional bits; a more accurate inverse square root. This is the same remedy as D7 and fixes both. The agent-built LayerNorm spec pack needs the same change (v2) before FPGA Force builds it. | Open |
 
 All six are fixed in this repository's engine RTL (streaming path; see rtl/decoder/PROVENANCE.md, Local changes) and
 the golden model is updated to the fixed behaviour and re-proven bit-exact. D2 and D3 matter most for agreement with the float model
@@ -66,3 +67,28 @@ Evidence:
 What remains: the other ~21% of disagreement is mostly D8, the coarse PWL exp. Every masked-in slot keeps at least
 0.0156, so over 128 positions the floor alone sums to about 2 and flattens attention. Training with the same clamp
 (quantisation-aware fine-tuning) is step 3 of the plan.
+
+## Accuracy budget of the Q8.8 arithmetic (2 Dec 2026)
+
+Measured with the new golden engine (`model/golden_engine.py`, whole token engine, trained `float_s1` rounded to
+Q8.8) on 2,048 held-out positions, teacher-forced, against the float model (the REQ-ACC-3 measure:
+`scripts/engine_vs_float.py`). Each row replaces one piece of the arithmetic with an exact version
+(`scripts/arith_ablation.py`, `scripts/ln_variants.py`; JSON in `results/arith_ablation.json`).
+
+| Arithmetic | Greedy agreement | Perplexity rise |
+|---|---|---|
+| Hardware as built (after D9) | 59.9% | +93.8% |
+| Exact exp (D8) | 68.6% | +65.1% |
+| Exact reciprocal | 59.8% | +93.6% |
+| Exact softmax | 68.5% | +65.4% |
+| Exact LayerNorm | 69.3% | +41.2% |
+| LayerNorm with full-precision variance, LUT inverse sqrt (D11 part 1) | 65.1% | +51.3% |
+| LayerNorm with full-precision variance and exact inverse sqrt (D11) | 68.6% | +40.8% |
+| Round-to-nearest in the projections | 59.2% | +93.6% |
+| Exact softmax + exact LayerNorm + rounding | 92.5% | +1.4% |
+| Weights rounded to Q8.8, all else float (the floor for this format) | 93.3% | +0.6% |
+
+REQ-ACC-3 asks for at least 95% and at most +10%. The weights are not the problem: rounding them to Q8.8 alone costs
+0.6% perplexity. The loss is in two units, LayerNorm (D11) and the PWL exp (D8). With both made exact, the engine is
+within 1% of the weights-only floor. So the order is: fix D11 and D8 in the RTL first, then run quantisation-aware
+fine-tuning to close the last few points of agreement.

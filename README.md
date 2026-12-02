@@ -37,6 +37,8 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `scripts/golden_vs_rtl.py`, `tb/decoder/tb_golden_compare.sv` | Comparison of the golden model against the RTL in iverilog, intermediates included: random weights (seeds 1-5, run in CI by `.github/workflows/regression.yml`) and the trained layer 0 (seed 0) |
 | `scripts/golden_vs_float.py`, `scripts/pwl_exp_error.py` | Float64 sanity check of the golden model (before and after the fixes), and the PWL exp error bound |
 | `model/trained_case.py`, `scripts/d9_trained_check.py` | Trained layer weights and real embeddings in Q8.8; D9 check of attention against the float model ([results/d9_trained_check.json](results/d9_trained_check.json)) |
+| `model/golden_engine.py`, `model/ENGINE_NOTES.md`, `model/test_golden_engine.py` | Bit-exact golden model of the whole token engine (embedding, 2 layers, final LayerNorm, LM head, greedy/top-k sampler with seeded xorshift32), its arithmetic choices, and self-tests (in CI) |
+| `scripts/engine_vs_float.py`, `scripts/arith_ablation.py`, `scripts/ln_variants.py` | REQ-ACC-3 measure (Q8.8 engine vs float on held-out text) and the accuracy budget per arithmetic unit |
 | `results/` | Reports and logs |
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
 | `spec/layer_norm/` | Sub-specification pack for the agent-built pipelined LayerNorm (spec, YAML, bit-exact reference, vectors) |

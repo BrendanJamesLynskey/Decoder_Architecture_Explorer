@@ -19,3 +19,5 @@ jobs:
         run: python3 scripts/golden_vs_rtl.py --seeds 1,2,3,4 --jobs 4 --no-scope
       - name: Golden model vs RTL, seed 5 with X-initialised KV memory
         run: python3 scripts/golden_vs_rtl.py --seeds 5 --zerokv 0 --no-scope
+      - name: Golden engine self-test (sampler, reset, context full)
+        run: python3 model/test_golden_engine.py

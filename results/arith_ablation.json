@@ -1,0 +1,38 @@
+{
+ "exp": {
+  "greedy_agreement": 0.686,
+  "ppl_float": 6.627,
+  "ppl_q88": 10.9397,
+  "ppl_rise": 0.6508
+ },
+ "recip": {
+  "greedy_agreement": 0.5981,
+  "ppl_float": 6.627,
+  "ppl_q88": 12.8276,
+  "ppl_rise": 0.9357
+ },
+ "softmax": {
+  "greedy_agreement": 0.6846,
+  "ppl_float": 6.627,
+  "ppl_q88": 10.9584,
+  "ppl_rise": 0.6536
+ },
+ "ln": {
+  "greedy_agreement": 0.6934,
+  "ppl_float": 6.627,
+  "ppl_q88": 9.3566,
+  "ppl_rise": 0.4119
+ },
+ "round": {
+  "greedy_agreement": 0.5918,
+  "ppl_float": 6.627,
+  "ppl_q88": 12.8273,
+  "ppl_rise": 0.9356
+ },
+ "all": {
+  "greedy_agreement": 0.9253,
+  "ppl_float": 6.627,
+  "ppl_q88": 6.7219,
+  "ppl_rise": 0.0143
+ }
+}

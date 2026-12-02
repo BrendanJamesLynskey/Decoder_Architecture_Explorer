@@ -1,0 +1,31 @@
+{
+ "ckpt": "model/checkpoints/float_s1.pt",
+ "positions": 2048,
+ "windows": [
+  1228275,
+  1180255,
+  7317082,
+  4583296,
+  5416414,
+  5521665,
+  6537635,
+  263360,
+  4456848,
+  1357939,
+  3685642,
+  8520839,
+  5028291,
+  646450,
+  4982308,
+  1191305
+ ],
+ "greedy_agreement": 0.5991,
+ "ppl_float": 6.627,
+ "ppl_q88": 12.8435,
+ "ppl_rise": 0.9381,
+ "req_acc_3": {
+  "agreement_min": 0.95,
+  "ppl_rise_max": 0.1
+ },
+ "req_acc_3_pass": false
+}
