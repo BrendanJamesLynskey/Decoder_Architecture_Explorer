@@ -84,8 +84,9 @@ module tb_engine_compare;
         $fwrite(fd, "SEED %h\n", a1);
       end else if (op == "T") begin
         r = $fscanf(cf, "%d %d %d", a1, a2, a3);
-        p_before = pos;
-        @(posedge clk); token_in <= a1; topk_mode <= a2; k <= a3; start <= 1;
+        @(posedge clk);
+        p_before = pos;   // sampled at a clock edge after any reset (reading it in the reset's own time step races the RTL)
+        token_in <= a1; topk_mode <= a2; k <= a3; start <= 1;
         @(posedge clk); start <= 0;
         cyc = 1; ok = 1;
         while (!valid && !refused && ok) begin

@@ -1,0 +1,80 @@
+{
+ "config": {
+  "teacher": "model/checkpoints/float_s1.pt",
+  "out": "model/checkpoints/qat_s1",
+  "train": "data/train.bin",
+  "val": "data/val.bin",
+  "steps": 300,
+  "batch": 32,
+  "lr": 0.0001,
+  "alpha": 0.1,
+  "seed": 1,
+  "threads": 4,
+  "eval_every": 50
+ },
+ "teacher": "model/checkpoints/float_s1.pt",
+ "evals": [
+  {
+   "step": 0,
+   "agree_fq": 0.9318,
+   "ppl_teacher": 6.172,
+   "ppl_student_fq": 6.288
+  },
+  {
+   "step": 50,
+   "kd": 0.0122,
+   "ce": 1.89,
+   "agree_fq": 0.9369,
+   "ppl_teacher": 6.172,
+   "ppl_student_fq": 6.235,
+   "elapsed_s": 126.8
+  },
+  {
+   "step": 100,
+   "kd": 0.0127,
+   "ce": 1.902,
+   "agree_fq": 0.9333,
+   "ppl_teacher": 6.172,
+   "ppl_student_fq": 6.231,
+   "elapsed_s": 236.2
+  },
+  {
+   "step": 150,
+   "kd": 0.0127,
+   "ce": 1.9065,
+   "agree_fq": 0.936,
+   "ppl_teacher": 6.172,
+   "ppl_student_fq": 6.227,
+   "elapsed_s": 407.4
+  },
+  {
+   "step": 200,
+   "kd": 0.0111,
+   "ce": 1.8588,
+   "agree_fq": 0.9393,
+   "ppl_teacher": 6.172,
+   "ppl_student_fq": 6.219,
+   "elapsed_s": 492.6
+  },
+  {
+   "step": 250,
+   "kd": 0.0091,
+   "ce": 1.8586,
+   "agree_fq": 0.9451,
+   "ppl_teacher": 6.172,
+   "ppl_student_fq": 6.203,
+   "elapsed_s": 605.3
+  },
+  {
+   "step": 300,
+   "kd": 0.0064,
+   "ce": 1.8557,
+   "agree_fq": 0.9543,
+   "ppl_teacher": 6.172,
+   "ppl_student_fq": 6.187,
+   "elapsed_s": 760.4
+  }
+ ],
+ "checkpoint_sha256": "9375a8a71adc01cfa2c54797a0c52443f72f9acb929ce2994c9d2bebbdb92874",
+ "note": "Produced as build/qat_smoke (300 steps) and promoted on 2 Dec 2026. A 1,500-step run at the same lr (cosine) gave 94.7%/94.9% agreement on the two 2,048-position sets and was not kept. Command: .venv/bin/python model/qat.py --teacher model/checkpoints/float_s1.pt --out model/checkpoints/qat_s1 --steps 300 --lr 1e-4 --eval_every 50 --seed 1 --threads 4"
+}
