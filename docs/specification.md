@@ -74,6 +74,8 @@ It also states the clock, number of layers and positions. Estimates are always l
 | REQ-FUN-2 | The sampler supports greedy (argmax) and top-k (k from 1 to 8) with an on-chip pseudo-random source. A seed register makes it deterministic. | For 1,000 random (prompt, k, seed) cases, the sampled tokens equal the golden model's. | T | Pending |
 | REQ-FUN-3 | A prompt is processed token by token (prefill), filling the KV cache, then generation continues. Positions 0 to 127 are supported. At 128 the engine raises a context-full status and accepts no further tokens. | Bench covers positions 0, 1, 63, 126, 127 and the attempted 128th token; status and refusal checked. | T | Pending |
 | REQ-FUN-4 | A sequence reset clears the position counter so a new prompt starts at position 0. Old KV entries are never read by the new sequence. | Two different prompts run back to back give the same tokens as each run alone. | T | Pending |
+| REQ-FUN-5 | *(added 2 Dec 2026, after the engine was built)* A token mask constrains decoding: a 512-bit allow register (all tokens allowed after reset) limits greedy and top-k to allowed tokens; with fewer than k allowed, top-k samples among those. Rows of the LM head for masked tokens are skipped. A token request with an empty mask is refused with no state change. | Random bench with tight masks (1 to 12 tokens, often fewer than k), half-full masks, an empty mask and allow-all, mixed with greedy, top-k, prefill, seeds and resets: every output, logit of an allowed token, top-k candidate, probability and draw equals the golden model's; the empty mask is refused. | T | Met in simulation (80 tokens, 0 mismatches, `results/agent_features_engine_vs_rtl_2026-12-02.log`; in CI) |
+| REQ-FUN-6 | *(added 2 Dec 2026, after the engine was built)* A prefill mode runs a prompt token through the embedding and both layers (filling the KV caches) and skips the final LayerNorm, LM head and sampler. The random state is untouched. | Same bench: the embedding and both layer outputs of every prefill token, and every later token, equal the golden model's; the golden model shows prefill gives the same next token and logits as full steps. | T | Met in simulation (same run; 86,156 cycles at position 0 against 119,701 for a full token) |
 
 ## Accuracy and bit-exactness
 
@@ -87,7 +89,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 
 | ID | Requirement | Acceptance criterion | M | Status |
 |---|---|---|---|---|
-| REQ-PERF-1 | The engine with BRV32P closes timing at 50 MHz on xc7a100tcsg324-1. | Post-route worst negative slack ≥ 0 at 20 ns, full board build. | T | Pending: whole engine alone meets 50 MHz out of context (WNS +0.070 ns, 2 Dec); full board build with BRV32P still to do |
+| REQ-PERF-1 | The engine with BRV32P closes timing at 50 MHz on xc7a100tcsg324-1. | Post-route worst negative slack ≥ 0 at 20 ns, full board build. | T | Pending: whole engine alone meets 50 MHz out of context (WNS +0.070 ns, 2 Dec; +0.201 ns with the token mask and prefill mode); full board build with BRV32P still to do |
 | REQ-PERF-2 | Single-sequence decode costs at most 100,000 cycles per token . This covers both layers, LM head and sampler, from token-in accepted to token-out valid. | Hardware cycle counter, positions 0 and 127, reported separately; at 50 MHz this is ≥ 500 tokens/s. | T | Not met (whole engine: 119,701 cycles at position 0, about 158,000 at 127, simulation, 2 Dec; LM head 32,768 of them) |
 | REQ-PERF-3 | *(SHOULD, stretch)* Four sequences decode concurrently, sharing the engine, each with its own KV cache. | Aggregate tokens/s ≥ 3× single-sequence , and per-sequence time per token ≤ 1.5× single-sequence . | T | Pending |
 | REQ-PERF-4 | Hardware counters give cycles per stage (embedding, each layer's attention and FFN, LM head, sampler), readable over the register interface. | Counter totals equal the end-to-end cycle count in the bench to within 0 cycles. | T | Pending |
@@ -108,7 +110,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 
 | ID | Requirement | Acceptance criterion | M | Status |
 |---|---|---|---|---|
-| REQ-RES-1 | Engine plus BRV32P fit the XC7A100T with margin. | Full build: LUT ≤ 80%, block RAM ≤ 85%, DSP ≤ 50% . | T | Pending (engine alone, out of context, 2 Dec: 45.0% LUT, 62.6% BRAM, 13.3% DSP, 48.8% FF; BRV32P still to add) |
+| REQ-RES-1 | Engine plus BRV32P fit the XC7A100T with margin. | Full build: LUT ≤ 80%, block RAM ≤ 85%, DSP ≤ 50% . | T | Pending (engine alone, out of context, 2 Dec: 46.3% LUT, 62.6% BRAM, 13.3% DSP, 49.2% FF with the token mask and prefill mode; BRV32P still to add) |
 | REQ-RES-2 | Builds are reproducible from scripts with pinned tool versions. | One script runs synthesis, implementation and reports from a clean clone; Vivado version and part recorded in each report. | I | Partly met (out-of-context script, 1 Dec) |
 
 ## Interfaces
@@ -148,6 +150,8 @@ It also states the clock, number of layers and positions. Estimates are always l
 
 | Date | ID | Original | Revised | Reason and evidence |
 |---|---|---|---|---|
+| 2 Dec 2026 | REQ-FUN-5 | — (new) | Added: token mask for constrained decoding | Owner approved agent-oriented features after the engine was built (labelled as added later). Agents need outputs that follow a format, such as a tool call; a mask makes every generated token a valid one, and skipped LM-head rows make it cheaper. |
+| 2 Dec 2026 | REQ-FUN-6 | — (new) | Added: prefill mode | Same approval. Agent steps read long tool results and write short replies; prompt tokens do not need the LM head. |
 | 1 Dec 2026 | REQ-PWR-7 | — (new) | Added as a stretch requirement | Owner asked for estimates on other technologies using public PDKs; reuses the design-space agent's sky130 flow. |
 | 1 Dec 2026 | REQ-DSE-1 | — (new) | Added as a stretch requirement | Owner proposed a performance/power/area trade-space report with a 3D plot, using and extending the design-space agent. |
 | 1 Dec 2026 | REQ-ALG-1 | — (new) | Added as a stretch requirement | Owner asked to explore reduced precision per variable type and alternative attention mechanisms, tested on a GPU (Colab) first. |
@@ -231,6 +235,21 @@ is easier to verify than wrap-around, and the bench can prove it.
 
 Agents issue many short, independent calls. Stale cache entries leaking into a new sequence would be a silent
 correctness bug, and back-to-back equivalence catches it.
+
+### REQ-FUN-5: a token mask for constrained decoding
+
+An agent's output is often parsed by a program: a tool call in JSON, an enumerated choice, a number. One wrong token
+breaks the parse and costs a retry, so the tokens that matter are the valid ones. A grammar engine on the host or on
+BRV32P knows which tokens may come next; the mask lets the hardware enforce that, so every generated token is valid.
+Skipping the masked rows of the LM head is free (one cycle per masked row instead of 65), so a tight mask also makes
+the token faster. An empty mask has no valid answer, so it is refused rather than returning an arbitrary token.
+
+### REQ-FUN-6: prefill without the LM head
+
+The prediction for a prompt token is thrown away unless it is the last one. Skipping the final LayerNorm, the
+32,768-multiply LM head and the sampler for those tokens leaves only the work that fills the KV caches. Agent steps
+are prefill-heavy (a tool result can be hundreds of tokens; the reply is often a few), so this shortens the wait for
+the first generated token.
 
 ### REQ-ACC-1: bit-exact in simulation
 

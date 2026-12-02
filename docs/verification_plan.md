@@ -37,13 +37,17 @@ SystemVerilog bench for now, not cocotb as §2 says; it will move to cocotb with
 **What the oracle does not prove:** that Q8.8 is the best format, or that the trained model writes good text.
 Those are reported as measurements (REQ-ACC-3), not verified.
 
+**Update, 2 Dec 2026 (REQ-FUN-5, REQ-FUN-6).** The token mask and prefill mode are checked by `scripts/engine_vs_rtl.py
+--agent` (SystemVerilog bench `tb/decoder/tb_engine_compare.sv`, like the rest of L2 for now; cocotb still to come).
+Masked LM-head rows are skipped by the RTL, so only the logits of allowed tokens are compared.
+
 ## 2. Levels
 
 | Level | Scope | Tool | Stimulus | Pass rule | Requirements |
 |---|---|---|---|---|---|
 | L0 unit | Each block: LayerNorm, attention (+KV cache), FFN, LM head, sampler, embedding, counters, register wrapper | cocotb on Icarus or Verilator | Directed corner cases + 10,000 random vectors per block | Bit-exact to the golden model's intermediate for that block | REQ-VER-1, REQ-FUN-2, REQ-IF-1 |
 | L1 chain | Chains of blocks (list in §3) | cocotb | Random vectors through the chain | Bit-exact at every chain boundary | REQ-VER-6 (sim side) |
-| L2 engine | Whole engine, token in/out | cocotb | 1,000 random prompts to position 127; random k and seed; resets mid-sequence | Every token and final logit bit-exact; counters sum to end-to-end cycles | REQ-ACC-1, REQ-FUN-1..4, REQ-PERF-2, REQ-PERF-4 |
+| L2 engine | Whole engine, token in/out | cocotb | 1,000 random prompts to position 127; random k and seed; resets mid-sequence; token masks (tight, fewer than k, half-full, empty, all) and prefill tokens | Every token and final logit bit-exact (for masked tokens, the logits of allowed tokens); counters sum to end-to-end cycles | REQ-ACC-1, REQ-FUN-1..6, REQ-PERF-2, REQ-PERF-4 |
 | L3 system | Engine + register wrapper + BRV32P firmware (with the Arm lane) | Verilator | Weight load over the loader protocol, prompts via firmware | Same tokens as L2 for the same seeds; CRC read-back matches | REQ-IF-2, REQ-IF-3 |
 | L4 board, blocks | On-board harness, one block or chain at a time | Board (Nexys A7) | Golden vectors held in block RAM, run at the design clock | Zero mismatches; cycles reported | REQ-VER-5, REQ-VER-6 |
 | L5 board, system | Full engine on the board via the API | Board + host | ≥ 10,000 random prompts (soak) | Zero token mismatches against the golden model | REQ-ACC-2, REQ-API-1 |

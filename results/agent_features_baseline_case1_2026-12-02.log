@@ -1,0 +1,11 @@
+--- case 1 (random weights) sim 39 s
+case 1 token   0 pos   0 out 425        OK  cycles=119701
+case 1 token   1 pos   1 out 236 topk   OK  cycles=120029
+case 1 token   2 pos   2 out 141 topk   OK  cycles=120349
+case 1 token   3 pos   3 out 236 topk   OK  cycles=120657
+case 1 token   4 pos   4 out 236        OK  cycles=120917
+case 1 token   5 pos   5 out  46 topk   OK  cycles=121261
+case 1 token   6 pos   6 out 451        OK  cycles=121525
+case 1 token   7 pos   7 out 184        OK  cycles=121829
+ENGINE_VS_RTL tokens=8 mismatches=0
+REG_EXIT 0

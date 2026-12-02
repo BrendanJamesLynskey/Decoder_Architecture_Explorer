@@ -1,5 +1,9 @@
 # Token engine build, 2 Dec 2026
 
+> **Update (token mask and prefill mode, later on 2 Dec):** `results/ooc_token_engine_20.0ns_*` now hold the build
+> with REQ-FUN-5/6: 29,352 LUT (46.3%), 62,446 FF, 84.5 BRAM, 32 DSP, WNS +0.201 ns, 0.418 W vectorless. The figures
+> below are the build at 245c557; see `results/agent_features_2026-12-02.md`.
+
 ## Latest: timing closed at 50 MHz (engine alone, out of context)
 
 After three register stages, the engine meets 50 MHz in the out-of-context build. Vivado 2025.2,

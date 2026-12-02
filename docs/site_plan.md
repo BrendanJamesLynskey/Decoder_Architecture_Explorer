@@ -21,6 +21,11 @@ Protected until the owner releases the project; the owner runs production deploy
 7. **Trade-off space.** Interactive 3D plot (area × tokens/s × energy per token), the three 2D projections, Pareto
    front.
 8. **Agents.** An agent calling the board through the API; the agent-built LayerNorm.
+9. **Built for agents.** The token mask for constrained decoding (REQ-FUN-5) and the prefill mode (REQ-FUN-6): what
+   each does, why agent workloads need it, the interface, the exact rules, measured cycles, verification, cost in area
+   and timing, limits and next steps. Full copy in `docs/site_agent_features.md`; numbers from
+   `results/agent_features_2026-12-02.json`. Lead on the main page with three tiles; the full text on its own
+   sub-page, linked from the requirements table rows REQ-FUN-5 and REQ-FUN-6.
 
 ## Variant sub-pages: one per variant (REQ-ALG-1)
 Each variant gets its own page with a fixed structure:

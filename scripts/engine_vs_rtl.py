@@ -6,7 +6,9 @@
 
 A case is a weight set plus a command list. Cases >= 1 use random Q8.8 weights (model/test_golden_engine.py
 rand_engine, seed = case: the same recipe as model/test_golden_engine.py). Case 0 uses --ckpt (needs torch). Each command list mixes greedy and top-k tokens with
-random k (1..8), seed writes and sequence resets; case 0 also starts with a real validation prompt. With
+random k (1..8), seed writes and sequence resets; case 0 also starts with a real validation prompt. With --agent the
+list also has prefill tokens (REQ-FUN-6) and token-mask changes (REQ-FUN-5): tight masks of 1 to 12 IDs (fewer than
+k for many top-k tokens), half-full random masks, an empty mask (the token must be refused) and allow-all. With
 --full-context the list runs a sequence to position 127 and then tries a 129th token (REQ-FUN-3).
 Compared per token: refusal, output token, context_full, embedding, both layer outputs, final LayerNorm, all 512
 logits, and for top-k the candidate IDs, their probabilities, r and the probability total.
@@ -53,8 +55,13 @@ def rand_engine(seed):
     return GoldenEngine(mat(VOCAB, 64, .5), mat(MAX_SEQ_LEN, 64, .1), layers, vec(64, 1, .1), vec(64, 0, .1))
 
 
-def make_commands(case, ntok, full_context):
-    r = random.Random(1000 + case)
+def mask_cmds(ids):
+    allow = set(ids)
+    return [("M", w, sum(1 << b for b in range(32) if 32 * w + b in allow)) for w in range(VOCAB // 32)]
+
+
+def make_commands(case, ntok, full_context, agent=False):
+    r = random.Random(1000 + case + (500 if agent else 0))
     cmds = [("S", r.getrandbits(32))]
     if full_context:
         cmds += [("T", r.randrange(VOCAB), 0, 1) for _ in range(MAX_SEQ_LEN)]
@@ -64,8 +71,26 @@ def make_commands(case, ntok, full_context):
         import numpy as np
         val = np.memmap(os.path.join(ROOT, "data", "val.bin"), dtype=np.uint16, mode="r")
         cmds += [("T", int(t), 0, 1) for t in val[509771:509771 + 8]]
-    while sum(1 for c in cmds if c[0] == "T") < ntok:
+    while sum(1 for c in cmds if c[0] in "TP") < ntok:
         x = r.random()
+        if agent:
+            y = r.random()
+            if y < 0.20:
+                cmds.append(("P", r.randrange(VOCAB)))
+                continue
+            if y < 0.30:
+                z = r.random()
+                if z < 0.5:
+                    cmds += mask_cmds(r.sample(range(VOCAB), r.randint(1, 12)))
+                elif z < 0.8:
+                    cmds += mask_cmds([v for v in range(VOCAB) if r.random() < 0.5])
+                elif z < 0.9:
+                    cmds += mask_cmds([])
+                    cmds.append(("T", r.randrange(VOCAB), 0, 1))     # must be refused
+                    cmds.append(("A",))
+                else:
+                    cmds.append(("A",))
+                continue
         if x < 0.05:
             cmds.append(("R",))
         elif x < 0.10:
@@ -90,17 +115,34 @@ def golden_run(eng, cmds):
             eng.rng = rng
         elif c[0] == "S":
             eng.rng = (c[1] & 0xFFFFFFFF) or SEED_ZERO_SUBST
+        elif c[0] == "M":
+            w, bits = c[1], c[2]
+            for b in range(32):
+                eng.allow[32 * w + b] = bool(bits >> b & 1)
+        elif c[0] == "A":
+            eng.set_mask(None)
+        elif c[0] == "P":
+            if eng.context_full:
+                out.append({"refused": True, "pos": eng.p})
+                continue
+            p = eng.p
+            eng.prefill(c[1])
+            I = eng.last
+            out.append({"refused": False, "pos": p, "prefill": True, "full": int(eng.context_full),
+                        "embedding": I["embedding"], "layer0": I["layers"][0], "layer1": I["layers"][1]})
         else:
             tok, mode, k = c[1], c[2], c[3]
-            if eng.context_full:
+            if eng.context_full or not any(eng.allow):
                 out.append({"refused": True, "pos": eng.p})
                 continue
             p = eng.p
             nxt = eng.step(tok, mode="topk" if mode else "greedy", k=k)
             I = eng.last
+            # masked rows are skipped by the RTL, so their logits are not compared (None = don't care)
+            lg = [l if eng.allow[v] else None for v, l in enumerate(I["logits"])]
             rec = {"refused": False, "pos": p, "out": nxt, "full": int(eng.context_full),
                    "embedding": I["embedding"], "layer0": I["layers"][0], "layer1": I["layers"][1],
-                   "lnf": I["lnf"], "logits": I["logits"]}
+                   "lnf": I["lnf"], "logits": lg, "masked": sum(1 for a in eng.allow if not a)}
             if I["sample"]["mode"] == "topk":
                 d = I["sample"]
                 rec["topk_id"] = [v for v, _ in d["topk"]]
@@ -141,7 +183,9 @@ def run_sim(exe, case, eng, cmds):
         open(os.path.join(d, name + ".hex"), "w").write("\n".join("%04x" % (v & 0xFFFF) for v in img) + "\n")
     with open(os.path.join(d, "cmds.txt"), "w") as f:
         for c in cmds:
-            f.write(c[0] if c[0] == "R" else ("S %08x" % c[1]) if c[0] == "S" else "T %d %d %d" % c[1:])
+            f.write(c[0] if c[0] in ("R", "A") else ("S %08x" % c[1]) if c[0] == "S" else
+                    ("M %d %08x" % c[1:]) if c[0] == "M" else ("P %d" % c[1]) if c[0] == "P" else
+                    "T %d %d %d" % c[1:])
             f.write("\n")
     out = os.path.join(d, "rtl_dump.txt")
     cmd = ([] if NO_SCOPE else ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=3G", "nice", "-n", "10"]) + [
@@ -157,14 +201,15 @@ def parse(path):
     toks, cur = [], None
     for line in open(path):
         w = line.split()
-        if not w or w[0] in ("RESET", "SEED"):
+        if not w or w[0] in ("RESET", "SEED", "MASK"):
             continue
         if w[0] == "TOKEN":
             if "TIMEOUT" in w:
                 toks.append({"timeout": True}); cur = None; continue
             if "REFUSED" in w:
                 toks.append({"refused": True, "pos": int(w[4])}); cur = None; continue
-            cur = {"refused": False, "pos": int(w[3]), "cycles": int(w[5]), "out": int(w[7]), "full": int(w[9])}
+            cur = {"refused": False, "pos": int(w[3]), "cycles": int(w[5]), "out": int(w[7]), "full": int(w[9]),
+                   "prefill": "PREFILL" in w}
             toks.append(cur)
         elif cur is not None:
             vals = [None if ("x" in t or "z" in t) else int(t, 16) for t in w[1:]]
@@ -183,10 +228,17 @@ def compare(case, exp, got):
         if g is None or g.get("timeout"):
             diffs.append("no RTL output")
         else:
-            for key in ("refused", "pos", "out", "full", "embedding", "layer0", "layer1", "lnf", "logits",
+            for key in ("refused", "prefill", "pos", "out", "full", "embedding", "layer0", "layer1", "lnf", "logits",
                         "topk_id", "topk_probs", "draw"):
-                if key in e and e[key] != g.get(key):
-                    ev, gv = e[key], g.get(key)
+                ev, gv = e.get(key, False if key == "prefill" else None), g.get(key)
+                if key == "prefill" and e.get("refused"):
+                    continue
+                if key == "prefill" and ev != bool(gv):
+                    diffs.append("prefill gold=%s rtl=%s" % (ev, gv))
+                    continue
+                if key in e and isinstance(ev, list) and isinstance(gv, list) and len(ev) == len(gv):
+                    gv = [b if a is not None else None for a, b in zip(ev, gv)]    # don't-care positions
+                if key in e and key != "prefill" and ev != gv:
                     if isinstance(ev, list) and isinstance(gv, list):
                         j = next((j for j, (a, b) in enumerate(zip(ev, gv)) if a != b), min(len(ev), len(gv)))
                         diffs.append("%s[%d] gold=%s rtl=%s" % (key, j, ev[j:j + 1], gv[j:j + 1]))
@@ -194,7 +246,9 @@ def compare(case, exp, got):
                         diffs.append("%s gold=%s rtl=%s" % (key, ev, gv))
         if diffs:
             bad += 1
-        tag = "refused" if e.get("refused") else "out %3d%s" % (e["out"], " topk" if "topk_id" in e else "")
+        tag = ("refused" if e.get("refused") else "prefill" if e.get("prefill") else
+               "out %3d%s%s" % (e["out"], " topk" if "topk_id" in e else "",
+                                " mask%d" % (512 - e["masked"]) if e.get("masked") else ""))
         print("case %d token %3d pos %3d %-14s %s%s" % (case, i, e["pos"], tag, "OK" if not diffs else "MISMATCH",
               "" if not diffs else "\n    " + "\n    ".join(diffs[:6])) + (
               "  cycles=%d" % g["cycles"] if g and not diffs and not e.get("refused") and "cycles" in g else ""))
@@ -210,13 +264,14 @@ def main():
     ap.add_argument("--ckpt", default=os.path.join(ROOT, "model", "checkpoints", "float_s1.pt"))
     ap.add_argument("--full-context", action="store_true")
     ap.add_argument("--no-scope", action="store_true")
+    ap.add_argument("--agent", action="store_true", help="add prefill tokens and token-mask changes")
     a = ap.parse_args()
     NO_SCOPE = a.no_scope
     cases = [int(c) for c in a.cases.split(",")]
     setup = {}
     for c in cases:
         eng = make_engine(c, a.ckpt)
-        cmds = make_commands(c, a.tokens, a.full_context)
+        cmds = make_commands(c, a.tokens, a.full_context, a.agent)
         setup[c] = (eng, cmds, golden_run(eng, cmds))
     exe = build()
     sys.path.insert(0, os.path.join(ROOT, "scripts"))

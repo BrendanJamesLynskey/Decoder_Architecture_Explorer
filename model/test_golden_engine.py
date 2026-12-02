@@ -105,5 +105,60 @@ check("REQ-FUN-3: the 129th token is refused", refused)
 e.reset()
 check("reset clears context full and position", not e.status["context_full"] and e.status["pos"] == 0)
 
+# REQ-FUN-5: token mask (constrained decoding)
+check("mask: argmax over allowed IDs only", argmax_low([9, 3, 9, 5], [False, True, False, True]) == 3)
+check("mask: top-k returns fewer than k when fewer are allowed",
+      topk_low([1, 8, 3, 8, 2], 4, [True, False, True, True, False]) == [(3, 8), (2, 3), (0, 1)])
+e.set_mask(None)
+e.reset()
+free = [e.step(t) for t in [11, 12, 13]]
+allowed = [7, 100, 333, 511]
+e.set_mask(allowed)
+e.reset()
+outs = [e.step(t) for t in [11, 12, 13]]
+lg = e.last["logits"]
+check("mask: greedy output is always an allowed ID", all(o in allowed for o in outs))
+check("mask: greedy output is the best allowed logit", outs[-1] == max(allowed, key=lambda v: (lg[v], -v)))
+e.reset(seed=3)
+tk = [e.step(t, mode="topk", k=8) for t in [11, 12, 13, 14, 15]]
+check("mask: top-k with k > allowed count samples only allowed IDs", all(o in allowed for o in tk))
+e.set_mask([42])
+e.reset(seed=3)
+r0 = e.rng
+check("mask: a single allowed ID always comes out", e.step(5, mode="topk", k=4) == 42 and e.step(6) == 42)
+check("mask: top-k with one candidate still advances the random state", e.rng == xorshift32(r0))
+e.set_mask([])
+e.reset()
+try:
+    e.step(1)
+    refused = False
+except RuntimeError:
+    refused = True
+check("mask: an empty mask refuses the token and keeps the position", refused and e.status["pos"] == 0)
+e.set_mask(None)
+check("mask words: all ones after clearing the mask", e.mask_words() == [0xFFFFFFFF] * 16)
+e.set_mask([0, 33, 511])
+check("mask words: bit b of word w is token 32w + b",
+      e.mask_words()[0] == 1 and e.mask_words()[1] == 2 and e.mask_words()[15] == 0x80000000)
+e.set_mask(None)
+
+# REQ-FUN-6: prefill mode
+e.reset()
+for t in [21, 22, 23]:
+    e.step(t)
+full = e.step(24)
+full_logits = e.last["logits"]
+e.reset()
+for t in [21, 22, 23]:
+    e.prefill(t)
+fast = e.step(24)
+check("prefill: same next token and logits as full steps", fast == full and e.last["logits"] == full_logits)
+e.reset(seed=9)
+e.prefill(3)
+check("prefill: no logits, position advances, random state untouched",
+      "logits" not in e.last and e.status["pos"] == 1 and e.rng == 9)
+check("prefill: generate() with and without fast prefill agree (greedy)",
+      e.generate([5, 6, 7, 8], 8) == e.generate([5, 6, 7, 8], 8, fast_prefill=False))
+
 print("ENGINE_SELFTEST %s (%d failed)" % ("PASS" if not FAILS else "FAIL", len(FAILS)))
 sys.exit(1 if FAILS else 0)

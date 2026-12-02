@@ -1,0 +1,115 @@
+{
+ "date": "2026-12-02",
+ "source": "simulation (iverilog 12), rtl/decoder/token_engine.sv, scripts/engine_vs_rtl.py --agent",
+ "clock_mhz": 50,
+ "bit_exact": {
+  "tokens": 80,
+  "mismatches": 0,
+  "cases": [
+   2,
+   3
+  ],
+  "log": "results/agent_features_engine_vs_rtl_2026-12-02.log"
+ },
+ "cycles": {
+  "full_token_pos0": 119701,
+  "full_token_pos127": 158309,
+  "per_position": 304,
+  "prefill_token_pos0": 86156,
+  "prefill_token_pos127": 124764,
+  "prefill_saving": 33545,
+  "mask_saving_per_masked_token": 64,
+  "masked_examples": [
+   {
+    "allowed": 9,
+    "pos": 23,
+    "cycles": 94501,
+    "full_cycles": 126693
+   },
+   {
+    "allowed": 266,
+    "pos": 32,
+    "cycles": 113685,
+    "full_cycles": 129429
+   },
+   {
+    "allowed": 266,
+    "pos": 34,
+    "cycles": 114293,
+    "full_cycles": 130037
+   },
+   {
+    "allowed": 266,
+    "pos": 37,
+    "cycles": 115205,
+    "full_cycles": 130949
+   },
+   {
+    "allowed": 5,
+    "pos": 3,
+    "cycles": 88165,
+    "full_cycles": 120613
+   },
+   {
+    "allowed": 5,
+    "pos": 7,
+    "cycles": 89381,
+    "full_cycles": 121829
+   },
+   {
+    "allowed": 5,
+    "pos": 0,
+    "cycles": 87253,
+    "full_cycles": 119701
+   },
+   {
+    "allowed": 264,
+    "pos": 22,
+    "cycles": 110517,
+    "full_cycles": 126389
+   },
+   {
+    "allowed": 264,
+    "pos": 25,
+    "cycles": 111429,
+    "full_cycles": 127301
+   }
+  ]
+ },
+ "formulae": {
+  "full": "119701 + 304*pos",
+  "prefill": "86156 + 304*pos",
+  "masked_greedy": "119701 + 304*pos - 64*(512 - allowed)"
+ },
+ "notes": [
+  "The formulae fit every logged greedy, prefill and masked-greedy token exactly.",
+  "Top-k tokens add 20 to 50 cycles for the k-way softmax and draw."
+ ],
+ "ppa": {
+  "label": "Vivado 2025.2 out-of-context post-route, xc7a100tcsg324-1, 20 ns",
+  "before": {
+   "lut": 28539,
+   "ff": 61932,
+   "bram": 84.5,
+   "dsp": 32,
+   "wns_ns": 0.07,
+   "power_w_vectorless": 0.416
+  },
+  "after": {
+   "lut": 29352,
+   "ff": 62446,
+   "bram": 84.5,
+   "dsp": 32,
+   "wns_ns": 0.201,
+   "whs_ns": 0.096,
+   "power_w_vectorless": 0.418
+  },
+  "delta": {
+   "lut": 813,
+   "ff": 514,
+   "bram": 0,
+   "dsp": 0
+  },
+  "reports": "results/ooc_token_engine_20.0ns_*"
+ }
+}

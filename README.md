@@ -12,12 +12,24 @@ and area build a trade-off space.
 
 Target boards: Nexys A7-100T (Artix-7 XC7A100T); AWS F2 for larger blocks.
 
-> **Status: work in progress.** The specification and verification plan are approved. The first step characterised
-> the existing decoder block on the target part. No board results yet.
+> **Status: work in progress.** The specification and verification plan are approved. The whole token engine is
+> built, bit-exact against the golden model in simulation and meets 50 MHz out of context. No board results yet.
 
 ## Measured results
 
-First characterisation of one decoder layer on the target part: see [results/quickwin_2026-12-01.md](results/quickwin_2026-12-01.md). Each figure will name its start and end events, what lies on the path and how it was measured.
+All in simulation or out-of-context Vivado builds so far; no board results yet.
+
+- **Whole engine bit-exact and meets 50 MHz out of context** on xc7a100t (46.3% LUT, 62.6% block RAM, 13.3% DSP):
+  [results/engine_ppa_2026-12-02.md](results/engine_ppa_2026-12-02.md).
+- **Q8.8 accuracy (REQ-ACC-3) met in the golden engine** after defect fixes and QAT, with a small margin:
+  [results/accuracy_2026-12-02.md](results/accuracy_2026-12-02.md).
+- **Built for agents:** a token mask for constrained decoding and a prefill mode (prompt tokens 28% cheaper at
+  position 0; a 5-token mask makes a generated token 27% cheaper), bit-exact on 80 tokens:
+  [results/agent_features_2026-12-02.md](results/agent_features_2026-12-02.md).
+- **Not met yet:** cycles per token (REQ-PERF-2: 119,701 to 158,309 against 100,000).
+- First characterisation of one decoder layer: [results/quickwin_2026-12-01.md](results/quickwin_2026-12-01.md).
+
+Each figure names its start and end events, what lies on the path and how it was measured.
 
 ## Specification and verification
 
@@ -37,18 +49,20 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `scripts/golden_vs_rtl.py`, `tb/decoder/tb_golden_compare.sv` | Comparison of the golden model against the RTL in iverilog, intermediates included: random weights (seeds 1-5, run in CI by `.github/workflows/regression.yml`) and the trained layer 0 (seed 0) |
 | `scripts/golden_vs_float.py`, `scripts/pwl_exp_error.py` | Float64 sanity check of the golden model (before and after the fixes), and the PWL exp error bound |
 | `model/trained_case.py`, `scripts/d9_trained_check.py` | Trained layer weights and real embeddings in Q8.8; D9 check of attention against the float model ([results/d9_trained_check.json](results/d9_trained_check.json)) |
-| `model/golden_engine.py`, `model/ENGINE_NOTES.md`, `model/test_golden_engine.py` | Bit-exact golden model of the whole token engine (embedding, 2 layers, final LayerNorm, LM head, greedy/top-k sampler with seeded xorshift32), its arithmetic choices, and self-tests (in CI) |
+| `model/golden_engine.py`, `model/ENGINE_NOTES.md`, `model/test_golden_engine.py` | Bit-exact golden model of the whole token engine (embedding, 2 layers, final LayerNorm, LM head, greedy/top-k sampler with seeded xorshift32, token mask, prefill mode), its arithmetic choices, and self-tests (in CI) |
 | `scripts/engine_vs_float.py`, `scripts/arith_ablation.py`, `scripts/ln_variants.py` | REQ-ACC-3 measure (Q8.8 engine vs float on held-out text) and the accuracy budget per arithmetic unit |
 | `scripts/ln_unit.py`, `tb/decoder/tb_layer_norm.sv` | LayerNorm unit bench: 10,000 directed and random vectors against `layer_norm_v2` (in CI) |
 | `scripts/gen_exp_lut.py`, `rtl/decoder/exp_lut.sv` | Generator and generated exact exp ROM for the softmax (D8) |
-| `rtl/decoder/token_engine.sv` | The whole engine: embedding, 2 layers, final LayerNorm, LM head, greedy/top-k sampler (token in, next token out) |
-| `scripts/engine_vs_rtl.py`, `tb/decoder/tb_engine_compare.sv` | Engine RTL vs golden engine, bit for bit: every intermediate, all 512 logits, top-k candidates and draw (short run in CI) |
+| `rtl/decoder/token_engine.sv` | The whole engine: embedding, 2 layers, final LayerNorm, LM head, greedy/top-k sampler (token in, next token out); token mask for constrained decoding and prefill mode for agents |
+| `scripts/engine_vs_rtl.py`, `tb/decoder/tb_engine_compare.sv` | Engine RTL vs golden engine, bit for bit: every intermediate, all 512 logits, top-k candidates and draw; `--agent` adds token masks and prefill tokens (short runs in CI) |
 | `model/qat.py` | Quantisation-aware fine-tuning by distillation from the float model, emulating the hardware arithmetic |
 | `results/` | Reports and logs |
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
 | `spec/layer_norm/` | Sub-specification pack for the agent-built pipelined LayerNorm (spec, YAML, bit-exact reference, vectors) |
 | `docs/defect_log.md` | Defects found by verification, with effect, fix and evidence |
 | `docs/site_plan.md` | Plan for the project website: main page, one sub-page per variant, links to the explainer sites |
+| [`docs/site_agent_features.md`](docs/site_agent_features.md) | Site copy for "Built for agents": token mask and prefill mode, why agents need them, interface, rules, cycles, verification, limits |
+| [`results/agent_features_2026-12-02.md`](results/agent_features_2026-12-02.md), `results/agent_features_2026-12-02.json` | Token mask and prefill mode: bit-exact run (80 tokens), cycle formulae, area and timing; the JSON is the site's data file |
 | `docs/verification_plan.md` | How each requirement is checked: golden model, levels, block chains, coverage, formal, mutation, CI, power method |
 
 ## Origin

@@ -21,6 +21,16 @@
 // because attention only covers positions 0..p and position p is written before it is read). seed_wr loads the
 // xorshift32 state (0 becomes 0x2545F491). start with token_in runs one token at position pos; after position 127,
 // context_full is set and a further start is refused (refused pulse, no state change; REQ-FUN-3).
+//
+// Agent-oriented features (2 Dec 2026):
+//   Token mask (REQ-FUN-5, constrained decoding). A 512-bit allow register, all ones after reset. mask_wr writes
+//   word mask_addr (bit b of word w = token 32w + b); mask_all sets every bit. Only allowed tokens can come out of
+//   greedy or top-k; with fewer than k allowed, top-k samples among those there are. Masked rows of the LM head are
+//   skipped (1 cycle instead of 65), so a tight mask also makes the token faster. A non-prefill start with an empty
+//   mask is refused. A sequence reset leaves the mask alone.
+//   Prefill mode (REQ-FUN-6). start with prefill = 1 runs embedding and both layers (filling the KV caches) and
+//   skips the final LayerNorm, LM head and sampler: valid pulses, token_out keeps its old value, the random state is
+//   untouched. For prompt tokens whose prediction is thrown away anyway.
 // =============================================================================
 
 module token_engine
@@ -44,6 +54,12 @@ module token_engine
 
   input  logic        start,
   input  logic [8:0]  token_in,
+  input  logic        prefill,          // REQ-FUN-6: layers only, no prediction
+
+  input  logic        mask_wr,          // REQ-FUN-5: write one 32-bit word of the token mask
+  input  logic [3:0]  mask_addr,
+  input  logic [31:0] mask_data,
+  input  logic        mask_all,         // allow every token
 
   output reg   [8:0]  token_out,
   output reg          valid,            // one-cycle pulse with token_out
@@ -72,6 +88,17 @@ module token_engine
     if (we_lfg) lnf_gamma[wl_addr[5:0]] <= wl_data;
     if (we_lfb) lnf_beta [wl_addr[5:0]] <= wl_data;
   end
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Token mask (REQ-FUN-5)
+  // ---------------------------------------------------------------------------------------------------------------
+  reg [VOCAB-1:0] allow;
+  always @(posedge clk or negedge rst_n) begin
+    if (!rst_n)        allow <= '1;
+    else if (mask_all) allow <= '1;
+    else if (mask_wr)  allow[mask_addr * 32 +: 32] <= mask_data;
+  end
+  wire mask_empty = ~|allow;
 
   // ---------------------------------------------------------------------------------------------------------------
   // tok (512 x 64) and pos (128 x 64) memories, single port, address muxed between loading and inference
@@ -129,6 +156,8 @@ module token_engine
   reg [8:0]  tok_id_r;
   reg [3:0]  k_r;
   reg        topk_r;
+  reg        prefill_r;
+  reg        have_best;                    // a (masked-in) logit has been seen this token
   reg [6:0]  d_cnt;                        // element counter, 0..64 (+1 for the read latency)
   reg [8:0]  v_cnt;                        // LM-head row
   reg [6:0]  j_cnt;                        // LM-head column, 0..64
@@ -182,6 +211,7 @@ module token_engine
       core_start <= 0; cur_layer <= 0; lnf_start <= 0; sm_start <= 0;
       d_cnt <= 0; v_cnt <= 0; j_cnt <= 0; lm_acc <= 0; logit <= 0; best_id <= 0; best_val <= 0;
       rng <= SEED_ZERO_SUBST; r_draw <= 0; total <= 0; pick_r <= 0; tk_n <= 0; k_r <= 1; topk_r <= 0; tok_id_r <= 0;
+      prefill_r <= 0; have_best <= 0;
       tok_raddr <= 0; pos_raddr <= 0;
       for (t2 = 0; t2 < TOPK_MAX; t2++) begin tk_id[t2] <= 0; tk_val[t2] <= 0; end
       for (t2 = 0; t2 < D; t2++) begin emb[t2] <= 0; l0_out[t2] <= 0; end
@@ -195,9 +225,10 @@ module token_engine
             pos <= 0;
             context_full <= 0;
           end else if (start) begin
-            if (context_full) refused <= 1;
+            if (context_full || (!prefill && mask_empty)) refused <= 1;
             else begin
               tok_id_r  <= token_in;
+              prefill_r <= prefill;
               topk_r    <= topk_mode && (k > 1);
               k_r       <= (k == 0) ? 4'd1 : (k > TOPK_MAX) ? TOPK_MAX[3:0] : k;
               d_cnt     <= 0;
@@ -223,7 +254,7 @@ module token_engine
         S_L0W: if (core_valid && !core_start) begin l0_out <= core_out; cur_layer <= 1; state <= S_L1; end
         S_L1:  begin core_start <= 1; state <= S_L1W; end
         S_L1W: if (core_valid && !core_start) state <= S_L1D;
-        S_L1D: if (!core_valid) state <= S_LNF;   // let the core's valid drop before the next stage
+        S_L1D: if (!core_valid) state <= prefill_r ? S_DONE : S_LNF;   // let the core's valid drop first
         S_LNF: begin lnf_start <= 1; state <= S_LNFW; end
         S_LNFW: if (lnf_valid && !lnf_start) begin
           state     <= S_LMH;
@@ -231,12 +262,19 @@ module token_engine
           j_cnt     <= 0;
           lm_acc    <= 0;
           tk_n      <= 0;
+          have_best <= 0;
           tok_raddr <= 0;                    // tok[0][0]
         end
 
         // LM head: row v, column j; the BRAM word for (v, j) arrives one cycle after its address
         S_LMH: begin
-          if (j_cnt == 0) begin              // first cycle of a row: data for column 0 is not here yet
+          if (j_cnt == 0 && !allow[v_cnt]) begin   // masked row (REQ-FUN-5): skip it in one cycle
+            if (v_cnt == VOCAB - 1) state <= topk_r ? S_SM : S_DONE;
+            else begin
+              v_cnt     <= v_cnt + 1;
+              tok_raddr <= {v_cnt + 9'd1, 6'd0};
+            end
+          end else if (j_cnt == 0) begin     // first cycle of a row: data for column 0 is not here yet
             tok_raddr <= {v_cnt, 6'd1};
             j_cnt     <= 1;
           end else begin
@@ -247,9 +285,10 @@ module token_engine
               j_cnt     <= j_cnt + 1;
             end else begin                   // j_cnt == 64: last product, finish the row
               logit <= lm_logit_fin;
-              if (v_cnt == 0 || lm_logit_fin > best_val) begin
-                best_id  <= v_cnt;
-                best_val <= lm_logit_fin;
+              if (!have_best || lm_logit_fin > best_val) begin
+                best_id   <= v_cnt;
+                best_val  <= lm_logit_fin;
+                have_best <= 1;
               end
               if (ins_pos_fin < k_r) begin
                 for (t2 = TOPK_MAX - 1; t2 > 0; t2--)
@@ -269,7 +308,11 @@ module token_engine
           end
         end
 
-        S_SM:   begin sm_start <= 1; state <= S_SMW; end
+        S_SM:   begin                        // fewer than k candidates when the mask allows fewer than k tokens
+          k_r      <= tk_n;
+          sm_start <= 1;
+          state    <= S_SMW;
+        end
         S_SMW:  if (sm_valid && !sm_start) begin
           rng   <= xs32(rng);
           state <= S_CUM;
@@ -289,7 +332,7 @@ module token_engine
         end
 
         S_DONE: begin
-          token_out <= topk_r ? tk_id[pick_r] : best_id;
+          if (!prefill_r) token_out <= topk_r ? tk_id[pick_r] : best_id;
           valid     <= 1;
           pos       <= pos + 1;
           if (pos == MAX_SEQ_LEN - 1) context_full <= 1;
