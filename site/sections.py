@@ -111,7 +111,10 @@ def entry_body(e):
     if e.get("status"):
         row("Status", f'<span class="st prog">{escape(e["status"])}</span>')
     if e.get("why"):
-        row("Why", inline(pub(e["why"])))
+        w = e["why"]
+        row("Why", "<ul>" + "".join(f"<li>{inline(pub(x))}</li>" for x in w) + "</ul>" if isinstance(w, list) else inline(pub(w)))
+    if e.get("hardware_cost"):
+        row("Hardware cost", inline(pub(e["hardware_cost"])))
     if e.get("why_it_matters"):
         row("Why it matters", inline(pub(e["why_it_matters"])))
     ev = "".join(f"<li>{blob(p)}</li>" for p in e["evidence"])
@@ -416,7 +419,7 @@ def formats_html(ents):
                  + '<p class="src">Agreement after 300-step quantisation-aware fine-tuning, mean of 3 seeds, 32,768 positions. Q8.8 as built in light blue, INT8 with scales in green. Simulation of the numerics on a GPU.</p></div>')
         pre, dr = md_drawers(strip_title(read("results/precision_sweep/README.md")), 2, "results/precision_sweep", "fmt-")
         find = dr
-    return {"fmtchart": chart, "fmtfind": find, "fmtresults": res, "fmttable": tbl, "fmtdec": entry_body(ents["DEC-07"]), "fmtinv": entry_body(ents["INV-07"])}
+    return {"fmtchart": chart, "fmtfind": find, "fmtresults": res, "fmttable": tbl, "fmtdec": entry_body(ents["DEC-07"]), "fmtinv": entry_body(ents["INV-07"]), "fmtdec9": entry_body(ents["DEC-09"])}
 
 
 def all_sections():

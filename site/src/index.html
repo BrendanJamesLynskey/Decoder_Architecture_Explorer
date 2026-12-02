@@ -155,7 +155,7 @@
 
 <section id="formats"><div class="wrap">
   <h2>Number formats</h2>
-  <p class="lead">The engine uses Q8.8 throughout. Precision sets memory, multiplier size and energy per token, so the sweep asks which formats are worth building: eleven configurations on a GPU first, in RTL only for a short list the owner approves. The answer: INT8 with fitted scales beats the built Q8.8 on accuracy, memory and multiplier size.</p>
+  <p class="lead">The engine uses Q8.8 throughout. Precision sets memory, multiplier size and energy per token, so the sweep asks which formats are worth building: eleven configurations on a GPU first, in RTL only for a short list the owner approves. The answer: INT8 with fitted scales beats the built Q8.8 on accuracy, memory and multiplier size, so it is the next baseline in RTL, with a 4-bit KV cache as an option.</p>
   {{fmtresults}}
   {{fmtchart}}
   <div class="stats">
@@ -167,6 +167,7 @@
     <details class="drawer" id="fmt-configs"><summary>The eleven configurations</summary>{{fmttable}}<p class="src">Fake quantisation in PyTorch with straight-through rounding. Only <code>q88_hw</code> emulates the hardware arithmetic; the others quantise stored and multiplied values and keep softmax, LayerNorm, accumulators and the residual stream wide, as a hardware design would. Each starts from the float model, is scored as is (PTQ) and after distillation fine-tuning (QAT), for 3 seeds.</p></details>
     <details class="drawer" id="fmt-decision"><summary><span class="did">DEC-07</span> The plan: a GPU sweep first</summary>{{fmtdec}}</details>
     <details class="drawer" id="fmt-status"><summary><span class="did">INV-07</span> The sweep: what it found</summary>{{fmtinv}}</details>
+    <details class="drawer" id="fmt-dec09" open><summary><span class="did">DEC-09</span> Which formats go to RTL, and why</summary>{{fmtdec9}}</details>
     {{fmtfind}}
   </div>
 </div></section>

@@ -174,3 +174,27 @@ entries:
     finding: "Eleven configurations, 3 seeds, 32,768 held-out positions, fake quantisation on a T4 GPU. The emulation of the built Q8.8 engine scores 93.2%, the same as the bit-exact engine, which validates the harness. INT8 weights (scale per row), activations (scale per token) and KV cache score 96.9% after fine-tuning with half the weight memory (142.8 KB against 274.5 KB) and 288 KV bytes per token against 512. A 4-bit KV cache costs about 8 points (89.0%); FP8 scores 89.3%, MXFP8 85.8%; 4-bit weights 78.3% to 79.5% after a short 300-step fine-tune; MXFP4 throughout 55.6%"
     why_it_matters: "Recommended RTL shortlist, for owner approval: INT8 (w8a8) as the new baseline; INT4 KV cache as an option on top; a longer fine-tune on the GPU before any 4-bit weights"
     evidence: [results/precision_sweep/README.md, results/precision_sweep/summary.md, results/precision_sweep/summary.json, model/precision_sweep.py]
+
+  - id: DEC-09
+    date: 2026-12-02
+    kind: decision
+    title: Which number formats go to RTL
+    question: After the GPU sweep, which formats are worth building and measuring in hardware?
+    options:
+      - INT8 weights (scale per row), INT8 activations (scale per token), INT8 KV cache, as the new baseline
+      - A 4-bit KV cache as an option on top of INT8
+      - 4-bit weights (INT4 or MXFP4)
+      - FP8 or MXFP8
+    chosen_options: [0, 1]
+    chosen: "INT8 with scales becomes the next baseline in RTL; a 4-bit KV cache is built as an option on top of it; 4-bit weights wait for a longer fine-tune on the GPU (3,000 steps); FP8, MXFP8 and MXFP4 are not built"
+    decided_by: owner, on the engineer's recommendation
+    why:
+      - "INT8 with scales was best on every axis measured: 96.9% agreement against 95.4% for the built Q8.8, perplexity unchanged, half the weight memory (142.8 KB against 274.5 KB), a smaller KV cache (288 bytes per token against 512) and 8 × 8-bit multipliers in place of 16 × 16."
+      - "Why it wins: Q8.8 gives every tensor one fixed scale; a scale per weight row and per token fits each one's actual range."
+      - "4-bit KV cache, as an option: it costs about 8 points (89.0%) but cuts the cache by 44%. The cache is what grows with context length, so it is the lever that matters in the scaling projection; an option keeps the INT8 result intact."
+      - "4-bit weights, deferred: a 300-step fine-tune recovered about 20 points but stopped near 79%. A longer fine-tune costs about a minute per run on a GPU against days of RTL, so it runs first."
+      - "FP8, not built: 89.3%, below INT8 at the same width. Once scales fit the range, INT8's evenly spaced 7 magnitude bits resolve more than E4M3's 3 mantissa bits."
+      - "MXFP8 and MXFP4, not built: power-of-two block scales fit less well (MXFP8 85.8%); MXFP4 throughout more than doubled perplexity (55.6% agreement)."
+    hardware_cost: "To measure in RTL: a per-token maximum over 64 values to set each activation scale (the LayerNorm block already reduces over the same vector), one rescale multiply per output row, and scale storage (one 8-bit scale per weight row, about 0.25 bits per weight)"
+    evidence: [results/precision_sweep/README.md, results/precision_sweep/summary.md]
+

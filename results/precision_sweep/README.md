@@ -44,7 +44,7 @@ accuracy. After the short QAT it scores 95.4%; the 3,000-step checkpoint `qat_s1
    - At 140,544 parameters, the model has no spare capacity to absorb 4-bit noise, which larger models usually have.
 5. **MXFP4 throughout is unusable here:** 55.6% agreement, and perplexity more than doubles (+107.3%).
 
-## Recommendation (shortlist for RTL, needs owner approval)
+## Shortlist for RTL (approved by the owner, 2 Dec 2026)
 
 1. **`w8a8`:** INT8 weights with a scale per row, INT8 activations with a scale per token, INT8 KV cache.
    - It is the best on quality and on cost, so it becomes the candidate new baseline.
