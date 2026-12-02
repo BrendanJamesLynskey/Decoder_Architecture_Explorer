@@ -1,7 +1,8 @@
 # LayerNorm block: sub-specification v2 (REQ-AGT-1)
 
-> **Status: v2, awaiting the owner's sign-off.** Targets as approved on 2 Dec 2026 (option 1: the v1 targets
-> stand, so the agent's block has to beat the hand-written block on latency and flip-flops). v1 is archived in
+> **Status: v2, approved by the owner on 2 Dec 2026.** The v1 targets stand, so the agent's block has to beat the
+> hand-written block on latency and flip-flops; clock gating with a BUFGCE is allowed so that the power targets can be
+> met. v1 is archived in
 > [v1/](v1/); it described arithmetic that defects D7 and D11 showed to be wrong (`docs/defect_log.md`).
 
 Machine-readable version: [spec.yaml](spec.yaml) (the two agree). Bit-exact reference: [ref_model.py](ref_model.py).
@@ -64,17 +65,22 @@ valid = 1. The fallback takes 262 (measured with a bench that drives start on th
 
 Bold: the fallback misses the target. Details and method: `results/ln_power/README.md`. The activity benches are in `scripts/ln_power/` (xsim SAIF; the active run uses vectors 100 to 104 of vectors.hex).
 
-## Open question before sign-off: the power targets and clock gating
+## Clock gating (decided by the owner, 2 Dec 2026)
 
 The fallback's clock alone costs about 3 mW (the clock reaches all 3,050 flip-flops on every edge, enabled or not),
-which is above both power targets. With "no gated clocks", the idle target of 0.2 mW is out of reach for any block of
-this size, and the active target nearly so. Options for the owner:
+above both power targets. The owner chose to allow clock gating with a **BUFGCE**, the 7-series global clock buffer
+with a clock enable, which is AMD's supported way to stop a clock. The power targets are unchanged and include the
+clock.
 
-1. **Allow clock gating with a BUFGCE** (the 7-series global buffer with a clock enable, the AMD-supported way to stop
-   a clock; no LUT-gated clocks). Keep both targets. At the engine's duty cycle the gated clock runs about 1.3% of
-   the time, so both targets become reachable, and "compute only on events" is shown at the clock.
-2. **Exclude the clock tree from the targets** (logic, signals and DSP only) and keep "no gated clocks".
-3. **Re-base the power targets on the fallback** (for example ≤ 4 mW active, ≤ 4 mW idle).
+- The block may instantiate **one BUFGCE** on `clk` and run its datapath from the gated output. No LUT-gated, divided
+  or derived clocks.
+- `start` arrives on the free-running `clk` and must be caught while the gated clock is stopped: the logic that
+  samples it, and the BUFGCE enable, run from `clk`. The latency rule is unchanged (counted on `clk`).
+- `valid` and `y_out` must be correct on `clk`: `valid` is a one-clock pulse in the `clk` domain, and `y_out` holds
+  while the gated clock is stopped.
+- Simulation: [sim_models/BUFGCE.v](sim_models/BUFGCE.v) is a behavioural model for iverilog (this repository's
+  benches); xsim and Vivado use the UNISIM primitive.
+- The block's power is reported with its BUFGCE included (same flow, `scripts/ln_power/`).
 
 ## Acceptance (decided in this repository)
 
