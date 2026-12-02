@@ -13,8 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
-      - name: LayerNorm spec model self-check
-        run: python3 -c "import sys; sys.path.insert(0,'spec/layer_norm'); import ref_model"
+      - name: LayerNorm spec pack v2, reference model against its vectors
+        run: python3 spec/layer_norm/ref_model.py spec/layer_norm/vectors.hex
       - name: Golden model vs RTL, seeds 1-4
         run: python3 scripts/golden_vs_rtl.py --seeds 1,2,3,4 --jobs 4 --no-scope
       - name: Golden model vs RTL, seed 5 with X-initialised KV memory

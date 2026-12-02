@@ -1,0 +1,23 @@
+# Out-of-context build of layer_norm alone (xc7a100tcsg324-1, 20 ns) and its power: vectorless, and with the active
+# and idle SAIF files. Run from build/ln_power:
+#   vivado -mode batch -nojournal -source ../../scripts/ln_power/impl_power.tcl     (build, netlist, vectorless)
+#   bash ../../scripts/ln_power/sim_netlist.sh                                        (SAIF from the routed netlist)
+#   vivado -mode batch -nojournal -source ../../scripts/ln_power/power_saif.tcl      (power with that activity)
+set part xc7a100tcsg324-1
+set R ../../rtl/decoder
+read_verilog -sv $R/transformer_pkg.sv
+read_verilog -sv $R/layer_norm.sv
+synth_design -top layer_norm -part $part -mode out_of_context
+create_clock -name clk -period 20.0 [get_ports clk]
+opt_design
+place_design
+route_design
+set out ../../results/ln_power
+file mkdir $out
+write_checkpoint -force ln_routed.dcp
+write_verilog -force -mode funcsim ln_funcsim.v
+report_utilization -file $out/ln_util.rpt
+report_timing_summary -file $out/ln_timing.rpt
+report_power -file $out/ln_power_vectorless.rpt
+# SAIF from RTL simulation matches only part of the netlist; power_saif.tcl reads SAIF from the routed netlist
+# simulation (sim_netlist.sh) instead, which matches every net.

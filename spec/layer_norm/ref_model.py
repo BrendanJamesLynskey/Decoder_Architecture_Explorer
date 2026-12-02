@@ -1,100 +1,52 @@
 #!/usr/bin/env python3
-"""Bit-exact reference model of the LayerNorm block (Q8.8), mirroring rtl/decoder/layer_norm.sv and the helper
-functions in rtl/decoder/transformer_pkg.sv, including every truncation and wrap-around.
+"""Bit-exact reference model of the LayerNorm block, v2 (exact variance; Q8.8 in and out, N = 64).
 
-    y = sat_add( fp_mul(gamma, fp_mul(x - mean, inv_std)), beta )      element by element, N = 64
-    mean    = to16( sum(x) >>> 6 )                  arithmetic shift, 32-bit sum
-    var     = to16( sum( fp_mul(x - mean, x - mean) ) >>> 6 )   x - mean wraps to 16 bits
-    inv_std = fp_inv_sqrt( to16(var + 1) )          CLZ + 32-entry LUT (Q2.14) + one Newton-Raphson step
+Self-contained (no imports from this repository). It equals model/golden.py layer_norm_v2, which is the
+specification of rtl/decoder/layer_norm.sv after defects D7 and D11 (docs/defect_log.md). Every step is exact
+integer arithmetic; Python's >> on a negative integer is a floor (the same as an arithmetic shift >>> in SystemVerilog).
 
-Usage as a script:  python3 ref_model.py <vectors.hex>   (checks a vector file produced by gen_vectors.py)
+    S      = sum of x[i]                                  exact (22 bits signed)
+    c[i]   = 64 * x[i] - S                                exact centred value, 2^14 * (x[i] - mean) in Q8.8 units (24 bits)
+    V      = sum of c[i]^2                                exact (53 bits unsigned) = 2^34 * variance (variance in real units)
+    r      = floor( sqrt(V + 2^26) )                      2^26 is epsilon = 1/256; r >= 2^13 (27 bits)
+    inv    = floor( 2^33 / r )                            2^16 / std; inv <= 2^20 (21 bits)
+    z[i]   = sat16( (c[i] * inv + 2^21) >> 22 )           normalised value, Q8.8, rounded half up
+    y[i]   = sat_add16( sat16( (gamma[i] * z[i] + 128) >> 8 ), beta[i] )
+
+Usage as a script:  python3 ref_model.py <vectors.hex>   (checks a vector file; see gen_vectors.py)
 """
+import math
 import sys
 
 N = 64
-LOG2N = 6
-FRAC = 8
-RSQRT_LUT = [  # Q2.14, 1/sqrt(0.5 + k/64 + 1/128)
-    22992, 22646, 22315, 21999, 21695, 21404, 21124, 20855,
-    20596, 20346, 20106, 19873, 19649, 19431, 19221, 19018,
-    18821, 18630, 18444, 18264, 18090, 17920, 17755, 17594,
-    17438, 17285, 17137, 16992, 16851, 16714, 16579, 16448,
-]
+EPS_V = 1 << 26        # epsilon (1/256) in V units: 2^34 * 2^-8
 
 
 def to16(v: int) -> int:
-    """Truncate to 16 bits, signed (two's complement wrap)."""
+    """Interpret the low 16 bits as a signed value (used only to read vector files)."""
     v &= 0xFFFF
     return v - 0x10000 if v & 0x8000 else v
 
 
-def to32(v: int) -> int:
-    v &= 0xFFFFFFFF
-    return v - 0x100000000 if v & 0x80000000 else v
+def sat16(v: int) -> int:
+    return 32767 if v > 32767 else (-32768 if v < -32768 else v)
 
 
-def fp_mul(a: int, b: int) -> int:
-    return to16(to32(a * b) >> FRAC)          # Python >> on ints is arithmetic
-
-
-def fp_sat_add(a: int, b: int) -> int:
-    s = a + b
-    return 32767 if s > 32767 else (-32768 if s < -32768 else s)
-
-
-def clz16(u: int) -> int:
-    for i in range(15, -1, -1):
-        if u & (1 << i):
-            return 15 - i
-    return 16
-
-
-def fp_inv_sqrt(x: int) -> int:
-    if x <= 0:
-        return 256                            # 1.0
-    if x == 1:
-        return 0x1000                         # 16.0
-    xu = x & 0xFFFF
-    lz = clz16(xu)
-    x_norm = (xu << lz) & 0xFFFF
-    r0 = RSQRT_LUT[(x_norm >> 10) & 0x1F]
-    r0_sq_16 = ((r0 * r0) >> 14) & 0xFFFF     # r0_sq[29:14]
-    xr2_16 = ((x_norm * r0_sq_16) >> 16) & 0xFFFF
-    three_minus = (49152 - xr2_16) & 0xFFFF   # 16-bit unsigned wrap, as in the RTL
-    r1 = ((r0 * three_minus) >> 15) & 0x7FFF  # r1_wide[29:15], 15 bits
-    e = lz - 8
-    if e & 1:
-        r1_adj = ((r1 * 23170) & 0xFFFFFFFF) >> 14
-        shift = 6 - int((e - 1) / 2)          # SystemVerilog signed division truncates toward zero
-    else:
-        r1_adj = r1
-        shift = 6 - int(e / 2)
-    r16 = r1_adj & 0xFFFF
-    result = (r16 >> shift) if shift >= 0 else ((r16 << (-shift & 0xF)) & 0xFFFF)
-    if result > 0x7FFF:
-        return 0x7FFF
-    if result == 0:
-        return 1
-    return to16(result)
+def sat_add16(a: int, b: int) -> int:
+    return sat16(a + b)
 
 
 def layer_norm(x, gamma, beta):
     """x, gamma, beta: lists of N signed 16-bit ints (Q8.8). Returns (y, intermediates)."""
     assert len(x) == len(gamma) == len(beta) == N
-    s = 0
-    for v in x:
-        s = to32(s + v)
-    mean = to16(s >> LOG2N)
-    var_acc = 0
-    centered = []
-    for v in x:
-        c = to16(v - mean)
-        centered.append(c)
-        var_acc = to32(var_acc + fp_mul(c, c))
-    var = to16(var_acc >> LOG2N)
-    inv_std = fp_inv_sqrt(to16(var + 1))
-    y = [fp_sat_add(fp_mul(g, fp_mul(c, inv_std)), b) for c, g, b in zip(centered, gamma, beta)]
-    return y, {"mean": mean, "var": var, "inv_std": inv_std}
+    S = sum(x)
+    c = [64 * v - S for v in x]
+    V = sum(t * t for t in c)
+    r = math.isqrt(V + EPS_V)
+    inv = (1 << 33) // r
+    z = [sat16((t * inv + (1 << 21)) >> 22) for t in c]
+    y = [sat_add16(sat16((g * zz + 128) >> 8), b) for zz, g, b in zip(z, gamma, beta)]
+    return y, {"S": S, "V": V, "r": r, "inv": inv, "z": z}
 
 
 def read_vectors(path):
@@ -106,6 +58,19 @@ def read_vectors(path):
             out.append((w[0:N], w[N:2 * N], w[2 * N:3 * N], w[3 * N:4 * N]))
     return out
 
+
+def _self_check():
+    """Width claims in the docstring, on the extremes."""
+    lo, hi = [-32768] * 32 + [32767] * 32, [32767] * 32 + [-32768] * 32
+    for x in (lo, hi, [0] * N, [32767] * N, [-32768] * N, [0] * 63 + [32767]):
+        _, I = layer_norm(x, [256] * N, [0] * N)
+        assert -(1 << 21) <= I["S"] < (1 << 21)
+        assert I["V"] < (1 << 53) and I["r"] >= (1 << 13) and I["inv"] <= (1 << 20)
+    y, _ = layer_norm([0] * N, [256] * N, [0] * N)
+    assert y == [0] * N                              # all equal: c = 0, so z = 0
+
+
+_self_check()
 
 if __name__ == "__main__":
     bad = 0

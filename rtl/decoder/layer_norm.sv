@@ -9,10 +9,10 @@
 //   3. r = floor(sqrt(V + 2^26)) bit-serially, inv = floor(2^33 / r) by restoring division
 //   4. Normalize: y_i = gamma * z_i + beta, z_i = c'_i * inv rounded to Q8.8
 //
-// Division-free: all divisions by VEC_LEN use arithmetic right-shift (VEC_LEN
-// must be a power of 2). The reciprocal square root uses a 32-entry LUT with
-// one Newton-Raphson iteration (~12 bits accuracy), matching the approach
-// proven in the softmax normalisation path.
+// VEC_LEN must be 64 (the exact centring uses 64*x - S). The v1 reciprocal square root (32-entry LUT plus one
+// Newton-Raphson step) is gone: step 3 is exact integer arithmetic. Inputs are read element by element across the
+// run, so x_in, gamma and beta must be held from start until valid. Latency 262 clocks from the edge that samples start to
+// the edge that raises valid; valid is a one-clock pulse.
 // =============================================================================
 
 module layer_norm
@@ -220,7 +220,7 @@ module layer_norm
           if (idx >= VEC_LEN && !nv_busy) valid <= 1'b1;
         end
 
-        S_DONE: ;
+        S_DONE: valid <= 1'b0;             // one-clock pulse (D12: it was two clocks wide)
 
         default: ;
       endcase

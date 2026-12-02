@@ -3,7 +3,7 @@
 ln_wide1 = full-precision c*c, Q8.8 variance, LUT rsqrt; ln_wide2 = full-precision variance, exact rsqrt in Q8.8;
 ln_wide3 = as 2 with a 12-bit-fraction inv_std. Analysis only. Run: .venv/bin/python scripts/ln_variants.py"""
 import sys, os, math, json, runpy
-sys.path.insert(0, "model"); sys.path.insert(0, "spec/layer_norm")
+sys.path.insert(0, "model"); sys.path.insert(0, "spec/layer_norm/v1")
 import golden, golden_engine
 from ref_model import to16, to32, fp_mul, fp_sat_add, fp_inv_sqrt, LOG2N
 def ln_wide1(x, g, b):          # full-precision c*c, variance still Q8.8, same LUT rsqrt

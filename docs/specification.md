@@ -150,6 +150,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 
 | Date | ID | Original | Revised | Reason and evidence |
 |---|---|---|---|---|
+| 2 Dec 2026 | REQ-AGT-1 (sub-spec) | spec/layer_norm v1 (old arithmetic) | v2: exact-variance arithmetic (D7, D11), the same targets (owner chose to keep them: the agent must beat the fallback on latency and flip-flops); power targets open pending a clock-gating decision | Defects D7 and D11; fallback measured in `results/ln_power/`. |
 | 2 Dec 2026 | REQ-FUN-5 | — (new) | Added: token mask for constrained decoding | Owner approved agent-oriented features after the engine was built (labelled as added later). Agents need outputs that follow a format, such as a tool call; a mask makes every generated token a valid one, and skipped LM-head rows make it cheaper. |
 | 2 Dec 2026 | REQ-FUN-6 | — (new) | Added: prefill mode | Same approval. Agent steps read long tool results and write short replies; prompt tokens do not need the LM head. |
 | 1 Dec 2026 | REQ-PWR-7 | — (new) | Added as a stretch requirement | Owner asked for estimates on other technologies using public PDKs; reuses the design-space agent's sky130 flow. |

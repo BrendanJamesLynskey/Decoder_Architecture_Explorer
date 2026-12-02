@@ -1,0 +1,60 @@
+# Machine-readable specification of the LayerNorm block for the LLM Token Engine (sub-specification for REQ-AGT-1).
+# Written and approved by a person (1 Dec 2026) before any implementation. The prose is spec.md; the two agree.
+schema: fda-arith/spec/1
+function: layer_norm
+title: Q8.8 LayerNorm, 64 elements, pipelined for 50 MHz with low idle power
+model: spec/layer_norm/ref_model.py
+summary: "Normalises a 64-element Q8.8 vector to zero mean and unit variance, then applies a per-element scale (gamma) and shift (beta). Bit-exact to ref_model.py, which mirrors the existing block rtl/decoder/layer_norm.sv. The new block must meet 50 MHz on xc7a100t (the existing one reaches 30.5 MHz) and draw almost no dynamic power when idle."
+semantics:
+  - "mean = to16( (sum of x[i], 32-bit) >>> 6 ), arithmetic shift"
+  - "c[i] = to16(x[i] - mean) (16-bit wrap); var = to16( (sum of fp_mul(c[i], c[i]), 32-bit) >>> 6 )"
+  - "inv_std = fp_inv_sqrt( to16(var + 1) ): CLZ normalisation, 32-entry Q2.14 LUT indexed by x_norm[14:10], one Newton-Raphson step, denormalise (exact bit operations in ref_model.fp_inv_sqrt)"
+  - "y[i] = fp_sat_add( fp_mul(gamma[i], fp_mul(c[i], inv_std)), beta[i] )"
+  - "fp_mul(a, b) = to16( (a * b, 32-bit signed) >>> 8 ); fp_sat_add saturates to -32768..32767"
+ports:
+  - {name: clk, dir: in, width: 1, text: "clock, rising edge"}
+  - {name: rst_n, dir: in, width: 1, text: "asynchronous active-low reset (as the existing block; the engine's convention)"}
+  - {name: start, dir: in, width: 1, text: "one-clock pulse; accepted only when the block is idle, ignored while busy"}
+  - {name: x_in, dir: in, width: "64 x 16", text: "input vector, Q8.8 signed, packed [63:0][15:0]; held stable from start until valid"}
+  - {name: gamma, dir: in, width: "64 x 16", text: "scale, Q8.8 signed; held stable from start until valid"}
+  - {name: beta, dir: in, width: "64 x 16", text: "shift, Q8.8 signed; held stable from start until valid"}
+  - {name: y_out, dir: out, width: "64 x 16", text: "normalised output, Q8.8 signed; holds its value from valid until the next valid"}
+  - {name: valid, dir: out, width: 1, text: "one-clock pulse when y_out is complete"}
+parameters:
+  VEC_LEN: {value: 64, text: "fixed at 64 for this block (power of two; the shifts depend on it)"}
+signedness: "all data ports are two's complement Q8.8 (8 integer bits including sign, 8 fraction bits)"
+exactness: "exact: every bit of y_out equals ref_model.layer_norm for every input, including wrap-around and saturation cases"
+latency_definition: "clocks from the rising edge that samples start = 1 to the rising edge on which valid = 1"
+design_constraints:
+  - "DESIGN CONSTRAINT (labelled; not derived): the reciprocal square root uses the 32-entry LUT plus one Newton-Raphson step exactly as in ref_model.fp_inv_sqrt, so the result is bit-exact; pipelining it across clocks is allowed and expected"
+  - "the port list and the start/valid protocol are unchanged, so the block is a drop-in replacement for rtl/decoder/layer_norm.sv"
+contract:
+  protocol: "start/valid: start is a one-clock pulse sampled when idle; valid is a one-clock pulse; no backpressure"
+  throughput: "one vector per <= 256 clocks (back-to-back starts may be issued on the clock after valid)"
+  latency: "<= 256 clocks (the existing block takes 196)"
+  reset: "asynchronous active-low; after reset valid = 0 and the block is idle"
+  clock: "one clock; clock enables allowed; no gated or derived clocks (7-series guidance)"
+  stall: "none"
+budget: {lut: 2500, ff: 3000, bram: 0, dsp: 8, power_w: 0.002}
+power_requirement:
+  metric: "dynamic power of this block, Vivado report_power by hierarchy, post-route, xc7a100tcsg324-1, 50 MHz"
+  active: "<= 2 mW with switching activity (SAIF) from a simulation issuing one vector every 20,000 clocks (the engine's duty cycle: about 5 calls per ~100,000-cycle token), vectors drawn from vectors.hex"
+  idle: "<= 0.2 mW with SAIF from 10,000 clocks with no start (compute only on events)"
+  report_also: "the vectorless figure for the same netlist, for comparison (no limit); the existing block is about 20 mW vectorless"
+goals:
+  - "fmax>=50MHz"
+  - "latency<=256clk"
+  - "power<=2mW"
+  - "lut<=2500"
+  - "ff<=3000"
+  - "dsp<=8"
+verification:
+  oracle: "ref_model.py (bit-exact); the agent's Verifier writes its own model from this spec; ref_model.py is the independent acceptance check"
+  vectors: "vectors.hex: 2,020 vectors (10 directed edge cases, 10 gamma/beta extremes, 2,000 random at seven activation scales), each line x[64] gamma[64] beta[64] y[64] as 4-digit hex; y produced by the existing RTL and matched by ref_model.py with zero mismatches (gen_vectors.py, seed 1)"
+  acceptance: "all vectors.hex vectors bit-exact; plus 10,000 further random vectors bit-exact against ref_model.py; latency and throughput as above; post-route WNS >= 0 at 20 ns; the power requirement; the budget"
+guess_wrong:
+  - "x - mean wraps to 16 bits before squaring; it is not widened"
+  - "the variance passed to the rsqrt is var + 1 (16-bit wrap), not var"
+  - "the Newton-Raphson intermediate r1 keeps 15 bits (r1_wide[29:15]), and 49152 - xr2 wraps as 16-bit unsigned"
+  - "inputs are read across many clocks, so they must be held from start to valid; the block does not latch them"
+  - "fp_inv_sqrt(1) returns 16.0 (0x1000), and fp_inv_sqrt of a value <= 0 returns 1.0"

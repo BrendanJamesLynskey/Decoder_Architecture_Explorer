@@ -3,7 +3,7 @@
 
 Mirrors rtl/decoder/transformer_decoder_top_stream.sv and everything below it: transformer_decoder_stream.sv,
 multi_head_attention_stream.sv, feed_forward_stream.sv, softmax_unit.sv, layer_norm.sv, kv_cache_bram.sv.
-LayerNorm and the package helpers are reused from the already-proven spec/layer_norm/ref_model.py.
+The package helpers (and the v1 LayerNorm) are reused from the archived spec/layer_norm/v1/ref_model.py.
 
 Every truncation, wrap and saturation of the RTL is mirrored. This is the FIXED behaviour (defects D1-D6 of
 docs/defect_log.md): the current K/V are in the cache before scoring, softmax covers positions 0..pos only, the PWL
@@ -21,8 +21,15 @@ import math
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "layer_norm"))
-from ref_model import to16, to32, fp_mul, fp_sat_add, clz16, fp_inv_sqrt, layer_norm  # noqa: E402,F401
+# Package helpers and the v1 LayerNorm come from the archived v1 pack (spec/layer_norm/v1/ref_model.py), loaded under
+# its own module name so it cannot clash with the v2 pack's ref_model.py.
+import importlib.util  # noqa: E402
+_spec = importlib.util.spec_from_file_location(
+    "ln_ref_v1", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "layer_norm", "v1", "ref_model.py"))
+_v1 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_v1)
+to16, to32, fp_mul, fp_sat_add, clz16, fp_inv_sqrt, layer_norm = (
+    _v1.to16, _v1.to32, _v1.fp_mul, _v1.fp_sat_add, _v1.clz16, _v1.fp_inv_sqrt, _v1.layer_norm)
 
 D_MODEL = 64
 N_HEADS = 4

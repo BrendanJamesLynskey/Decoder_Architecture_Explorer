@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Generate LayerNorm test vectors: directed edge cases + random, outputs taken from the RTL (iverilog), then checked
-against ref_model.py. Writes vectors.hex (x gamma beta y, 4*64 hex words per line).
+"""Generate LayerNorm v2 test vectors: directed edge cases + random, outputs taken from the hand-written RTL
+(rtl/decoder/layer_norm.sv, the fallback block, iverilog), then checked against ref_model.py (v2, exact variance).
+Writes vectors.hex (x gamma beta y, 4*64 hex words per line).
 Usage: python3 gen_vectors.py [n_random] [seed]"""
 import random, subprocess, sys, os, pathlib
 HERE = pathlib.Path(__file__).resolve().parent
@@ -21,7 +22,15 @@ cases += [([0] * N, ident_g, zero_b), ([ONE] * N, ident_g, zero_b), ([-ONE * 3] 
           ([0] * (N - 1) + [ONE * 8], ident_g, zero_b),
           ([32767 if i % 2 else -32768 for i in range(N)], ident_g, zero_b),
           ([i * 64 - 2048 for i in range(N)], ident_g, zero_b),
-          ([1 if i == 0 else 0 for i in range(N)], ident_g, zero_b)]
+          ([1 if i == 0 else 0 for i in range(N)], ident_g, zero_b),
+          # v2 additions: D11 (spread far below 1 LSB of variance in v1), D7 (|x - mean| > 11.3 wrapped in v1),
+          # a spread of one LSB, and the largest possible V
+          ([clip(rng.gauss(0, 5)) for _ in range(N)], ident_g, zero_b),
+          ([clip(rng.gauss(0, 15 * ONE)) for _ in range(N)], ident_g, zero_b),
+          ([i % 2 for i in range(N)], ident_g, zero_b),
+          ([-32768] * 32 + [32767] * 32, ident_g, zero_b),
+          ([-32768] * 32 + [32767] * 32, [32767] * N, [32767] * N),
+          ([-32768] * 32 + [32767] * 32, [-32768] * N, [-32768] * N)]
 for _ in range(10):  # gamma/beta extremes
     x = [clip(rng.gauss(0, 512)) for _ in range(N)]
     cases.append((x, [rng.choice([32767, -32768, 0, ONE]) for _ in range(N)], [rng.choice([32767, -32768, 0]) for _ in range(N)]))

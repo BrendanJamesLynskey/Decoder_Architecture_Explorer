@@ -1,0 +1,16 @@
+#!/bin/bash
+# Simulate the routed LayerNorm netlist (ln_funcsim.v from impl_power.tcl) with tb_ln_power.sv in xsim and write
+# ln_active.saif and ln_idle.saif. Run from build/ln_power with Vivado 2025.2 settings sourced.
+set -e
+xvlog ln_funcsim.v $XILINX_VIVADO/data/verilog/src/glbl.v > xvlog_net.log
+python3 - <<'PY'
+c = []
+for port, sig in (("x_in", "x"), ("gamma", "g"), ("beta", "b"), ("y_out", "y")):
+    c += ["    .\\%s[%d] (%s[%d])" % (port, i, sig, i) for i in range(64)]
+open("ln_net_conn.svh", "w").write(",\n".join(c) + "\n")
+PY
+xvlog -sv -d NETLIST -i . ../../rtl/decoder/transformer_pkg.sv ../../scripts/ln_power/tb_ln_power.sv >> xvlog_net.log
+xelab -debug typical -timescale 1ns/1ps -L unisims_ver tb_ln_power glbl -s lnnet > xelab_net.log
+for m in active idle; do
+  LN_MODE=$m xsim lnnet -testplusarg MODE=$m -tclbatch ../../scripts/ln_power/sim_saif.tcl > xsim_net_$m.log
+done

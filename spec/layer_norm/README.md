@@ -1,17 +1,18 @@
-# spec/layer_norm: sub-specification pack for the pipelined LayerNorm (REQ-AGT-1)
+# spec/layer_norm: sub-specification pack for the LayerNorm block (REQ-AGT-1), v2
 
-> **Superseded (2 Dec 2026).** This pack describes the v1 LayerNorm arithmetic. Defects D7 and D11 (see
-> `docs/defect_log.md`) replaced it in `rtl/decoder/layer_norm.sv` with the exact-variance version, modelled by
-> `model/golden.py` `layer_norm_v2`. The pack needs a v2 (spec, YAML, reference and vectors) before FPGA Force
-> builds from it; `gen_vectors.py` now reads the new RTL, so its vectors no longer match `ref_model.py`.
+> **v2, 2 Dec 2026, awaiting the owner's sign-off.** Exact-variance arithmetic (after defects D7 and D11), the same
+> targets as v1 (approved 2 Dec: the agent's block must beat the hand-written fallback on latency and flip-flops).
+> The v1 pack is archived in [v1/](v1/) and must not be used to build a block.
 
 | File | Contents |
 |---|---|
-| spec.md | The specification in plain words |
-| spec.yaml | The same, machine-readable (FPGA Force arith spec schema) |
-| ref_model.py | Bit-exact Python reference; `python3 ref_model.py vectors.hex` checks a vector file |
-| gen_vectors.py | Regenerates vectors.hex from the existing RTL (iverilog) and checks ref_model.py against it |
-| vectors.hex | 2,020 vectors: x gamma beta y, 64 words each, hex |
+| [spec.md](spec.md) | The specification in plain words, with the fallback block's measured figures |
+| [spec.yaml](spec.yaml) | The same, machine-readable (FPGA Force arith spec schema) |
+| [ref_model.py](ref_model.py) | Bit-exact Python reference, self-contained; `python3 ref_model.py vectors.hex` checks a vector file |
+| [gen_vectors.py](gen_vectors.py) | Regenerates vectors.hex from the fallback RTL (iverilog) and checks ref_model.py against it |
+| vectors.hex | 2,026 vectors: x gamma beta y, 64 words each, hex |
+| [v1/](v1/) | The superseded v1 pack (kept for history; `model/golden.py` still loads its package helpers) |
 
-Check, 1 Dec 2026: 2,020 vectors from rtl/decoder/layer_norm.sv, 0 mismatches against ref_model.py; existing block
-latency 196 clocks.
+Checks, 2 Dec 2026: 2,026 vectors from `rtl/decoder/layer_norm.sv`, 0 mismatches against ref_model.py;
+ref_model.py equals `model/golden.py` `layer_norm_v2` on the 10,000 hidden vectors of `scripts/ln_unit.py`;
+fallback latency 262 clocks. Power and area of the fallback: `results/ln_power/`.
