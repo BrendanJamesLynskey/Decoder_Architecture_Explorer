@@ -1,5 +1,8 @@
 """Tokenize TinyStories into a uint16 token file (documents separated by <|endoftext|>, id 0). Streams in blocks so
-memory stays small. Usage: prepare_data.py <tokenizer.json> <in.txt> <out.bin> [max_bytes]"""
+memory stays small. Usage: prepare_data.py <tokenizer.json> <in.txt> <out.bin> [max_bytes]
+The checkpoints were trained on train.bin made with max_bytes = 400000000 (first 400,000,000 characters of
+TinyStoriesV2-GPT4-train.txt; 163,398,942 tokens) and on the whole of the validation text; model/bin_SHA256SUMS
+holds both checksums."""
 import sys
 import numpy as np
 from tokenizers import Tokenizer
