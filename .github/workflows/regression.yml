@@ -1,0 +1,21 @@
+# Golden model vs streaming decoder RTL, bit for bit, in Icarus Verilog (docs/defect_log.md: an entry is closed only
+# when the regression that would have caught it runs in CI). Seeds 1-4 cover D1-D6, D9 and D10; seed 0 (trained
+# weights) needs the checkpoint, torch and data/val.bin, so it runs locally only.
+name: regression
+on:
+  push:
+  pull_request:
+jobs:
+  golden-vs-rtl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: LayerNorm spec model self-check
+        run: python3 -c "import sys; sys.path.insert(0,'spec/layer_norm'); import ref_model"
+      - name: Golden model vs RTL, seeds 1-4
+        run: python3 scripts/golden_vs_rtl.py --seeds 1,2,3,4 --jobs 4 --no-scope
+      - name: Golden model vs RTL, seed 5 with X-initialised KV memory
+        run: python3 scripts/golden_vs_rtl.py --seeds 5 --zerokv 0 --no-scope

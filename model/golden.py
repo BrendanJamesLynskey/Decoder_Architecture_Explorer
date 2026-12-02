@@ -8,7 +8,7 @@ LayerNorm and the package helpers are reused from the already-proven spec/layer_
 Every truncation, wrap and saturation of the RTL is mirrored. This is the FIXED behaviour (defects D1-D6 of
 docs/defect_log.md): the current K/V are in the cache before scoring, softmax covers positions 0..pos only, the PWL
 exp has the intended precedence, FFN bias adds saturate, the score is scaled once, the reciprocal takes the full
-sum. The pre-fix behaviour is in git (commit 11cbe7c). Details in model/GOLDEN_NOTES.md.
+sum, scores and x - max saturate (D9) and the score accumulator is 36 bits (D10). The pre-fix behaviour is in git (commit 11cbe7c). Details in model/GOLDEN_NOTES.md.
 
 Weight layout is the RTL's: row-major, W[j][d] with j the INPUT index and d the OUTPUT index
 (Wq, Wk, Wv, Wo: 64 x 64; W1: 64 x 256; W2: 256 x 64). All values are signed 16-bit Q8.8 integers.
@@ -77,6 +77,16 @@ def compute_reciprocal(s: int) -> int:
     return 0x7FFF if result > 0x7FFF else result
 
 
+def sat16(v: int) -> int:
+    """Saturate to the signed 16-bit (Q8.8) range."""
+    return 32767 if v > 32767 else (-32768 if v < -32768 else v)
+
+
+def sub_max_sat(x: int, m: int) -> int:
+    """softmax_unit.sv sub_max_sat (D9): x - max in 17 bits, clamped at -32768 (x <= m, so never above 0)."""
+    return sat16(x - m)
+
+
 def softmax_unit(scores):
     """softmax_unit.sv over valid_len = len(scores) slots (D2: masked slots are not in the vector at all and get
     probability 0). Returns (probs, exps, exp_sum, recip)."""
@@ -84,7 +94,7 @@ def softmax_unit(scores):
     for v in scores[1:]:
         if v > mx:
             mx = v
-    exps = [approx_exp(to16(v - mx)) for v in scores]
+    exps = [approx_exp(sub_max_sat(v, mx)) for v in scores]   # D9: saturated, was to16 (wrap)
     exp_sum = to32(sum(exps))                    # 32-bit accumulate; max 128*256 so never wraps
     recip = compute_reciprocal(exp_sum)
     probs = [fp_mul(e, recip) if exp_sum != 0 else 0 for e in exps]
@@ -170,14 +180,21 @@ class GoldenDecoderLayer:
 
         # Scores (multi_head_attention_stream.sv). head_scores[h][t], t = 0..pos
         scores = [[0] * (pos + 1) for _ in range(N_HEADS)]
+        sat_n = [0]                                       # D9 coverage: scores that hit the clamp
         for h in range(N_HEADS):
             for t in range(pos + 1):
                 krow = self.kmem[t]
                 acc = 0
                 for dd in range(D_HEAD):
                     acc += q[h * D_HEAD + dd] * krow[h * D_HEAD + dd]
-                scores[h][t] = to16(to32(acc) >> (FRAC + 2))   # D5: one truncation, scale 0.25 = shift 2
+                # D5: one truncation, scale 0.25 = shift 2. D10: 36-bit accumulator (|acc| <= 2^34, never wraps).
+                # D9: saturate to Q8.8 (was to16, a wrap).
+                scores[h][t] = sat16(acc >> (FRAC + 2))
+                if scores[h][t] != (acc >> (FRAC + 2)):
+                    sat_n[0] += 1
         I["scores"] = scores
+        I["score_sat"] = sat_n[0]
+        I["submax_sat"] = sum(1 for h in range(N_HEADS) for v in scores[h] if v - max(scores[h]) < -32768)
 
         # Softmax over positions 0..pos only (D2); slots above pos are exactly 0
         probs = []

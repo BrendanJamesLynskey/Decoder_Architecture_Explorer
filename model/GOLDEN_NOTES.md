@@ -3,7 +3,7 @@
 `model/golden.py` is a bit-exact Python model of the streaming decoder layer
 (`rtl/decoder/transformer_decoder_top_stream.sv` and everything below it). LayerNorm and the package helpers
 (`to16`, `fp_mul`, `fp_sat_add`, `fp_inv_sqrt`) come from the already-proven `spec/layer_norm/ref_model.py`.
-It models the FIXED RTL (defects D1-D6, see below).
+It models the FIXED RTL (defects D1-D6 below, D9 and D10 in `docs/defect_log.md`).
 
 ## How to run
 
@@ -33,6 +33,10 @@ and every third token full range, LayerNorm parameters included), followed by a 
 without reset (a second sequence over stale KV memory).
 
 ## Result
+
+After D9/D10 (2 Dec 2026): seeds 1-4 and seed 5 (`--zerokv 0`) are again 0 mismatches. A trained-weights case
+(seed 0) has been added: run it with `.venv/bin/python scripts/golden_vs_rtl.py --seeds 0 --positions 32`; it
+gives 32 tokens, 0 mismatches. The figures below are from the D1-D6 fix.
 
 ```
 GOLDEN_VS_RTL tokens=67 mismatches=0     (seeds 1-4)
@@ -98,12 +102,13 @@ so the float check uses sd 0.1.
 - Weights are row-major `W[j][d]`, `j` = input index, `d` = output index, address `j * cols + d`. The weight bus
   addresses are: Wq 0x0000, Wk 0x1000, Wv 0x2000, Wo 0x3000, W1 0x4000 (64 x 256), W2 0x8000 (256 x 64),
   LN1 gamma/beta 0xC000/0xC040, LN2 gamma/beta 0xC080/0xC0C0, b1 0xC100, b2 0xC200.
-- Every dot product accumulates the 32-bit products in a 32-bit signed register and then does
-  `to16(acc >>> 8)` (arithmetic shift, low 16 bits). A 16 x 16 signed product always fits in 32 bits; only the sum
+- Every dot product except the attention score accumulates the 32-bit products in a 32-bit signed register and
+  then does `to16(acc >>> 8)` (arithmetic shift, low 16 bits). The score uses a 36-bit accumulator (D10) and
+  `sat16(acc >>> 10)`, saturating to Q8.8 (D9). A 16 x 16 signed product always fits in 32 bits; only the sum
   can wrap, and wrapping addition is order independent, so the RTL's serial order (j ascending; positions
   ascending in the weighted sum) does not change any result and is not reproduced loop for loop.
 - Q/K/V, attention output, FFN projections: one truncation each (`>>> 8` floors toward minus infinity).
-- Softmax: max over the valid (0..pos) signed scores; `shifted = score - max` wrapped to 16 bits; PWL exp (D3 fixed form); 32-bit sum;
+- Softmax: max over the valid (0..pos) signed scores; `shifted = score - max` saturated at -32768 (D9; was a 16-bit wrap); PWL exp (D3 fixed form); 32-bit sum;
   reciprocal by CLZ, 32-entry Q2.14 LUT, one Newton-Raphson step with 16-bit wraps (`correction`, `prod16`);
   `probs = fp_mul(exp, recip)` where `recip` is the raw `65536/sum` integer.
 - LayerNorm: uses the proven model, including 16-bit wrap of `x - mean`, `var + 1`, and the `fp_inv_sqrt` edge cases.

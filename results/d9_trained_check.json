@@ -1,0 +1,31 @@
+{
+ "rows": 8192,
+ "rows_over_range": 118,
+ "scores_over_range": 239,
+ "argmax_match_sat": 6493,
+ "argmax_match_wrap": 5908,
+ "argmax_match_sat_over": 90,
+ "argmax_match_wrap_over": 0,
+ "maxabs_prob_err_sat": 0.9967220425605774,
+ "maxabs_prob_err_wrap": 0.9999808073043823,
+ "max_float_score": 156.76812744140625,
+ "windows": [
+  8674088,
+  5738284,
+  6280671,
+  8236290,
+  5308639,
+  7120680,
+  7652793,
+  2067368,
+  509771,
+  2755482,
+  2616873,
+  8019092,
+  8377746,
+  48334,
+  4587969,
+  7538756
+ ],
+ "ctx": 128
+}

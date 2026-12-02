@@ -10,7 +10,9 @@ the final output AND every internal intermediate of every token with the golden 
     python3 scripts/golden_vs_rtl.py --check-model-only  # no simulation: run the golden model only
 
 Profiles (chosen per seed, see make_case): real = gaussian weights, sd 0.1..0.5 in real units;
-mixed = real, but Wq/Wk/W1/b1 uniform over the full int16 range; full = every tensor and the tokens full range.
+mixed = real, but Wq/Wk/W1/b1 uniform over the full int16 range; full = every tensor and the tokens full range;
+trained (seed 0, needs torch: .venv/bin/python) = layer 0 of model/checkpoints/float_s1.pt rounded to Q8.8, fed the
+real token + position embeddings of one validation window (D9 regression on real weights).
 A seed >= 4 also runs a second sequence from position 0 without reset (stale KV memory, see GOLDEN_NOTES.md).
 Also asserts, on the RTL dump, the D1/D2 regression at seq_pos 0 (softmax [1.0, 0, ...], head_out == V).
 Last line: GOLDEN_VS_RTL tokens=<n> mismatches=<m>   (a token mismatches if ANY compared field differs).
@@ -31,13 +33,20 @@ RTL = ["transformer_pkg", "bram_sp", "bram_dp", "kv_cache_bram", "processing_ele
        "softmax_unit", "layer_norm", "multi_head_attention_stream", "feed_forward_stream",
        "transformer_decoder_stream", "transformer_decoder_top_stream"]
 BUILD = os.path.join(ROOT, "build", "golden_compare")
-PROFILE_OF_SEED = {1: "real", 2: "real", 3: "mixed"}   # seeds >= 4 -> full
+NO_SCOPE = False             # --no-scope (CI): run vvp directly, without systemd-run
+PROFILE_OF_SEED = {0: "trained", 1: "real", 2: "real", 3: "mixed"}   # seeds >= 4 -> full
+TRAINED_WINDOW = 509771      # data/val.bin offset; trained layer 0 saturates scores and x - max from position 3
 
 
 def make_case(seed, positions):
     """Returns (golden layer, token list [(pos, emb)], profile)."""
     rnd = random.Random(seed)
     profile = PROFILE_OF_SEED.get(seed, "full")
+    if profile == "trained":                 # needs torch: run with .venv/bin/python
+        from trained_case import load_layer, window_tokens
+        ck = os.path.join(ROOT, "model", "checkpoints", "float_s1.pt")
+        return (load_layer(ck, 0), window_tokens(ck, os.path.join(ROOT, "data", "val.bin"), TRAINED_WINDOW, positions),
+                profile)
     q = lambda real: to16(int(round(real * 256)))
     full = lambda: rnd.randint(-32768, 32767)
 
@@ -140,7 +149,7 @@ def run_sim(exe, seed, layer, tokens, zerokv=1):
         for p, emb in tokens:
             f.write("%04x\n" % p + "\n".join(hx(v) for v in emb) + "\n")
     out = os.path.join(d, "rtl_dump.txt")
-    cmd = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=2G", "nice", "-n", "10",
+    cmd = ([] if NO_SCOPE else ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=2G", "nice", "-n", "10"]) + [
            "vvp", "-n", exe, "+WFILE=" + os.path.join(d, "weights.hex"), "+TFILE=" + os.path.join(d, "tokens.hex"),
            "+NTOK=%d" % len(tokens), "+OFILE=" + out, "+ZEROKV=%d" % zerokv]
     t0 = time.time()
@@ -155,9 +164,11 @@ def compare(seed, layer, tokens, dump):
     bad = bad_final = 0
     layer.clear_cache()
     pos0_checked = [0]
+    sat = [0, 0]
     for i, (p, emb) in enumerate(tokens):
         layer.step(emb, p)
         exp = expected_fields(layer)
+        sat[0] += layer.last["score_sat"]; sat[1] += layer.last["submax_sat"]
         got = rtl[i] if i < len(rtl) else None
         if got is None or got.get("timeout"):
             print("seed %d token %2d pos %3d: NO RTL OUTPUT (%s)" % (seed, i, p, "timeout" if got else "missing"))
@@ -187,6 +198,7 @@ def compare(seed, layer, tokens, dump):
             bad_final += 1
         print("seed %d token %2d pos %3d: %s  cycles=%d%s" % (seed, i, p, "OK" if not diffs else "MISMATCH",
               got["cycles"], "" if not diffs else "\n    " + "\n    ".join(diffs[:6])))
+    print("seed %d D9 coverage: %d saturated scores, %d saturated x-max" % (seed, sat[0], sat[1]))
     print("seed %d pos0 regression (softmax==[1.0,0..], head_out==V) checked on %d token(s)" % (seed, pos0_checked[0]))
     return len(tokens), bad, bad_final
 
@@ -198,7 +210,10 @@ def main():
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--zerokv", type=int, default=1)
     ap.add_argument("--check-model-only", action="store_true")
+    ap.add_argument("--no-scope", action="store_true", help="run vvp without systemd-run (CI runners)")
     a = ap.parse_args()
+    global NO_SCOPE
+    NO_SCOPE = a.no_scope
     seeds = [int(s) for s in a.seeds.split(",")]
     cases = {s: make_case(s, a.positions) for s in seeds}
     if a.check_model_only:

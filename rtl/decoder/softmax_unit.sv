@@ -77,6 +77,14 @@ module softmax_unit
   logic [$clog2(VEC_LEN):0] idx;
   reg   [7:0] len_r;   // valid_len latched at start, clamped to VEC_LEN
 
+  // D9: x - max in 17 bits, saturated to -32768 (x <= max, so only the low side can overflow; exp of anything
+  // below -8 is already the PWL floor, so the clamp changes no probability)
+  function automatic signed [15:0] sub_max_sat(input signed [15:0] x, input signed [15:0] m);
+    logic signed [16:0] d;
+    d = {x[15], x} - {m[15], m};
+    sub_max_sat = (d < -17'sd32768) ? 16'sh8000 : d[15:0];
+  endfunction
+
   // Reciprocal of exp_sum (computed in S_RECIP, used in S_NORMALIZE)
   reg signed [15:0] recip_val;
 
@@ -274,8 +282,8 @@ module softmax_unit
 
         S_SUBTRACT_EXP: begin
           if (idx < len_r) begin
-            shifted[idx]  <= scores[idx] - max_val;
-            exp_vals[idx] <= approx_exp(scores[idx] - max_val);
+            shifted[idx]  <= sub_max_sat(scores[idx], max_val);              // D9: saturate, no wrap
+            exp_vals[idx] <= approx_exp(sub_max_sat(scores[idx], max_val));
             idx <= idx + 1;
           end else begin
             idx     <= 0;

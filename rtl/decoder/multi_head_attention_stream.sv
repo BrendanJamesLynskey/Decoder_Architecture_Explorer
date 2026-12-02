@@ -101,7 +101,20 @@ module multi_head_attention_stream
   logic [$clog2(D_HEAD):0]      dhead_idx;   // Per-head dimension counter
 
   // Accumulators
-  reg signed [31:0] q_acc, k_acc, v_acc, score_acc, wsum_acc, oproj_acc;
+  reg signed [31:0] q_acc, k_acc, v_acc, wsum_acc, oproj_acc;
+  // D10: 36-bit score accumulator. 16 products of two int16 (each |p| <= 2^30) sum to at most 2^34, so a 32-bit
+  // accumulator could wrap before the D9 saturation sees the value.
+  reg signed [35:0] score_acc;
+
+  // D9: saturate a wide score to the Q8.8 range instead of truncating (wrapping) to 16 bits
+  function automatic signed [15:0] sat_score(input signed [35:0] val);
+    if (val > 36'sd32767)       sat_score = 16'sh7FFF;
+    else if (val < -36'sd32768) sat_score = 16'sh8000;
+    else                        sat_score = val[15:0];
+  endfunction
+
+  // One score product (int16 x int16 fits in 32 bits), sign-extended into the 36-bit accumulator
+  wire signed [31:0] score_prod = to_acc(q_vec[(head_idx) * D_HEAD + (dhead_idx) - 1]) * to_acc(kcache_rd_data);
 
   // Softmax interface
   logic  sm_start, sm_valid;
@@ -266,8 +279,7 @@ module multi_head_attention_stream
         // Accumulate score dot product one element at a time
         // Read k_cache[pos_idx][head*D_HEAD + dhead_idx-1]
         S_SCORE: begin
-          score_acc <= score_acc + to_acc(q_vec[(head_idx) * D_HEAD + (dhead_idx) - 1])
-                                * to_acc(kcache_rd_data);
+          score_acc <= score_acc + {{4{score_prod[31]}}, score_prod};
           if (dhead_idx < D_HEAD)
             dhead_idx <= dhead_idx + 1;
         end
@@ -275,7 +287,8 @@ module multi_head_attention_stream
         // Store completed score
         S_SCORE_STORE: begin
           // D5: scale by 0.25 in the accumulator (shift by FRAC_BITS + 2), one truncation
-          head_scores[head_idx][pos_idx] <= to_data(score_acc >>> (FRAC_BITS + 2));
+          // D9: saturate to Q8.8 (was a 16-bit wrap: scores above 128 became large negatives)
+          head_scores[head_idx][pos_idx] <= sat_score(score_acc >>> (FRAC_BITS + 2));
           score_acc <= 0;
           dhead_idx <= 0;
 

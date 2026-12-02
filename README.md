@@ -33,9 +33,10 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `scripts/run_stream_sim.sh` | iverilog run of the streaming testbench; prints cycles per token |
 | `scripts/synth_impl_ooc.tcl` | Vivado out-of-context synthesis, place and route on xc7a100tcsg324-1 |
 | `scripts/verify_behavioral.py` | Bit-accurate Python model of the decoder arithmetic |
-| `model/golden.py`, `model/GOLDEN_NOTES.md` | Bit-exact golden model of the streaming decoder layer, and the six defects fixed in the RTL (D1-D6) |
-| `scripts/golden_vs_rtl.py`, `tb/decoder/tb_golden_compare.sv` | Random-weight comparison of the golden model against the RTL in iverilog (intermediates included) |
+| `model/golden.py`, `model/GOLDEN_NOTES.md` | Bit-exact golden model of the streaming decoder layer, and the defects fixed in the RTL (D1-D6, D9, D10) |
+| `scripts/golden_vs_rtl.py`, `tb/decoder/tb_golden_compare.sv` | Comparison of the golden model against the RTL in iverilog, intermediates included: random weights (seeds 1-5, run in CI by `.github/workflows/regression.yml`) and the trained layer 0 (seed 0) |
 | `scripts/golden_vs_float.py`, `scripts/pwl_exp_error.py` | Float64 sanity check of the golden model (before and after the fixes), and the PWL exp error bound |
+| `model/trained_case.py`, `scripts/d9_trained_check.py` | Trained layer weights and real embeddings in Q8.8; D9 check of attention against the float model ([results/d9_trained_check.json](results/d9_trained_check.json)) |
 | `results/` | Reports and logs |
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
 | `spec/layer_norm/` | Sub-specification pack for the agent-built pipelined LayerNorm (spec, YAML, bit-exact reference, vectors) |
