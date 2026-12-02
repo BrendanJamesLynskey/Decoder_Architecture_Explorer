@@ -87,8 +87,8 @@ It also states the clock, number of layers and positions. Estimates are always l
 
 | ID | Requirement | Acceptance criterion | M | Status |
 |---|---|---|---|---|
-| REQ-PERF-1 | The engine with BRV32P closes timing at 50 MHz on xc7a100tcsg324-1. | Post-route worst negative slack ≥ 0 at 20 ns, full board build. | T | Not met (whole engine alone: 33.2 MHz, out of context, 2 Dec; LayerNorm normalise path) |
-| REQ-PERF-2 | Single-sequence decode costs at most 100,000 cycles per token . This covers both layers, LM head and sampler, from token-in accepted to token-out valid. | Hardware cycle counter, positions 0 and 127, reported separately; at 50 MHz this is ≥ 500 tokens/s. | T | Not met (whole engine: 119,655 cycles at position 0, about 158,000 at 127, simulation, 2 Dec; LM head 32,768 of them) |
+| REQ-PERF-1 | The engine with BRV32P closes timing at 50 MHz on xc7a100tcsg324-1. | Post-route worst negative slack ≥ 0 at 20 ns, full board build. | T | Pending: whole engine alone meets 50 MHz out of context (WNS +0.070 ns, 2 Dec); full board build with BRV32P still to do |
+| REQ-PERF-2 | Single-sequence decode costs at most 100,000 cycles per token . This covers both layers, LM head and sampler, from token-in accepted to token-out valid. | Hardware cycle counter, positions 0 and 127, reported separately; at 50 MHz this is ≥ 500 tokens/s. | T | Not met (whole engine: 119,701 cycles at position 0, about 158,000 at 127, simulation, 2 Dec; LM head 32,768 of them) |
 | REQ-PERF-3 | *(SHOULD, stretch)* Four sequences decode concurrently, sharing the engine, each with its own KV cache. | Aggregate tokens/s ≥ 3× single-sequence , and per-sequence time per token ≤ 1.5× single-sequence . | T | Pending |
 | REQ-PERF-4 | Hardware counters give cycles per stage (embedding, each layer's attention and FFN, LM head, sampler), readable over the register interface. | Counter totals equal the end-to-end cycle count in the bench to within 0 cycles. | T | Pending |
 
@@ -108,7 +108,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 
 | ID | Requirement | Acceptance criterion | M | Status |
 |---|---|---|---|---|
-| REQ-RES-1 | Engine plus BRV32P fit the XC7A100T with margin. | Full build: LUT ≤ 80%, block RAM ≤ 85%, DSP ≤ 50% . | T | Pending (engine alone, out of context, 2 Dec: 50.0% LUT, 62.6% BRAM, 13.3% DSP, 48.5% FF; BRV32P still to add) |
+| REQ-RES-1 | Engine plus BRV32P fit the XC7A100T with margin. | Full build: LUT ≤ 80%, block RAM ≤ 85%, DSP ≤ 50% . | T | Pending (engine alone, out of context, 2 Dec: 45.0% LUT, 62.6% BRAM, 13.3% DSP, 48.8% FF; BRV32P still to add) |
 | REQ-RES-2 | Builds are reproducible from scripts with pinned tool versions. | One script runs synthesis, implementation and reports from a clean clone; Vivado version and part recorded in each report. | I | Partly met (out-of-context script, 1 Dec) |
 
 ## Interfaces

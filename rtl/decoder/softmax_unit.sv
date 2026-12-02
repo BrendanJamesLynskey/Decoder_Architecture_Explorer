@@ -94,6 +94,21 @@ module softmax_unit
   // Reciprocal of exp_sum (computed in S_RECIP, used in S_NORMALIZE)
   reg signed [15:0] recip_val;
 
+  // REQ-PERF-1 (2 Dec 2026): compute_reciprocal split over 3 cycles of S_RECIP, same result bit for bit.
+  //   rc 0: saturate the sum, count leading zeros, normalise | rc 1: LUT and s_norm * r0 | rc 2: Newton step, shift, clamp
+  reg [1:0]  rc;
+  reg [15:0] rsn, r0r, p16r;
+  reg [4:0]  rlz;
+  reg        rsmall;
+  wire [15:0] rs16   = (exp_sum > 32'sh0000FFFF) ? 16'hFFFF : exp_sum[15:0];
+  wire [4:0]  rs_lz  = clz16(rs16);
+  wire [15:0] rlut   = recip_lut(rsn[14:10]);
+  wire [31:0] rprod  = {16'b0, rsn} * {16'b0, rlut};
+  wire [15:0] rcorr  = 16'd32768 - p16r;
+  wire [31:0] r1w    = {16'b0, r0r} * {16'b0, rcorr};
+  wire [15:0] r1v    = r1w[29:14];
+  wire [15:0] rres   = r1v >> (5'd14 - rlz);
+
   // =========================================================================
   // Piecewise-Linear Exponential Approximation (for negative inputs)
   // =========================================================================
@@ -250,6 +265,7 @@ module softmax_unit
     if (!rst_n) begin
       state     <= S_IDLE;
       max_val   <= 0;
+      rc <= 0; rsn <= 0; r0r <= 0; p16r <= 0; rlz <= 0; rsmall <= 0;
       exp_sum   <= 0;
       idx       <= 0;
       len_r     <= 0;
@@ -308,8 +324,24 @@ module softmax_unit
 
         // Compute reciprocal once (replaces per-element division)
         S_RECIP: begin
-          recip_val <= compute_reciprocal(exp_sum);
-          idx       <= 0;
+          case (rc)
+            2'd0: begin
+              rsn    <= rs16 << rs_lz;
+              rlz    <= rs_lz;
+              rsmall <= (rs16 <= 16'd1) || (rs_lz > 5'd14);
+              rc     <= 2'd1;
+            end
+            2'd1: begin
+              r0r  <= rlut;
+              p16r <= rprod[31:16];
+              rc   <= 2'd2;
+            end
+            default: begin
+              recip_val <= rsmall ? 16'sh7FFF : (rres > 16'h7FFF) ? 16'sh7FFF : rres;
+              rc        <= 2'd0;
+            end
+          endcase
+          idx <= 0;
         end
 
         // Normalise: probs[i] = fp_mul(exp_vals[i], recip_val)
@@ -344,7 +376,7 @@ module softmax_unit
       S_FIND_MAX:     if (idx >= len_r) state_next = S_SUBTRACT_EXP;
       S_SUBTRACT_EXP: if (idx >= len_r) state_next = S_SUM;
       S_SUM:          if (idx >= len_r) state_next = S_RECIP;
-      S_RECIP:        state_next = S_NORMALIZE;
+      S_RECIP:        if (rc == 2'd2) state_next = S_NORMALIZE;
       S_NORMALIZE:    if (idx >= len_r) state_next = S_DONE;
       S_DONE:         state_next = S_IDLE;
       default:        state_next = S_IDLE;

@@ -1,16 +1,16 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
-| Date             : Wed Dec  2 04:26:21 2026
+| Date             : Wed Dec  2 06:19:42 2026
 | Host             : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
-| Command          : report_power -file /home/brendan/Claude_sandbox/Decoder_Architecture_Explorer/results/ooc_token_engine_20.0ns_power.rpt
+| Command          : report_power -file /home/brendan/Claude_sandbox/Decoder_Architecture_Explorer/build/ooc_engine4/ooc_token_engine_20.0ns_power.rpt
 | Design           : token_engine
 | Device           : xc7a100tcsg324-1
 | Design State     : routed
 | Grade            : commercial
 | Process          : typical
 | Characterization : Production
------------------------------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Power Report
 
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.394        |
+| Total On-Chip Power (W)  | 0.416        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.305        |
+| Dynamic (W)              | 0.327        |
 | Device Static (W)        | 0.089        |
 | Effective TJA (C/W)      | 4.6          |
-| Max Ambient (C)          | 83.2         |
-| Junction Temperature (C) | 26.8         |
+| Max Ambient (C)          | 83.1         |
+| Junction Temperature (C) | 26.9         |
 | Confidence Level         | Medium       |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -53,18 +53,18 @@ Table of Contents
 | On-Chip        | Power (W) | Used     | Available | Utilization (%) |
 +----------------+-----------+----------+-----------+-----------------+
 | Clocks         |     0.054 |        3 |       --- |             --- |
-| Slice Logic    |     0.053 |   107701 |       --- |             --- |
-|   LUT as Logic |     0.047 |    31723 |     63400 |           50.04 |
-|   CARRY4       |     0.003 |     1347 |     15850 |            8.50 |
-|   F7/F8 Muxes  |     0.001 |     6023 |     63400 |            9.50 |
-|   Register     |     0.001 |    61467 |    126800 |           48.48 |
-|   Others       |     0.000 |       68 |       --- |             --- |
+| Slice Logic    |     0.060 |   105451 |       --- |             --- |
+|   LUT as Logic |     0.054 |    28539 |     63400 |           45.01 |
+|   CARRY4       |     0.003 |     1360 |     15850 |            8.58 |
+|   F7/F8 Muxes  |     0.002 |     5862 |     63400 |            9.25 |
+|   Register     |     0.001 |    61932 |    126800 |           48.84 |
+|   Others       |     0.000 |       67 |       --- |             --- |
 |   BUFG         |     0.000 |        1 |        32 |            3.13 |
-| Signals        |     0.094 |    88774 |       --- |             --- |
-| Block RAM      |     0.092 |     84.5 |       135 |           62.59 |
-| DSPs           |     0.013 |       32 |       240 |           13.33 |
+| Signals        |     0.097 |    86756 |       --- |             --- |
+| Block RAM      |     0.101 |     84.5 |       135 |           62.59 |
+| DSPs           |     0.014 |       32 |       240 |           13.33 |
 | Static Power   |     0.089 |          |           |                 |
-| Total          |     0.394 |          |           |                 |
+| Total          |     0.416 |          |           |                 |
 +----------------+-----------+----------+-----------+-----------------+
 
 
@@ -74,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     0.315 |       0.297 |      0.018 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     0.336 |       0.319 |      0.018 |       NA    | Unspecified | NA         |
 | Vccaux    |       1.800 |     0.018 |       0.000 |      0.018 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
@@ -83,7 +83,7 @@ Table of Contents
 | Vcco135   |       1.350 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vcco12    |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vccaux_io |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
-| Vccbram   |       1.000 |     0.010 |       0.008 |      0.002 |       NA    | Unspecified | NA         |
+| Vccbram   |       1.000 |     0.011 |       0.008 |      0.002 |       NA    | Unspecified | NA         |
 | MGTAVcc   |       1.000 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | MGTAVtt   |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vccadc    |       1.800 |     0.020 |       0.000 |      0.020 |       NA    | Unspecified | NA         |
@@ -143,17 +143,17 @@ Table of Contents
 +---------------+-----------+
 | Name          | Power (W) |
 +---------------+-----------+
-| token_engine  |     0.305 |
-|   u_core      |     0.254 |
-|     u_decoder |     0.172 |
-|       u_ffn   |     0.039 |
-|       u_ln1   |     0.026 |
-|       u_ln2   |     0.025 |
-|       u_mha   |     0.055 |
-|     u_k_cache |     0.011 |
-|       u_bram  |     0.011 |
-|     u_v_cache |     0.011 |
-|       u_bram  |     0.011 |
+| token_engine  |     0.327 |
+|   u_core      |     0.275 |
+|     u_decoder |     0.182 |
+|       u_ffn   |     0.042 |
+|       u_ln1   |     0.024 |
+|       u_ln2   |     0.024 |
+|       u_mha   |     0.069 |
+|     u_k_cache |     0.017 |
+|       u_bram  |     0.016 |
+|     u_v_cache |     0.017 |
+|       u_bram  |     0.016 |
 |     u_w1      |     0.016 |
 |     u_w2      |     0.016 |
 |     u_wk      |     0.004 |
@@ -162,7 +162,7 @@ Table of Contents
 |     u_wv      |     0.004 |
 |   u_lnf       |     0.015 |
 |   u_pos       |     0.004 |
-|   u_sm        |     0.002 |
+|   u_sm        |     0.003 |
 |   u_tok       |     0.020 |
 +---------------+-----------+
 

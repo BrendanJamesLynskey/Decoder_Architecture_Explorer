@@ -19,3 +19,7 @@ Changes made in this repository after vendoring (commit 6ecc46b, see docs/defect
   `scripts/gen_exp_lut.py`); `approx_exp` stays in the file but is unused.
 - D7 and D11 (2 Dec 2026): `layer_norm.sv` is rewritten with an exact-variance datapath (bit-serial square root and
   restoring divide). The ports are unchanged; latency is 258 cycles.
+- REQ-PERF-1 timing (2 Dec 2026): `layer_norm.sv` variance and normalise loops pipelined (264 cycles);
+  `softmax_unit.sv` reciprocal split over 3 cycles of S_RECIP. Values unchanged (bit-exact benches).
+- `transformer_decoder_top_stream.sv` and `kv_cache_bram.sv`: N_LAYERS parameter and layer inputs (weights, LN
+  parameters and KV cache banked by layer) so `token_engine.sv` can run one core for both layers.

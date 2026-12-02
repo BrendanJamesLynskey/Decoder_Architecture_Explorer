@@ -1,14 +1,14 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
-| Date         : Wed Dec  2 04:25:27 2026
+| Date         : Wed Dec  2 06:18:51 2026
 | Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
-| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file /home/brendan/Claude_sandbox/Decoder_Architecture_Explorer/results/ooc_token_engine_20.0ns_util_hier.rpt
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file /home/brendan/Claude_sandbox/Decoder_Architecture_Explorer/build/ooc_engine4/ooc_token_engine_20.0ns_util_hier.rpt
 | Design       : token_engine
 | Device       : xc7a100tcsg324-1
 | Speed File   : -1
 | Design State : Routed
----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Utilization Design Information
 
@@ -22,19 +22,19 @@ Table of Contents
 +-------------------+--------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
 |      Instance     |             Module             | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
 +-------------------+--------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
-| token_engine      |                          (top) |      31723 |      31723 |       0 |    0 | 61467 |     84 |      1 |         32 |
-|   (token_engine)  |                          (top) |        696 |        696 |       0 |    0 |  4567 |      0 |      0 |          2 |
-|   u_core          | transformer_decoder_top_stream |      28162 |      28162 |       0 |    0 | 53727 |     64 |      1 |         22 |
-|     (u_core)      | transformer_decoder_top_stream |        485 |        485 |       0 |    0 | 10240 |      0 |      0 |          0 |
-|     u_decoder     |     transformer_decoder_stream |      27596 |      27596 |       0 |    0 | 43439 |      0 |      0 |         22 |
-|       (u_decoder) |     transformer_decoder_stream |       1336 |       1336 |       0 |    0 |  2065 |      0 |      0 |          0 |
-|       u_ffn       |            feed_forward_stream |       4343 |       4343 |       0 |    0 |  5226 |      0 |      0 |          3 |
-|       u_ln1       |                   layer_norm_8 |       4208 |       4208 |       0 |    0 |  2913 |      0 |      0 |          5 |
-|       u_ln2       |                   layer_norm_9 |       3773 |       3773 |       0 |    0 |  2914 |      0 |      0 |          5 |
-|       u_mha       |    multi_head_attention_stream |      14960 |      14960 |       0 |    0 | 30321 |      0 |      0 |          9 |
-|   u_lnf           |                     layer_norm |       1962 |       1962 |       0 |    0 |  2918 |      0 |      0 |          5 |
-|   u_sm            |   softmax_unit__parameterized0 |        852 |        852 |       0 |    0 |   255 |      0 |      0 |          3 |
-|     (u_sm)        |   softmax_unit__parameterized0 |        766 |        766 |       0 |    0 |   255 |      0 |      0 |          3 |
+| token_engine      |                          (top) |      28539 |      28539 |       0 |    0 | 61932 |     84 |      1 |         32 |
+|   (token_engine)  |                          (top) |        760 |        760 |       0 |    0 |  4612 |      0 |      0 |          2 |
+|   u_core          | transformer_decoder_top_stream |      25106 |      25106 |       0 |    0 | 53987 |     64 |      1 |         22 |
+|     (u_core)      | transformer_decoder_top_stream |        484 |        484 |       0 |    0 | 10240 |      0 |      0 |          0 |
+|     u_decoder     |     transformer_decoder_stream |      24546 |      24546 |       0 |    0 | 43699 |      0 |      0 |         22 |
+|       (u_decoder) |     transformer_decoder_stream |       1325 |       1325 |       0 |    0 |  2065 |      0 |      0 |          0 |
+|       u_ffn       |            feed_forward_stream |       4339 |       4339 |       0 |    0 |  5226 |      0 |      0 |          3 |
+|       u_ln1       |                   layer_norm_8 |       3843 |       3843 |       0 |    0 |  3050 |      0 |      0 |          5 |
+|       u_ln2       |                   layer_norm_9 |       3330 |       3330 |       0 |    0 |  3050 |      0 |      0 |          5 |
+|       u_mha       |    multi_head_attention_stream |      12733 |      12733 |       0 |    0 | 30308 |      0 |      0 |          9 |
+|   u_lnf           |                     layer_norm |       2033 |       2033 |       0 |    0 |  3050 |      0 |      0 |          5 |
+|   u_sm            |   softmax_unit__parameterized0 |        586 |        586 |       0 |    0 |   283 |      0 |      0 |          3 |
+|     (u_sm)        |   softmax_unit__parameterized0 |        500 |        500 |       0 |    0 |   283 |      0 |      0 |          3 |
 |     u_exp_lut     |                        exp_lut |         87 |         87 |       0 |    0 |     0 |      0 |      0 |          0 |
 +-------------------+--------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
 * Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining

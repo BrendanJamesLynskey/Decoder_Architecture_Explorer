@@ -135,7 +135,8 @@ Evidence:
   | Power (vectorless) | 0.306 W | 0.297 W |
 
   The critical path is now the LayerNorm normalise step: `centered → c' × inv → γ × z → y_out`, two multiplies in
-  one cycle. Splitting it with one register is the first step toward REQ-PERF-1 (50 MHz). A D9-only run on Vivado
+  one cycle. (Later on 2 Dec this and two further paths were pipelined and the whole engine met 50 MHz; see
+  `results/engine_ppa_2026-12-02.md`.) A D9-only run on Vivado
   2026.1 gave 21,055 LUT and 30.3 MHz, but a different tool version makes it not comparable, so it is not used.
 
 Note: the agent-built LayerNorm spec pack (`spec/layer_norm`) still describes the old arithmetic (v1). It must move

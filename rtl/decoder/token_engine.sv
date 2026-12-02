@@ -124,7 +124,7 @@ module token_engine
   // Sequencer
   // ---------------------------------------------------------------------------------------------------------------
   localparam [3:0] S_IDLE = 0, S_EMB = 1, S_L0 = 2, S_L0W = 3, S_L1 = 4, S_L1W = 5, S_LNF = 6, S_LNFW = 7,
-                   S_LMH = 8, S_SM = 9, S_SMW = 10, S_DRAW = 11, S_PICK = 12, S_DONE = 13, S_L1D = 14;
+                   S_LMH = 8, S_SM = 9, S_SMW = 10, S_DRAW = 11, S_PICK = 12, S_DONE = 13, S_L1D = 14, S_CUM = 15;
   reg [3:0]  state;
   reg [8:0]  tok_id_r;
   reg [3:0]  k_r;
@@ -158,23 +158,21 @@ module token_engine
     assign pr[gp] = sm_probs[gp];
   end endgenerate
 
-  // Draw pick: first candidate whose running probability sum exceeds r
-  logic [3:0] pick;
-  logic [11:0] cum;
-  logic        found;
+  // Draw pick: first candidate whose running probability sum exceeds r.
+  // REQ-PERF-1: the running sums are registered in S_CUM (cum_r), the pick in S_PICK (pick_r).
+  reg   [11:0] cum_r [TOPK_MAX];
+  reg   [3:0]  pick_r;
+  logic [11:0] cum_c [TOPK_MAX];
   always @(*) begin
-    cum = 0; found = 0; pick = k_r - 1;
-    for (int t = 0; t < TOPK_MAX; t++) begin
-      if (t < k_r && !found) begin
-        cum = cum + pr[t][11:0];
-        if (cum > {8'b0, r_draw} ) begin pick = t[3:0]; found = 1; end
-      end
-    end
+    for (int t = 0; t < TOPK_MAX; t++)
+      cum_c[t] = ((t == 0) ? 12'd0 : cum_c[t - 1]) + ((t < k_r) ? pr[t][11:0] : 12'd0);
   end
-  logic [11:0] prob_total;
+  logic [3:0] pick;
+  logic       found;
   always @(*) begin
-    prob_total = 0;
-    for (int t = 0; t < TOPK_MAX; t++) if (t < k_r) prob_total = prob_total + pr[t][11:0];
+    found = 0; pick = k_r - 1;
+    for (int t = 0; t < TOPK_MAX; t++)
+      if (t < k_r && !found && cum_r[t] > {8'b0, r_draw}) begin pick = t[3:0]; found = 1; end
   end
 
   integer t2;
@@ -183,7 +181,7 @@ module token_engine
       state <= S_IDLE; valid <= 0; refused <= 0; context_full <= 0; pos <= 0; token_out <= 0;
       core_start <= 0; cur_layer <= 0; lnf_start <= 0; sm_start <= 0;
       d_cnt <= 0; v_cnt <= 0; j_cnt <= 0; lm_acc <= 0; logit <= 0; best_id <= 0; best_val <= 0;
-      rng <= SEED_ZERO_SUBST; r_draw <= 0; total <= 0; tk_n <= 0; k_r <= 1; topk_r <= 0; tok_id_r <= 0;
+      rng <= SEED_ZERO_SUBST; r_draw <= 0; total <= 0; pick_r <= 0; tk_n <= 0; k_r <= 1; topk_r <= 0; tok_id_r <= 0;
       tok_raddr <= 0; pos_raddr <= 0;
       for (t2 = 0; t2 < TOPK_MAX; t2++) begin tk_id[t2] <= 0; tk_val[t2] <= 0; end
       for (t2 = 0; t2 < D; t2++) begin emb[t2] <= 0; l0_out[t2] <= 0; end
@@ -274,17 +272,24 @@ module token_engine
         S_SM:   begin sm_start <= 1; state <= S_SMW; end
         S_SMW:  if (sm_valid && !sm_start) begin
           rng   <= xs32(rng);
+          state <= S_CUM;
+        end
+        S_CUM: begin                         // running sums and total of the k probabilities
+          for (t2 = 0; t2 < TOPK_MAX; t2++) cum_r[t2] <= cum_c[t2];
+          total <= cum_c[TOPK_MAX - 1];
           state <= S_DRAW;
         end
         S_DRAW: begin                        // r = ((state >> 16) * total) >> 16
-          total  <= prob_total;
-          r_draw <= ({16'b0, rng[31:16]} * {20'b0, prob_total}) >> 16;
+          r_draw <= ({16'b0, rng[31:16]} * {20'b0, total}) >> 16;
           state  <= S_PICK;
         end
-        S_PICK: state <= S_DONE;
+        S_PICK: begin
+          pick_r <= pick;
+          state  <= S_DONE;
+        end
 
         S_DONE: begin
-          token_out <= topk_r ? tk_id[pick] : best_id;
+          token_out <= topk_r ? tk_id[pick_r] : best_id;
           valid     <= 1;
           pos       <= pos + 1;
           if (pos == MAX_SEQ_LEN - 1) context_full <= 1;

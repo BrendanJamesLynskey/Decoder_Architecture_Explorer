@@ -1,5 +1,39 @@
 # Token engine build, 2 Dec 2026
 
+## Latest: timing closed at 50 MHz (engine alone, out of context)
+
+After three register stages, the engine meets 50 MHz in the out-of-context build. Vivado 2025.2,
+xc7a100tcsg324-1; reports are in `results/ooc_token_engine_20.0ns_*`.
+
+| Figure | Value |
+|---|---|
+| Setup | WNS +0.070 ns at 20 ns: met, 0 failing endpoints (102,969 endpoints) |
+| Hold | WHS +0.096 ns: met |
+| LUT | 28,539 (45.0%) |
+| FF | 61,932 (48.8%) |
+| Block RAM tiles | 84.5 (62.6%) |
+| DSP | 32 (13.3%) |
+| Power | 0.416 W (vectorless estimate) |
+| Cycles per token | 119,701 at position 0 (greedy) |
+
+The three timing changes; each one keeps every value bit for bit:
+1. **LayerNorm.** The variance and normalise loops are pipelined, with the 64:1 element reads and each multiply
+   registered. This adds 6 cycles per LayerNorm; the critical path went from 33.2 to 46.2 MHz.
+2. **Softmax reciprocal.** It is split over 3 cycles (normalise | lookup and multiply | Newton step), adding 2 cycles
+   per softmax; 46.2 to 49.0 MHz.
+3. **Top-k sampler.** The running probability sums, the total, the draw and the pick each get a state, adding 2
+   cycles to top-k tokens only; 49.0 to 50.2 MHz.
+
+Checks on the final RTL:
+- `engine_vs_rtl`: 72 random-weight tokens and 40 `qat_s1` tokens, 0 mismatches
+  (`results/engine_vs_rtl_pipelined_2026-12-02.log`).
+- `ln_unit`: 10,000 vectors, 0 mismatches.
+- `golden_vs_rtl` seeds 1-4: 67 tokens, 0 mismatches.
+
+The margin is thin (70 ps). REQ-PERF-1 is a full board build with BRV32P, and that is still to do.
+
+## Earlier on 2 Dec: first fitting build (before the timing changes)
+
 `rtl/decoder/token_engine.sv`: the whole model, token in and next token out, with one decoder core time-shared by
 the two layers. Vivado 2025.2, out of context, xc7a100tcsg324-1, 20 ns target
 (`scripts/synth_impl_ooc_top.tcl`; reports in `results/ooc_token_engine_20.0ns_*`).

@@ -76,14 +76,26 @@ module layer_norm
     else                      sat16w = v[15:0];
   endfunction
 
-  wire signed [15:0] x_cur = x_in[idx];
-  wire signed [23:0] x_ext = x_cur;                // sign-extended
-  wire signed [23:0] c_cur = (x_ext <<< LOG2N) - $signed(sum_acc[23:0]);
-  wire signed [47:0] c_sq  = c_cur * c_cur;
-  wire signed [46:0] zprod = centered[idx] * $signed({1'b0, inv_q});
+  // Pipelines (REQ-PERF-1, 2 Dec 2026): the 64:1 element reads and each multiply get their own register stage.
+  // Values are unchanged (same arithmetic as layer_norm_v2); only the latency grows by 6 cycles per LayerNorm.
+  // Variance: V1 read x_i | V2 c'_i = 64*x_i - S | V3 c'_i^2, store c'_i | V4 accumulate
+  reg               vs1, vs2, vs3;
+  reg signed [15:0] x_r;
+  reg signed [23:0] c_r;
+  reg        [5:0]  i1, i2;
+  reg        [47:0] sq_r;
+  wire signed [23:0] x_ext = x_r;                 // sign-extended
+  // Normalise: N1 read c'_i, gamma_i, beta_i | N2 z_i | N3 gamma_i * z_i | N4 round, saturate, add beta, write y_i
+  reg               nv1, nv2, nv3;
+  reg signed [23:0] c1;
+  reg signed [15:0] g1, b1, g2, b2, b3, z2;
+  reg signed [31:0] gz3;
+  reg        [5:0]  j1, j2, j3;
+  wire signed [46:0] zprod = c1 * $signed({1'b0, inv_q});
   wire signed [15:0] z_cur = sat16w((zprod + 47'sd2097152) >>> 22);
-  wire signed [31:0] gz    = $signed(gamma[idx]) * z_cur;
-  wire signed [15:0] gz16  = sat16w(($signed({{16{gz[31]}}, gz}) + 48'sd128) >>> 8);
+  wire signed [15:0] gz16  = sat16w(($signed({{16{gz3[31]}}, gz3}) + 48'sd128) >>> 8);
+  wire vs_busy = vs1 | vs2 | vs3;
+  wire nv_busy = nv1 | nv2 | nv3;
 
   // Bit-serial square root step (radix 4): trial = (root << 2) | 1 against (rem << 2) | next two radicand bits
   wire [55:0] sq_rem_n = {sq_rem, sq_rad[53:52]};
@@ -104,6 +116,7 @@ module layer_norm
       inv_q   <= 0;
       idx     <= 0;
       valid   <= 1'b0;
+      vs1 <= 0; vs2 <= 0; vs3 <= 0; nv1 <= 0; nv2 <= 0; nv3 <= 0;
       for (i = 0; i < VEC_LEN; i = i + 1) begin
         y_out[i]    <= 0;
         centered[i] <= 0;
@@ -131,11 +144,24 @@ module layer_norm
         end
 
         S_VARIANCE: begin
+          vs1 <= (idx < VEC_LEN);
           if (idx < VEC_LEN) begin
-            centered[idx] <= c_cur;
-            var_acc <= var_acc + {6'b0, c_sq};            // c'^2 >= 0, at most 2^44
+            x_r <= x_in[idx];
+            i1  <= idx[5:0];
             idx <= idx + 1;
-          end else begin
+          end
+          vs2 <= vs1;
+          if (vs1) begin
+            c_r <= (x_ext <<< LOG2N) - $signed(sum_acc[23:0]);
+            i2  <= i1;
+          end
+          vs3 <= vs2;
+          if (vs2) begin
+            centered[i2] <= c_r;
+            sq_r <= c_r * c_r;                     // c'^2 >= 0, at most 2^44
+          end
+          if (vs3) var_acc <= var_acc + {6'b0, sq_r};
+          if (idx >= VEC_LEN && !vs_busy) begin   // drained: var_acc is final
             idx     <= 0;
             sq_rad  <= var_acc;
             sq_rem  <= 0;
@@ -178,12 +204,20 @@ module layer_norm
         end
 
         S_NORMALIZE: begin
+          nv1 <= (idx < VEC_LEN);
           if (idx < VEC_LEN) begin
-            y_out[idx] <= fp_sat_add(gz16, beta[idx]);
+            c1  <= centered[idx];
+            g1  <= gamma[idx];
+            b1  <= beta[idx];
+            j1  <= idx[5:0];
             idx <= idx + 1;
-          end else begin
-            valid <= 1'b1;
           end
+          nv2 <= nv1;
+          if (nv1) begin z2 <= z_cur; g2 <= g1; b2 <= b1; j2 <= j1; end
+          nv3 <= nv2;
+          if (nv2) begin gz3 <= g2 * z2; b3 <= b2; j3 <= j2; end
+          if (nv3) y_out[j3] <= fp_sat_add(gz16, b3);
+          if (idx >= VEC_LEN && !nv_busy) valid <= 1'b1;
         end
 
         S_DONE: ;
@@ -201,10 +235,10 @@ module layer_norm
     case (state)
       S_IDLE:      if (start) state_next = S_MEAN;
       S_MEAN:      if (idx >= VEC_LEN) state_next = S_VARIANCE;
-      S_VARIANCE:  if (idx >= VEC_LEN) state_next = S_SQRT;
+      S_VARIANCE:  if (idx >= VEC_LEN && !vs_busy) state_next = S_SQRT;
       S_SQRT:      if (step == 6'd26) state_next = S_DIV;
       S_DIV:       if (step == 6'd33) state_next = S_NORMALIZE;
-      S_NORMALIZE: if (idx >= VEC_LEN) state_next = S_DONE;
+      S_NORMALIZE: if (idx >= VEC_LEN && !nv_busy) state_next = S_DONE;
       S_DONE:      state_next = S_IDLE;
       default:     state_next = S_IDLE;
     endcase
