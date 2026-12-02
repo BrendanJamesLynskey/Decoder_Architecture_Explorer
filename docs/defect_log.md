@@ -17,11 +17,11 @@ independent seed (0 mismatches). Details and line references: [model/GOLDEN_NOTE
 | D4 | Robustness | feed_forward_stream.sv:149,179 | FFN bias adds wrap rather than saturate. | Large pre-activations can flip sign. | Saturating add, as in the residual adds. | Fixed (commit 6ecc46b) |
 | D5 | Accuracy | multi_head_attention_stream.sv:273 | Double truncation: the score is truncated to Q8.8, then scaled by 0.25 with fp_mul. | Up to 2 extra LSBs of score error. | Scale in the accumulator (shift by 8 + 2) before one truncation. | Fixed (commit 6ecc46b) |
 | D6 | Cosmetic | softmax_unit.sv; multi_head_attention_stream.sv | exp_sum[15:0] used in the reciprocal (harmless, sum ≤ 32768); stale head_probs above seq_pos (never read). | None today. | Tidy alongside D2. | Fixed (commit 6ecc46b) |
-| D7 | Range | layer_norm.sv (variance) | fp_mul(c, c) wraps when the centred value \|c\| exceeds about 11.3 (c² > 128 in Q8.8). | LayerNorm output is wrong for inputs with a large spread, such as a residual stream with outliers. Found by the float-sanity check with sd-0.5 weights. | Compute the variance with a wider product (32-bit c² accumulated before shifting), or prove the trained model's activations stay in range (QAT range check). Applies to the agent-built LayerNorm spec too. | Open |
-| D8 | Accuracy | softmax_unit.sv (PWL exp) | The 4-segment PWL exp is coarse (max abs error 0.365 at x = −0.996; discontinuous at x = −1, 0.0039 vs 0.375). | Now the largest remaining source of error against float attention. | Re-fit segments (continuous, more breakpoints or a small LUT), then re-measure against the float model. | Open |
+| D7 | Range | layer_norm.sv (variance) | fp_mul(c, c) wraps when the centred value \|c\| exceeds about 11.3 (c² > 128 in Q8.8). | LayerNorm output is wrong for inputs with a large spread, such as a residual stream with outliers. Found by the float-sanity check with sd-0.5 weights. | Compute the variance with a wider product (32-bit c² accumulated before shifting), or prove the trained model's activations stay in range (QAT range check). Applies to the agent-built LayerNorm spec too. | Fixed with D11 (exact-variance LayerNorm; see the D8/D11 evidence below) |
+| D8 | Accuracy | softmax_unit.sv (PWL exp) | The 4-segment PWL exp is coarse (max abs error 0.365 at x = −0.996; discontinuous at x = −1, 0.0039 vs 0.375). | Now the largest remaining source of error against float attention. | Re-fit segments (continuous, more breakpoints or a small LUT), then re-measure against the float model. | Fixed (exact exp ROM; see the D8/D11 evidence below) |
 | D9 | Range | multi_head_attention_stream.sv (score), softmax_unit.sv (x − max) | Scores are truncated to 16 bits (wrap), not saturated; the trained baseline reaches 166 in layer 0 (Q8.8 limit 128). The x − max subtraction also wraps when the score spread exceeds 128. | The most confident attention scores wrap to large negative values, inverting attention where it matters most. Found by the activation-range check on the trained model (results/range_check_float_s1.json). | Saturate scores to the Q8.8 range and saturate x − max (exp of anything below −8 is ~0 anyway); train with the same clamp in quantisation-aware fine-tuning. | Fixed (see D9/D10 evidence below; QAT with the clamp still to do) |
 | D10 | Range | multi_head_attention_stream.sv (score accumulator) | Found while fixing D9: the 32-bit score accumulator can wrap before the new saturation sees it (16 products of two int16 reach 2^34). | With large Q or K the saturation would clamp to the wrong sign. | 36-bit score accumulator. | Fixed (with D9) |
-| D11 | Accuracy | layer_norm.sv (variance, inv_std); spec/layer_norm | Each centred value is squared with `fp_mul(c, c)`, truncated to Q8.8, so any \|c\| below 1/16 squares to 0. The variance is then itself only Q8.8 and goes through a 32-entry LUT inverse square root. The trained model's embeddings have a small spread (max LN-input deviation 0.51 at layer 0), so the variance is badly underestimated and the normalised output is too large. | The largest single loss of accuracy in the Q8.8 engine. Found by the arithmetic ablation of 2 Dec 2026 (`scripts/arith_ablation.py`, `scripts/ln_variants.py`). | Accumulate the full c × c products (36 bits); variance with 16 fractional bits; a more accurate inverse square root. This is the same remedy as D7 and fixes both. The agent-built LayerNorm spec pack needs the same change (v2) before FPGA Force builds it. | Open |
+| D11 | Accuracy | layer_norm.sv (variance, inv_std); spec/layer_norm | Each centred value is squared with `fp_mul(c, c)`, truncated to Q8.8, so any \|c\| below 1/16 squares to 0. The variance is then itself only Q8.8 and goes through a 32-entry LUT inverse square root. The trained model's embeddings have a small spread (max LN-input deviation 0.51 at layer 0), so the variance is badly underestimated and the normalised output is too large. | The largest single loss of accuracy in the Q8.8 engine. Found by the arithmetic ablation of 2 Dec 2026 (`scripts/arith_ablation.py`, `scripts/ln_variants.py`). | Accumulate the full c × c products (36 bits); variance with 16 fractional bits; a more accurate inverse square root. This is the same remedy as D7 and fixes both. The agent-built LayerNorm spec pack needs the same change (v2) before FPGA Force builds it. | Fixed (see the D8/D11 evidence below); the agent-built LayerNorm spec pack still needs v2 |
 
 All six are fixed in this repository's engine RTL (streaming path; see rtl/decoder/PROVENANCE.md, Local changes) and
 the golden model is updated to the fixed behaviour and re-proven bit-exact. D2 and D3 matter most for agreement with the float model
@@ -92,3 +92,37 @@ REQ-ACC-3 asks for at least 95% and at most +10%. The weights are not the proble
 0.6% perplexity. The loss is in two units, LayerNorm (D11) and the PWL exp (D8). With both made exact, the engine is
 within 1% of the weights-only floor. So the order is: fix D11 and D8 in the RTL first, then run quantisation-aware
 fine-tuning to close the last few points of agreement.
+
+## D7, D8 and D11 fixes and evidence (2 Dec 2026)
+
+Fixes (RTL and `model/golden.py` together):
+- **D8: exact exp ROM.** `rtl/decoder/exp_lut.sv` is generated by `scripts/gen_exp_lut.py` from the same table as
+  `golden.EXP_TABLE`. It gives `exp(d) = round(256 × exp(d/256))` for d = x − max in [−1597, 0] (1,598 entries of
+  9 bits) and exactly 0 below. The PWL exp and its 0.0156 floor are gone from the datapath.
+- **D7 and D11: LayerNorm rewritten (`layer_norm.sv`, `golden.layer_norm_v2`).**
+  - **Centring.** The centred values are kept exact, `c' = 64x − Σx` (24 bits), and the variance accumulates the
+    full squares (53 bits).
+  - **Inverse square root.** `r = ⌊√(V + 2^26)⌋` comes from a bit-serial square root (27 cycles), then
+    `inv = ⌊2^33 / r⌋` from a restoring divide (34 cycles).
+  - **Output.** `z = sat16((c' × inv + 2^21) >> 22)` and `y = sat_add(sat16((γz + 128) >> 8), β)`.
+  - **Latency.** 258 cycles per LayerNorm (was 196). The engine pays +122 cycles per token, about 0.3%.
+
+Evidence:
+- **Bit-exact.** `golden_vs_rtl.py` gives 0 mismatches on seeds 1-4 (67 tokens), seed 5 with X-initialised KV
+  (19), and seed 0 on trained weights (32).
+- **LayerNorm unit bench.** `scripts/ln_unit.py` with `tb/decoder/tb_layer_norm.sv`: 10,000 vectors, 0 mismatches.
+  The directed vectors are: zero variance, all extremes, alternating ±full scale with extreme γ and β, a tiny
+  spread (the D11 case), |c| > 11.3 (the D7 case), and a 1-LSB spread. The random vectors cover five profiles. It
+  runs in CI.
+- **Mutation check.** Four LayerNorm mutants (no rounding constant, missing eps, a square root one step short,
+  centred values cut to 16 bits) fail 805 to 1,996 of 2,000 unit vectors. Restoring the PWL exp fails 5 of 6
+  engine tokens.
+- **Accuracy (REQ-ACC-3 measure, 2,048 held-out positions, before QAT).** Greedy agreement went from 59.9% to
+  **93.2%**, and the perplexity rise from +93.8% to **+1.6%** (`results/engine_vs_float_float_s1.json`; the earlier
+  figure is in `..._before_d8_d11.json`). The perplexity limit (at most +10%) is met. The agreement target (at
+  least 95%) is not yet met: the engine now equals the floor set by Q8.8 weights alone (93.3%), so the remaining
+  gap is in the weights. Quantisation-aware fine-tuning is the next step.
+- **Area and timing.** See `results/` (Vivado 2025.2, the same flow as the 1 Dec baseline).
+
+Note: the agent-built LayerNorm spec pack (`spec/layer_norm`) still describes the old arithmetic (v1). It must move
+to the `layer_norm_v2` arithmetic before FPGA Force builds from it.

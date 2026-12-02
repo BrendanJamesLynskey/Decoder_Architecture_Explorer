@@ -1,5 +1,10 @@
 # LayerNorm block: sub-specification (REQ-AGT-1)
 
+> **Superseded (2 Dec 2026).** This pack describes the v1 LayerNorm arithmetic. Defects D7 and D11 (see
+> `docs/defect_log.md`) replaced it in `rtl/decoder/layer_norm.sv` with the exact-variance version, modelled by
+> `model/golden.py` `layer_norm_v2`. The pack needs a v2 (spec, YAML, reference and vectors) before FPGA Force
+> builds from it; `gen_vectors.py` now reads the new RTL, so its vectors no longer match `ref_model.py`.
+
 Written and approved by a person on 1 Dec 2026, before implementation. Machine-readable version:
 [spec.yaml](spec.yaml) (the two agree). Bit-exact reference: [ref_model.py](ref_model.py). Test vectors:
 [vectors.hex](vectors.hex), from [gen_vectors.py](gen_vectors.py).

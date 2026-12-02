@@ -3,7 +3,9 @@
 `model/golden.py` is a bit-exact Python model of the streaming decoder layer
 (`rtl/decoder/transformer_decoder_top_stream.sv` and everything below it). LayerNorm and the package helpers
 (`to16`, `fp_mul`, `fp_sat_add`, `fp_inv_sqrt`) come from the already-proven `spec/layer_norm/ref_model.py`.
-It models the FIXED RTL (defects D1-D6 below, D9 and D10 in `docs/defect_log.md`).
+It models the FIXED RTL (defects D1-D6 below; D7-D11 in `docs/defect_log.md`). LayerNorm is now
+`golden.layer_norm_v2` (D7/D11) and the softmax exp is `golden.exp_lut` (D8). The original `spec/layer_norm`
+model is still imported for the package helpers.
 
 ## How to run
 
@@ -111,7 +113,9 @@ so the float check uses sd 0.1.
 - Softmax: max over the valid (0..pos) signed scores; `shifted = score - max` saturated at -32768 (D9; was a 16-bit wrap); PWL exp (D3 fixed form); 32-bit sum;
   reciprocal by CLZ, 32-entry Q2.14 LUT, one Newton-Raphson step with 16-bit wraps (`correction`, `prod16`);
   `probs = fp_mul(exp, recip)` where `recip` is the raw `65536/sum` integer.
-- LayerNorm: uses the proven model, including 16-bit wrap of `x - mean`, `var + 1`, and the `fp_inv_sqrt` edge cases.
+- LayerNorm (D7/D11, 2 Dec 2026): `layer_norm_v2`, exact centring and variance, integer square root and division;
+  see its docstring. (Before: the spec/layer_norm model, with Q8.8 squares and the LUT inverse square root.)
+- Softmax exp (D8): `exp_lut`, the exact ROM; `approx_exp` is the old PWL kept for the record.
 - ReLU tests the sign bit of the 16-bit hidden value after the saturating bias add.
 - Residual 1 adds the token embedding (not the LayerNorm output) to the attention output; residual 2 adds
   `residual1` to the FFN output. LayerNorm 2 reads `residual1`.

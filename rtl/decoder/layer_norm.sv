@@ -3,11 +3,11 @@
 // =============================================================================
 // Implements LayerNorm(x) = gamma * (x - mean) / sqrt(variance + eps) + beta
 //
-// Pipeline stages:
-//   1. Compute mean = sum(x_i) >>> log2(N)  (arithmetic right-shift)
-//   2. Compute variance = sum((x_i - mean)^2) >>> log2(N)
-//   3. Compute inv_std = 1/sqrt(var + eps) via 32-entry rsqrt LUT + Newton-Raphson
-//   4. Normalize: y_i = gamma * (x_i - mean) * inv_std + beta
+// Sequence (after the D7/D11 fix, 2 Dec 2026; see the comment block below and model/golden.py layer_norm_v2):
+//   1. S = sum(x_i)
+//   2. c'_i = 64*x_i - S (exact centring), V = sum c'_i^2 at full precision
+//   3. r = floor(sqrt(V + 2^26)) bit-serially, inv = floor(2^33 / r) by restoring division
+//   4. Normalize: y_i = gamma * z_i + beta, z_i = c'_i * inv rounded to Q8.8
 //
 // Division-free: all divisions by VEC_LEN use arithmetic right-shift (VEC_LEN
 // must be a power of 2). The reciprocal square root uses a 32-entry LUT with
@@ -40,37 +40,70 @@ module layer_norm
   end
 
   integer i;
+  // D7/D11 (2 Dec 2026): exact-variance LayerNorm. Mirrors model/golden.py layer_norm_v2:
+  //   S = sum x;  c'_i = 64*x_i - S (= 2^14 * (x_i - mean), exact, 24-bit);  V = sum c'_i^2 (53-bit) = 2^34 * var
+  //   r = floor(sqrt(V + 2^26))  (bit-serial, 27 steps);  inv = floor(2^33 / r) (restoring divide, 34 steps)
+  //   z_i = sat16((c'_i * inv + 2^21) >>> 22);  y_i = sat_add(sat16((gamma_i * z_i + 128) >>> 8), beta_i)
+  // The old Q8.8 variance (fp_mul(c, c) per element, LUT inverse square root) underflowed for small spreads (D11)
+  // and wrapped for |c| > 11.3 (D7).
   localparam [2:0] S_IDLE = 0;
   localparam [2:0] S_MEAN = 1;
   localparam [2:0] S_VARIANCE = 2;
-  localparam [2:0] S_NORMALIZE = 3;
-  localparam [2:0] S_DONE = 4;
+  localparam [2:0] S_SQRT = 3;
+  localparam [2:0] S_DIV = 4;
+  localparam [2:0] S_NORMALIZE = 5;
+  localparam [2:0] S_DONE = 6;
+  localparam int LOG2N = $clog2(VEC_LEN);
 
   reg [2:0] state, state_next;
 
-  reg signed [31:0]   sum_acc;
-  reg signed [31:0]   var_acc;
-  reg signed [15:0]  mean_val;
-  reg signed [15:0]  var_val;
-  reg signed [15:0]  inv_std;
+  reg signed [31:0] sum_acc;            // S (22 bits used)
+  reg        [53:0] var_acc;            // V + 2^26 (unsigned)
+  reg        [53:0] sq_rem;             // bit-serial square root: remainder
+  reg        [26:0] sq_root;            // root under construction
+  reg        [53:0] sq_rad;             // radicand, shifted out 2 bits per step
+  reg        [5:0]  step;
+  reg        [33:0] dv_rem;             // restoring divide 2^33 / r
+  reg        [33:0] dv_q;
+  reg        [20:0] inv_q;              // floor(2^33 / r), <= 2^20
   logic [$clog2(VEC_LEN):0] idx;
 
-  // Intermediate: x - mean
-  reg signed [15:0] centered [VEC_LEN];
+  reg signed [23:0] centered [VEC_LEN]; // c'_i
 
-  // =========================================================================
-  // Sequential Logic
-  // =========================================================================
+  function automatic signed [15:0] sat16w(input signed [47:0] v);
+    if (v > 48'sd32767)       sat16w = 16'sh7FFF;
+    else if (v < -48'sd32768) sat16w = 16'sh8000;
+    else                      sat16w = v[15:0];
+  endfunction
+
+  wire signed [15:0] x_cur = x_in[idx];
+  wire signed [23:0] x_ext = x_cur;                // sign-extended
+  wire signed [23:0] c_cur = (x_ext <<< LOG2N) - $signed(sum_acc[23:0]);
+  wire signed [47:0] c_sq  = c_cur * c_cur;
+  wire signed [46:0] zprod = centered[idx] * $signed({1'b0, inv_q});
+  wire signed [15:0] z_cur = sat16w((zprod + 47'sd2097152) >>> 22);
+  wire signed [31:0] gz    = $signed(gamma[idx]) * z_cur;
+  wire signed [15:0] gz16  = sat16w(($signed({{16{gz[31]}}, gz}) + 48'sd128) >>> 8);
+
+  // Bit-serial square root step (radix 4): trial = (root << 2) | 1 against (rem << 2) | next two radicand bits
+  wire [55:0] sq_rem_n = {sq_rem, sq_rad[53:52]};
+  wire [55:0] sq_trial = {27'b0, sq_root, 2'b01};
+  wire [33:0] dv_shift = {dv_rem[32:0], dv_q[33]};
+
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
-      state    <= S_IDLE;
-      sum_acc  <= 0;
-      var_acc  <= 0;
-      mean_val <= 0;
-      var_val  <= 0;
-      inv_std  <= 0;
-      idx      <= 0;
-      valid    <= 1'b0;
+      state   <= S_IDLE;
+      sum_acc <= 0;
+      var_acc <= 0;
+      sq_rem  <= 0;
+      sq_root <= 0;
+      sq_rad  <= 0;
+      step    <= 0;
+      dv_rem  <= 0;
+      dv_q    <= 0;
+      inv_q   <= 0;
+      idx     <= 0;
+      valid   <= 1'b0;
       for (i = 0; i < VEC_LEN; i = i + 1) begin
         y_out[i]    <= 0;
         centered[i] <= 0;
@@ -83,7 +116,7 @@ module layer_norm
           valid <= 1'b0;
           if (start) begin
             sum_acc <= 0;
-            var_acc <= 0;
+            var_acc <= 54'd1 << 26;          // eps = 1/256 in the 2^34 scale
             idx     <= 0;
           end
         end
@@ -93,32 +126,60 @@ module layer_norm
             sum_acc <= sum_acc + to_acc(x_in[idx]);
             idx <= idx + 1;
           end else begin
-            // mean = sum / N via arithmetic right-shift (VEC_LEN is power of 2)
-            mean_val <= to_data(sum_acc >>> $clog2(VEC_LEN));
-            idx      <= 0;
+            idx <= 0;
           end
         end
 
         S_VARIANCE: begin
           if (idx < VEC_LEN) begin
-            centered[idx] <= x_in[idx] - mean_val;
-            var_acc <= var_acc + to_acc(fp_mul(x_in[idx] - mean_val, x_in[idx] - mean_val));
+            centered[idx] <= c_cur;
+            var_acc <= var_acc + {6'b0, c_sq};            // c'^2 >= 0, at most 2^44
             idx <= idx + 1;
           end else begin
-            var_val <= to_data(var_acc >>> $clog2(VEC_LEN));
-            // Compute 1/sqrt(variance + epsilon) via LUT + Newton-Raphson
-            inv_std <= fp_inv_sqrt(to_data(var_acc >>> $clog2(VEC_LEN)) + 16'sh0001);
             idx     <= 0;
+            sq_rad  <= var_acc;
+            sq_rem  <= 0;
+            sq_root <= 0;
+            step    <= 0;
+          end
+        end
+
+        S_SQRT: begin                        // 27 steps, 2 radicand bits each
+          if (sq_rem_n >= sq_trial) begin
+            sq_rem  <= sq_rem_n - sq_trial;
+            sq_root <= {sq_root[25:0], 1'b1};
+          end else begin
+            sq_rem  <= sq_rem_n[53:0];
+            sq_root <= {sq_root[25:0], 1'b0};
+          end
+          sq_rad <= {sq_rad[51:0], 2'b00};
+          step   <= (step == 6'd26) ? 6'd0 : step + 1;
+          if (step == 6'd26) begin
+            dv_rem <= 0;
+            dv_q   <= 34'd1 << 33;           // dividend 2^33, shifted in MSB first
+          end
+        end
+
+        S_DIV: begin                         // restoring divide, 34 steps; dv_q collects the quotient
+          begin
+            if (dv_shift >= {7'b0, sq_root}) begin
+              dv_rem <= dv_shift - {7'b0, sq_root};
+              dv_q   <= {dv_q[32:0], 1'b1};
+            end else begin
+              dv_rem <= dv_shift;
+              dv_q   <= {dv_q[32:0], 1'b0};
+            end
+            step <= step + 1;
+            if (step == 6'd33) begin
+              inv_q <= {dv_q[19:0], (dv_shift >= {7'b0, sq_root})};
+              idx   <= 0;
+            end
           end
         end
 
         S_NORMALIZE: begin
           if (idx < VEC_LEN) begin
-            // y = gamma * (x - mean) * inv_std + beta
-            y_out[idx] <= fp_sat_add(
-              fp_mul(gamma[idx], fp_mul(centered[idx], inv_std)),
-              beta[idx]
-            );
+            y_out[idx] <= fp_sat_add(gz16, beta[idx]);
             idx <= idx + 1;
           end else begin
             valid <= 1'b1;
@@ -140,7 +201,9 @@ module layer_norm
     case (state)
       S_IDLE:      if (start) state_next = S_MEAN;
       S_MEAN:      if (idx >= VEC_LEN) state_next = S_VARIANCE;
-      S_VARIANCE:  if (idx >= VEC_LEN) state_next = S_NORMALIZE;
+      S_VARIANCE:  if (idx >= VEC_LEN) state_next = S_SQRT;
+      S_SQRT:      if (step == 6'd26) state_next = S_DIV;
+      S_DIV:       if (step == 6'd33) state_next = S_NORMALIZE;
       S_NORMALIZE: if (idx >= VEC_LEN) state_next = S_DONE;
       S_DONE:      state_next = S_IDLE;
       default:     state_next = S_IDLE;

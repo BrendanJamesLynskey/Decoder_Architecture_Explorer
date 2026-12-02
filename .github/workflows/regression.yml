@@ -21,3 +21,5 @@ jobs:
         run: python3 scripts/golden_vs_rtl.py --seeds 5 --zerokv 0 --no-scope
       - name: Golden engine self-test (sampler, reset, context full)
         run: python3 model/test_golden_engine.py
+      - name: LayerNorm unit bench (D7/D11), 10,000 vectors
+        run: python3 scripts/ln_unit.py --n 10000 --no-scope

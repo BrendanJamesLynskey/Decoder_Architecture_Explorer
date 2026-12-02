@@ -19,10 +19,10 @@
   4982308,
   1191305
  ],
- "greedy_agreement": 0.5991,
+ "greedy_agreement": 0.9316,
  "ppl_float": 6.627,
- "ppl_q88": 12.8435,
- "ppl_rise": 0.9381,
+ "ppl_q88": 6.7345,
+ "ppl_rise": 0.0162,
  "req_acc_3": {
   "agreement_min": 0.95,
   "ppl_rise_max": 0.1

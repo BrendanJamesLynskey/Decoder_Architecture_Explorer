@@ -1,0 +1,142 @@
+--- seed 1 profile=real tokens=16 sim 20s rc=0
+seed 1 token  0 pos   0: OK  cycles=43021
+seed 1 token  1 pos   1: OK  cycles=43173
+seed 1 token  2 pos   2: OK  cycles=43325
+seed 1 token  3 pos   3: OK  cycles=43477
+seed 1 token  4 pos   4: OK  cycles=43629
+seed 1 token  5 pos   5: OK  cycles=43781
+seed 1 token  6 pos   6: OK  cycles=43933
+seed 1 token  7 pos   7: OK  cycles=44085
+seed 1 token  8 pos   8: OK  cycles=44237
+seed 1 token  9 pos   9: OK  cycles=44389
+seed 1 token 10 pos  10: OK  cycles=44541
+seed 1 token 11 pos  11: OK  cycles=44693
+seed 1 token 12 pos  12: OK  cycles=44845
+seed 1 token 13 pos  13: OK  cycles=44997
+seed 1 token 14 pos  14: OK  cycles=45149
+seed 1 token 15 pos  15: OK  cycles=45301
+seed 1 D9 coverage: 0 saturated scores, 0 saturated x-max
+seed 1 pos0 regression (softmax==[1.0,0..], head_out==V) checked on 1 token(s)
+--- seed 2 profile=real tokens=16 sim 24s rc=0
+seed 2 token  0 pos   0: OK  cycles=43021
+seed 2 token  1 pos   1: OK  cycles=43173
+seed 2 token  2 pos   2: OK  cycles=43325
+seed 2 token  3 pos   3: OK  cycles=43477
+seed 2 token  4 pos   4: OK  cycles=43629
+seed 2 token  5 pos   5: OK  cycles=43781
+seed 2 token  6 pos   6: OK  cycles=43933
+seed 2 token  7 pos   7: OK  cycles=44085
+seed 2 token  8 pos   8: OK  cycles=44237
+seed 2 token  9 pos   9: OK  cycles=44389
+seed 2 token 10 pos  10: OK  cycles=44541
+seed 2 token 11 pos  11: OK  cycles=44693
+seed 2 token 12 pos  12: OK  cycles=44845
+seed 2 token 13 pos  13: OK  cycles=44997
+seed 2 token 14 pos  14: OK  cycles=45149
+seed 2 token 15 pos  15: OK  cycles=45301
+seed 2 D9 coverage: 0 saturated scores, 0 saturated x-max
+seed 2 pos0 regression (softmax==[1.0,0..], head_out==V) checked on 1 token(s)
+--- seed 3 profile=mixed tokens=16 sim 26s rc=0
+seed 3 token  0 pos   0: OK  cycles=43021
+seed 3 token  1 pos   1: OK  cycles=43173
+seed 3 token  2 pos   2: OK  cycles=43325
+seed 3 token  3 pos   3: OK  cycles=43477
+seed 3 token  4 pos   4: OK  cycles=43629
+seed 3 token  5 pos   5: OK  cycles=43781
+seed 3 token  6 pos   6: OK  cycles=43933
+seed 3 token  7 pos   7: OK  cycles=44085
+seed 3 token  8 pos   8: OK  cycles=44237
+seed 3 token  9 pos   9: OK  cycles=44389
+seed 3 token 10 pos  10: OK  cycles=44541
+seed 3 token 11 pos  11: OK  cycles=44693
+seed 3 token 12 pos  12: OK  cycles=44845
+seed 3 token 13 pos  13: OK  cycles=44997
+seed 3 token 14 pos  14: OK  cycles=45149
+seed 3 token 15 pos  15: OK  cycles=45301
+seed 3 D9 coverage: 534 saturated scores, 246 saturated x-max
+seed 3 pos0 regression (softmax==[1.0,0..], head_out==V) checked on 1 token(s)
+--- seed 4 profile=full tokens=19 sim 29s rc=0
+seed 4 token  0 pos   0: OK  cycles=43021
+seed 4 token  1 pos   1: OK  cycles=43173
+seed 4 token  2 pos   2: OK  cycles=43325
+seed 4 token  3 pos   3: OK  cycles=43477
+seed 4 token  4 pos   4: OK  cycles=43629
+seed 4 token  5 pos   5: OK  cycles=43781
+seed 4 token  6 pos   6: OK  cycles=43933
+seed 4 token  7 pos   7: OK  cycles=44085
+seed 4 token  8 pos   8: OK  cycles=44237
+seed 4 token  9 pos   9: OK  cycles=44389
+seed 4 token 10 pos  10: OK  cycles=44541
+seed 4 token 11 pos  11: OK  cycles=44693
+seed 4 token 12 pos  12: OK  cycles=44845
+seed 4 token 13 pos  13: OK  cycles=44997
+seed 4 token 14 pos  14: OK  cycles=45149
+seed 4 token 15 pos  15: OK  cycles=45301
+seed 4 token 16 pos   0: OK  cycles=43021
+seed 4 token 17 pos   1: OK  cycles=43173
+seed 4 token 18 pos   2: OK  cycles=43325
+seed 4 D9 coverage: 557 saturated scores, 270 saturated x-max
+seed 4 pos0 regression (softmax==[1.0,0..], head_out==V) checked on 2 token(s)
+final-output mismatches: 0
+GOLDEN_VS_RTL tokens=67 mismatches=0
+--- seed 5 profile=full tokens=19 sim 24s rc=0
+seed 5 token  0 pos   0: OK  cycles=43021
+seed 5 token  1 pos   1: OK  cycles=43173
+seed 5 token  2 pos   2: OK  cycles=43325
+seed 5 token  3 pos   3: OK  cycles=43477
+seed 5 token  4 pos   4: OK  cycles=43629
+seed 5 token  5 pos   5: OK  cycles=43781
+seed 5 token  6 pos   6: OK  cycles=43933
+seed 5 token  7 pos   7: OK  cycles=44085
+seed 5 token  8 pos   8: OK  cycles=44237
+seed 5 token  9 pos   9: OK  cycles=44389
+seed 5 token 10 pos  10: OK  cycles=44541
+seed 5 token 11 pos  11: OK  cycles=44693
+seed 5 token 12 pos  12: OK  cycles=44845
+seed 5 token 13 pos  13: OK  cycles=44997
+seed 5 token 14 pos  14: OK  cycles=45149
+seed 5 token 15 pos  15: OK  cycles=45301
+seed 5 token 16 pos   0: OK  cycles=43021
+seed 5 token 17 pos   1: OK  cycles=43173
+seed 5 token 18 pos   2: OK  cycles=43325
+seed 5 D9 coverage: 549 saturated scores, 272 saturated x-max
+seed 5 pos0 regression (softmax==[1.0,0..], head_out==V) checked on 2 token(s)
+final-output mismatches: 0
+GOLDEN_VS_RTL tokens=19 mismatches=0
+--- seed 0 profile=trained tokens=32 sim 33s rc=0
+seed 0 token  0 pos   0: OK  cycles=43021
+seed 0 token  1 pos   1: OK  cycles=43173
+seed 0 token  2 pos   2: OK  cycles=43325
+seed 0 token  3 pos   3: OK  cycles=43477
+seed 0 token  4 pos   4: OK  cycles=43629
+seed 0 token  5 pos   5: OK  cycles=43781
+seed 0 token  6 pos   6: OK  cycles=43933
+seed 0 token  7 pos   7: OK  cycles=44085
+seed 0 token  8 pos   8: OK  cycles=44237
+seed 0 token  9 pos   9: OK  cycles=44389
+seed 0 token 10 pos  10: OK  cycles=44541
+seed 0 token 11 pos  11: OK  cycles=44693
+seed 0 token 12 pos  12: OK  cycles=44845
+seed 0 token 13 pos  13: OK  cycles=44997
+seed 0 token 14 pos  14: OK  cycles=45149
+seed 0 token 15 pos  15: OK  cycles=45301
+seed 0 token 16 pos  16: OK  cycles=45453
+seed 0 token 17 pos  17: OK  cycles=45605
+seed 0 token 18 pos  18: OK  cycles=45757
+seed 0 token 19 pos  19: OK  cycles=45909
+seed 0 token 20 pos  20: OK  cycles=46061
+seed 0 token 21 pos  21: OK  cycles=46213
+seed 0 token 22 pos  22: OK  cycles=46365
+seed 0 token 23 pos  23: OK  cycles=46517
+seed 0 token 24 pos  24: OK  cycles=46669
+seed 0 token 25 pos  25: OK  cycles=46821
+seed 0 token 26 pos  26: OK  cycles=46973
+seed 0 token 27 pos  27: OK  cycles=47125
+seed 0 token 28 pos  28: OK  cycles=47277
+seed 0 token 29 pos  29: OK  cycles=47429
+seed 0 token 30 pos  30: OK  cycles=47581
+seed 0 token 31 pos  31: OK  cycles=47733
+seed 0 D9 coverage: 8 saturated scores, 0 saturated x-max
+seed 0 pos0 regression (softmax==[1.0,0..], head_out==V) checked on 1 token(s)
+final-output mismatches: 0
+GOLDEN_VS_RTL tokens=32 mismatches=0

@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.join(ROOT, "model"))
 from golden import GoldenDecoderLayer, to16, IMAGE_WORDS, N_HEADS, D_HEAD  # noqa: E402
 
 RTL = ["transformer_pkg", "bram_sp", "bram_dp", "kv_cache_bram", "processing_element", "systolic_array",
-       "softmax_unit", "layer_norm", "multi_head_attention_stream", "feed_forward_stream",
+       "exp_lut", "softmax_unit", "layer_norm", "multi_head_attention_stream", "feed_forward_stream",
        "transformer_decoder_stream", "transformer_decoder_top_stream"]
 BUILD = os.path.join(ROOT, "build", "golden_compare")
 NO_SCOPE = False             # --no-scope (CI): run vvp directly, without systemd-run

@@ -5,7 +5,7 @@ Token ID and position in, next token ID out:
 
     embedding  e = sat(tok[id] + pos[p])                       (Q8.8, saturating add)
     layers     x = layer_L(...layer_0(e))                      (model/golden.py GoldenDecoderLayer, one KV cache each)
-    final LN   f = layer_norm(x, lnf_g, lnf_b)                 (proven spec/layer_norm model)
+    final LN   f = layer_norm(x, lnf_g, lnf_b)                 (golden.layer_norm_v2, the D7/D11 exact-variance LayerNorm)
     LM head    logit[v] = sat16((sum_j f[j] * tok[v][j]) >> 8) (tied embedding; 40-bit accumulator, never wraps)
     sampler    greedy: argmax, ties to the lowest ID; top-k (k = 2..8): see sample_topk
 
@@ -23,7 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from golden import (GoldenDecoderLayer, D_MODEL, MAX_SEQ_LEN, FRAC, sat16, softmax_unit,  # noqa: E402
-                    fp_sat_add, layer_norm, to16)
+                    fp_sat_add, layer_norm_v2 as layer_norm, to16)
 
 VOCAB = 512
 N_LAYERS = 2

@@ -81,7 +81,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 |---|---|---|---|---|
 | REQ-ACC-1 | The RTL is bit-exact to the Python Q8.8 golden model. | In simulation, 1,000 randomised prompts run to position 127. Every sampled token and every final-layer logit equals the golden model's (zero mismatches). | T | Pending |
 | REQ-ACC-2 | The board is bit-exact to the golden model. | Board soak of at least 10,000 prompts with zero token mismatches; log and bitstream hash in `doc/board_evidence/`. | T | Pending |
-| REQ-ACC-3 | Q8.8 quantisation keeps the float model's behaviour. | On 2,000 held-out TinyStories positions: Q8.8 greedy next token equals the float model's at least 95% of the time , and perplexity rises by at most 10% . | A | Pending |
+| REQ-ACC-3 | Q8.8 quantisation keeps the float model's behaviour. | On 2,000 held-out TinyStories positions: Q8.8 greedy next token equals the float model's at least 95% of the time , and perplexity rises by at most 10% . | A | Pending (golden engine before QAT, 2 Dec: agreement 93.2%, perplexity +1.6%; see docs/defect_log.md) |
 
 ## Performance
 
