@@ -41,6 +41,9 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `scripts/engine_vs_float.py`, `scripts/arith_ablation.py`, `scripts/ln_variants.py` | REQ-ACC-3 measure (Q8.8 engine vs float on held-out text) and the accuracy budget per arithmetic unit |
 | `scripts/ln_unit.py`, `tb/decoder/tb_layer_norm.sv` | LayerNorm unit bench: 10,000 directed and random vectors against `layer_norm_v2` (in CI) |
 | `scripts/gen_exp_lut.py`, `rtl/decoder/exp_lut.sv` | Generator and generated exact exp ROM for the softmax (D8) |
+| `rtl/decoder/token_engine.sv` | The whole engine: embedding, 2 layers, final LayerNorm, LM head, greedy/top-k sampler (token in, next token out) |
+| `scripts/engine_vs_rtl.py`, `tb/decoder/tb_engine_compare.sv` | Engine RTL vs golden engine, bit for bit: every intermediate, all 512 logits, top-k candidates and draw (short run in CI) |
+| `model/qat.py` | Quantisation-aware fine-tuning by distillation from the float model, emulating the hardware arithmetic |
 | `results/` | Reports and logs |
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
 | `spec/layer_norm/` | Sub-specification pack for the agent-built pipelined LayerNorm (spec, YAML, bit-exact reference, vectors) |

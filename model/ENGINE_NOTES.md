@@ -2,8 +2,8 @@
 
 `model/golden_engine.py` is the bit-exact model of the whole token engine: token ID and position in, next token ID
 out (REQ-FUN-1). It chains the proven layer model (`model/golden.py`, bit-exact against the RTL), so the layers
-are already pinned down. The embedding, final LayerNorm, LM head and sampler have **no RTL yet**: this model is their
-specification, and the engine RTL (plan step 5) has to match it bit for bit (REQ-ACC-1).
+are already pinned down. The embedding, final LayerNorm, LM head and sampler are specified by this model. Their RTL is
+`rtl/decoder/token_engine.sv` (2 Dec 2026), checked bit for bit by `scripts/engine_vs_rtl.py` (REQ-ACC-1).
 
 ## Arithmetic choices (proposals; the owner reviews them with the requirements)
 

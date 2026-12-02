@@ -3,7 +3,7 @@
 
     .venv/bin/python scripts/engine_vs_float.py [--ckpt model/checkpoints/float_s1.pt] [--positions 2000] [--seed 11]
 
-Teacher-forced: whole 128-token windows from data/val.bin (16 windows = 2,048 positions for the default). At every
+--ref-ckpt sets the float reference (default: the same checkpoint). Teacher-forced: whole 128-token windows from data/val.bin (16 windows = 2,048 positions for the default). At every
 position: does the Q8.8 greedy next token equal the float one? Perplexity of the true next token under the float
 logits and under the Q8.8 logits (softmax in float64 over the Q8.8 logits / 256). REQ-ACC-3 asks for >= 95%
 agreement and <= 10% perplexity rise. Writes results/engine_vs_float_<ckpt name>.json.
@@ -35,8 +35,10 @@ def main():
     ap.add_argument("--ckpt", default=os.path.join(ROOT, "model", "checkpoints", "float_s1.pt"))
     ap.add_argument("--positions", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--ref-ckpt", default=None, help="float reference (default: --ckpt itself). For a QAT checkpoint, "
+                    "pass the original float model: REQ-ACC-3 compares against it")
     a = ap.parse_args()
-    ck = torch.load(a.ckpt, map_location="cpu")
+    ck = torch.load(a.ref_ckpt or a.ckpt, map_location="cpu")
     m = Decoder(Config(**{k: v for k, v in ck["config"].items() if k in Config.__dataclass_fields__}))
     m.load_state_dict(ck["model"]); m.eval()
     eng = GoldenEngine.from_checkpoint(a.ckpt)
@@ -60,7 +62,7 @@ def main():
             n += 1
         print("window %d/%d: agreement %.4f  ppl float %.3f  q8.8 %.3f  (%.0f s)" % (
             w + 1, n_win, agree / n, math.exp(nll_f / n), math.exp(nll_q / n), time.time() - t0), flush=True)
-    r = {"ckpt": os.path.relpath(a.ckpt, ROOT), "positions": n, "windows": starts,
+    r = {"ckpt": os.path.relpath(a.ckpt, ROOT), "ref_ckpt": os.path.relpath(a.ref_ckpt or a.ckpt, ROOT), "positions": n, "windows": starts,
          "greedy_agreement": round(agree / n, 4), "ppl_float": round(math.exp(nll_f / n), 4),
          "ppl_q88": round(math.exp(nll_q / n), 4),
          "ppl_rise": round(math.exp(nll_q / n) / math.exp(nll_f / n) - 1, 4),

@@ -22,6 +22,18 @@ The golden model is itself checked in two ways:
 - **Against the existing behavioural tests** inherited from the decoder RTL (`scripts/verify_behavioral.py`). This
   proves the arithmetic helpers match the block-level RTL.
 
+**Update, 2 Dec 2026 (defects D7-D11, see `docs/defect_log.md`).** The arithmetic the oracle reproduces has changed
+where the defects were fixed:
+- the softmax exp is now an exact ROM (D8), not the piecewise-linear exponential;
+- LayerNorm now uses an exact variance with an integer square root and divide (D7/D11), not the LUT and
+  Newton-Raphson step;
+- scores and x − max saturate (D9).
+
+The engine-level golden model is `model/golden_engine.py`. Its pseudo-random generator is xorshift32, a member of the
+linear-feedback family the plan names; see `model/ENGINE_NOTES.md`. The oracle's role and the pass rules are
+unchanged. The LayerNorm unit bench (`tb/decoder/tb_layer_norm.sv`, driven by `scripts/ln_unit.py`) is a plain
+SystemVerilog bench for now, not cocotb as §2 says; it will move to cocotb with the other L0 benches.
+
 **What the oracle does not prove:** that Q8.8 is the best format, or that the trained model writes good text.
 Those are reported as measurements (REQ-ACC-3), not verified.
 

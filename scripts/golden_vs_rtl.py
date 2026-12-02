@@ -35,6 +35,8 @@ RTL = ["transformer_pkg", "bram_sp", "bram_dp", "kv_cache_bram", "processing_ele
 BUILD = os.path.join(ROOT, "build", "golden_compare")
 NO_SCOPE = False             # --no-scope (CI): run vvp directly, without systemd-run
 PROFILE_OF_SEED = {0: "trained", 1: "real", 2: "real", 3: "mixed"}   # seeds >= 4 -> full
+TRAINED_CKPT = os.path.join(ROOT, "model", "checkpoints", "float_s1.pt")   # --ckpt to change (seed 0 only)
+TRAINED_LAYER = 0
 TRAINED_WINDOW = 509771      # data/val.bin offset; trained layer 0 saturates scores and x - max from position 3
 
 
@@ -44,9 +46,12 @@ def make_case(seed, positions):
     profile = PROFILE_OF_SEED.get(seed, "full")
     if profile == "trained":                 # needs torch: run with .venv/bin/python
         from trained_case import load_layer, window_tokens
-        ck = os.path.join(ROOT, "model", "checkpoints", "float_s1.pt")
-        return (load_layer(ck, 0), window_tokens(ck, os.path.join(ROOT, "data", "val.bin"), TRAINED_WINDOW, positions),
-                profile)
+        ck = TRAINED_CKPT
+        toks = window_tokens(ck, os.path.join(ROOT, "data", "val.bin"), TRAINED_WINDOW, positions)
+        for li in range(TRAINED_LAYER):          # a later layer gets the golden outputs of the layers before it
+            prev = load_layer(ck, li)
+            toks = [(p, prev.step(e, p)) for p, e in toks]
+        return load_layer(ck, TRAINED_LAYER), toks, profile
     q = lambda real: to16(int(round(real * 256)))
     full = lambda: rnd.randint(-32768, 32767)
 
@@ -210,10 +215,15 @@ def main():
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--zerokv", type=int, default=1)
     ap.add_argument("--check-model-only", action="store_true")
+    ap.add_argument("--ckpt", default=None, help="checkpoint for the trained profile (seed 0)")
+    ap.add_argument("--layer", type=int, default=0, help="layer of --ckpt used by seed 0")
     ap.add_argument("--no-scope", action="store_true", help="run vvp without systemd-run (CI runners)")
     a = ap.parse_args()
-    global NO_SCOPE
+    global NO_SCOPE, TRAINED_CKPT, TRAINED_LAYER
     NO_SCOPE = a.no_scope
+    if a.ckpt:
+        TRAINED_CKPT = os.path.abspath(a.ckpt)
+    TRAINED_LAYER = a.layer
     seeds = [int(s) for s in a.seeds.split(",")]
     cases = {s: make_case(s, a.positions) for s in seeds}
     if a.check_model_only:
