@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decoder Architecture Explorer: an LLM token engine in FPGA fabric</title>
+<meta name="description" content="A two-layer language model running entirely in FPGA fabric, token in and token out, with the specification, every decision and investigation, the bugs verification found, and the evidence behind each figure.">
+<meta property="og:title" content="Decoder Architecture Explorer: an LLM token engine in FPGA fabric">
+<meta property="og:description" content="A decoder-only language model on an Artix-7, bit-exact against a golden model, with every figure labelled simulation, tool estimate or board and linked to its evidence.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://decoder-explorer.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://decoder-explorer.vercel.app/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <b>Decoder Explorer</b>
+  <nav aria-label="Sections" id="nav">
+    <a href="#results">Results</a><a href="#pipeline">Pipeline</a><a href="#engine">Engine</a><a href="#agents">Agents</a><a href="#spec" class="key">Specification</a><a href="#decisions" class="key">Decisions</a><a href="#verification" class="key">Verification</a><a href="#bugs">Bugs found</a><a href="#power">Power</a><a href="#layernorm">LayerNorm</a><a href="#formats">Number formats</a><a href="#next">Next</a>
+  </nav>
+  <button id="theme" type="button" aria-label="Toggle light and dark mode">Light / dark</button>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Sections menu">Menu</button>
+</div></header>
+
+<main id="main">
+<section class="hero" id="results"><div class="wrap">
+  <h1>A language model that runs entirely in FPGA fabric</h1>
+  <p class="lead">A two-layer decoder-only model on an Artix-7: a token ID goes in and the next token ID comes out, with embedding, decoder layers, KV cache, LM head and sampler all on the chip. Around it sits an explorer of decoder architectures, each option built as RTL, checked bit for bit against a Python model and measured the same way.</p>
+  <p><span class="badge">STATUS</span> The whole engine is built, bit-exact against its golden model in simulation, and meets 50 MHz in an out-of-context build. Every figure below states its method (simulation or Vivado tool run); board measurements are the next step.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">{{fact:fmhz}}</div><div class="l">Whole engine meets timing: Vivado 2025.2, out of context, post-route, xc7a100tcsg324-1. Worst setup slack {{fact:fwns}} at 20 ns. Tool result, not a board result.</div></div>
+    <div class="stat"><div class="n">{{fact:flutp}} of LUTs</div><div class="l">{{fact:flut}} LUT, {{fact:fbram}} of block RAM, {{fact:fdsp}} of DSP, same build. The engine alone: the soft RISC-V core is still to add.</div></div>
+    <div class="stat"><div class="n">{{fact:fcyc}} cycles</div><div class="l">Per token at position 0, simulation, start pulse to valid pulse. <span class="badge neg">NOT MET</span> Target: at most {{fact:fperf2}}. Next: a wider LM head (prefill mode, which skips the final LayerNorm, LM head and sampler, saves 33,545 cycles).</div></div>
+    <div class="stat"><div class="n">{{fact:f599}} to {{fact:f957}}</div><div class="l">Greedy agreement of the Q8.8 engine with the float model: {{fact:f599}} as built, {{fact:f932}} after the arithmetic fixes, {{fact:f957}} after quantisation-aware fine-tuning, on {{fact:f8192}} held-out positions. Simulation of the bit-exact golden engine.</div></div>
+    <div class="stat"><div class="n">{{fact:fbit242}}</div><div class="l">Engine RTL against the golden engine, every intermediate and all 512 logits compared, simulation. No mismatches.</div></div>
+    <div class="stat"><div class="n">{{fact:fprefill}} fewer cycles</div><div class="l">Per prompt token in prefill mode; a mask of 5 allowed tokens makes a generated token {{fact:fmask}} cheaper. Simulation, bit-exact on {{fact:f80}}.</div></div>
+  </div>
+  <h2 class="h-sm">How to read a figure</h2>
+  <p>Each figure says what it measures and how. Four labels are used and none is mixed with another.</p>
+  <ul class="labels">
+    <li><b>simulation</b>: cycle counts and bit-exactness from the RTL in a simulator</li>
+    <li><b>tool estimate (vectorless)</b>: Vivado power at default toggle rates; good for comparing builds, not a measurement</li>
+    <li><b>tool estimate with switching activity</b>: Vivado power with activity from a simulation of the routed netlist</li>
+    <li><b>board</b>: measured on the Nexys A7-100T; none yet</li>
+  </ul>
+  <p>Where a requirement is not met the page says so, in the same words as the specification, and gives the next step.</p>
+</div></section>
+
+<section id="pipeline"><div class="wrap">
+  <h2>The pipeline of the project</h2>
+  <p class="lead">From the model and its number formats, to a trade-off space, to hardware, to silicon estimates, to agents that call it. Each stage links to its section and states where it stands.</p>
+  <ol class="stages">
+    <li><b>Model and numerics</b><span class="st met">Built</span> Trained model, bit-exact golden model, quantisation-aware fine-tuning. <span class="st prog">In progress</span> The precision sweep. <a href="#formats">Number formats</a></li>
+    <li><b>Trade-off space</b><span class="st pend">Pending</span> Area, tokens per second and energy per token across the variants. <a href="#next">Next</a></li>
+    <li><b>Hardware</b><span class="st part">Partly met</span> The whole engine in RTL, bit-exact in simulation, meets 50 MHz out of context; the board build is still to do. <a href="#engine">The engine</a></li>
+    <li><b>Silicon estimates</b><span class="st pend">Pending</span> The same RTL as an ASIC estimate on open process kits. <a href="#next">Next</a></li>
+    <li><b>Agents</b><span class="st met">Built</span> Token mask and prefill mode in the engine. <span class="st prog">In progress</span> A LayerNorm built by an FPGA design agent. <a href="#agents">Built for agents</a>, <a href="#layernorm">LayerNorm</a></li>
+  </ol>
+  <p>People write and approve the requirements and the verification plan, and review the evidence against each requirement. Agents write RTL, benches and scripts under those requirements. The <a href="#spec">specification</a> and the <a href="#verification">verification plan</a> are where the human work is; the <a href="#decisions">decision log</a> records who chose what.</p>
+</div></section>
+
+<section id="engine"><div class="wrap">
+  <h2>The engine</h2>
+  <p class="lead">A pre-norm decoder-only transformer: 2 layers, d_model 64, 4 heads of 16, FFN 256 with ReLU, context 128, vocabulary 512, tied embedding, all weights in block RAM. One decoder core is time-shared by the two layers. Arithmetic is Q8.8 fixed point.</p>
+  {{enginenote}}
+  <div class="grid2">
+    <figure class="fig"><figcaption><b>Accuracy against the float model</b> (simulation of the golden engine, {{fact:f8192}} held-out positions for the last bar)</figcaption>{{chart_acc}}
+    <p class="src">The accuracy of the hardware arithmetic was cut by specific defects, each found by the golden model and fixed in the RTL and the model together. <a href="#bugs">Bugs found</a></p></figure>
+    <figure class="fig"><figcaption><b>Estimated Fmax, engine out of context</b> (Vivado 2025.2 post-route, from worst slack at 20 ns)</figcaption>{{chart_fmax}}
+    <p class="src">From {{fact:f332}} to {{fact:f502}} by three register stages, each keeping every value bit for bit. The margin is thin: {{fact:f70ps}} at the time, {{fact:fwns}} with the token mask and prefill mode.</p></figure>
+  </div>
+  <figure class="fig"><figcaption><b>Cycles per token against position</b> (simulation, greedy)</figcaption>{{chart_cycles}}
+    <p class="src">A full token costs {{fact:fcyc}} cycles plus {{fact:fperpos}} per position; a prefill token {{fact:fpre}} plus the same. <span class="badge neg">NOT MET</span> REQ-PERF-2 asks for at most {{fact:fperf2}}. <b>Next:</b> widen the LM head to 4 multiply-accumulates per cycle (about {{fact:flmhead}} cycles) and parallelise the QKV and FFN projections.</p></figure>
+  <div class="drawers">{{enginedrawers}}</div>
+</div></section>
+
+<section id="agents"><div class="wrap">
+  <h2>Built for agents</h2>
+  {{agentlead}}
+  <div class="stats">{{agenttiles}}</div>
+  <div class="drawers">{{agentdrawers}}</div>
+</div></section>
+
+<section id="spec" class="keysec"><div class="wrap">
+  <h2>Specification: what the engine must do</h2>
+  <p class="lead">{{specsummary}}. Each has an acceptance criterion that can be measured, a verification method (T test, A analysis, I inspection, D demonstration) and a status in plain words. Open a group for the table, and a requirement's <i>Why</i> for the reasoning behind it.</p>
+  <p>The specification was approved by the owner on 1 Dec 2026. A target that proves infeasible is revised only through the change record, which keeps the original target, the new one, the reason and the evidence. A failed result is never relabelled as a pass. Requirements marked <i>SHOULD, stretch</i> or <i>SHOULD, later</i> are stretch goals; all others are core.</p>
+  {{specwords}}
+  <div class="drawers">{{specgroups}}</div>
+</div></section>
+
+<section id="decisions"><div class="wrap">
+  <h2>Decisions and investigations</h2>
+  <p class="lead">What was asked, which options were weighed, what was chosen and by whom, and the evidence. Investigations record a measurement or a finding that shaped later choices.</p>
+  {{decisions}}
+</div></section>
+
+<section id="verification" class="keysec"><div class="wrap">
+  <h2>Verification</h2>
+  <p class="lead">A bit-exact golden model is the oracle; every number on this page rests on it agreeing with the RTL to the last bit. The plan below says how each requirement is checked and what the check does and does not prove.</p>
+  <h3>Where it stands</h3>
+  <div class="tw" tabindex="0" role="region" aria-label="Verification state, scrolls sideways"><table>
+    <thead><tr><th scope="col">Check</th><th scope="col">State</th><th scope="col">Evidence (simulation)</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Decoder layer RTL against the golden model</th><td><span class="st met">Met in simulation</span></td><td>67 tokens, 0 mismatches over seeds 1 to 4 and 19 on seed 5 with X-initialised KV memory, both in CI; seed 0 (trained weights, 32 tokens) runs locally</td></tr>
+    <tr><th scope="row">LayerNorm unit bench</th><td><span class="st met">Met in simulation</span></td><td>10,000 directed and random vectors, 0 mismatches; in CI</td></tr>
+    <tr><th scope="row">Whole engine against the golden engine</th><td><span class="st part">Partly met</span></td><td>{{fact:fbit}} on the final RTL (72 random-weight and 40 trained-weight tokens after pipelining). REQ-ACC-1 asks for 1,000 randomised prompts to position 127; <b>Next:</b> that long run</td></tr>
+    <tr><th scope="row">Token mask and prefill mode</th><td><span class="st met">Met in simulation</span></td><td>{{fact:f80}}; a 12-token case runs on every push</td></tr>
+    <tr><th scope="row">Mutation testing</th><td><span class="st part">Partly met</span></td><td>4 LayerNorm mutants fail 805 to 1,996 of 2,000 unit vectors; 3 mutants of the D9 fix each fail. <b>Next:</b> the set of at least 20 mutants (REQ-VER-3)</td></tr>
+    <tr><th scope="row">Formal properties</th><td><span class="st pend">Pending</span></td><td><b>Next:</b> SymbiYosys properties on addresses, the sampler bound and the handshake (REQ-VER-2)</td></tr>
+    <tr><th scope="row">Block harness and soak on the board</th><td><span class="st pend">Pending</span></td><td><b>Next:</b> golden vectors in block RAM on the Nexys A7 (REQ-VER-5, REQ-VER-6), then at least 10,000 prompts (REQ-ACC-2)</td></tr>
+    </tbody></table></div>
+  <div class="dr-ctl"><button type="button" data-open="#verification">Expand all</button><button type="button" data-close="#verification">Collapse all</button></div>
+  <div class="drawers">{{verdrawers}}</div>
+  <div class="src">{{verintro}}</div>
+</div></section>
+
+<section id="bugs"><div class="wrap">
+  <h2>Bugs the verification found</h2>
+  <div class="lead-block">{{bugintro}}</div>
+  {{bugtable}}
+  <h3>Each defect</h3>
+  <div class="drawers">{{bugdrawers}}</div>
+  <h3>Evidence and measurements</h3>
+  <div class="drawers">{{bugevidence}}</div>
+</div></section>
+
+<section id="power"><div class="wrap">
+  <h2>Power: measuring it properly</h2>
+  <p class="lead">A power figure is only as good as the switching activity behind it. The hand-written LayerNorm block was measured three ways, and the way matters more than the block.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">{{fact:f46}}</div><div class="l">Of the routed nets matched by activity from RTL simulation. Discarded: it gave 12 mW active and could not be trusted.</div></div>
+    <div class="stat"><div class="n">{{fact:f83}}</div><div class="l">Matched by activity from a simulation of the routed netlist. This is the method used. The other 17% get Vivado's default toggle rate.</div></div>
+    <div class="stat"><div class="n">{{fact:f411}}</div><div class="l">Dynamic power of the block, active, at 50 MHz, one vector every 20,000 clocks. Tool estimate with switching activity. Idle: {{fact:f397}}.</div></div>
+    <div class="stat"><div class="n">about 3 mW</div><div class="l">Of that is the clock reaching 3,050 flip-flops on every edge. The vectorless figure, {{fact:f1878}}, overstates the active power fourfold.</div></div>
+  </div>
+  <figure class="fig"><figcaption><b>Dynamic power of the fallback LayerNorm</b> at 50 MHz, in milliwatts, by what draws it (tool estimates; the first two with switching activity, the third vectorless)</figcaption>{{powerchart}}</figure>
+  <p>The clock dominates and idle power cannot reach its target without stopping the clock. That is why the owner allowed one BUFGCE per block (decision DEC-06 below), with the power targets unchanged and the clock included.</p>
+  <div class="drawers">{{powerdrawers}}</div>
+</div></section>
+
+<section id="layernorm"><div class="wrap">
+  <h2>Agent-built LayerNorm</h2>
+  <p class="lead">LayerNorm is the block holding back the clock, and it has a crisp specification and a bit-exact oracle, so it is a fair test of an FPGA design agent. A person writes the sub-specification and owns acceptance; the agent writes RTL and tests; a hand-written block stays as the fallback.</p>
+  <p><span class="st prog">With the design agent</span> The v2 sub-specification is approved and handed over. Results are pending: until the agent's block is built and measured, no figure for it is shown. If it misses a target, the fallback stays in the engine and REQ-AGT-1 is reported as not met, with the agent's figures.</p>
+  <h3>Targets of the sub-specification against the fallback, measured</h3>
+  <p class="src">Bold marks a target the fallback misses. Fallback figures: Vivado 2025.2 out of context on xc7a100t, power as tool estimates with switching activity at 50 MHz.</p>
+  {{lntargets}}
+  <div class="drawers">{{lndrawers}}</div>
+</div></section>
+
+<section id="formats"><div class="wrap">
+  <h2>Number formats</h2>
+  <p class="lead">The engine uses Q8.8 throughout. Precision sets memory, multiplier size and energy per token, so the sweep asks which formats are worth building: eleven configurations on a GPU first, in RTL only for a short list the owner approves.</p>
+  {{fmtresults}}
+  <div class="stats">
+    <div class="stat"><div class="n">{{fact:f934}} against {{fact:f932}}</div><div class="l">Calibration only, from a 2-step smoke test on the CPU, not a result: the Q8.8 emulation in the sweep scores {{fact:f934}} agreement and the bit-exact engine {{fact:f932}}, which shows the emulation tracks the hardware. No other smoke-test figure is shown.</div></div>
+  </div>
+  <div class="drawers">
+    <details class="drawer" id="fmt-configs"><summary>The eleven configurations</summary>{{fmttable}}<p class="src">Fake quantisation in PyTorch with straight-through rounding. Only <code>q88_hw</code> emulates the hardware arithmetic; the others quantise stored and multiplied values and keep softmax, LayerNorm, accumulators and the residual stream wide, as a hardware design would. Each starts from the float model, is scored as is (PTQ) and after distillation fine-tuning (QAT), for 3 seeds.</p></details>
+    <details class="drawer" id="fmt-decision"><summary><span class="did">DEC-07</span> The plan: a GPU sweep first</summary>{{fmtdec}}</details>
+    <details class="drawer" id="fmt-status"><summary><span class="did">INV-07</span> The sweep, in progress</summary>{{fmtinv}}</details>
+  </div>
+</div></section>
+
+<section id="next"><div class="wrap">
+  <h2>Next</h2>
+  <p class="lead">What is open, each stated as a target and not as a result.</p>
+  <ul class="nextlist">
+    <li><b>Next: the board.</b> A full build with the soft RISC-V core at 50 MHz (REQ-PERF-1, REQ-RES-1), the block harness, and a soak of at least 10,000 prompts with zero mismatches (REQ-ACC-2). No board result exists yet.</li>
+    <li><b>Next: cycles per token.</b> {{fact:fcyc}} against at most {{fact:fperf2}} (REQ-PERF-2, not met): a 4-wide LM head and parallel projections.</li>
+    <li><b>Next: margin on accuracy.</b> REQ-ACC-3 is met by a small margin on {{fact:f8192}} positions; a lower learning rate or weight averaging, and a larger acceptance set.</li>
+    <li><b>Next: energy per token.</b> Switching-activity power for the whole engine over a 128-token generation (REQ-PWR-1, REQ-PWR-2). So far the engine has only a vectorless estimate, {{fact:fpow}}.</li>
+    <li><b>Next: the agent-built LayerNorm.</b> Its build, bit-exact bench and power against the targets above (REQ-AGT-1).</li>
+    <li><b>Next: the precision sweep.</b> The full results table, and an owner-approved shortlist of 1 to 3 formats for RTL.</li>
+    <li><b>Next: more for agents.</b> A token mask generated on chip or on the soft core from a grammar, KV-cache snapshot and fork, skipping layer 1's attention and FFN in prefill mode, and speculative decoding by prompt lookup.</li>
+    <li><b>Next: the trade-off space.</b> The performance, energy and area map with an interactive 3D plot and its three 2D projections (REQ-DSE-1); estimates as an ASIC on open process kits (REQ-PWR-7). Not started.</li>
+    <li><b>Next: the architecture catalogue.</b> The tier-B components, each with a bit-exact model, a bench, board test and PPA row (REQ-ARCH-1 to REQ-ARCH-4), and a page per variant.</li>
+    <li><b>Next: this page.</b> An animation of a token through the engine timed by recorded cycle counts, and the share image.</li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>Code, results and every document this page reads: <a href="https://github.com/BrendanJamesLynskey/Decoder_Architecture_Explorer">github.com/BrendanJamesLynskey/Decoder_Architecture_Explorer</a> (private until the owner releases it; evidence links work for the owner). Built by <code>site/build.py</code> from those documents; the build fails if a number shown is not in them.</p>
+</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Numbers in the page's own prose that are structural, not measured. Format: the number, then "#" and the reason.
+# Numbers computed from a source table (counts of requirements, decisions, defects, CI steps) are not listed here:
+# build.py registers each one when it computes it, and the check treats it as derived.
+0 1 2 3 4 5 6 7 8 9   # step, list and section numbers; ordinals in the text
+11                    # the eleven configurations of the precision sweep (also counted from model/precision_sweep.py)

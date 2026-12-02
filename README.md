@@ -58,6 +58,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `model/qat.py` | Quantisation-aware fine-tuning by distillation from the float model, emulating the hardware arithmetic |
 | `results/` | Reports and logs |
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
+| `site/` | Showcase website: `site/build.py` builds `site/public/` from the documents and results; `python3 site/build.py --check` fails on stale output, a figure not in the sources or a missing evidence path; see [site/README.md](site/README.md) |
 | [`spec/layer_norm/`](spec/layer_norm/) | Sub-specification pack v2 for the agent-built LayerNorm (spec, YAML, bit-exact reference, vectors; awaiting sign-off); v1 archived in `spec/layer_norm/v1/` |
 | `scripts/ln_power/` | LayerNorm alone: out-of-context build, switching activity from the routed netlist (xsim), power reports |
 | [`results/ln_power/README.md`](results/ln_power/README.md) | Fallback LayerNorm alone: area, timing, latency, active/idle/vectorless power |

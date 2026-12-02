@@ -1,0 +1,161 @@
+# Decision and investigation log: the source for the site's "Decisions" section.
+# Each entry: what was asked, the options weighed, what was chosen, by whom, why, and the evidence (repo paths).
+# chosen_options: indexes into options of the option(s) taken.
+# kind: decision (a choice by the owner) or investigation (a measurement or finding that shaped later choices).
+# Numbers here must match the evidence files; the site build checks every path exists.
+schema: dae-decisions/1
+entries:
+  - id: DEC-01
+    date: 2026-12-01
+    kind: decision
+    title: A written specification, approved, with a change record
+    question: What does the project commit to, and how is success judged?
+    options:
+      - Informal goals, judged after the fact
+      - Written requirements, acceptance criteria and verification methods, approved by the owner; changes only through a change record
+    chosen_options: [1]
+    chosen: The specification, approved by the owner on 1 Dec 2026; later changes go through the change record, which keeps the original target, the new one, the reason and the evidence
+    decided_by: owner
+    why: A failed result must never be relabelled as a pass; a fixed specification makes every status word (Met, Partly met, Not met, Pending) checkable.
+    evidence: [docs/specification.md, docs/verification_plan.md]
+
+  - id: DEC-02
+    date: 2026-12-01
+    kind: decision
+    title: An architecture explorer, with the token engine as backbone
+    question: Build one token engine, or compare decoder architecture options?
+    options:
+      - One token engine on the FPGA
+      - A catalogue of interchangeable decoder components, each verified and measured the same way, with the token engine as the baseline they plug into
+    chosen_options: [1]
+    chosen: The catalogue (REQ-ARCH-1..6), core commitment of at least 8 tier-B components; blocks too large for the Nexys A7 go to an AWS F2 instance
+    decided_by: owner
+    why: Comparing options is only fair when each is built and measured the same way; a PPA table replaces opinions about architectures.
+    evidence: [docs/specification.md]
+
+  - id: DEC-03
+    date: 2026-12-01
+    kind: decision
+    title: Stretch goals added through the change record
+    question: Which wider studies belong in the project?
+    chosen: "Added as stretch requirements: precision and attention variants on a GPU first (REQ-ALG-1), a performance/energy/area trade space with a 3D plot (REQ-DSE-1), ASIC estimates on public PDKs (REQ-PWR-7), hybrid hardware/software partitioning (REQ-HWSW-1), scaling to larger models (REQ-SCALE-1)"
+    decided_by: owner
+    why: Each broadens what the project can show, but as stretch goals the project stands on what is finished.
+    evidence: [docs/specification.md]
+
+  - id: INV-01
+    date: 2026-12-01
+    kind: investigation
+    title: A bit-exact golden model found six defects in the inherited decoder RTL
+    question: Is the starting RTL correct?
+    finding: A Python model that matches the RTL bit for bit exposed six defects (D1 to D6), two of them functional (a stale K at the current position, and masking over 128 slots); all fixed and re-proved bit-exact
+    why_it_matters: Every later number rests on an oracle that agrees with the RTL to the last bit.
+    evidence: [docs/defect_log.md, model/GOLDEN_NOTES.md]
+
+  - id: INV-02
+    date: 2026-12-02
+    kind: investigation
+    title: Arithmetic defects D7 to D11 cost a third of the model's accuracy
+    question: Does the fixed-point engine produce the same tokens as the float model?
+    finding: "Agreement with the float model was 59.9%. Saturating attention scores (D9), a 36-bit score accumulator (D10), an exact exp table (D8) and exact-variance LayerNorm (D7, D11) raised it to 93.2%"
+    why_it_matters: Accuracy losses came from specific arithmetic choices, each found by the golden model and fixed in RTL and model together.
+    evidence: [docs/defect_log.md, results/accuracy_2026-12-02.md]
+
+  - id: INV-03
+    date: 2026-12-02
+    kind: investigation
+    title: Quantisation-aware fine-tuning meets the accuracy target
+    question: Can the model be adapted to the engine's Q8.8 arithmetic?
+    finding: "Distilling from the float model through an exact emulation of the hardware arithmetic (model/qat.py) gave 95.7% agreement and +0.2% perplexity on 8,192 positions: REQ-ACC-3 met in the golden engine"
+    evidence: [model/qat.py, results/engine_vs_float_qat_s1_8192pos_seed31.json]
+
+  - id: INV-04
+    date: 2026-12-02
+    kind: investigation
+    title: The token engine meets 50 MHz on the Artix-7
+    question: Where is the critical path, and what does closing timing cost?
+    finding: "From 33.2 MHz to 50 MHz out of context by pipelining LayerNorm, the softmax reciprocal and the sampler; bit-exact throughout"
+    evidence: [results/engine_ppa_2026-12-02.md]
+
+  - id: DEC-04
+    date: 2026-12-02
+    kind: decision
+    title: Optimise the engine for agent workloads
+    question: Which optimisation would make the decoder core most useful inside an agentic system?
+    options:
+      - Token mask for constrained decoding (tool calls, JSON)
+      - Prefill mode for long tool results
+      - KV-cache snapshot and fork for branching plans
+      - Speculative decoding
+    chosen_options: [0, 1]
+    chosen: Token mask (REQ-FUN-5) and prefill mode (REQ-FUN-6) first; snapshot/fork listed as next
+    decided_by: owner, on the engineer's recommendation
+    why: Agents must emit valid structured output, and agent steps read long tool results and write short replies. Both features are small in RTL and measurable now.
+    evidence: [docs/site_agent_features.md, results/agent_features_2026-12-02.md]
+
+  - id: INV-05
+    date: 2026-12-02
+    kind: investigation
+    title: What the agent features cost and save
+    finding: "Full token 119,701 + 304p cycles; prefill 86,156 + 304p (33,545 fewer); masked greedy saves 64 cycles per disallowed vocabulary entry. Bit-exact on 80 tokens. Engine with both features: 29,352 LUT (46.3%), 32 DSP, WNS +0.201 ns at 50 MHz, 0.418 W (vectorless tool estimate)"
+    why_it_matters: The features cost little area and keep 50 MHz.
+    evidence: [results/agent_features_2026-12-02.json, results/agent_features_engine_vs_rtl_2026-12-02.log]
+
+  - id: INV-06
+    date: 2026-12-02
+    kind: investigation
+    title: Measuring a block's power properly
+    question: How much power does the hand-written LayerNorm draw, active and idle?
+    finding: "Activity from RTL simulation matched only 46% of the routed nets, so it was discarded; activity from a simulation of the routed netlist matched 83%. Result: active 4.11 mW, idle 3.97 mW, of which the clock is about 3 mW (the vectorless figure, 18.78 mW, overstates it fourfold)"
+    why_it_matters: The clock tree, not the arithmetic, dominates; idle power cannot reach its target without stopping the clock.
+    evidence: [results/ln_power/README.md, scripts/ln_power/]
+
+  - id: DEC-05
+    date: 2026-12-02
+    kind: decision
+    title: Keep the LayerNorm block's targets when fixing its sub-specification
+    question: The v1 sub-specification described the old, wrong arithmetic; should the targets change with it?
+    options:
+      - Keep v1 targets (the agent-built block must beat the hand-written fallback on latency and flip-flops)
+      - Relax them to the fallback's figures
+    chosen_options: [0]
+    chosen: Keep the v1 targets (v2 sub-specification, approved 2 Dec 2026)
+    decided_by: owner
+    why: The point of REQ-AGT-1 is that the design agent produces a better block than the hand-written one.
+    evidence: [spec/layer_norm/spec.md, spec/layer_norm/spec.yaml]
+
+  - id: DEC-06
+    date: 2026-12-02
+    kind: decision
+    title: Allow BUFGCE clock gating
+    question: Should a block be allowed to stop its own clock?
+    options:
+      - Clock enables only (the clock still reaches every flip-flop)
+      - One BUFGCE, AMD's supported global clock buffer with enable; LUT-gated clocks still banned
+    chosen_options: [1]
+    chosen: One BUFGCE per block; start is caught and valid produced on the free-running clock; power targets unchanged and include the clock
+    decided_by: owner, on the engineer's recommendation
+    why: The measurement (INV-06) showed the clock is about three quarters of the block's dynamic power, above both targets.
+    evidence: [spec/layer_norm/spec.md, spec/layer_norm/sim_models/BUFGCE.v, docs/specification.md]
+
+  - id: DEC-07
+    date: 2026-12-02
+    kind: decision
+    title: Number formats beyond Q8.8, explored on a GPU first
+    question: Is the engine limited to fixed point, and which precisions are worth hardware?
+    options:
+      - Stay with Q8.8 throughout
+      - Sweep integer and floating formats per tensor on a GPU, then build only the best in RTL
+    chosen_options: [1]
+    chosen: "GPU sweep in this order: INT8 weights and activations with per-channel scales; INT8 KV cache; INT4 weights (W4A8); FP8 and MX formats. Eleven configurations, before and after quantisation-aware fine-tuning, 3 seeds. RTL only for a 1-3 format shortlist the owner approves"
+    decided_by: owner, on the engineer's recommendation
+    why: Precision sets memory, multiplier size and energy per token; a GPU answers the accuracy question in hours, RTL takes days per format. Runs only on the owner's personal Colab.
+    evidence: [model/precision_sweep.py, notebooks/precision_sweep_colab.ipynb]
+
+  - id: INV-07
+    date: 2026-12-02
+    kind: investigation
+    title: Precision sweep (running)
+    finding: "Smoke test only (2 fine-tuning steps): the Q8.8 emulation scores 93.4% against the bit-exact engine's 93.2%, which validates the emulation. Full results pending from the Colab run"
+    status: in progress
+    evidence: [model/precision_sweep.py]

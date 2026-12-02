@@ -27,3 +27,5 @@ jobs:
         run: python3 scripts/engine_vs_rtl.py --cases 1 --tokens 6 --jobs 1 --no-scope
       - name: Token engine vs golden engine, token mask and prefill (REQ-FUN-5/6), 12 tokens
         run: python3 scripts/engine_vs_rtl.py --cases 3 --tokens 12 --agent --jobs 1 --no-scope
+      - name: Site is up to date; its numbers, evidence paths and wording are checked
+        run: python3 site/build.py --check
