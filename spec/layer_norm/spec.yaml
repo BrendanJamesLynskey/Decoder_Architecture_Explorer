@@ -1,9 +1,10 @@
-# Machine-readable specification of the LayerNorm block, v2.1 (sub-specification for REQ-AGT-1).
+# Machine-readable specification of the LayerNorm block, v2.2 (sub-specification for REQ-AGT-1).
 # v2 approved by the owner on 2 Dec 2026 (v1 targets kept, BUFGCE clock gating allowed); v2.1 approved 3 Dec 2026
-# (VEC_LEN and EPS_SHIFT parameters, readiness after reset, power judged against the fallback: DEC-10, DEC-11). The prose is
+# (VEC_LEN and EPS_SHIFT parameters, readiness after reset, power judged against the fallback: DEC-10, DEC-11); v2.2
+# approved 3 Dec 2026 (y_out and valid registered on the free-running clk; the whole engine's timing in acceptance: DEC-12). The prose is
 # spec.md; the two agree. v1 is archived in v1/ (its arithmetic was wrong: defects D7 and D11).
 schema: fda-arith/spec/1
-version: 2.1
+version: 2.2
 function: layer_norm
 title: Q8.8 LayerNorm with exact variance, 64 elements, faster and smaller than the fallback, 50 MHz, low idle power
 model: spec/layer_norm/ref_model.py
@@ -41,7 +42,7 @@ contract:
   throughput: "one vector per <= 256 clocks (a new start may be issued on the clock after valid)"
   latency: "<= 256 clocks (the fallback takes 262)"
   reset: "asynchronous active-low; after reset valid = 0 and the block is idle; start is accepted from the 10th rising edge of clk after rst_n goes high"
-  clock: "one input clock; clock enables allowed; the block may gate its own clock with one BUFGCE (owner decision, 2 Dec 2026); no LUT-gated, divided or derived clocks; start is sampled and the BUFGCE enable is driven from the free-running clk; valid is a one-clock pulse on clk and y_out holds while the gated clock is stopped; sim model sim_models/BUFGCE.v for iverilog"
+  clock: "one input clock; clock enables allowed; the block may gate its own clock with one BUFGCE (owner decision, 2 Dec 2026); no LUT-gated, divided or derived clocks; start is sampled and the BUFGCE enable is driven from the free-running clk; valid is a one-clock pulse on clk and y_out holds while the gated clock is stopped; v2.2: y_out and valid are driven directly by flip-flops on the free-running clk (not the gated clock), no logic between them and the ports, clock enable allowed, counted in budget and latency (the gated clock lags clk by about 2 ns behind the global buffer: INV-12); sim model sim_models/BUFGCE.v for iverilog"
   stall: "none"
 budget: {lut: 2500, ff: 3000, bram: 0, dsp: 8, power: "below the fallback, same flow (board goal 0.002 W)"}
 power_requirement:
@@ -64,7 +65,7 @@ verification:
   oracle: "ref_model.py (bit-exact); the agent's Verifier writes its own model from this spec; ref_model.py is the independent acceptance check"
   vectors: "vectors.hex: 2,026 vectors (16 directed edge cases including the D7 and D11 cases and the largest V, 10 gamma/beta extremes, 2,000 random at seven activation scales), each line x[64] gamma[64] beta[64] y[64] as 4-digit hex; y produced by the fallback RTL and matched by ref_model.py with zero mismatches (gen_vectors.py, seed 1)"
   hidden: "the 10,000 vectors of scripts/ln_unit.py (seed 1), run by this repository"
-  acceptance: "all vectors.hex (EPS_SHIFT 26) and vectors_eps30.hex (EPS_SHIFT 30) vectors bit-exact; the hidden 10,000 bit-exact at both; latency and throughput as above; post-route WNS >= 0 at 20 ns; active and idle power below the fallback in the same flow; the budget; the engine benches (golden_vs_rtl.py, engine_vs_rtl.py) still pass with the block in place of the fallback"
+  acceptance: "all vectors.hex (EPS_SHIFT 26) and vectors_eps30.hex (EPS_SHIFT 30) vectors bit-exact; the hidden 10,000 bit-exact at both; latency and throughput as above; post-route WNS >= 0 at 20 ns; active and idle power below the fallback in the same flow; the budget; the engine benches (golden_vs_rtl.py, engine_vs_rtl.py) still pass with the block in place of the fallback; v2.2: with the block in place of the fallback the whole engine meets 50 MHz, setup and hold, Vivado 2026.1 out of context with OOC_CLK_SRC=BUFGCTRL_X0Y16 (scripts/synth_impl_ooc_top.tcl)"
 guess_wrong:
   - "S and c[i] are exact; nothing is shifted or truncated before squaring (v1 wrapped x - mean to 16 bits: D7)"
   - "V needs 53 bits; squaring 16-bit centred values loses small variances (D11)"

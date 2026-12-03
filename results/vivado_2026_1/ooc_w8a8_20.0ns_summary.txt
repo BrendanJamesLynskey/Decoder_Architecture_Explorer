@@ -1,0 +1,6 @@
+# part xc7a100tcsg324-1, OOC synth+place+route, clock period 20.0 ns (scripts/synth_w8a8_units.tcl)
+# unit slice_luts slice_registers dsps bram_tiles wns_ns fmax_mhz_est (counts from report_utilization)
+qa 593 1636 1 0 4.428 64.2
+rescale 390 118 4 0 6.077 71.8
+score 309 105 5 0 10.827 109.0
+pv 298 112 2 0 12.036 125.6

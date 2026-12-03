@@ -23,10 +23,15 @@ Timing, area and power: Vivado 2025.2, out-of-context post-route, 20 ns, scripts
 `LN_GENERICS="EPS_SHIFT=<n>"`; power from xsim of the routed netlist, every design net annotated (7,807 of 7,807 at 26,
 7,802 of 7,802 at 30). FPGA Force's own numbers (Vivado 2026.1) agree on area and power; its WNS differs (+9.493 /
 +9.568 ns) because of the tool version. The engine benches ran in a scratch copy of this repository with the candidate
-in place of the fallback, then again on this repository after wiring (`results/ln_acceptance/v21/` and the CI).
+in place of the fallback, then again on this repository after wiring (the CI at 80dca3d).
 
 ## Result
 
-The block passes every item at both values and is accepted (INV-10 in `docs/decisions.yaml`). It replaces the
-hand-written fallback in the engine on 3 Dec 2026; the fallback moves to `rtl/decoder/fallback/layer_norm.sv` and stays
-under test in the CI (`scripts/ln_unit.py --fallback`). Provenance: `rtl/decoder/PROVENANCE.md`.
+The block passes every item at both values and is accepted (INV-10 in `docs/decisions.yaml`). It replaced the
+hand-written block in the engine on 3 Dec 2026 (80dca3d).
+
+**Later on 3 Dec 2026: back out of the engine.** On Vivado 2026.1, with the global buffer on `clk` modelled, the
+engine with this block misses 50 MHz (WNS −0.125 ns): the block's outputs leave from its gated clock, which lags `clk`
+by about 2 ns (INV-12). The hand-written block is back in the engine, and sub-specification v2.2 asks for the outputs
+registered on `clk`, with the whole engine's timing added to acceptance (DEC-12). This block stays in
+`rtl/decoder/agent_ln/`, tested in CI (`scripts/ln_unit.py --agent`). Provenance: `rtl/decoder/PROVENANCE.md`.

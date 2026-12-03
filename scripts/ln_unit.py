@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Unit test of the engine's LayerNorm block against model/golden.py layer_norm_v2 (D7/D11), in iverilog.
 
-    python3 scripts/ln_unit.py [--n 10000] [--seed 1] [--eps-shift 26|30] [--fallback | --rtl DIR [--v21]]
+    python3 scripts/ln_unit.py [--n 10000] [--seed 1] [--eps-shift 26|30] [--agent | --rtl DIR [--v21]]
 
-Default: the engine's block, FPGA Force's A3 at spec v2.1 (rtl/decoder/layer_norm.sv, ln_core.sv, clk_gate.sv,
-rst_sync.sv, with the spec's BUFGCE model). --fallback tests the hand-written fallback (rtl/decoder/fallback/).
+Default: the engine's block, the hand-written LayerNorm (rtl/decoder/layer_norm.sv). --agent tests FPGA Force's block
+(A3 at sub-spec v2.1, rtl/decoder/agent_ln/, with the spec's BUFGCE model); it is accepted but not in the engine (DEC-12).
 
 --eps-shift 30 checks the INT8 engine's epsilon (DEC-10) against layer_norm_v2(eps_shift=30).
 
@@ -71,7 +71,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--no-scope", action="store_true")
     ap.add_argument("--rtl", default=None, help="directory of a candidate LayerNorm block (acceptance run)")
-    ap.add_argument("--fallback", action="store_true", help="test the hand-written fallback in rtl/decoder/fallback/")
+    ap.add_argument("--agent", action="store_true", help="test FPGA Force's block in rtl/decoder/agent_ln/ (sub-spec v2.1)")
     ap.add_argument("--v21", action="store_true", help="the candidate takes the v2.1 parameters VEC_LEN and EPS_SHIFT")
     ap.add_argument("--eps-shift", type=int, default=26, choices=(26, 30), help="LayerNorm epsilon 2^E (30: INT8 engine, DEC-10)")
     a = ap.parse_args()
@@ -88,16 +88,14 @@ def main():
     print("coverage: %d saturated normalised values, %d zero-variance vectors" % (sat, zero_var))
     R = os.path.join(ROOT, "rtl", "decoder")
     exe = os.path.join(d, "tb_layer_norm")
+    if a.agent:
+        a.rtl, a.v21 = os.path.join(ROOT, "rtl", "decoder", "agent_ln"), True
     if a.rtl:
         dut = [os.path.join(ROOT, "spec", "layer_norm", "sim_models", "BUFGCE.v")] + \
               sorted(os.path.join(a.rtl, f) for f in os.listdir(a.rtl) if f.endswith(".sv") and "stub" not in f)
         defs = ["-DCANDIDATE_V21" if a.v21 else "-DCANDIDATE"]
-    elif a.fallback:
-        dut, defs = [os.path.join(R, "fallback", "layer_norm.sv")], []
     else:
-        dut = [os.path.join(ROOT, "spec", "layer_norm", "sim_models", "BUFGCE.v")] + \
-              [os.path.join(R, f + ".sv") for f in ("rst_sync", "clk_gate", "ln_core", "layer_norm")]
-        defs = []
+        dut, defs = [os.path.join(R, "layer_norm.sv")], []
     defs.append("-DEPS_SHIFT=%d" % a.eps_shift)
     subprocess.run(["iverilog", "-g2012", *defs, "-o", exe, os.path.join(R, "transformer_pkg.sv"), *dut,
                     os.path.join(ROOT, "tb", "decoder", "tb_layer_norm.sv")], check=True)

@@ -275,3 +275,31 @@ entries:
     finding: "No. With 3,000 steps in place of 300 (3 seeds, 32,768 positions, CPU on this PC), w4g32a8 reaches 80.0% agreement against 79.5%, and its perplexity rise falls only from 16.4% to 15.3%; INT8 with scales reaches 97.0%. The INT4 KV cache moves from 89.0% to 89.6%. Every configuration moves by at most one point"
     why_it_matters: "The DEC-09 shortlist stands: INT8 with scales is the baseline, INT4 KV an option with a measured cost, and 4-bit weights are not built for this model size"
     evidence: [results/precision_sweep_3000/README.md, results/precision_sweep_3000/summary.md, results/precision_sweep/README.md]
+
+  - id: INV-12
+    date: 2026-12-03
+    kind: investigation
+    title: "With the agent's LayerNorm, the engine misses 50 MHz once the clock buffer is modelled"
+    question: "INV-10's engine build met 50 MHz on Vivado 2025.2 (WNS +0.310 ns). Does it hold on Vivado 2026.1, the installed current tool, and with the clock modelled as on the board?"
+    finding: "No. On 2026.1 the same build gives WNS -0.001 ns (6 failing endpoints). The out-of-context build leaves clk unbuffered (one net to 53,425 loads) while each LayerNorm's gated clock goes through its BUFGCE. With the global buffer on clk modelled (HD.CLK_SRC, AMD's out-of-context method) it is worse, not better: WNS -0.125 ns, 73 failing endpoints, clock skew -2.1 ns. The skew is real: on the board the BUFGCE sits behind clk's global buffer, so the gated clock lags clk by about 2 ns, and paths from the block's y_out registers into the top-k sampler lose that time. The 2025.2 pass rested on the unbuffered model"
+    why_it_matters: "The block passes every test of its own sub-specification but does not fit the engine at 50 MHz: the sub-specification did not say which clock drives the outputs, and its acceptance did not include the whole engine's timing"
+    evidence: [results/engine_ppa_2026-12-02.md, results/ooc_token_engine_agentln_20.0ns_summary.txt, scripts/synth_impl_ooc_top.tcl]
+
+  - id: DEC-12
+    date: 2026-12-03
+    kind: decision
+    title: "Fixing the engine timing with the agent's LayerNorm"
+    question: "The engine misses 50 MHz with the agent's block in place because its outputs leave from the gated clock (INV-12). How should this be fixed?"
+    options:
+      - "Put the hand-written block back in the engine now, and ask the agent for sub-specification v2.2: y_out and valid registered on the free-running clk, and the whole engine's timing added to acceptance"
+      - "Keep the agent's block and add a register on each LayerNorm output in the engine (about 1,024 flip-flops per instance, up to 5 cycles per token)"
+      - "Put the hand-written block back for good; the agent's block stays an accepted standalone result"
+    chosen_options: [0]
+    chosen: "The hand-written block is back in the engine (3 Dec 2026); the agent's block stays in rtl/decoder/agent_ln/ under test in CI; sub-specification v2.2 asks for outputs registered on clk and adds the whole engine at 50 MHz (Vivado 2026.1, clock buffer modelled) to acceptance"
+    decided_by: owner, on the engineer's recommendation
+    why:
+      - "The engine's 50 MHz claim should rest on a build that meets it with the clock modelled as on the board."
+      - "The fix belongs in the block: registering the outputs on clk removes the skew for all three instances, and the agent's repair is itself a test of REQ-AGT-1."
+      - "Acceptance missed this because it judged the block alone; v2.2 adds the whole engine."
+    hardware_cost: "v2.2: the output registers move to the free-running clock, which the tool estimate does not change but the board will see"
+    evidence: [results/engine_ppa_2026-12-02.md, spec/layer_norm/spec.md]

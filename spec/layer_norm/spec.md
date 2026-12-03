@@ -1,9 +1,10 @@
-# LayerNorm block: sub-specification v2.1 (REQ-AGT-1)
+# LayerNorm block: sub-specification v2.2 (REQ-AGT-1)
 
-> **Status: v2.1, approved by the owner on 3 Dec 2026** (v2: 2 Dec 2026). The v1 targets stand, so the agent's block has
+> **Status: v2.2, approved by the owner on 3 Dec 2026** (v2.1 and v2.2: 3 Dec 2026; v2: 2 Dec 2026). The v1 targets stand, so the agent's block has
 > to beat the hand-written block on latency and flip-flops; clock gating with a BUFGCE is allowed. v2.1 adds two
 > parameters (VEC_LEN, EPS_SHIFT), states readiness after reset, and judges power against the fallback in the same flow,
-> with the absolute power targets moved to the board (DEC-10, DEC-11 in `docs/decisions.yaml`). v1 is archived in
+> with the absolute power targets moved to the board (DEC-10, DEC-11 in `docs/decisions.yaml`). v2.2 makes `y_out`
+> and `valid` registers on the free-running `clk`, and adds the whole engine's timing to acceptance (DEC-12). v1 is archived in
 > [v1/](v1/); it described arithmetic that defects D7 and D11 showed to be wrong (`docs/defect_log.md`).
 
 Machine-readable version: [spec.yaml](spec.yaml) (the two agree). Bit-exact reference: [ref_model.py](ref_model.py).
@@ -89,6 +90,12 @@ on the board; that is why v2.1 moves the absolute power goals to the board measu
   samples it, and the BUFGCE enable, run from `clk`. The latency rule is unchanged (counted on `clk`).
 - `valid` and `y_out` must be correct on `clk`: `valid` is a one-clock pulse in the `clk` domain, and `y_out` holds
   while the gated clock is stopped.
+- **v2.2:** `y_out` and `valid` are driven directly by flip-flops clocked by the free-running `clk` (not the gated
+  clock), with no logic between those flip-flops and the ports. Reason (INV-12): in a real design the BUFGCE sits behind
+  the global buffer of `clk`, so the gated clock arrives about 2 ns later than `clk`. A path from a gated-clock register
+  into the engine loses that time, and with A3 v2.1 in the engine the engine missed 50 MHz on Vivado 2026.1 (worst
+  slack −0.125 ns from `y_out` into the top-k sampler). The registers may take a clock enable; they count in the
+  budget and the latency.
 - Simulation: [sim_models/BUFGCE.v](sim_models/BUFGCE.v) is a behavioural model for iverilog (this repository's
   benches); xsim and Vivado use the UNISIM primitive.
 - The block's power is reported with its BUFGCE included (same flow, `scripts/ln_power/`).
@@ -101,6 +108,8 @@ on the board; that is why v2.1 moves the absolute power goals to the board measu
 3. Latency, throughput, clock and resources meet their targets; active and idle power are below the fallback's,
    measured in the same flow (`scripts/ln_power/`, every net annotated).
 4. In place of the fallback, the engine still passes `scripts/golden_vs_rtl.py` and `scripts/engine_vs_rtl.py`.
+5. **v2.2:** in place of the fallback, the whole engine meets 50 MHz, setup and hold: Vivado 2026.1, out of context
+   with the global buffer on `clk` modelled (`OOC_CLK_SRC=BUFGCTRL_X0Y16 ... scripts/synth_impl_ooc_top.tcl`).
 
 If the agent's block misses a target, the fallback stays in the engine and REQ-AGT-1 is reported as not met, with the
 agent's figures.

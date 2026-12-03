@@ -4,13 +4,13 @@
 #   bash ../../scripts/ln_power/sim_netlist.sh                                        (SAIF from the routed netlist)
 #   vivado -mode batch -nojournal -source ../../scripts/ln_power/power_saif.tcl      (power with that activity)
 # A candidate block (REQ-AGT-1 acceptance): set LN_FILES to its .sv files (space separated, no simulation models; the
-# BUFGCE is the UNISIM primitive) and LN_OUT to its results folder; the default is the engine's block (A3 at v2.1) into results/ln_power/engine_block. The fallback's figures in
-# results/ln_power were made with LN_FILES=../../rtl/decoder/fallback/layer_norm.sv (then rtl/decoder/layer_norm.sv).
+# BUFGCE is the UNISIM primitive) and LN_OUT to its results folder; the default is the engine's (hand-written) block into results/ln_power.
+# FPGA Force's block: LN_FILES="$R/agent_ln/rst_sync.sv $R/agent_ln/clk_gate.sv $R/agent_ln/ln_core.sv $R/agent_ln/layer_norm.sv".
 # LN_GENERICS (optional): space-separated NAME=VALUE parameter overrides, e.g. "EPS_SHIFT=30" (spec v2.1).
 set part xc7a100tcsg324-1
 set R ../../rtl/decoder
 read_verilog -sv $R/transformer_pkg.sv
-if {[info exists ::env(LN_FILES)]} { foreach f $::env(LN_FILES) { read_verilog -sv $f } } else { foreach f {rst_sync clk_gate ln_core layer_norm} { read_verilog -sv $R/$f.sv } }
+if {[info exists ::env(LN_FILES)]} { foreach f $::env(LN_FILES) { read_verilog -sv $f } } else { read_verilog -sv $R/layer_norm.sv }
 set gargs {}
 if {[info exists ::env(LN_GENERICS)]} { foreach kv $::env(LN_GENERICS) { lappend gargs -generic $kv } }
 synth_design -top layer_norm -part $part -mode out_of_context {*}$gargs
@@ -18,7 +18,7 @@ create_clock -name clk -period 20.0 [get_ports clk]
 opt_design
 place_design
 route_design
-set out [expr {[info exists ::env(LN_OUT)] ? $::env(LN_OUT) : "../../results/ln_power/engine_block"}]
+set out [expr {[info exists ::env(LN_OUT)] ? $::env(LN_OUT) : "../../results/ln_power"}]
 file mkdir $out
 write_checkpoint -force ln_routed.dcp
 write_verilog -force -mode funcsim ln_funcsim.v

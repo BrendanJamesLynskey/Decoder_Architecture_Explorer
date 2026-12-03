@@ -10,7 +10,7 @@ set root [file normalize [file dirname [info script]]/..]
 set R $root/rtl/decoder
 set out $root/results
 file mkdir $out
-foreach f {transformer_pkg bram_sp bram_dp kv_cache_bram processing_element systolic_array exp_lut softmax_unit rst_sync clk_gate ln_core layer_norm
+foreach f {transformer_pkg bram_sp bram_dp kv_cache_bram processing_element systolic_array exp_lut softmax_unit layer_norm
            multi_head_attention_stream feed_forward_stream transformer_decoder_stream transformer_decoder_top_stream token_engine} {
   read_verilog -sv $R/$f.sv
 }

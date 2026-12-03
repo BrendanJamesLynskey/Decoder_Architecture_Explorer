@@ -1,9 +1,10 @@
 # LayerNorm on its own: area, timing and power (fallback 2 Dec 2026, re-measured 3 Dec 2026; candidate A3 and its v2.1 version 3 Dec 2026)
 
-The hand-written fallback for REQ-AGT-1 (after D7, D11 and D12; `rtl/decoder/fallback/layer_norm.sv` since 3 Dec 2026)
+The hand-written fallback for REQ-AGT-1 (after D7, D11 and D12; `rtl/decoder/layer_norm.sv`)
 built alone, and FPGA Force's candidate block A3 built by the same scripts (`candidate_a3/`, sub-spec v2), then its
-v2.1 version at both epsilon values (`candidate_a3_v21_eps26/`, `candidate_a3_v21_eps30/`). The v2.1 version is the
-engine's LayerNorm since 3 Dec 2026 (`rtl/decoder/layer_norm.sv`, `ln_core.sv`, `clk_gate.sv`, `rst_sync.sv`).
+v2.1 version at both epsilon values (`candidate_a3_v21_eps26/`, `candidate_a3_v21_eps30/`). The v2.1 version is in
+`rtl/decoder/agent_ln/`, not in the engine (INV-12, DEC-12). Vivado 2026.1 gives the same area and power for all three
+(`../vivado_2026_1/README.md`).
 Vivado 2025.2, out-of-context post-route, xc7a100tcsg324-1, 20 ns. Scripts: `scripts/ln_power/` (run from
 `build/ln_power`: `impl_power.tcl`, then `sim_netlist.sh`, then `power_saif.tcl`; a candidate sets `LN_FILES` and
 `LN_OUT`).
