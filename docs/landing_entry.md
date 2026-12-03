@@ -5,7 +5,7 @@ site (`site/src/index.html`: the hero lead and the h1), so the landing site's qu
 
 | Field | Value |
 |---|---|
-| Title | Exploration of hardware options for LLM decoders |
+| Title | Exploring LLM decoder hardware |
 | Kicker | Hardware × agents · showcase |
 | Lead (223 characters) | Number formats, LayerNorm designs and features for agents, tried on a two-layer decoder-only model on an Artix-7 FPGA. Each choice is measured; the ones taken are built as RTL and checked bit for bit against a Python model. |
 | Short (45 characters) | Exploring hardware choices for an LLM decoder |
