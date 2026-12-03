@@ -1,0 +1,19 @@
+{
+ "ckpt": "model/checkpoints/w8a8_s1.pt",
+ "teacher": "model/checkpoints/float_s1.pt",
+ "positions": 131072,
+ "window_seed": 4242,
+ "method": "PyTorch emulation of the W8A8 engine (scripts/w8a8_ablation.py), simulation",
+ "agreement": {
+  "baseline (engine arithmetic)": 0.9551,
+  "wide res": 0.9499,
+  "wide ln": 0.9549,
+  "wide score": 0.9552,
+  "wide prob": 0.9534,
+  "wide head": 0.9552,
+  "wide all": 0.9489,
+  "residual 10 fraction bits": 0.9489,
+  "residual 12 fraction bits": 0.9502,
+  "residual 16 fraction bits": 0.9497
+ }
+}

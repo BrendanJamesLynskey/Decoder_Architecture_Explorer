@@ -1,0 +1,52 @@
+{
+ "config": {
+  "teacher": "model/checkpoints/float_s1.pt",
+  "out": "model/checkpoints/w8a8_s3",
+  "train": "data/train.bin",
+  "val": "data/val.bin",
+  "steps": 300,
+  "batch": 32,
+  "lr": 0.0001,
+  "alpha": 0.1,
+  "seed": 3,
+  "threads": 4,
+  "eval_every": 100
+ },
+ "teacher": "model/checkpoints/float_s1.pt",
+ "evals": [
+  {
+   "step": 0,
+   "agree_w8a8": 0.9359,
+   "ppl_teacher": 6.172,
+   "ppl_student_w8a8": 6.291
+  },
+  {
+   "step": 100,
+   "kd": 0.0116,
+   "ce": 1.9051,
+   "agree_w8a8": 0.9437,
+   "ppl_teacher": 6.172,
+   "ppl_student_w8a8": 6.219,
+   "elapsed_s": 78.1
+  },
+  {
+   "step": 200,
+   "kd": 0.0102,
+   "ce": 1.8967,
+   "agree_w8a8": 0.9471,
+   "ppl_teacher": 6.172,
+   "ppl_student_w8a8": 6.198,
+   "elapsed_s": 147.9
+  },
+  {
+   "step": 300,
+   "kd": 0.0066,
+   "ce": 1.8145,
+   "agree_w8a8": 0.9538,
+   "ppl_teacher": 6.172,
+   "ppl_student_w8a8": 6.183,
+   "elapsed_s": 219.1
+  }
+ ],
+ "checkpoint_sha256": "577816b6ba5dbd386dcaa1db8c2e5c6cdf9bcdef74f020e265ce4965325755e2"
+}
