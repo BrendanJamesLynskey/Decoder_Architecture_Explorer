@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Decoder Architecture Explorer: an LLM token engine in FPGA fabric</title>
-<meta name="description" content="A two-layer language model running entirely in FPGA fabric, token in and token out, with the specification, every decision and investigation, the bugs verification found, and the evidence behind each figure.">
-<meta property="og:title" content="Decoder Architecture Explorer: an LLM token engine in FPGA fabric">
-<meta property="og:description" content="A decoder-only language model on an Artix-7, bit-exact against a golden model, with every figure labelled simulation, tool estimate or board and linked to its evidence.">
+<title>Decoder Architecture Explorer: hardware choices for an LLM decoder on an FPGA</title>
+<meta name="description" content="An exploration of hardware choices for an LLM decoder on an FPGA: number formats, LayerNorm designs and agent features, measured on a complete two-layer token engine, with every decision and the evidence behind each figure.">
+<meta property="og:title" content="Decoder Architecture Explorer: hardware choices for an LLM decoder on an FPGA">
+<meta property="og:description" content="Hardware choices for an LLM decoder, explored on an Artix-7: number formats, LayerNorm designs and agent features, each measured, with every figure labelled simulation, tool estimate or board.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://decoder-explorer.vercel.app/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -28,9 +28,9 @@
 
 <main id="main">
 <section class="hero" id="results"><div class="wrap">
-  <h1>A language model that runs entirely in FPGA fabric</h1>
-  <p class="lead">A two-layer decoder-only model on an Artix-7, token in and token out, with every stage on the chip. Bit-exact against its golden model in simulation; meets 50 MHz in an out-of-context build.</p>
-  <p>Embedding, decoder layers, KV cache, LM head and sampler all run in the fabric. Around the engine sits an explorer of decoder architectures, each option built as RTL, checked bit for bit against a Python model and measured the same way.</p>
+  <h1>Exploring hardware choices for an LLM decoder</h1>
+  <p class="lead">Number formats, LayerNorm designs and features for agents, tried on a two-layer decoder-only model on an Artix-7 FPGA. Each choice is measured; the ones taken are built as RTL and checked bit for bit against a Python model.</p>
+  <p>The testbed is a complete token engine: embedding, decoder layers, KV cache, LM head and sampler all run in the fabric, token in and token out. Every decision, investigation and figure on this page links to its evidence.</p>
   <p><span class="badge">STATUS</span> The whole engine is built, bit-exact against its golden model in simulation, and meets 50 MHz in an out-of-context build. Every figure below states its method (simulation or Vivado tool run); board measurements are the next step.</p>
   <div class="stats">
     <div class="stat"><div class="n">{{fact:fmhz}}</div><div class="l">Whole engine meets timing: Vivado 2025.2, out of context, post-route, xc7a100tcsg324-1. Worst setup slack {{fact:fwns}} at 20 ns. Tool result, not a board result.</div></div>

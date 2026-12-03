@@ -5,18 +5,23 @@ site (`site/src/index.html`: the hero lead and the h1), so the landing site's qu
 
 | Field | Value |
 |---|---|
-| Title | LLM Token Engine |
+| Title | Decoder Architecture Explorer |
 | Kicker | Hardware × agents · showcase |
-| Lead (190 characters) | A two-layer decoder-only model on an Artix-7, token in and token out, with every stage on the chip. Bit-exact against its golden model in simulation; meets 50 MHz in an out-of-context build. |
-| Short (50 characters) | A language model that runs entirely in FPGA fabric |
+| Lead (223 characters) | Number formats, LayerNorm designs and features for agents, tried on a two-layer decoder-only model on an Artix-7 FPGA. Each choice is measured; the ones taken are built as RTL and checked bit for bit against a Python model. |
+| Short (45 characters) | Exploring hardware choices for an LLM decoder |
 | Site | https://decoder-explorer.vercel.app (live since 3 Dec 2026, deployment at commit 04ea45a) |
 | Code | https://github.com/BrendanJamesLynskey/Decoder_Architecture_Explorer (public since 3 Dec 2026) |
-| og:image | https://decoder-explorer.vercel.app/og.png (1200 x 630, dark, text only; from `site/og.html`) |
-| Status | Built and bit-exact in simulation; meets 50 MHz out of context; board measurements next |
+| og:image | https://decoder-explorer.vercel.app/og.png (1200 x 630, dark, text only; from `site/og.html`; new text 3 Dec 2026) |
+| Status | Engine built and bit-exact in simulation; precision sweep, LayerNorm and agent features explored; board measurements next |
 | Numbers as of | 3 Dec 2026, commit given in the hand-over message |
 
-Conditions behind the lead's numbers: two decoder layers, d_model 64; bit-exact = the engine RTL against the golden
-engine, every intermediate and all 512 logits, 242 tokens, simulation (`results/engine_ppa_2026-12-02.md`); 50 MHz =
-Vivado 2025.2 out-of-context post-route on xc7a100tcsg324-1, a tool result, not a board result.
+Conditions behind the lead: number formats = the precision sweep (11 configurations, simulation of the numerics,
+`results/precision_sweep/`); LayerNorm designs = the hand-written block against the agent-built one (Vivado 2025.2 and
+2026.1, `results/ln_power/`); features for agents = token mask and prefill mode (`results/agent_features_2026-12-02.md`);
+bit for bit = RTL against the golden model in simulation (`results/engine_ppa_2026-12-02.md`, `results/ln_acceptance/`).
+
+Changed on 3 Dec 2026 at the owner's request: the card now says what the project is, an exploration of hardware
+choices for an LLM decoder. The first card (title "LLM Token Engine", short "A language model that runs entirely in
+FPGA fabric") described only the testbed.
 
 Released by the owner on 3 Dec 2026: site deployed and repository made public.

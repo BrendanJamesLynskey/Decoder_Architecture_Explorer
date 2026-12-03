@@ -17,6 +17,10 @@ foreach f {transformer_pkg bram_sp bram_dp kv_cache_bram processing_element syst
 set tag ooc_${top}_${period}ns
 synth_design -top $top -part $part -mode out_of_context
 create_clock -name clk -period $period [get_ports clk]
+# OOC_CLK_SRC (optional, e.g. BUFGCTRL_X0Y16): the global buffer that drives clk in the full design (AMD UG905 HD.CLK_SRC).
+# Without it clk is an unbuffered net in the OOC build, while each LayerNorm's gated clock goes through its BUFGCE, so
+# paths from a LayerNorm into the engine carry clock skew a board build would not have.
+if {[info exists ::env(OOC_CLK_SRC)]} { set_property HD.CLK_SRC $::env(OOC_CLK_SRC) [get_ports clk] }
 opt_design
 place_design
 route_design
