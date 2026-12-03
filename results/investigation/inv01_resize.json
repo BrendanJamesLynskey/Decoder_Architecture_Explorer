@@ -1,0 +1,193 @@
+{
+ "built": {
+  "params": {
+   "D_MODEL": 64,
+   "N_HEADS": 4,
+   "D_FF": 256,
+   "MAX_SEQ_LEN": 128
+  },
+  "compiled": true,
+  "compile_warnings": 0,
+  "compile_messages_first8": [],
+  "sim_seconds": 42,
+  "finished": true,
+  "tokens": [
+   {
+    "pos": 0,
+    "kind": "G",
+    "cycles": 119701,
+    "model": 119701,
+    "err": 0
+   },
+   {
+    "pos": 1,
+    "kind": "G",
+    "cycles": 120005,
+    "model": 120005,
+    "err": 0
+   },
+   {
+    "pos": 2,
+    "kind": "P",
+    "cycles": 86764,
+    "model": 86764,
+    "err": 0
+   },
+   {
+    "pos": 3,
+    "kind": "G",
+    "cycles": 120613,
+    "model": 120613,
+    "err": 0
+   },
+   {
+    "pos": 4,
+    "kind": "P",
+    "cycles": 87372,
+    "model": 87372,
+    "err": 0
+   },
+   {
+    "pos": 5,
+    "kind": "G",
+    "cycles": 121221,
+    "model": 121221,
+    "err": 0
+   }
+  ]
+ },
+ "ffn128": {
+  "params": {
+   "D_MODEL": 64,
+   "N_HEADS": 4,
+   "D_FF": 128,
+   "MAX_SEQ_LEN": 128
+  },
+  "compiled": true,
+  "compile_warnings": 0,
+  "compile_messages_first8": [],
+  "sim_seconds": 33,
+  "finished": true,
+  "tokens": [
+   {
+    "pos": 0,
+    "kind": "G",
+    "cycles": 86165,
+    "model": 86165,
+    "err": 0
+   },
+   {
+    "pos": 1,
+    "kind": "G",
+    "cycles": 86469,
+    "model": 86469,
+    "err": 0
+   },
+   {
+    "pos": 2,
+    "kind": "P",
+    "cycles": 53228,
+    "model": 53228,
+    "err": 0
+   },
+   {
+    "pos": 3,
+    "kind": "G",
+    "cycles": 87077,
+    "model": 87077,
+    "err": 0
+   },
+   {
+    "pos": 4,
+    "kind": "P",
+    "cycles": 53836,
+    "model": 53836,
+    "err": 0
+   },
+   {
+    "pos": 5,
+    "kind": "G",
+    "cycles": 87685,
+    "model": 87685,
+    "err": 0
+   }
+  ]
+ },
+ "d32_h2_ff128": {
+  "params": {
+   "D_MODEL": 32,
+   "N_HEADS": 2,
+   "D_FF": 128,
+   "MAX_SEQ_LEN": 128
+  },
+  "compiled": true,
+  "compile_warnings": 2,
+  "compile_messages_first8": [
+   "rtl/decoder/token_engine.sv:109: warning: Port 3 (addr) of bram_sp expects 14 bits, got 15.",
+   "rtl/decoder/token_engine.sv:111: warning: Port 3 (addr) of bram_sp expects 12 bits, got 13."
+  ],
+  "sim_seconds": 26,
+  "finished": true,
+  "tokens": [
+   {
+    "pos": 0,
+    "kind": "G",
+    "cycles": 39829,
+    "model": 39829,
+    "err": 0
+   },
+   {
+    "pos": 1,
+    "kind": "G",
+    "cycles": 39981,
+    "model": 39981,
+    "err": 0
+   },
+   {
+    "pos": 2,
+    "kind": "P",
+    "cycles": 23068,
+    "model": 23068,
+    "err": 0
+   },
+   {
+    "pos": 3,
+    "kind": "G",
+    "cycles": 40285,
+    "model": 40285,
+    "err": 0
+   },
+   {
+    "pos": 4,
+    "kind": "P",
+    "cycles": 23372,
+    "model": 23372,
+    "err": 0
+   },
+   {
+    "pos": 5,
+    "kind": "G",
+    "cycles": 40589,
+    "model": 40589,
+    "err": 0
+   }
+  ],
+  "stage_run": [
+   {
+    "pos": 0,
+    "kind": "G",
+    "stage_diff_model_minus_rtl": {}
+   },
+   {
+    "pos": 1,
+    "kind": "P",
+    "stage_diff_model_minus_rtl": {}
+   },
+   {
+    "pos": 5,
+    "kind": "G",
+    "stage_diff_model_minus_rtl": {}
+   }
+  ]
+ }
+}

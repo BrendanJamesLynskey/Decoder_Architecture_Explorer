@@ -30,6 +30,9 @@ All in simulation or out-of-context Vivado builds so far; no board results yet.
   fine-tuning against 95.4% for Q8.8, with half the weight memory (GPU sweep of 11 formats, 3 seeds):
   [results/precision_sweep/README.md](results/precision_sweep/README.md).
 - **Not met yet:** cycles per token (REQ-PERF-2: 119,701 to 158,309 against 100,000).
+- **Investigation into agentic workloads (INV-01):** an agent-trace generator, an engine cost model that reproduces the
+  simulated cycle formulae exactly (0 cycles error on 117 held-out tokens) and the cost of tiny agent tasks with each lever
+  on and off, in simulation and in the model only: [results/investigation/README.md](results/investigation/README.md).
 - First characterisation of one decoder layer: [results/quickwin_2026-12-01.md](results/quickwin_2026-12-01.md).
 
 Each figure names its start and end events, what lies on the path and how it was measured.
@@ -84,6 +87,10 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | [`docs/site_agent_features.md`](docs/site_agent_features.md) | Site copy for "Built for agents": token mask and prefill mode, why agents need them, interface, rules, cycles, verification, limits |
 | [`results/precision_sweep/README.md`](results/precision_sweep/README.md) | Precision sweep (REQ-ALG-1): 11 number formats × 3 seeds on a T4 GPU, PTQ and QAT; findings and the RTL shortlist for approval; per-run JSON and summary |
 | [`results/precision_sweep_3000/README.md`](results/precision_sweep_3000/README.md) | Precision sweep follow-up (DEC-09): 3,000-step fine-tune of 5 configurations × 3 seeds, CPU on this PC; 4-bit weights do not recover (80.0% against 97.0% for INT8; INV-11) |
+| [`docs/investigation.md`](docs/investigation.md) | Investigation into optimising a system for agentic workloads: evidence ladder R1 to R4, research questions RQ-1 to RQ-12, provisional acceptance rows REQ-INV-1 to REQ-INV-12 (DEC-14) |
+| `model/agent_traces.py`, `model/test_agent_traces.py` | Seeded agent-trace generator (JSONL; presets `tiny` and `realistic`) and its tests |
+| `model/engine_cost_model.py`, `model/test_engine_cost_model.py`, `tb/decoder/tb_engine_stage_probe.sv`, `scripts/inv01_probe.py` | R3 engine cost model (cycles per stage, energy, lever hooks), the testbench probe that measures cycles per stage in simulation, and the tests |
+| `scripts/inv01_task_costs.py`, `scripts/inv01_resize_probe.py`, [`results/investigation/README.md`](results/investigation/README.md) | Task-level costs with each lever on and off (lever table, charts), the resize check of the RTL, and the results write-up |
 | [`results/agent_features_2026-12-02.md`](results/agent_features_2026-12-02.md), `results/agent_features_2026-12-02.json` | Token mask and prefill mode: bit-exact run (80 tokens), cycle formulae, area and timing; the JSON is the site's data file |
 | `scripts/gpu_power/` (`harness.py`, `loadgen.py`, `power.py`, `analyse.py`, `common.py`, `test_gpu_power.py`, [`rented_gpu.md`](scripts/gpu_power/rented_gpu.md)), [`notebooks/gpu_power_colab.ipynb`](notebooks/gpu_power_colab.ipynb) | INV-04: harness that serves a model with vLLM, replays agent sessions (INV-03 fit, scaled) with each lever off and on, and logs GPU board power through NVML; owner-run Colab notebook (about 45 min on a T4 or L4), rented H100 or B200 guide, and the analysis (energy per token and per task, Pareto charts, comparison with the R4 simulator). Prepared and tested on a synthetic fixture only; no measurement yet |
 | `docs/verification_plan.md` | How each requirement is checked: golden model, levels, block chains, coverage, formal, mutation, CI, power method |
