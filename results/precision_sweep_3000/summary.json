@@ -1,0 +1,172 @@
+[
+ {
+  "config": "q88_hw",
+  "description": "Q8.8 everywhere, the built hardware (qat.forward_hw)",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "ptq_agree": [
+   0.9318,
+   0.0
+  ],
+  "qat_agree": [
+   0.9546,
+   0.0005656854249492281
+  ],
+  "ptq_ppl_rise": [
+   0.0187,
+   0.0
+  ],
+  "qat_ppl_rise": [
+   0.0029,
+   0.0002160246899469287
+  ],
+  "proxies": {
+   "weight_kbytes": 274.5,
+   "weight_bits_per_matrix_value": 16.0,
+   "kv_bytes_per_token": 512.0,
+   "kv_bytes_full_context": 65536,
+   "macs_per_token_excl_attention": 131072,
+   "multiply": "int16 x int16"
+  },
+  "positions": 32768
+ },
+ {
+  "config": "w8a8",
+  "description": "INT8 weights (per row) and activations (per token); KV INT8",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "ptq_agree": [
+   0.9640999999999998,
+   1.1102230246251565e-16
+  ],
+  "qat_agree": [
+   0.9695,
+   0.0004966554808583755
+  ],
+  "ptq_ppl_rise": [
+   0.0029,
+   0.0
+  ],
+  "qat_ppl_rise": [
+   -0.0029999999999999996,
+   8.164965809277265e-05
+  ],
+  "proxies": {
+   "weight_kbytes": 142.8,
+   "weight_bits_per_matrix_value": 8.25,
+   "kv_bytes_per_token": 288.0,
+   "kv_bytes_full_context": 36864,
+   "macs_per_token_excl_attention": 131072,
+   "multiply": "int8 x int8"
+  },
+  "positions": 32768
+ },
+ {
+  "config": "w8a8_kv4",
+  "description": "As w8a8, KV cache INT4 (per head and token)",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "ptq_agree": [
+   0.8766000000000002,
+   1.1102230246251565e-16
+  ],
+  "qat_agree": [
+   0.8957999999999999,
+   0.0013140268896284614
+  ],
+  "ptq_ppl_rise": [
+   0.0701,
+   0.0
+  ],
+  "qat_ppl_rise": [
+   0.04,
+   0.0006976149845485448
+  ],
+  "proxies": {
+   "weight_kbytes": 142.8,
+   "weight_bits_per_matrix_value": 8.25,
+   "kv_bytes_per_token": 160.0,
+   "kv_bytes_full_context": 20480,
+   "macs_per_token_excl_attention": 131072,
+   "multiply": "int8 x int8"
+  },
+  "positions": 32768
+ },
+ {
+  "config": "w4g32a8",
+  "description": "INT4 weights with a scale per 32, INT8 activations and KV",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "ptq_agree": [
+   0.5885,
+   0.0
+  ],
+  "qat_agree": [
+   0.8000999999999999,
+   0.0011575836902790325
+  ],
+  "ptq_ppl_rise": [
+   0.8372,
+   0.0
+  ],
+  "qat_ppl_rise": [
+   0.15286666666666665,
+   0.0011085526098877285
+  ],
+  "proxies": {
+   "weight_kbytes": 79.0,
+   "weight_bits_per_matrix_value": 4.5,
+   "kv_bytes_per_token": 288.0,
+   "kv_bytes_full_context": 36864,
+   "macs_per_token_excl_attention": 131072,
+   "multiply": "int4 x int8"
+  },
+  "positions": 32768
+ },
+ {
+  "config": "w4g32a8_kv4",
+  "description": "As w4g32a8, KV cache INT4",
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "ptq_agree": [
+   0.5642,
+   0.0
+  ],
+  "qat_agree": [
+   0.7843666666666667,
+   0.002615764175575115
+  ],
+  "ptq_ppl_rise": [
+   0.9765,
+   0.0
+  ],
+  "qat_ppl_rise": [
+   0.18726666666666666,
+   0.003702551672683168
+  ],
+  "proxies": {
+   "weight_kbytes": 79.0,
+   "weight_bits_per_matrix_value": 4.5,
+   "kv_bytes_per_token": 160.0,
+   "kv_bytes_full_context": 20480,
+   "macs_per_token_excl_attention": 131072,
+   "multiply": "int4 x int8"
+  },
+  "positions": 32768
+ }
+]

@@ -34,7 +34,7 @@ FORBIDDEN_SHA = {"1d508b2a8c330d96", "039ddbf8683afd2c", "89815ade6d5de4c2"}
 WORDS = re.compile(r"\b(we|our|us)\b", re.I)
 SOURCES = ["docs/*.md", "docs/decisions.yaml", "results/*.md", "results/*.json", "results/ln_power/README.md", "results/ln_acceptance/README.md", "results/ln_acceptance/v21/README.md", "results/ooc_token_engine_20.0ns_summary.txt",
            "spec/layer_norm/spec.md", "spec/layer_norm/spec.yaml", "model/precision_sweep.py", "notebooks/precision_sweep_colab.ipynb", "README.md",
-           ".github/workflows/regression.yml", "results/precision_sweep/*.json", "results/precision_sweep/*.md"]
+           ".github/workflows/regression.yml", "results/precision_sweep/*.json", "results/precision_sweep/*.md", "results/precision_sweep_3000/*.md"]
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 
 

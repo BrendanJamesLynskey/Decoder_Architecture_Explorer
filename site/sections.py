@@ -435,6 +435,9 @@ def formats_html(ents):
                  + '<p class="src">Agreement after 300-step quantisation-aware fine-tuning, mean of 3 seeds, 32,768 positions. Q8.8 as built in light blue, INT8 with scales in green. Simulation of the numerics on a GPU.</p></div>')
         pre, dr = md_drawers(strip_title(read("results/precision_sweep/README.md")), 2, "results/precision_sweep", "fmt-")
         find = dr
+        if os.path.exists(os.path.join(ROOT, "results/precision_sweep_3000/README.md")):
+            find += drawer("Follow-up: a ten times longer fine-tune (CPU, this PC)", blocks(strip_title(read("results/precision_sweep_3000/README.md")), "results/precision_sweep_3000", "Follow-up"), did="fmt-3000")
+            find += drawer('<span class="did">INV-11</span> 4-bit weights do not recover', entry_body(ents["INV-11"]), did="fmt-inv11")
     # Integer arithmetic (bit-exact golden models, 8,192 positions, window seed 31, 3 fine-tune seeds each)
     from charts import hbar
     def mean_agree(pat):

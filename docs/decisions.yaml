@@ -266,3 +266,12 @@ entries:
     finding: "Bit-exact at EPS_SHIFT 26 and 30 on the spec's 2,026 vectors and this repository's 10,000; 247 clocks; alone at 50 MHz WNS +10.553 / +8.584 ns; 1,167 / 1,168 LUT, 2,365 flip-flops, 5 DSP; power 2.50 / 2.52 mW active and 2.34 / 2.35 mW idle, below the fallback's 3.02 and 2.87 mW (DEC-11). The engine benches pass with it as a literal drop-in. The whole engine with three instances meets 50 MHz out of context (WNS +0.310 ns, WHS +0.028 ns) with 2,584 fewer LUTs and 2,036 fewer flip-flops than with the hand-written block"
     why_it_matters: "REQ-AGT-1 is met: a block written by an FPGA design agent from this repository's sub-specification is in the engine, accepted by this repository's own checks. The hand-written block stays as the tested fallback"
     evidence: [results/ln_acceptance/v21/README.md, results/ln_power/README.md, results/engine_ppa_2026-12-02.md, results/ooc_token_engine_agentln_20.0ns_summary.txt, rtl/decoder/PROVENANCE.md]
+
+  - id: INV-11
+    date: 2026-12-03
+    kind: investigation
+    title: "A ten times longer fine-tune does not rescue 4-bit weights"
+    question: "DEC-09 held 4-bit weights back until a 3,000-step fine-tune showed whether their gap to INT8 closes. Does it?"
+    finding: "No. With 3,000 steps in place of 300 (3 seeds, 32,768 positions, CPU on this PC), w4g32a8 reaches 80.0% agreement against 79.5%, and its perplexity rise falls only from 16.4% to 15.3%; INT8 with scales reaches 97.0%. The INT4 KV cache moves from 89.0% to 89.6%. Every configuration moves by at most one point"
+    why_it_matters: "The DEC-09 shortlist stands: INT8 with scales is the baseline, INT4 KV an option with a measured cost, and 4-bit weights are not built for this model size"
+    evidence: [results/precision_sweep_3000/README.md, results/precision_sweep_3000/summary.md, results/precision_sweep/README.md]

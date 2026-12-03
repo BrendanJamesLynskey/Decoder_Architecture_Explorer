@@ -54,5 +54,7 @@ accuracy. After the short QAT it scores 95.4%; the 3,000-step checkpoint `qat_s1
    - Its cost in quality is measured above.
 3. **Before any 4-bit weights in RTL:** a GPU follow-up with 3,000-step QAT on `w4g32a8` and `w8a8_kv4`, about a
    minute per run on a T4, to see whether the gap closes.
+   - Done 3 Dec 2026 (on CPU, this PC): the gap does not close. `w4g32a8` 80.0% after 3,000 steps against 79.5%
+     after 300; `w8a8_kv4` 89.6% against 89.0%. See `../precision_sweep_3000/README.md` (INV-11).
 
 Not recommended for RTL: FP8, MXFP8, MXFP4.

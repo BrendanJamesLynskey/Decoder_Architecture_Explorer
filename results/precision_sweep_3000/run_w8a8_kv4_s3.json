@@ -1,0 +1,40 @@
+{
+ "config": "w8a8_kv4",
+ "seed": 3,
+ "description": "As w8a8, KV cache INT4 (per head and token)",
+ "proxies": {
+  "weight_kbytes": 142.8,
+  "weight_bits_per_matrix_value": 8.25,
+  "kv_bytes_per_token": 160.0,
+  "kv_bytes_full_context": 20480,
+  "macs_per_token_excl_attention": 131072,
+  "multiply": "int8 x int8"
+ },
+ "method": "fake quantisation (PyTorch, straight-through); softmax, LayerNorm, accumulators and residual stream at full precision",
+ "recipe": {
+  "steps": 3000,
+  "lr": 0.0001,
+  "batch": 32,
+  "alpha": 0.1,
+  "schedule": "cosine",
+  "teacher": "model/checkpoints/float_s1.pt"
+ },
+ "device": "cpu",
+ "torch": "2.10.0+cpu",
+ "ptq": {
+  "agree": 0.8766,
+  "ppl_float": 6.1722,
+  "ppl_q": 6.6047,
+  "ppl_rise": 0.0701,
+  "positions": 32768
+ },
+ "train_seconds": 1027.9,
+ "qat": {
+  "agree": 0.8975,
+  "ppl_float": 6.1722,
+  "ppl_q": 6.4194,
+  "ppl_rise": 0.0401,
+  "positions": 32768
+ },
+ "teacher_sha256": "fd6a8e7882d5637c025430445b152cbcb293a0bd23a132121bae0103465dd73d"
+}

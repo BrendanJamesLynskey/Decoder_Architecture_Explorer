@@ -83,6 +83,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `model/precision_sweep.py`, [`notebooks/precision_sweep_colab.ipynb`](notebooks/precision_sweep_colab.ipynb) | Precision sweep (REQ-ALG-1): Q8.8, INT8, INT4 (per row and per 32), FP8, MXFP8, MXFP4 for weights, activations and KV cache; PTQ and QAT over 3 seeds; Colab notebook (GPU, resumable on Drive) |
 | [`docs/site_agent_features.md`](docs/site_agent_features.md) | Site copy for "Built for agents": token mask and prefill mode, why agents need them, interface, rules, cycles, verification, limits |
 | [`results/precision_sweep/README.md`](results/precision_sweep/README.md) | Precision sweep (REQ-ALG-1): 11 number formats × 3 seeds on a T4 GPU, PTQ and QAT; findings and the RTL shortlist for approval; per-run JSON and summary |
+| [`results/precision_sweep_3000/README.md`](results/precision_sweep_3000/README.md) | Precision sweep follow-up (DEC-09): 3,000-step fine-tune of 5 configurations × 3 seeds, CPU on this PC; 4-bit weights do not recover (80.0% against 97.0% for INT8; INV-11) |
 | [`results/agent_features_2026-12-02.md`](results/agent_features_2026-12-02.md), `results/agent_features_2026-12-02.json` | Token mask and prefill mode: bit-exact run (80 tokens), cycle formulae, area and timing; the JSON is the site's data file |
 | `docs/verification_plan.md` | How each requirement is checked: golden model, levels, block chains, coverage, formal, mutation, CI, power method |
 

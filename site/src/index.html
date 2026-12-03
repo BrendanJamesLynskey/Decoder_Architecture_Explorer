@@ -176,7 +176,7 @@
 
 <section id="formats"><div class="wrap">
   <h2>Number formats</h2>
-  <p class="lead">The engine uses Q8.8 throughout. Precision sets memory, multiplier size and energy per token, so the sweep asks which formats are worth building: eleven configurations on a GPU first, in RTL only for a short list the owner approves. The answer: INT8 with fitted scales beats the built Q8.8 on accuracy, memory and multiplier size, so it is the next baseline in RTL, with a 4-bit KV cache as an option.</p>
+  <p class="lead">The engine uses Q8.8 throughout. Precision sets memory, multiplier size and energy per token, so the sweep asks which formats are worth building: eleven configurations on a GPU first, in RTL only for a short list the owner approves. The answer: INT8 with fitted scales beats the built Q8.8 on accuracy, memory and multiplier size, so it is the next baseline in RTL, with a 4-bit KV cache as an option. 4-bit weights stay out: ten times longer fine-tuning lifts them by only half a point, to 80.0% (INV-11).</p>
   {{fmtresults}}
   {{fmtchart}}
   <div class="stats">
