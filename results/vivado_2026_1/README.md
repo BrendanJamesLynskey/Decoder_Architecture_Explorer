@@ -46,8 +46,10 @@ routed netlist, every design net annotated (9,831 of 9,831 and 7,808 of 7,808), 
 
 Result: the tool's own gating saves 0.03 mW on the hand-written block and nothing measurable on the agent's, and
 leaves the order unchanged (the agent's block is still about 0.5 mW lower). It costs no timing here. Almost all the
-dynamic power is the clock (2.84 of 2.99 mW active for the hand-written block), and clock enables do not reduce the
-clock net's own power; only stopping the clock does, which `report_power` does not credit (FPGA Force, brief 266).
+dynamic power is in the clock row (2.84 of 2.99 mW active for the hand-written block). Whether clock enables across
+the whole block would reduce that clock share is not tested here: the tool gave enables to only 2 to 16 flip-flops.
+Brief 271's clock-enables-only variant will show it. A stopped clock buffer is not credited by `report_power` at all
+(FPGA Force, brief 266).
 `power_opt_design.log` in each folder holds the tool's summary.
 
 ## INT8 (W8A8) units (`scripts/synth_w8a8_units.tcl`)
