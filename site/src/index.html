@@ -134,21 +134,21 @@
   <p class="lead">A power figure is only as good as the switching activity behind it. The hand-written LayerNorm block was measured three ways, and the way matters more than the block.</p>
   <div class="stats">
     <div class="stat"><div class="n">{{fact:f46}}</div><div class="l">Of the routed nets matched by activity from RTL simulation. Discarded: it gave 12 mW active and could not be trusted.</div></div>
-    <div class="stat"><div class="n">{{fact:f83}}</div><div class="l">Matched by activity from a simulation of the routed netlist. This is the method used. The other 17% get Vivado's default toggle rate.</div></div>
-    <div class="stat"><div class="n">{{fact:f411}}</div><div class="l">Dynamic power of the block, active, at 50 MHz, one vector every 20,000 clocks. Tool estimate with switching activity. Idle: {{fact:f397}}.</div></div>
-    <div class="stat"><div class="n">about 3 mW</div><div class="l">Of that is the clock reaching 3,050 flip-flops on every edge. The vectorless figure, {{fact:f1878}}, overstates the active power fourfold.</div></div>
+    <div class="stat"><div class="n">{{fact:fnets}}</div><div class="l">Routed nets annotated by activity from a simulation of the routed netlist. A first attempt matched only {{fact:f83}}: xsim escapes some net names twice, and the unmatched nets got Vivado's default toggle rate and added about 1.1 mW.</div></div>
+    <div class="stat"><div class="n">{{fact:f302}}</div><div class="l">Dynamic power of the block, active, at 50 MHz, one vector every 20,000 clocks. Tool estimate with switching activity. Idle: {{fact:f287}}.</div></div>
+    <div class="stat"><div class="n">{{fact:f288}}</div><div class="l">Of that is the clock reaching 3,050 flip-flops on every edge. The vectorless figure, {{fact:f1878}}, overstates the active power sixfold.</div></div>
   </div>
-  <figure class="fig"><figcaption><b>Dynamic power of the fallback LayerNorm</b> at 50 MHz, in milliwatts, by what draws it (tool estimates; the first two with switching activity, the third vectorless)</figcaption>{{powerchart}}</figure>
-  <p>The clock dominates and idle power cannot reach its target without stopping the clock. That is why the owner allowed one BUFGCE per block (decision DEC-06 below), with the power targets unchanged and the clock included.</p>
+  <figure class="fig"><figcaption><b>Dynamic power of the fallback LayerNorm and FPGA Force's candidate A3</b> at 50 MHz, in milliwatts, by what draws it (tool estimates; active and idle with switching activity from the routed netlist, every net annotated; vectorless without)</figcaption>{{powerchart}}</figure>
+  <p>The clock dominates, so idle power cannot reach its target without stopping the clock. That is why the owner allowed one BUFGCE per block (decision DEC-06 below), with the power targets unchanged and the clock included. The agent's block uses that BUFGCE, but Vivado's estimate still charges the full clock to its idle run. Its clock figure is lower only because it has fewer flip-flops. A clock gate can therefore show its saving only on the board, which is why DEC-11 proposes moving the absolute targets there.</p>
   <div class="drawers">{{powerdrawers}}</div>
 </div></section>
 
 <section id="layernorm"><div class="wrap">
   <h2>Agent-built LayerNorm</h2>
   <p class="lead">LayerNorm is the block holding back the clock, and it has a crisp specification and a bit-exact oracle, so it is a fair test of an FPGA design agent. A person writes the sub-specification and owns acceptance; the agent writes RTL and tests; a hand-written block stays as the fallback.</p>
-  <p><span class="st prog">With the design agent</span> The v2 sub-specification is approved and handed over. Results are pending: until the agent's block is built and measured, no figure for it is shown. If it misses a target, the fallback stays in the engine and REQ-AGT-1 is reported as not met, with the agent's figures.</p>
+  <p><span class="st prog">Awaiting the owner's decision</span> FPGA Force's agent built the block in several runs and handed over its best, run A3. This repository's own acceptance checks passed it on everything except power. It is bit-exact on the spec's 2,026 vectors and the repository's 10,000, and the engine benches pass with it in place. It takes {{fact:fa3lat}} against the fallback's 262, uses {{fact:fa3lut}} and {{fact:fa3ff}} against 2,032 and 3,050, and meets 50 MHz with +10.553 ns of slack. Its power, {{fact:fa3act}} active and {{fact:fa3idle}} idle, is below the fallback's but above the targets of 2 mW and 0.2 mW. Under the spec as approved, it is therefore not accepted yet, and the fallback stays in the engine. DEC-11 below sets out the choice.</p>
   <h3>Targets of the sub-specification against the fallback, measured</h3>
-  <p class="src">Bold marks a target the fallback misses. Fallback figures: Vivado 2025.2 out of context on xc7a100t, power as tool estimates with switching activity at 50 MHz.</p>
+  <p class="src">Bold marks a missed target. Both blocks measured by this repository's scripts: Vivado 2025.2 out of context on xc7a100t, power as tool estimates with switching activity at 50 MHz, every net annotated.</p>
   {{lntargets}}
   <div class="drawers">{{lndrawers}}</div>
 </div></section>

@@ -106,7 +106,7 @@ entries:
     kind: investigation
     title: Measuring a block's power properly
     question: How much power does the hand-written LayerNorm draw, active and idle?
-    finding: "Activity from RTL simulation matched only 46% of the routed nets, so it was discarded; activity from a simulation of the routed netlist matched 83%. Result: active 4.11 mW, idle 3.97 mW, of which the clock is about 3 mW (the vectorless figure, 18.78 mW, overstates it fourfold)"
+    finding: "Activity from RTL simulation matched only 46% of the routed nets, so it was discarded. Activity from a simulation of the routed netlist first matched 83%. The rest had names xsim writes with a doubled escape; rewriting them (found by FPGA Force, 3 Dec) annotates every net. Result: active 3.02 mW, idle 2.87 mW, of which the clock is 2.88 and 2.87 mW (the first, 83% figures were 4.11 and 3.97 mW; the vectorless figure, 18.78 mW, overstates the active power sixfold)"
     why_it_matters: The clock tree, not the arithmetic, dominates; idle power cannot reach its target without stopping the clock.
     evidence: [results/ln_power/README.md, scripts/ln_power/]
 
@@ -228,3 +228,32 @@ entries:
       - "Widening to 10 fraction bits works but costs wider adders, registers and LayerNorm input, and changes the LayerNorm input format; rounding the LayerNorm input back to Q8.8 loses the gain (95.49%)."
     hardware_cost: "One constant in the LayerNorm block (epsilon 2^30 in place of 2^26; the 53-bit variance path already has the width). It changes LayerNorm v2, which is approved and under acceptance, so the owner decides"
     evidence: [results/w8a8_accuracy_2026-12-03.md, results/w8a8_ablation_scale_float_s1.json, model/golden_w8a8.py, model/qat_w8a8.py, spec/layer_norm/spec.md]
+
+  - id: INV-09
+    date: 2026-12-03
+    kind: investigation
+    title: "Acceptance of the agent-built LayerNorm: every check passes except power"
+    question: Does FPGA Force's best LayerNorm block (run A3) pass this repository's acceptance for REQ-AGT-1?
+    finding: "Bit-exact on the spec's 2,026 vectors and this repository's 10,000; 247 clocks against the fallback's 262; 1,167 LUT and 2,365 flip-flops against 2,032 and 3,050; WNS +10.553 ns at 50 MHz; the engine benches pass with it in place. Power, with every net annotated: 2.50 mW active and 2.34 mW idle, against targets of 2 mW and 0.2 mW (fallback 3.02 and 2.87 mW). Almost all of it is the clock. The estimate charges the full clock to the idle run although A3 stops its clock with a BUFGCE, so the idle target cannot be shown by this method for a gated block"
+    why_it_matters: "The design agent's block beats the hand-written one on every measured figure, which is what DEC-05 asked for; the remaining gap is a power target the tool estimate cannot credit. The run also found a race in this repository's unit bench (fixed) and overstated fallback power figures (corrected)"
+    evidence: [results/ln_acceptance/README.md, results/ln_acceptance/a3_spec_vectors.log, results/ln_acceptance/a3_ln_unit.log, results/ln_acceptance/a3_engine_benches.log, results/ln_power/README.md, scripts/ln_power/fix_saif.py, scripts/ln_unit.py]
+
+  - id: DEC-11
+    date: 2026-12-03
+    kind: decision
+    title: "Proposed: how to judge the agent-built LayerNorm's power"
+    question: "The candidate block meets every acceptance item except the two power targets, and the idle target cannot be shown by Vivado's estimate for a block that stops its own clock. Should the power criterion change?"
+    options:
+      - Keep the targets as approved; the candidate is not accepted and the fallback stays
+      - "Accept the candidate: the power criterion becomes lower than the fallback, active and idle, in the same flow; the absolute targets (2 mW, 0.2 mW) move to the board measurement (REQ-PWR-5), where clock gating can show"
+      - Accept the candidate and drop the power targets
+    chosen_options: []
+    recommended_options: [1]
+    status: proposed, awaiting the owner's decision
+    why:
+      - "A3 is lower than the fallback on both power figures (2.50 against 3.02 mW active, 2.34 against 2.87 mW idle) and better on latency, LUTs and flip-flops, which is the comparison DEC-05 asked for."
+      - "94 to 95% of each block's power is the clock, and the clock figure follows the flip-flop count. The tool estimate does not credit a BUFGCE held off (FPGA Force's demonstration; consistent with A3's idle run), so no block using DEC-06's clock gate can show the 0.2 mW idle target in this flow. A target the method cannot show belongs where it can be measured."
+      - "Dropping the targets loses the incentive DEC-06 was approved for; the board keeps it."
+    also_proposed: "Two spec clarifications found by the acceptance run: the block must accept start from a stated number of clocks after reset release (10 in the bench), and the block either takes a VEC_LEN parameter fixed at 64 or the engine stops overriding it. If DEC-10 is chosen as well, the adopted block's epsilon constant changes from 2^26 to 2^30"
+    hardware_cost: None; the candidate is already built and measured
+    evidence: [results/ln_acceptance/README.md, results/ln_power/README.md, spec/layer_norm/spec.yaml]

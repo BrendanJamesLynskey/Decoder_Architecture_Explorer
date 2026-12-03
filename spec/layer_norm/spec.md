@@ -54,16 +54,16 @@ valid = 1. The fallback takes 262 (measured with a bench that drives start on th
 
 ## Targets
 
-| Item | Target | Fallback block (measured) |
-|---|---|---|
-| Clock | ≥ 50 MHz post-route on xc7a100tcsg324-1 (WNS ≥ 0 at 20 ns) | WNS +5.088 ns alone (about 66 MHz) |
-| Latency | ≤ 256 clocks | **262** |
-| Resources | ≤ 2,500 LUT, ≤ 3,000 FF, ≤ 8 DSP48, 0 block RAM | 2,032 LUT, **3,050 FF**, 5 DSP, 0 BRAM |
-| Power, active | ≤ 2 mW dynamic for this block: tool estimate with switching activity (SAIF), 50 MHz, one vector every 20,000 clocks (the engine's duty cycle) | **4.11 mW** (clock 3.03 mW) |
-| Power, idle | ≤ 0.2 mW dynamic, with SAIF from 10,000 clocks with no start (compute only on events) | **3.97 mW** (clock 2.96 mW) |
-| Also reported | The vectorless figure for the same netlist | 18.78 mW |
+| Item | Target | Fallback block (measured) | Candidate A3 (measured 3 Dec 2026) |
+|---|---|---|---|
+| Clock | ≥ 50 MHz post-route on xc7a100tcsg324-1 (WNS ≥ 0 at 20 ns) | WNS +5.088 ns alone (about 66 MHz) | WNS +10.553 ns alone |
+| Latency | ≤ 256 clocks | **262** | 247 |
+| Resources | ≤ 2,500 LUT, ≤ 3,000 FF, ≤ 8 DSP48, 0 block RAM | 2,032 LUT, **3,050 FF**, 5 DSP, 0 BRAM | 1,167 LUT, 2,365 FF, 5 DSP, 0 BRAM |
+| Power, active | ≤ 2 mW dynamic for this block: tool estimate with switching activity (SAIF), 50 MHz, one vector every 20,000 clocks (the engine's duty cycle) | **3.02 mW** (clock 2.88 mW) | **2.50 mW** (clock 2.34 mW) |
+| Power, idle | ≤ 0.2 mW dynamic, with SAIF from 10,000 clocks with no start (compute only on events) | **2.87 mW** (clock 2.87 mW) | **2.34 mW** (clock 2.34 mW) |
+| Also reported | The vectorless figure for the same netlist | 18.78 mW | 12.53 mW |
 
-Bold: the fallback misses the target. Details and method: `results/ln_power/README.md`. The activity benches are in `scripts/ln_power/` (xsim SAIF; the active run uses vectors 100 to 104 of vectors.hex).
+Bold: a missed target. Details and method: `results/ln_power/README.md`; acceptance of A3: `results/ln_acceptance/README.md`. The fallback's power figures were corrected on 3 Dec 2026, when every net was annotated (first figures 4.11 and 3.97 mW, from 83% of nets). The activity benches are in `scripts/ln_power/` (xsim SAIF; the active run uses vectors 100 to 104 of vectors.hex).
 
 ## Clock gating (decided by the owner, 2 Dec 2026)
 

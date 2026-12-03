@@ -3,16 +3,18 @@
 #   vivado -mode batch -nojournal -source ../../scripts/ln_power/impl_power.tcl     (build, netlist, vectorless)
 #   bash ../../scripts/ln_power/sim_netlist.sh                                        (SAIF from the routed netlist)
 #   vivado -mode batch -nojournal -source ../../scripts/ln_power/power_saif.tcl      (power with that activity)
+# A candidate block (REQ-AGT-1 acceptance): set LN_FILES to its .sv files (space separated, no simulation models; the
+# BUFGCE is the UNISIM primitive) and LN_OUT to its results folder; the default is the fallback into results/ln_power.
 set part xc7a100tcsg324-1
 set R ../../rtl/decoder
 read_verilog -sv $R/transformer_pkg.sv
-read_verilog -sv $R/layer_norm.sv
+if {[info exists ::env(LN_FILES)]} { foreach f $::env(LN_FILES) { read_verilog -sv $f } } else { read_verilog -sv $R/layer_norm.sv }
 synth_design -top layer_norm -part $part -mode out_of_context
 create_clock -name clk -period 20.0 [get_ports clk]
 opt_design
 place_design
 route_design
-set out ../../results/ln_power
+set out [expr {[info exists ::env(LN_OUT)] ? $::env(LN_OUT) : "../../results/ln_power"}]
 file mkdir $out
 write_checkpoint -force ln_routed.dcp
 write_verilog -force -mode funcsim ln_funcsim.v

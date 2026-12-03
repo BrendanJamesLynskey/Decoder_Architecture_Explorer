@@ -57,7 +57,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `docs/w8a8_arithmetic.md`, `model/golden_w8a8.py`, `model/test_golden_w8a8.py` | Bit-exact definition and golden model of the INT8 (W8A8) engine variant: int8 weights with an 18-bit constant per row, int8 activations with a scale per vector, int8 KV cache with a scale per head and token; Q8.8 LayerNorm, softmax and residual unchanged |
 | `model/qat_w8a8.py`, `scripts/engine_vs_float_w8a8.py`, [`results/w8a8_accuracy_2026-12-03.md`](results/w8a8_accuracy_2026-12-03.md) | Fine-tuning that emulates the W8A8 integer arithmetic, and REQ-ACC-3 for the integer engine (simulation) |
 | `scripts/w8a8_ablation.py`, `results/w8a8_ablation_*.json` | Which Q8.8 stage costs the INT8 engine accuracy (one widened at a time), residual fraction bits, and the residual-scale proposal (DEC-10); PyTorch emulation |
-| `scripts/ln_unit.py`, `tb/decoder/tb_layer_norm.sv` | LayerNorm unit bench: 10,000 directed and random vectors against `layer_norm_v2` (in CI) |
+| `scripts/ln_unit.py`, `tb/decoder/tb_layer_norm.sv` | LayerNorm unit bench: 10,000 directed and random vectors against `layer_norm_v2` (in CI); race-free (falling-edge drive, 10 clocks after reset); `--rtl DIR` tests a candidate block |
 | `rtl/decoder/w8a8_qa.sv`, `w8a8_rescale.sv`, `w8a8_wide_rescale.sv`, `scripts/w8a8_units.py`, `tb/decoder/tb_w8a8_qa.sv`, `tb/decoder/tb_w8a8_rescale.sv` | INT8 (W8A8) units (Qa, linear rescale, score and p.V rescale) with iverilog benches, bit-exact against `model/golden_w8a8.py` (50,000 vectors, 0 mismatches) |
 | `scripts/synth_w8a8_units.tcl`, [`results/w8a8_units_ooc_2026-12-03.md`](results/w8a8_units_ooc_2026-12-03.md) | Out-of-context place and route of the four INT8 units on xc7a100t at 50 MHz: all meet timing (Qa 593 LUTs, 1 DSP; rescales 298 to 390 LUTs, 2 to 5 DSPs) |
 | `scripts/gen_exp_lut.py`, `rtl/decoder/exp_lut.sv` | Generator and generated exact exp ROM for the softmax (D8) |
@@ -68,8 +68,9 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
 | `site/` | Showcase website: `site/build.py` builds `site/public/` from the documents and results; `python3 site/build.py --check` fails on stale output, a figure not in the sources or a missing evidence path; see [site/README.md](site/README.md) |
 | [`spec/layer_norm/`](spec/layer_norm/) | Sub-specification pack v2 for the agent-built LayerNorm (spec, YAML, bit-exact reference, vectors; awaiting sign-off); v1 archived in `spec/layer_norm/v1/` |
-| `scripts/ln_power/` | LayerNorm alone: out-of-context build, switching activity from the routed netlist (xsim), power reports |
-| [`results/ln_power/README.md`](results/ln_power/README.md) | Fallback LayerNorm alone: area, timing, latency, active/idle/vectorless power |
+| `scripts/ln_power/` | LayerNorm alone: out-of-context build, switching activity from the routed netlist (xsim; `fix_saif.py` rewrites doubly escaped net names so every net is annotated), power reports; `LN_FILES`/`LN_OUT` build a candidate |
+| [`results/ln_power/README.md`](results/ln_power/README.md) | Fallback LayerNorm and candidate A3 alone: area, timing, latency, active/idle/vectorless power (fallback corrected 3 Dec 2026: every net annotated) |
+| [`results/ln_acceptance/README.md`](results/ln_acceptance/README.md) | REQ-AGT-1 acceptance of FPGA Force's LayerNorm candidate A3: passes every check except the power targets (owner decision DEC-11) |
 | `docs/defect_log.md` | Defects found by verification, with effect, fix and evidence |
 | `docs/site_plan.md` | Plan for the project website: main page, one sub-page per variant, links to the explainer sites |
 | `model/precision_sweep.py`, [`notebooks/precision_sweep_colab.ipynb`](notebooks/precision_sweep_colab.ipynb) | Precision sweep (REQ-ALG-1): Q8.8, INT8, INT4 (per row and per 32), FP8, MXFP8, MXFP4 for weights, activations and KV cache; PTQ and QAT over 3 seeds; Colab notebook (GPU, resumable on Drive) |

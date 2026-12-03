@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Unit test of rtl/decoder/layer_norm.sv against model/golden.py layer_norm_v2 (D7/D11), in iverilog.
 
-    python3 scripts/ln_unit.py [--n 10000] [--seed 1]
+    python3 scripts/ln_unit.py [--n 10000] [--seed 1] [--rtl DIR]
+
+--rtl DIR tests a candidate block (REQ-AGT-1 acceptance) in place of rtl/decoder/layer_norm.sv: every .sv in DIR except
+simulation stubs, with the spec's BUFGCE model (spec/layer_norm/sim_models/BUFGCE.v); the candidate's own models are not used.
 
 Directed vectors (all equal, one outlier, full-range extremes, tiny spread like the trained embeddings, the D7
 case |c| > 11.3, gamma/beta extremes) plus random ones in several profiles. Last line:
@@ -61,6 +64,7 @@ def main():
     ap.add_argument("--n", type=int, default=10000)   # the bench holds at most 10,000
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--no-scope", action="store_true")
+    ap.add_argument("--rtl", default=None, help="directory of a candidate LayerNorm block (acceptance run)")
     a = ap.parse_args()
     d = os.path.join(ROOT, "build", "ln_unit")
     os.makedirs(d, exist_ok=True)
@@ -75,9 +79,14 @@ def main():
     print("coverage: %d saturated normalised values, %d zero-variance vectors" % (sat, zero_var))
     R = os.path.join(ROOT, "rtl", "decoder")
     exe = os.path.join(d, "tb_layer_norm")
-    subprocess.run(["iverilog", "-g2012", "-o", exe, os.path.join(R, "transformer_pkg.sv"),
-                    os.path.join(R, "layer_norm.sv"), os.path.join(ROOT, "tb", "decoder", "tb_layer_norm.sv")],
-                   check=True)
+    if a.rtl:
+        dut = [os.path.join(ROOT, "spec", "layer_norm", "sim_models", "BUFGCE.v")] + \
+              sorted(os.path.join(a.rtl, f) for f in os.listdir(a.rtl) if f.endswith(".sv") and "stub" not in f)
+        defs = ["-DCANDIDATE"]
+    else:
+        dut, defs = [os.path.join(R, "layer_norm.sv")], []
+    subprocess.run(["iverilog", "-g2012", *defs, "-o", exe, os.path.join(R, "transformer_pkg.sv"), *dut,
+                    os.path.join(ROOT, "tb", "decoder", "tb_layer_norm.sv")], check=True)
     cmd = ([] if a.no_scope else ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=2G", "nice", "-n", "10"]) + \
           ["vvp", "-n", exe, "+VFILE=" + vf, "+NVEC=%d" % a.n]
     r = subprocess.run(cmd, capture_output=True, text=True)

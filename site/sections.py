@@ -116,6 +116,8 @@ def entry_body(e):
     if e.get("why"):
         w = e["why"]
         row("Why", "<ul>" + "".join(f"<li>{inline(pub(x))}</li>" for x in w) + "</ul>" if isinstance(w, list) else inline(pub(w)))
+    if e.get("also_proposed"):
+        row("Also proposed", inline(pub(e["also_proposed"])))
     if e.get("hardware_cost"):
         row("Hardware cost", inline(pub(e["hardware_cost"])))
     if e.get("why_it_matters"):
@@ -370,7 +372,11 @@ def power_html(ents):
         return float(re.match(r"[\d.]+", s).group(0))
     parts = [("Clock", "p1"), ("Logic", "p2"), ("Signals", "p3"), ("DSP", "p4")]
     rows = [(r[0].split(":")[0], r[1], [mw(r[2]), mw(r[3]), mw(r[4]), mw(r[5])]) for r in act]
-    chart = charts.stacked([(lab, tot, vals) for (lab, tot, vals) in rows], parts, 20, "Dynamic power of the fallback LayerNorm at 50 MHz, split into clock, logic, signals and DSP: active 4.11 milliwatts, idle 3.97, vectorless 18.78")
+    a3 = [t for t in tabs if t[1][0] == "Activity (candidate A3)"][0][2]
+    rows = [("Fallback " + lab.lower(), tot, v) for lab, tot, v in rows] + \
+           [("A3 " + r[0].lower(), r[1], [mw(r[2]), mw(r[3]), mw(r[4]), mw(r[5])]) for r in a3]
+    alt = "; ".join(f"{lab} {mw(tot):.2f}" for lab, tot, _ in rows)
+    chart = charts.stacked([(lab, tot, vals) for (lab, tot, vals) in rows], parts, 20, "Dynamic power at 50 MHz of the fallback LayerNorm and FPGA Force candidate A3, split into clock, logic, signals and DSP, in milliwatts: " + alt)
     legend = "".join(f'<span><i class="sw {c}"></i>{n}</span>' for n, c in parts)
     body = blocks(strip_title(text), base, "Fallback LayerNorm figures")
     method = drawer("Method and scripts", blocks(strip_title(pre), base) + "<p>Scripts: " + blob("scripts/ln_power/") + ".</p>", did="power-method")
@@ -393,6 +399,10 @@ def ln_html(ents):
             continue
         d.append(drawer(inline(t), blocks(b, base, t), did="ln-" + slug(t)))
     d.append(drawer('<span class="did">DEC-05</span> Keep the targets when fixing the sub-specification', entry_body(ents["DEC-05"]), did="ln-dec05"))
+    acc = read("results/ln_acceptance/README.md")
+    d.append(drawer("Acceptance of candidate A3, item by item", blocks(strip_title(acc), "results/ln_acceptance", "Acceptance of candidate A3"), did="ln-accept"))
+    d.append(drawer('<span class="did">INV-09</span> Every check passes except power', entry_body(ents["INV-09"]), did="ln-inv09"))
+    d.append(drawer('<span class="did">DEC-11</span> Proposed: how to judge the block\'s power', entry_body(ents["DEC-11"]), did="ln-dec11", open_=True))
     return {"lnstatus": status, "lntargets": ttab, "lndrawers": "".join(d)}
 
 

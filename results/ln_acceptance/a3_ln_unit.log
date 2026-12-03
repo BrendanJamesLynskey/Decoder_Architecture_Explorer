@@ -1,0 +1,3 @@
+coverage: 0 saturated normalised values, 4 zero-variance vectors
+LN_UNIT vectors=10000 mismatches=0 cycles=247
+~/Claude_sandbox/Decoder_Architecture_Explorer/tb/decoder/tb_layer_norm.sv:56: $finish called at 24900130000 (1ps)
