@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Shared definitions of the GPU energy harness (INV-04): levers, sweep plans, model choice, vLLM command line.
+
+Nothing here needs a GPU or vLLM. The server is started by harness.py; this module only builds its command line.
+"""
+import json
+from dataclasses import dataclass, asdict, fields
+
+# Pinned on 3 Dec 2026 from memory of the releases, NOT checked against PyPI from the machine that wrote this file
+# (no GPU, no install). If pip rejects a pin, change it here and in the notebook's first install cell; the run
+# records the version that was actually imported.
+VLLM_PIN = "vllm==0.11.0"
+NVML_PIN = "nvidia-ml-py==12.575.51"
+
+LEVER_FIELDS = ("prefix_caching", "kv_fp8", "chunked_prefill", "spec_ngram", "structured")
+CONFIG_NAMES = {"prefix_caching": "prefix_cache", "kv_fp8": "kv_fp8", "chunked_prefill": "chunked_prefill",
+                "spec_ngram": "spec_ngram", "structured": "structured"}
+
+
+@dataclass(frozen=True)
+class Levers:
+    prefix_caching: bool = False     # --enable-prefix-caching
+    kv_fp8: bool = False             # --kv-cache-dtype fp8
+    chunked_prefill: bool = False    # --enable-chunked-prefill with a 2048-token budget
+    spec_ngram: bool = False         # speculative decoding, n-gram (prompt lookup) or a draft model
+    structured: bool = False         # guided JSON on structured (tool-call) steps
+
+    def active(self):
+        return [f for f in LEVER_FIELDS if getattr(self, f)]
+
+    @property
+    def name(self):
+        a = self.active()
+        if not a:
+            return "baseline"
+        if len(a) == len(LEVER_FIELDS):
+            return "all_on"
+        return "+".join(CONFIG_NAMES[f] for f in a)
+
+    def to_dict(self):
+        return asdict(self)
+
+    @staticmethod
+    def from_dict(d):
+        return Levers(**{f.name: bool(d.get(f.name, False)) for f in fields(Levers)})
+
+
+def lever_plan(kind="levers"):
+    """Baseline (all off), each lever alone, then all on. kind 'levers' is the default sweep."""
+    one = [Levers(**{f: True}) for f in LEVER_FIELDS]
+    if kind == "levers":
+        return [Levers()] + one + [Levers(**{f: True for f in LEVER_FIELDS})]
+    if kind == "smoke":
+        return [Levers(), Levers(prefix_caching=True)]
+    raise ValueError("unknown plan " + kind)
+
+
+# (minimum GPU memory in GB, gated model, ungated fallback, max_model_len, simulator model name)
+MODEL_TABLE = [
+    (30.0, ("meta-llama/Llama-3.1-8B-Instruct", "Qwen/Qwen2.5-7B-Instruct"), 32768, ("llama3-8b", None)),
+    (0.0, ("meta-llama/Llama-3.2-1B-Instruct", "Qwen/Qwen2.5-1.5B-Instruct"), 16384, ("llama3.2-1b", None)),
+]
+# Sweep presets: concurrency levels and repeats. Colab's is sized for about 45 minutes on a T4 or L4
+# (7 server starts of about 1.5 min, 14 runs of about 2.5 min each, one repeat); the full sweep is 3 repeats.
+# sessions_per_run is a cap: a run replays min(cap, 3 x concurrency) sessions, at least 4.
+SWEEP_PRESETS = {
+    "colab": {"concurrency": [2, 8], "repeats": 1, "sessions_per_run": 24, "idle_s": 60.0, "warmup_s": 20.0},
+    "full": {"concurrency": [1, 8, 32], "repeats": 3, "sessions_per_run": 96, "idle_s": 60.0, "warmup_s": 30.0},
+    "smoke": {"concurrency": [2], "repeats": 1, "sessions_per_run": 4, "idle_s": 5.0, "warmup_s": 5.0},
+}
+
+
+def pick_model(mem_gb, compute_capability, hf_token_present):
+    """Model by GPU memory: gated Llama (comparable with the simulator's presets) when a Hugging Face token
+    exists, the ungated Qwen of the same size otherwise. float16 below compute capability 8.0 (T4 has no bf16)."""
+    for min_gb, ids, max_len, sim in MODEL_TABLE:
+        if mem_gb >= min_gb:
+            gated, open_ = ids
+            model = gated if hf_token_present else open_
+            return {"model": model, "dtype": "bfloat16" if compute_capability >= 8.0 else "float16",
+                    "max_model_len": max_len, "sim_model": sim[0] if hf_token_present else None,
+                    "gated": hf_token_present}
+    raise ValueError("no model for %s GB" % mem_gb)
+
+
+def version_tuple(v):
+    out = []
+    for p in str(v).split("+")[0].split(".")[:3]:
+        d = ""
+        for ch in p:
+            if not ch.isdigit():
+                break
+            d += ch
+        out.append(int(d) if d else 0)
+    return tuple(out + [0] * (3 - len(out)))
+
+
+def structured_field(vllm_version):
+    """Request field for JSON-schema decoding: 'structured_outputs' from 0.11, 'guided_json' before. The harness
+    probes the running server and falls back to the other form, and records which one worked."""
+    return "structured_outputs" if version_tuple(vllm_version) >= (0, 11, 0) else "guided_json"
+
+
+def structured_body(field, schema):
+    return {"structured_outputs": {"json": schema}} if field == "structured_outputs" else {"guided_json": schema}
+
+
+TOOL_CALL_SCHEMA = {
+    "type": "object",
+    "properties": {"tool": {"type": "string", "enum": ["read_file", "search", "run", "write_file"]},
+                   "arg": {"type": "string", "maxLength": 24}},
+    "required": ["tool", "arg"], "additionalProperties": False}
+
+
+def server_cmd(model, port, lev, dtype, max_model_len, max_num_seqs, spec_draft=None, mem_util=0.90, extra=()):
+    """The `vllm serve` command line for one configuration. Chunked prefill off means a token budget of at least the
+    model length, so a whole prompt is one step; on means a budget of 2048 tokens."""
+    budget = 2048 if lev.chunked_prefill else max(8192, max_model_len)
+    cmd = ["vllm", "serve", model, "--port", str(port), "--dtype", dtype, "--max-model-len", str(max_model_len),
+           "--max-num-seqs", str(max_num_seqs), "--gpu-memory-utilization", str(mem_util), "--seed", "0",
+           "--max-num-batched-tokens", str(budget),
+           "--enable-prefix-caching" if lev.prefix_caching else "--no-enable-prefix-caching",
+           "--enable-chunked-prefill" if lev.chunked_prefill else "--no-enable-chunked-prefill"]
+    if lev.kv_fp8:
+        cmd += ["--kv-cache-dtype", "fp8"]
+    if lev.spec_ngram:
+        spec = ({"model": spec_draft, "num_speculative_tokens": 4} if spec_draft else
+                {"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_max": 4, "prompt_lookup_min": 2})
+        cmd += ["--speculative-config", json.dumps(spec, separators=(",", ":"))]
+    return cmd + list(extra)
