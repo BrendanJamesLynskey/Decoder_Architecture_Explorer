@@ -126,7 +126,7 @@ def isqrt_floor(n: int) -> int:
     return math.isqrt(n)
 
 
-def layer_norm_v2(x, gamma, beta):
+def layer_norm_v2(x, gamma, beta, eps_shift=26):
     """layer_norm.sv after D7/D11. Exact integers throughout; returns (y, intermediates).
 
     S = sum x (Q8.8 units). c'_i = 64*x_i - S = 64 * 256 * (x_i - mean) exactly (24-bit signed).
@@ -138,7 +138,7 @@ def layer_norm_v2(x, gamma, beta):
     S = sum(x)
     cp = [64 * v - S for v in x]
     V = sum(c * c for c in cp)
-    r = isqrt_floor(V + (1 << 26))
+    r = isqrt_floor(V + (1 << eps_shift))   # eps_shift 26 (eps = 1/256) is the approved v2; other values only for studies
     inv = (1 << 33) // r
     z = [sat16((c * inv + (1 << 21)) >> 22) for c in cp]
     y = [fp_sat_add(sat16((g * zz + 128) >> 8), b) for zz, g, b in zip(z, gamma, beta)]

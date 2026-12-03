@@ -1,0 +1,21 @@
+{
+ "ckpt": "model/checkpoints/float_s1.pt",
+ "teacher": "model/checkpoints/float_s1.pt",
+ "positions": 131072,
+ "window_seed": 4242,
+ "method": "PyTorch emulation of the W8A8 engine (scripts/w8a8_ablation.py), simulation",
+ "agreement": {
+  "baseline (engine arithmetic)": 0.9354,
+  "residual scaled x2": 0.9509,
+  "residual scaled x4": 0.9545,
+  "residual scaled x8": 0.955,
+  "residual scaled x4 with epsilon 1/256": 0.8077
+ },
+ "residual_at_limit": {
+  "baseline (engine arithmetic)": 0,
+  "residual scaled x2": 0,
+  "residual scaled x4": 0,
+  "residual scaled x8": 0,
+  "residual scaled x4 with epsilon 1/256": 0
+ }
+}

@@ -51,9 +51,30 @@ def wq_fake(w):
     return ste(w, q)
 
 
+RES_FRAC = 8   # fraction bits of the residual stream, embeddings and layer outputs (8 = the engine as specified;
+               # --res_frac 10 tests a wider residual path, results/w8a8_accuracy_2026-12-03.md)
+
+
+RES_SCALE = 1   # --res_scale K: residual stream carried K times larger in Q8.8 (embeddings, Wo, W2 and the W2 bias times K,
+                # folded offline into the constants; LM head unscaled; LayerNorm epsilon times K^2). Checkpoints stay unscaled.
+
+EPS_FIXED = False  # --eps_fixed: keep LayerNorm epsilon at 1/256 under --res_scale (LayerNorm v2 unchanged)
+
+LN_IN8 = False  # --ln_in8: each LayerNorm input rounded back to Q8.8 (keeps LayerNorm v2 as approved)
+
+
+def ln_in(x, g, b, eps):
+    return ln_hw(rq(x) if LN_IN8 else x, g, b, eps)
+
+
+def rr(x):
+    """Round a residual-stream quantity to RES_FRAC fraction bits (straight-through), then saturate to +-128."""
+    return rq(x) if RES_FRAC == 8 else sat(ste(x, torch.round(x * 2 ** RES_FRAC) / 2 ** RES_FRAC))
+
+
 def lin(x, w):
-    """Qa on the input, int8 rows on the weights, output rounded to Q8.8 and saturated."""
-    return rq(qa_fake(x) @ wq_fake(w).T)
+    """Qa on the input, int8 rows on the weights, output rounded to the residual format (Q8.8) and saturated."""
+    return rr(qa_fake(x) @ wq_fake(w).T)
 
 
 def forward_w8a8_hw(m, idx):
@@ -61,10 +82,11 @@ def forward_w8a8_hw(m, idx):
     B, T = idx.shape
     tok = wq_fake(m.tok.weight)
     pos = wq_fake(m.pos.weight)
-    x = sat(rq(tok[idx]) + rq(pos[:T]))
+    K, eps = RES_SCALE, c.ln_eps * (1 if EPS_FIXED else RES_SCALE ** 2)
+    x = sat(rr(K * tok[idx]) + rr(K * pos[:T]))
     mask = torch.tril(torch.ones(T, T, dtype=torch.bool, device=idx.device))
     for blk in m.blocks:
-        a = ln_hw(x, blk.ln1.weight, blk.ln1.bias, c.ln_eps)
+        a = ln_in(x, blk.ln1.weight, blk.ln1.bias, eps)
         at = blk.attn
         q = lin(a, at.wq.weight)
         k = lin(a, at.wk.weight)
@@ -77,11 +99,11 @@ def forward_w8a8_hw(m, idx):
         p = fq(F.softmax(s, -1))
         pq = qa_fake(p)                                                           # per head and query row
         h = rq(pq @ vh).transpose(1, 2).reshape(B, T, c.d_model)
-        x = sat(x + lin(h, at.wo.weight))
-        f = ln_hw(x, blk.ln2.weight, blk.ln2.bias, c.ln_eps)
-        hid = F.relu(sat(lin(f, blk.w1.weight) + rq(blk.w1.bias)))
-        x = sat(x + sat(lin(hid, blk.w2.weight) + rq(blk.w2.bias)))
-    f = ln_hw(x, m.ln_f.weight, m.ln_f.bias, c.ln_eps)
+        x = sat(x + lin(h, K * at.wo.weight))
+        f = ln_in(x, blk.ln2.weight, blk.ln2.bias, eps)
+        hid = F.relu(sat(lin(f, blk.w1.weight) + rr(blk.w1.bias)))
+        x = sat(x + sat(lin(hid, K * blk.w2.weight) + rr(K * blk.w2.bias)))
+    f = ln_in(x, m.ln_f.weight, m.ln_f.bias, eps)
     return sat(rq(qa_fake(f) @ tok.T))
 
 
@@ -98,7 +120,13 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--eval_every", type=int, default=250)
+    ap.add_argument("--res_frac", type=int, default=8, help="residual-stream fraction bits (8 = engine as specified)")
+    ap.add_argument("--res_scale", type=int, default=1, help="carry the residual stream K times larger (see RES_SCALE)")
+    ap.add_argument("--eps_fixed", action="store_true", help="with --res_scale, keep LayerNorm epsilon at 1/256")
+    ap.add_argument("--ln_in8", action="store_true", help="round each LayerNorm input to Q8.8")
     a = ap.parse_args()
+    global RES_FRAC, LN_IN8, RES_SCALE, EPS_FIXED
+    RES_FRAC, LN_IN8, RES_SCALE, EPS_FIXED = a.res_frac, a.ln_in8, a.res_scale, a.eps_fixed
     torch.manual_seed(a.seed)
     torch.set_num_threads(a.threads)
     teacher, ck = load(a.teacher)

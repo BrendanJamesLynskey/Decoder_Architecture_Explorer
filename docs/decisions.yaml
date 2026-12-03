@@ -198,3 +198,33 @@ entries:
     hardware_cost: "To measure in RTL: a per-token maximum over 64 values to set each activation scale (the LayerNorm block already reduces over the same vector), one rescale multiply per output row, and scale storage (one 8-bit scale per weight row, about 0.25 bits per weight)"
     evidence: [results/precision_sweep/README.md, results/precision_sweep/summary.md]
 
+
+  - id: INV-08
+    date: 2026-12-03
+    kind: investigation
+    title: "INT8 in integer arithmetic: equal to Q8.8 until the residual stream is fixed"
+    question: Does the INT8 engine keep the sweep's accuracy when every operation is the exact integer arithmetic the RTL will build?
+    finding: "A bit-exact integer golden model of the INT8 engine (docs/w8a8_arithmetic.md) scores 95.57% after fine-tuning (mean of 3 seeds, 8,192 positions), against 95.51% for the built Q8.8 engine on the same positions: equal within seed noise, not the 96.9% the sweep predicted. An ablation, widening one Q8.8 stage at a time, puts nearly all of the gap on the residual stream's resolution. The residual stream is small (median standard deviation 0.114 at the first LayerNorm), so one Q8.8 step is 3.4% of it, and LayerNorm multiplies that rounding noise by about 9. Softmax, scores and probabilities cost 0.3 points or less each. Carrying the residual stream 4 times larger in the same Q8.8 format, with the LayerNorm epsilon scaled to match, gives 96.30% after fine-tuning (bit-exact, 3 seeds) and 95.53% with no fine-tuning"
+    why_it_matters: "The sweep's gain from INT8 is real only if the residual stream has enough resolution; the cheapest way found to give it that is a scale folded into the weight image plus one LayerNorm constant, which is proposed as DEC-10. Without it, INT8 still halves weight memory and shrinks the KV cache at equal accuracy"
+    evidence: [results/w8a8_accuracy_2026-12-03.md, docs/w8a8_arithmetic.md, model/golden_w8a8.py, model/test_golden_w8a8.py, scripts/w8a8_ablation.py, results/w8a8_ablation_float_s1.json, results/w8a8_ablation_scale_float_s1.json]
+
+  - id: DEC-10
+    date: 2026-12-03
+    kind: decision
+    title: "Proposed: carry the residual stream 4 times larger in the INT8 engine"
+    question: How should the INT8 engine recover the accuracy lost to the Q8.8 residual stream?
+    options:
+      - Keep the arithmetic as specified (95.57% after fine-tuning, equal to Q8.8)
+      - Widen the residual stream to 10 fraction bits (18-bit adders, LayerNorm input and residual registers)
+      - Carry the residual stream 4 times larger in Q8.8, folded into the weight constants, with the LayerNorm epsilon at 2^30 in place of 2^26
+    chosen_options: []
+    recommended_options: [2]
+    status: proposed, awaiting the owner's decision
+    why:
+      - "Residual x4 matches the wider datapath: 96.30% after fine-tuning (bit-exact, 3 seeds) against 96.48% for 10 fraction bits in the emulation, and 95.53% with no fine-tuning, which meets REQ-ACC-3 on its own."
+      - "It changes one constant in the RTL. The scale lives in the weight image (embedding, Wo and W2 constants and the W2 bias); the int8 weights, the storage (147,023 B) and every datapath width stay as they are."
+      - "The epsilon must move with the scale: the model's epsilon is 1/256, about 30% of the variance at layer 0, so leaving it at 2^26 drops accuracy to 80.77% before fine-tuning and 94.45% after it."
+      - "Nothing saturates at x4: no residual value reaches the Q8.8 limit in the emulation, and the golden model's saturation counters stay at 0."
+      - "Widening to 10 fraction bits works but costs wider adders, registers and LayerNorm input, and changes the LayerNorm input format; rounding the LayerNorm input back to Q8.8 loses the gain (95.49%)."
+    hardware_cost: "One constant in the LayerNorm block (epsilon 2^30 in place of 2^26; the 53-bit variance path already has the width). It changes LayerNorm v2, which is approved and under acceptance, so the owner decides"
+    evidence: [results/w8a8_accuracy_2026-12-03.md, results/w8a8_ablation_scale_float_s1.json, model/golden_w8a8.py, model/qat_w8a8.py, spec/layer_norm/spec.md]

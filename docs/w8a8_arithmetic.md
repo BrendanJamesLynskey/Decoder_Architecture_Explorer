@@ -125,3 +125,13 @@ The spec was implementable as written. Points it left open, decided in the model
   p·V product acc · A_p · H about 2^67 (A_p is at most a few hundred in practice, but the model does not rely on it),
   so the RTL needs a 65-bit-or-wider path (or a split product) for those two.
 - The score clamp (D9) fires on real text (a few scores per 128 positions); see `results/w8a8_accuracy_2026-12-03.md`.
+
+### Proposal, 3 Dec 2026: residual stream carried 4 times larger (DEC-10, awaiting the owner)
+
+Measured in `results/w8a8_accuracy_2026-12-03.md`: as specified above, the engine equals Q8.8 in accuracy (95.57% after fine-tuning),
+because the residual stream is small and its Q8.8 rounding is amplified by LayerNorm. The proposal changes no datapath:
+- `quantise_checkpoint(ckpt, res_scale=4)` multiplies the embedding constants E, the Wo and W2 constants C and the W2 bias by 4
+  before rounding; the int8 values and the LM-head constants L are unchanged;
+- the LayerNorm epsilon becomes 2^30 in place of 2^26 (`layer_norm_v2(..., eps_shift=30)`; the default stays the approved 26).
+
+Bit-exact result: 96.30% after fine-tuning (3 seeds), 95.53% without. Until the owner decides, sections 1 to 6 above stand.

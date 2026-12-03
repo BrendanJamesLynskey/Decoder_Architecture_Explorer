@@ -1,0 +1,10 @@
+{
+ "ckpt": "model/checkpoints/w8a8_res10_s2.pt",
+ "teacher": "model/checkpoints/float_s1.pt",
+ "positions": 131072,
+ "window_seed": 4242,
+ "method": "PyTorch emulation of the W8A8 engine (scripts/w8a8_ablation.py), simulation",
+ "agreement": {
+  "residual 10 fraction bits with LayerNorm input Q8.8": 0.9534
+ }
+}

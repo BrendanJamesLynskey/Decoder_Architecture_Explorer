@@ -110,24 +110,37 @@ def quantise_table(T):
     return {"t": t, "E": E, "S_e": S_e, "L": L, "S_l": S_l, "s": s}
 
 
-def quantise_checkpoint(ckpt_path):
+def quantise_checkpoint(ckpt_path, res_scale=1):
     """Build the W8A8 image from a float checkpoint. Biases and LayerNorm parameters are Q8.8 (trained_case.q88),
-    exactly as the Q8.8 image path."""
+    exactly as the Q8.8 image path.
+
+    res_scale K (a power of two; 1 = the engine as specified) carries the residual stream K times larger: the embedding
+    constants E, the Wo and W2 constants C and the W2 bias are scaled by K offline (the int8 values are unchanged), the
+    LM-head constants L are not, and the LayerNorm epsilon becomes 2^(26 + 2 log2 K). Proposal, 3 Dec 2026
+    (results/w8a8_accuracy_2026-12-03.md); not part of the approved specification."""
     from trained_case import q88, _state
     s = _state(ckpt_path)
     f = lambda k: s[k].detach().double().numpy()
+    K = res_scale
+    assert K >= 1 and K & (K - 1) == 0, "res_scale must be a power of two"
+    eps_shift = 26 + 2 * (K.bit_length() - 1)
     layers = []
     for li in range(N_LAYERS):
         p = "blocks.%d." % li
         layers.append({
             "wq": quantise_matrix(f(p + "attn.wq.weight")), "wk": quantise_matrix(f(p + "attn.wk.weight")),
-            "wv": quantise_matrix(f(p + "attn.wv.weight")), "wo": quantise_matrix(f(p + "attn.wo.weight")),
-            "w1": quantise_matrix(f(p + "w1.weight")), "w2": quantise_matrix(f(p + "w2.weight")),
-            "b1": q88(f(p + "w1.bias")), "b2": q88(f(p + "w2.bias")),
+            "wv": quantise_matrix(f(p + "attn.wv.weight")), "wo": quantise_matrix(K * f(p + "attn.wo.weight")),
+            "w1": quantise_matrix(f(p + "w1.weight")), "w2": quantise_matrix(K * f(p + "w2.weight")),
+            "b1": q88(f(p + "w1.bias")), "b2": q88(K * f(p + "w2.bias")), "eps_shift": eps_shift,
             "ln1_g": q88(f(p + "ln1.weight")), "ln1_b": q88(f(p + "ln1.bias")),
             "ln2_g": q88(f(p + "ln2.weight")), "ln2_b": q88(f(p + "ln2.bias"))})
-    return {"tok": quantise_table(f("tok.weight")), "pos": quantise_table(f("pos.weight")), "layers": layers,
-            "lnf_g": q88(f("ln_f.weight")), "lnf_b": q88(f("ln_f.bias"))}
+    tok = quantise_table(K * f("tok.weight"))
+    if K != 1:                                                  # the LM head keeps the unscaled table's constants
+        head = quantise_table(f("tok.weight"))
+        assert (head["t"] == tok["t"]).all()
+        tok["L"], tok["S_l"] = head["L"], head["S_l"]
+    return {"tok": tok, "pos": quantise_table(K * f("pos.weight")), "layers": layers,
+            "lnf_g": q88(f("ln_f.weight")), "lnf_b": q88(f("ln_f.bias")), "eps_shift": eps_shift, "res_scale": K}
 
 
 def storage_bytes(ck):
@@ -194,7 +207,7 @@ class GoldenW8A8Layer:
         P, st = self.P, self.stats
         x = [int(v) for v in token_emb]
         I = {"token_emb": list(x), "pos": pos}
-        ln1, _ = layer_norm_v2(x, P["ln1_g"], P["ln1_b"])
+        ln1, _ = layer_norm_v2(x, P["ln1_g"], P["ln1_b"], P.get("eps_shift", 26))
         I["ln1"] = ln1
         a, A = Qa(ln1, st)
         q = linear(a, A, P["wq"], st)
@@ -243,7 +256,7 @@ class GoldenW8A8Layer:
         res1 = [fp_sat_add(u, w) for u, w in zip(x, attn)]
         I["residual1"] = res1
 
-        ln2, _ = layer_norm_v2(res1, P["ln2_g"], P["ln2_b"])
+        ln2, _ = layer_norm_v2(res1, P["ln2_g"], P["ln2_b"], P.get("eps_shift", 26))
         I["ln2"] = ln2
         a2, A2 = Qa(ln2, st)
         pre = [fp_sat_add(int(u), b) for u, b in zip(linear(a2, A2, P["w1"], st), P["b1"])]
@@ -286,8 +299,8 @@ class GoldenW8A8Engine(GoldenEngine):
         self.reset()
 
     @classmethod
-    def from_checkpoint(cls, ckpt):
-        return cls(quantise_checkpoint(ckpt))
+    def from_checkpoint(cls, ckpt, res_scale=1):
+        return cls(quantise_checkpoint(ckpt, res_scale))
 
     def lm_head(self, f):
         """Spec section 5: logit[v] = sat16(rnd(acc[v] * A * L[v], S_l)), acc[v] = sum_j a[j] t[v][j]."""
@@ -315,7 +328,7 @@ class GoldenW8A8Engine(GoldenEngine):
             if self.p == MAX_SEQ_LEN:
                 self.context_full = True
             return None
-        f, _ = layer_norm_v2(x, self.lnf_g, self.lnf_b)
+        f, _ = layer_norm_v2(x, self.lnf_g, self.lnf_b, self.ck.get("eps_shift", 26))
         I["lnf"] = f
         logits = self.lm_head(f)
         I["logits"] = logits

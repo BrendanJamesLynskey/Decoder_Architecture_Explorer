@@ -56,6 +56,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `scripts/engine_vs_float.py`, `scripts/arith_ablation.py`, `scripts/ln_variants.py` | REQ-ACC-3 measure (Q8.8 engine vs float on held-out text) and the accuracy budget per arithmetic unit |
 | `docs/w8a8_arithmetic.md`, `model/golden_w8a8.py`, `model/test_golden_w8a8.py` | Bit-exact definition and golden model of the INT8 (W8A8) engine variant: int8 weights with an 18-bit constant per row, int8 activations with a scale per vector, int8 KV cache with a scale per head and token; Q8.8 LayerNorm, softmax and residual unchanged |
 | `model/qat_w8a8.py`, `scripts/engine_vs_float_w8a8.py`, [`results/w8a8_accuracy_2026-12-03.md`](results/w8a8_accuracy_2026-12-03.md) | Fine-tuning that emulates the W8A8 integer arithmetic, and REQ-ACC-3 for the integer engine (simulation) |
+| `scripts/w8a8_ablation.py`, `results/w8a8_ablation_*.json` | Which Q8.8 stage costs the INT8 engine accuracy (one widened at a time), residual fraction bits, and the residual-scale proposal (DEC-10); PyTorch emulation |
 | `scripts/ln_unit.py`, `tb/decoder/tb_layer_norm.sv` | LayerNorm unit bench: 10,000 directed and random vectors against `layer_norm_v2` (in CI) |
 | `scripts/gen_exp_lut.py`, `rtl/decoder/exp_lut.sv` | Generator and generated exact exp ROM for the softmax (D8) |
 | `rtl/decoder/token_engine.sv` | The whole engine: embedding, 2 layers, final LayerNorm, LM head, greedy/top-k sampler (token in, next token out); token mask for constrained decoding and prefill mode for agents |

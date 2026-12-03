@@ -170,6 +170,14 @@
     <details class="drawer" id="fmt-dec09" open><summary><span class="did">DEC-09</span> Which formats go to RTL, and why</summary>{{fmtdec9}}</details>
     {{fmtfind}}
   </div>
+  <h3>From the sweep to integer arithmetic</h3>
+  <p>The sweep simulated INT8 with the residual stream, softmax and LayerNorm kept wide. The engine keeps those in Q8.8, so INT8 was rebuilt as exact integer arithmetic (a bit-exact golden model the RTL must match) and measured again. As specified, it only equals Q8.8: the residual stream is so small that one Q8.8 step is 3.4% of its spread, and LayerNorm amplifies that rounding. Carrying the residual stream 4 times larger, folded into the weight constants, recovers the sweep's gain. The cost is one LayerNorm constant, so it is proposed to the owner and not yet adopted.</p>
+  {{fmtintchart}}
+  <div class="drawers">
+    <details class="drawer" id="fmt-inv08"><summary><span class="did">INV-08</span> INT8 in integer arithmetic: what the ablation found</summary>{{fmtinv8}}</details>
+    <details class="drawer" id="fmt-dec10" open><summary><span class="did">DEC-10</span> Proposed: the residual stream 4 times larger</summary>{{fmtdec10}}</details>
+    {{fmtintfind}}
+  </div>
 </div></section>
 
 <section id="next"><div class="wrap">

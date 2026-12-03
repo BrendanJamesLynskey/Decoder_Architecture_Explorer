@@ -40,12 +40,13 @@ def main():
     ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--ref-ckpt", default=None, help="float reference (default: --ckpt itself). For a QAT checkpoint, "
                     "pass the original float model: REQ-ACC-3 compares against it")
+    ap.add_argument("--res-scale", type=int, default=1, help="residual-stream scale K (proposal; 1 = engine as specified)")
     ap.add_argument("--out", default=None, help="output JSON (default: results/engine_vs_float_w8a8_<ckpt>_<N>pos_seed<seed>.json)")
     a = ap.parse_args()
     ck = torch.load(a.ref_ckpt or a.ckpt, map_location="cpu")
     m = Decoder(Config(**{k: v for k, v in ck["config"].items() if k in Config.__dataclass_fields__}))
     m.load_state_dict(ck["model"]); m.eval()
-    eng = GoldenW8A8Engine.from_checkpoint(a.ckpt)
+    eng = GoldenW8A8Engine.from_checkpoint(a.ckpt, a.res_scale)
     val = np.memmap(os.path.join(ROOT, "data", "val.bin"), dtype=np.uint16, mode="r")
     n_win = -(-a.positions // MAX_SEQ_LEN)
     starts = np.random.default_rng(a.seed).integers(0, len(val) - MAX_SEQ_LEN - 1, n_win).tolist()
@@ -66,7 +67,7 @@ def main():
             n += 1
         print("window %d/%d: agreement %.4f  ppl float %.3f  w8a8 %.3f  (%.0f s)" % (
             w + 1, n_win, agree / n, math.exp(nll_f / n), math.exp(nll_q / n), time.time() - t0), flush=True)
-    r = {"ckpt": os.path.relpath(a.ckpt, ROOT), "ref_ckpt": os.path.relpath(a.ref_ckpt or a.ckpt, ROOT), "positions": n,
+    r = {"ckpt": os.path.relpath(a.ckpt, ROOT), "res_scale": a.res_scale, "ref_ckpt": os.path.relpath(a.ref_ckpt or a.ckpt, ROOT), "positions": n,
          "seed": a.seed, "windows": starts,
          "greedy_agreement": round(agree / n, 4), "ppl_float": round(math.exp(nll_f / n), 4),
          "ppl_w8a8": round(math.exp(nll_q / n), 4),

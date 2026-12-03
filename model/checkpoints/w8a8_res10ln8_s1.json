@@ -1,0 +1,36 @@
+{
+ "config": {
+  "teacher": "model/checkpoints/float_s1.pt",
+  "out": "model/checkpoints/w8a8_res10ln8_s1",
+  "train": "data/train.bin",
+  "val": "data/val.bin",
+  "steps": 300,
+  "batch": 32,
+  "lr": 0.0001,
+  "alpha": 0.1,
+  "seed": 1,
+  "threads": 4,
+  "eval_every": 300,
+  "res_frac": 10,
+  "ln_in8": true
+ },
+ "teacher": "model/checkpoints/float_s1.pt",
+ "evals": [
+  {
+   "step": 0,
+   "agree_w8a8": 0.9436,
+   "ppl_teacher": 6.172,
+   "ppl_student_w8a8": 6.27
+  },
+  {
+   "step": 300,
+   "kd": 0.0074,
+   "ce": 1.8583,
+   "agree_w8a8": 0.9545,
+   "ppl_teacher": 6.172,
+   "ppl_student_w8a8": 6.184,
+   "elapsed_s": 587.5
+  }
+ ],
+ "checkpoint_sha256": "d2175531fd8fbe6313798bd96896d45b90192ed94d8e52970132762ec0e11efa"
+}

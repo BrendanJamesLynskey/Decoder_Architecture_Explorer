@@ -98,9 +98,12 @@ def entry_body(e):
         row("Asked", inline(pub(e["question"])))
     if e.get("options"):
         ch = e.get("chosen_options")
-        if ch is None or max(ch) >= len(e["options"]):
-            raise SystemExit(f"site/sections.py: chosen_options for {e['id']} missing or out of range in docs/decisions.yaml")
-        li = "".join(f'<li{" class=\"chosen\"" if n in ch else ""}>{inline(o)}{" <span class=\"tag\">chosen</span>" if n in ch else ""}</li>' for n, o in enumerate(e["options"]))
+        rec = e.get("recommended_options", [])
+        if ch is None or any(n >= len(e["options"]) for n in ch + rec) or (not ch and not (e.get("status") and rec)):
+            raise SystemExit(f"site/sections.py: chosen_options for {e['id']} missing or out of range in docs/decisions.yaml "
+                             "(an open proposal has chosen_options: [], recommended_options and a status)")
+        tag = lambda n: (' <span class="tag">chosen</span>' if n in ch else ' <span class="tag">recommended</span>' if n in rec else "")
+        li = "".join(f'<li{" class=\"chosen\"" if n in ch else ""}>{inline(o)}{tag(n)}</li>' for n, o in enumerate(e["options"]))
         row("Options", f"<ul class='opts'>{li}</ul>")
     if e.get("chosen"):
         row("Chosen", inline(pub(e["chosen"])))
@@ -125,7 +128,7 @@ def entry_body(e):
 
 def entry_drawer(e, did=None):
     kind = "Decision" if e["kind"] == "decision" else "Investigation"
-    st = ' <span class="st prog">in progress</span>' if e.get("status") else ""
+    st = (' <span class="st prog">' + ("proposed" if str(e.get("status", "")).startswith("proposed") else "in progress") + '</span>') if e.get("status") else ""
     by = f' <span class="dr-n">decided by {escape(e["decided_by"])}</span>' if e.get("decided_by") else ""
     summ = (f'<span class="did">{e["id"]}</span> <span class="kind {e["kind"]}">{kind}</span>{st} '
             f'{inline(pub(e["title"]))}{by}')
@@ -419,7 +422,22 @@ def formats_html(ents):
                  + '<p class="src">Agreement after 300-step quantisation-aware fine-tuning, mean of 3 seeds, 32,768 positions. Q8.8 as built in light blue, INT8 with scales in green. Simulation of the numerics on a GPU.</p></div>')
         pre, dr = md_drawers(strip_title(read("results/precision_sweep/README.md")), 2, "results/precision_sweep", "fmt-")
         find = dr
-    return {"fmtchart": chart, "fmtfind": find, "fmtresults": res, "fmttable": tbl, "fmtdec": entry_body(ents["DEC-07"]), "fmtinv": entry_body(ents["INV-07"]), "fmtdec9": entry_body(ents["DEC-09"])}
+    # Integer arithmetic (bit-exact golden models, 8,192 positions, window seed 31, 3 fine-tune seeds each)
+    from charts import hbar
+    def mean_agree(pat):
+        v = [json.load(open(os.path.join(ROOT, pat % i)))["greedy_agreement"] for i in (1, 2, 3)]
+        return 100 * sum(v) / len(v)
+    ib = [("Q8.8 as built", mean_agree("results/engine_vs_float_qat_s%d_8192pos_seed31.json"), "c1"),
+          ("INT8 as specified", mean_agree("results/engine_vs_float_w8a8_w8a8_s%d_8192pos_seed31.json"), "c2"),
+          ("INT8, residual x4", mean_agree("results/engine_vs_float_w8a8_x4_s%d_8192pos_seed31.json"), "c3")]
+    lo = 93.0
+    intchart = ('<div class="fig">' + hbar([(n, v - lo, f"{v:.2f}%", c) for n, v, c in ib], 4.0, "%",
+                "Agreement with the float model after fine-tuning, bit-exact integer engines", target=95.0 - lo,
+                target_label="REQ-ACC-3: at least 95%", width=560)
+                + f'<p class="src">Bit-exact integer golden models, mean of 3 fine-tune seeds, 8,192 held-out positions. The bars start at {lo:.0f}%. Simulation, not hardware.</p></div>')
+    _, idr = md_drawers(strip_title(read("results/w8a8_accuracy_2026-12-03.md")), 2, "results", "w8-")
+    return {"fmtchart": chart, "fmtfind": find, "fmtresults": res, "fmttable": tbl, "fmtdec": entry_body(ents["DEC-07"]), "fmtinv": entry_body(ents["INV-07"]), "fmtdec9": entry_body(ents["DEC-09"]),
+            "fmtintchart": intchart, "fmtinv8": entry_body(ents["INV-08"]), "fmtdec10": entry_body(ents["DEC-10"]), "fmtintfind": idr}
 
 
 def all_sections():
