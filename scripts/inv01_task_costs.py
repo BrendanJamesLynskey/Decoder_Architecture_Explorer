@@ -136,6 +136,8 @@ def summarise(tasks, lev, **kw):
 
 
 def concurrency_curve(tasks, nmax=8, link="uart", banks=1):
+    # banks: KV banks in the engine; banks >= N means every session has its own KV memory (hypothetical: the built
+    # engine has one bank and 62.6% of the block RAM used)
     """Modelled: N sessions share the engine. Per session cycle: engine busy time B (mean task engine time per step,
     keep policy), tool wait W (mean per step). With banks < N each switch swaps KV out and back (link time).
     tokens/s/user = tokens per session cycle / cycle wall time; aggregate = N x that."""
@@ -146,7 +148,7 @@ def concurrency_curve(tasks, nmax=8, link="uart", banks=1):
     wait = sum(x["wait_s"] for x in res) / steps
     out_tok = sum(s["output_tokens"] for t in tasks for s in t["steps"]) / steps
     ctx = sum(s["prefix_reused_tokens"] for t in tasks for s in t["steps"]) / steps
-    sw = (2 * r.m.kv_bytes(ctx) / BANDWIDTH[link]) if banks < 2 else 0.0
+    sw = 2 * r.m.kv_bytes(ctx) / BANDWIDTH[link]
     rows = []
     for n in range(1, nmax + 1):
         sw_n = sw if n > banks else 0.0
@@ -211,8 +213,12 @@ def sweep_prefix(seeds=(1, 2, 3)):
     """Energy per task against shared-prefix length (tool defs + system prompt), tiny traces re-generated per length."""
     out = []
     for pre in (8, 16, 24, 32, 48, 64, 80):
-        p = at.replace(at.PRESETS["tiny"], system_tokens=pre // 2, tool_def_tokens=pre - pre // 2, fanout_prob=0.0)
+        # fixed work per task (3 steps, short structured replies) so that only the prefix length changes
+        p = at.replace(at.PRESETS["tiny"], system_tokens=pre // 2, tool_def_tokens=pre - pre // 2, fanout_prob=0.0,
+                       steps_mean=1000.0, steps_max=3, p_short=1.0, short_out=(4, 4), growth_mean=5.0,
+                       growth_sigma=0.01, user_tokens=8)
         tasks = [t for s in seeds for t in at.generate(p, 30, s)]
+        assert all(len(t["steps"]) == 3 for t in tasks)
         row = {"prefix": pre, "tasks": len(tasks)}
         for lab, lev in (("baseline", Levers()), ("prefix_uart", Levers(prefix_reuse=True)),
                          ("prefix_ddr", Levers(prefix_reuse=True, link="ddr")),
@@ -311,8 +317,9 @@ def plots(prefix, wait, conc):
     x = [r["wait_fraction"] * 100 for r in wait]
     for key, lab, c in (("keep", "Keep", "d"), ("swap_uart", "Swap, UART", "a"), ("swap_ddr", "Swap, DDR", "b"),
                         ("recompute_prefill", "Recompute (prefill mode)", "c"), ("recompute_full", "Recompute (full tokens)", "e")):
-        axs[0].plot(x, [r[key]["wall_s"] * 1e3 for r in wait], marker="o", label=lab, color=col[c])
-        axs[1].plot(x, [r[key]["energy_j"] * 1e3 for r in wait], marker="o", label=lab, color=col[c])
+        ls = "--" if key == "keep" else "-"
+        axs[0].plot(x, [r[key]["wall_s"] * 1e3 for r in wait], marker="o", label=lab, color=col[c], ls=ls)
+        axs[1].plot(x, [r[key]["energy_j"] * 1e3 for r in wait], marker="o", label=lab, color=col[c], ls=ls)
     axs[0].set_ylabel("Wall time per task (ms)"); axs[1].set_ylabel("Energy per task (mJ)")
     for a in axs:
         a.set_xlabel("Tool-wait share of wall time (keep policy), %")
@@ -321,17 +328,22 @@ def plots(prefix, wait, conc):
     axs[1].set_title("Energy per task (idle power assumed 0.144 W)", fontsize=10)
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "inv01_time_vs_wait.png"), dpi=150); plt.close(fig)
     # 3 interactivity vs throughput
-    fig, ax = plt.subplots(figsize=(6.4, 4))
-    for key, lab, c in (("ctx", "Tiny trace, tool waits as generated", "a"), ("nowait", "No tool waits", "b")):
+    fig, ax = plt.subplots(figsize=(9, 4))
+    for key, lab, c in (("banks_nowait", "One KV bank per session, no tool waits", "e"),
+                        ("banks", "One KV bank per session, tool waits as generated", "a"),
+                        ("swap_ddr", "One KV bank, swap over DDR (assumed)", "b"),
+                        ("swap_uart", "One KV bank, swap over UART", "c")):
         rows = conc[key]
         ax.plot([r["aggregate_tps"] for r in rows], [r["per_user_tps"] for r in rows], marker="o", label=lab, color=col[c])
         for r in rows:
-            ax.annotate(str(r["n"]), (r["aggregate_tps"], r["per_user_tps"]), textcoords="offset points",
-                        xytext=(4, 4), fontsize=7)
+            if r["n"] in (1, 8) and key in ("banks_nowait", "swap_uart"):
+                ax.annotate("N=%d" % r["n"], (r["aggregate_tps"], r["per_user_tps"]), textcoords="offset points",
+                            xytext=(4, 4), fontsize=7)
+    ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("Aggregate output tokens/s (engine)")
     ax.set_ylabel("Output tokens/s per user")
     ax.set_title("Engine interactivity against throughput, N = 1..8 sessions (modelled)", fontsize=10)
-    ax.legend(fontsize=8, frameon=False)
+    ax.legend(fontsize=7, frameon=False, loc="center left", bbox_to_anchor=(1.02, 0.5))
     fig.tight_layout(); fig.savefig(os.path.join(OUT, "inv01_interactivity_vs_throughput.png"), dpi=150); plt.close(fig)
 
 
@@ -353,7 +365,8 @@ def main():
     prefix = sweep_prefix()
     wait = sweep_wait(tasks)
     nowait = [dict(t, steps=[dict(s, tool_wait_ms=0.0) for s in t["steps"]]) for t in tasks]
-    conc = {"ctx": concurrency_curve(tasks), "nowait": concurrency_curve(nowait)}
+    conc = {"banks_nowait": concurrency_curve(nowait, banks=8), "banks": concurrency_curve(tasks, banks=8),
+            "swap_ddr": concurrency_curve(tasks, link="ddr"), "swap_uart": concurrency_curve(tasks, link="uart")}
     out = {"workload": {"preset": "tiny", "seed": SEED, "tasks": N_TASKS, "steps": steps, "mask_allowed": MASK_ALLOWED},
            "engine": {"clock_mhz": BUILT.clock_mhz, "power_source": m.power.source, "active_w": m.power.active_w,
                       "idle_w_assumption": m.power.idle_w},

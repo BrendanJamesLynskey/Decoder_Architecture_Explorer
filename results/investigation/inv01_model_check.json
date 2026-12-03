@@ -1,0 +1,28 @@
+{
+ "fit_tokens": 11,
+ "formula_reproduction": "exact",
+ "heldout_tokens": 129,
+ "max_heldout_stage_err_cycles": 0,
+ "max_heldout_total_err_cycles": 0,
+ "runs": {
+  "long_w1": {
+   "fit": {
+    "max_stage_err": 0,
+    "max_total_err": 0,
+    "tokens": 11
+   },
+   "heldout": {
+    "max_stage_err": 0,
+    "max_total_err": 0,
+    "tokens": 117
+   }
+  },
+  "short_w2": {
+   "other_weights": {
+    "max_stage_err": 0,
+    "max_total_err": 0,
+    "tokens": 12
+   }
+  }
+ }
+}

@@ -51,7 +51,9 @@ def run(name, params):
                                                        for m in evr.RTL if m != "transformer_pkg"] + \
            [os.path.join(ROOT, "tb", "decoder", "tb_engine_size_probe.sv")]
     r = subprocess.run(["iverilog", "-g2012", "-o", exe] + srcs, capture_output=True, text=True)
-    res = {"params": params, "compiled": r.returncode == 0, "compile_messages": (r.stdout + r.stderr)[-600:]}
+    msgs = [l.replace(ROOT + "/", "") for l in (r.stdout + r.stderr).splitlines() if "warning" in l or "error" in l]
+    res = {"params": params, "compiled": r.returncode == 0, "compile_warnings": len(msgs),
+           "compile_messages_first8": msgs[:8]}
     if r.returncode:
         return res
     wait_for_room()
@@ -77,15 +79,51 @@ def run(name, params):
     return res
 
 
+def stage_run(name, params):
+    """Per-stage cycles of a resized engine: the stage probe of scripts/inv01_probe.py against the package copy.
+    The weights are those of rand_engine(2) (built-size images; the data are not meaningful at other sizes)."""
+    import inv01_probe as ip
+    d = make_pkg(name, params)
+    exe = os.path.join(d, "tb_stage")
+    srcs = [os.path.join(d, "transformer_pkg.sv")] + [os.path.join(ROOT, "rtl", "decoder", m + ".sv")
+                                                       for m in evr.RTL if m != "transformer_pkg"] + \
+           [os.path.join(ROOT, "tb", "decoder", "tb_engine_stage_probe.sv")]
+    subprocess.run(["iverilog", "-g2012", "-o", exe] + srcs, check=True, capture_output=True)
+    cmds, meta = ip.make_short_commands()
+    wait_for_room()
+    ip.BUILD = d
+    out = ip.run_sim(exe, "stages", 2, cmds)
+    toks = ip.parse(out, meta)
+    cfg = EngineConfig(d_model=params["D_MODEL"], n_heads=params["N_HEADS"], d_ff=params["D_FF"],
+                       context=params["MAX_SEQ_LEN"])
+    m = EngineModel(cfg)
+    rows = []
+    for t in toks[:6]:
+        kw = dict(pos=t["pos"], mode="prefill" if t["kind"] == "P" else "full", k=1)
+        pred = m.stage_cycles(**kw) if t["kind"] in ("P", "G") else None
+        if pred is None:
+            continue
+        diff = {s: pred.get(s, 0) - v for s, v in t["stages"].items() if pred.get(s, 0) != v}
+        rows.append({"pos": t["pos"], "kind": t["kind"], "stage_diff_model_minus_rtl": diff})
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "investigation", "inv01_resize.json"))
     ap.add_argument("--configs", default=",".join(CONFIGS))
+    ap.add_argument("--stages", default=None, help="per-stage run of one config (adds to the output file)")
     a = ap.parse_args()
-    out = {}
+    if a.stages:
+        res = json.load(open(a.out))
+        res[a.stages]["stage_run"] = stage_run(a.stages, CONFIGS[a.stages])
+        json.dump(res, open(a.out, "w"), indent=1)
+        print(json.dumps(res[a.stages]["stage_run"]))
+        return
+    out = json.load(open(a.out)) if os.path.exists(a.out) else {}
     for name in a.configs.split(","):
         out[name] = run(name, CONFIGS[name])
-        print(name, json.dumps({k: v for k, v in out[name].items() if k != "compile_messages"})[:600], flush=True)
+        print(name, json.dumps({k: v for k, v in out[name].items() if k != "compile_messages_first8"})[:600], flush=True)
     json.dump(out, open(a.out, "w"), indent=1)
 
 

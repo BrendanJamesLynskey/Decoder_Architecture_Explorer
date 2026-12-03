@@ -83,6 +83,9 @@ def structural(cfg, stage, pos=0, n_allowed=None, k_eff=1):
     n_allowed = V if n_allowed is None else n_allowed
     if stage == "embedding":
         return D                                    # one word of tok and pos per cycle (S_EMB, D+1 reads)
+    if stage == "kv_write":
+        return D                                    # the K and V vectors are written one word per cycle (found with
+                                                    # the resized probe, d_model 32: the first form had a constant 68)
     if stage in ("ln1", "ln2", "final_ln"):
         return 3 * D                                # mean, variance, normalise each walk the vector once
     if stage == "qkv":
@@ -104,7 +107,7 @@ def structural(cfg, stage, pos=0, n_allowed=None, k_eff=1):
         return V - n_allowed
     if stage == "topk_softmax":
         return 4 * k_eff
-    return 0                                        # constants only: handoff, kv_write, res1, res2, other, sample_tail
+    return 0                                        # constants only: handoff, res1, res2, other, sample_tail
 
 
 @dataclass
@@ -276,7 +279,15 @@ def main():
             got, want = m.token_cycles(0, "full", n), 119701 - 64 * (512 - n)
             bad += got != want
             print("  masked   n=%3d model %6d formula %6d %s" % (n, got, want, "OK" if got == want else "DIFF"))
+        af = json.load(open(os.path.join(ROOT, "results", "agent_features_2026-12-02.json")))
+        for ex in af["cycles"]["masked_examples"]:
+            got = m.token_cycles(ex["pos"], "full", ex["allowed"])
+            bad += got != ex["cycles"]
+            print("  logged   n=%3d p=%3d model %6d logged %6d %s" % (ex["allowed"], ex["pos"], got, ex["cycles"],
+                                                                  "OK" if got == ex["cycles"] else "DIFF"))
         data = json.load(open(a.probe))
+        summary = {"max_heldout_total_err_cycles": 0, "max_heldout_stage_err_cycles": 0, "heldout_tokens": 0,
+                   "fit_tokens": 0, "runs": {}}
         for run, d in data["runs"].items():
             rows = check(d["tokens"], m)
             for split in sorted({r["split"] for r in rows}):
@@ -284,6 +295,17 @@ def main():
                 se = [r["max_stage_err"] for r in rows if r["split"] == split]
                 print("  %-8s %-14s tokens %3d  max |total err| %d cycles  max |stage err| %d" % (
                     run, split, len(e), max(e), max(se)))
+                summary["runs"].setdefault(run, {})[split] = {"tokens": len(e), "max_total_err": max(e),
+                                                              "max_stage_err": max(se)}
+                if split != "fit":
+                    summary["max_heldout_total_err_cycles"] = max(summary["max_heldout_total_err_cycles"], max(e))
+                    summary["max_heldout_stage_err_cycles"] = max(summary["max_heldout_stage_err_cycles"], max(se))
+                    summary["heldout_tokens"] += len(e)
+                else:
+                    summary["fit_tokens"] += len(e)
+        summary["formula_reproduction"] = "exact" if bad == 0 else "differs"
+        json.dump(summary, open(os.path.join(ROOT, "results", "investigation", "inv01_model_check.json"), "w"),
+                  indent=1, sort_keys=True)
         print("REPRODUCTION", "EXACT" if bad == 0 else "DIFFERS (%d)" % bad)
         return 1 if bad else 0
 
