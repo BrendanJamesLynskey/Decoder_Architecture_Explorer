@@ -29,7 +29,8 @@
 <main id="main">
 <section class="hero" id="results"><div class="wrap">
   <h1>A language model that runs entirely in FPGA fabric</h1>
-  <p class="lead">A two-layer decoder-only model on an Artix-7: a token ID goes in and the next token ID comes out, with embedding, decoder layers, KV cache, LM head and sampler all on the chip. Around it sits an explorer of decoder architectures, each option built as RTL, checked bit for bit against a Python model and measured the same way.</p>
+  <p class="lead">A two-layer decoder-only model on an Artix-7, token in and token out, with every stage on the chip. Bit-exact against its golden model in simulation; meets 50 MHz in an out-of-context build.</p>
+  <p>Embedding, decoder layers, KV cache, LM head and sampler all run in the fabric. Around the engine sits an explorer of decoder architectures, each option built as RTL, checked bit for bit against a Python model and measured the same way.</p>
   <p><span class="badge">STATUS</span> The whole engine is built, bit-exact against its golden model in simulation, and meets 50 MHz in an out-of-context build. Every figure below states its method (simulation or Vivado tool run); board measurements are the next step.</p>
   <div class="stats">
     <div class="stat"><div class="n">{{fact:fmhz}}</div><div class="l">Whole engine meets timing: Vivado 2025.2, out of context, post-route, xc7a100tcsg324-1. Worst setup slack {{fact:fwns}} at 20 ns. Tool result, not a board result.</div></div>
