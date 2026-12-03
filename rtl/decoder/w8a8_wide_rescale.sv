@@ -23,7 +23,8 @@
 //   stage 4: y = sat16((t3 + 2^(SH-1)) >>> SH), SH = 40 or 38, registered
 // Latency: 4 clocks from the clock edge that samples in_valid to the clock after which valid and y are high.
 // Each multiply is a plain signed product here; mapping to DSP48E1 needs the usual cascade of <= 25x18 partial
-// products (not synthesised in this work, no Vivado was run).
+// products. Post-route OOC on xc7a100t at 20 ns (scripts/synth_w8a8_units.tcl): MODE 0 uses 5 DSP48E1 and 309 LUTs,
+// MODE 1 uses 2 DSP48E1 and 298 LUTs (results/ooc_w8a8_20.0ns_summary.txt).
 // =============================================================================
 
 module w8a8_wide_rescale
