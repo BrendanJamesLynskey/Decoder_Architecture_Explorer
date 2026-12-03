@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bit-exact reference model of the LayerNorm block, v2 (exact variance; Q8.8 in and out, N = 64).
+"""Bit-exact reference model of the LayerNorm block, v2.1 (exact variance; Q8.8 in and out, N = 64).
 
 Self-contained (no imports from this repository). It equals model/golden.py layer_norm_v2, which is the
 specification of rtl/decoder/layer_norm.sv after defects D7 and D11 (docs/defect_log.md). Every step is exact
@@ -8,18 +8,20 @@ integer arithmetic; Python's >> on a negative integer is a floor (the same as an
     S      = sum of x[i]                                  exact (22 bits signed)
     c[i]   = 64 * x[i] - S                                exact centred value, 2^14 * (x[i] - mean) in Q8.8 units (24 bits)
     V      = sum of c[i]^2                                exact (53 bits unsigned) = 2^34 * variance (variance in real units)
-    r      = floor( sqrt(V + 2^26) )                      2^26 is epsilon = 1/256; r >= 2^13 (27 bits)
+    r      = floor( sqrt(V + 2^E) )                       E = EPS_SHIFT: 26 (epsilon 1/256, Q8.8 engine) or 30 (INT8
+                                                          engine, DEC-10); r >= 2^13 (27 bits)
     inv    = floor( 2^33 / r )                            2^16 / std; inv <= 2^20 (21 bits)
     z[i]   = sat16( (c[i] * inv + 2^21) >> 22 )           normalised value, Q8.8, rounded half up
     y[i]   = sat_add16( sat16( (gamma[i] * z[i] + 128) >> 8 ), beta[i] )
 
-Usage as a script:  python3 ref_model.py <vectors.hex>   (checks a vector file; see gen_vectors.py)
+Usage as a script:  python3 ref_model.py <vectors.hex> [eps_shift]   (checks a vector file; see gen_vectors.py;
+                    vectors_eps30.hex is checked with eps_shift 30)
 """
 import math
 import sys
 
 N = 64
-EPS_V = 1 << 26        # epsilon (1/256) in V units: 2^34 * 2^-8
+EPS_V = 1 << 26        # epsilon (1/256) in V units: 2^34 * 2^-8 (EPS_SHIFT 26, the default)
 
 
 def to16(v: int) -> int:
@@ -36,13 +38,14 @@ def sat_add16(a: int, b: int) -> int:
     return sat16(a + b)
 
 
-def layer_norm(x, gamma, beta):
-    """x, gamma, beta: lists of N signed 16-bit ints (Q8.8). Returns (y, intermediates)."""
+def layer_norm(x, gamma, beta, eps_shift=26):
+    """x, gamma, beta: lists of N signed 16-bit ints (Q8.8); eps_shift 26 or 30. Returns (y, intermediates)."""
+    assert eps_shift in (26, 30)
     assert len(x) == len(gamma) == len(beta) == N
     S = sum(x)
     c = [64 * v - S for v in x]
     V = sum(t * t for t in c)
-    r = math.isqrt(V + EPS_V)
+    r = math.isqrt(V + (1 << eps_shift))
     inv = (1 << 33) // r
     z = [sat16((t * inv + (1 << 21)) >> 22) for t in c]
     y = [sat_add16(sat16((g * zz + 128) >> 8), b) for zz, g, b in zip(z, gamma, beta)]
@@ -75,8 +78,9 @@ _self_check()
 if __name__ == "__main__":
     bad = 0
     vecs = read_vectors(sys.argv[1])
+    eps_shift = int(sys.argv[2]) if len(sys.argv) > 2 else 26
     for k, (x, g, b, y_exp) in enumerate(vecs):
-        y, _ = layer_norm(x, g, b)
+        y, _ = layer_norm(x, g, b, eps_shift)
         if y != y_exp:
             bad += 1
             if bad <= 5:

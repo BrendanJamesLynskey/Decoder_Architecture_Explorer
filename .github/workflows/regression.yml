@@ -27,6 +27,10 @@ jobs:
         run: python3 scripts/w8a8_units.py --n 2000 --no-scope
       - name: LayerNorm unit bench (D7/D11), 10,000 vectors
         run: python3 scripts/ln_unit.py --n 10000 --no-scope
+      - name: LayerNorm unit bench, EPS_SHIFT 30 (INT8 engine, DEC-10), 10,000 vectors
+        run: python3 scripts/ln_unit.py --n 10000 --eps-shift 30 --no-scope
+      - name: LayerNorm spec vectors (spec/layer_norm v2.1), both EPS_SHIFT values, against ref_model.py
+        run: python3 spec/layer_norm/ref_model.py spec/layer_norm/vectors.hex && python3 spec/layer_norm/ref_model.py spec/layer_norm/vectors_eps30.hex 30
       - name: Token engine vs golden engine (random weights, 6 tokens incl. top-k)
         run: python3 scripts/engine_vs_rtl.py --cases 1 --tokens 6 --jobs 1 --no-scope
       - name: Token engine vs golden engine, token mask and prefill (REQ-FUN-5/6), 12 tokens

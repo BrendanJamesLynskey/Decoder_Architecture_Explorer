@@ -110,14 +110,15 @@ def quantise_table(T):
     return {"t": t, "E": E, "S_e": S_e, "L": L, "S_l": S_l, "s": s}
 
 
-def quantise_checkpoint(ckpt_path, res_scale=1):
+def quantise_checkpoint(ckpt_path, res_scale=4):
     """Build the W8A8 image from a float checkpoint. Biases and LayerNorm parameters are Q8.8 (trained_case.q88),
     exactly as the Q8.8 image path.
 
-    res_scale K (a power of two; 1 = the engine as specified) carries the residual stream K times larger: the embedding
+    res_scale K (a power of two; 4 = the engine as specified, DEC-10; 1 = the arithmetic before DEC-10) carries the
+    residual stream K times larger: the embedding
     constants E, the Wo and W2 constants C and the W2 bias are scaled by K offline (the int8 values are unchanged), the
-    LM-head constants L are not, and the LayerNorm epsilon becomes 2^(26 + 2 log2 K). Proposal, 3 Dec 2026
-    (results/w8a8_accuracy_2026-12-03.md); not part of the approved specification."""
+    LM-head constants L are not, and the LayerNorm epsilon becomes 2^(26 + 2 log2 K). Decided by the owner on 3 Dec 2026
+    (DEC-10, docs/w8a8_arithmetic.md, results/w8a8_accuracy_2026-12-03.md)."""
     from trained_case import q88, _state
     s = _state(ckpt_path)
     f = lambda k: s[k].detach().double().numpy()
@@ -299,7 +300,7 @@ class GoldenW8A8Engine(GoldenEngine):
         self.reset()
 
     @classmethod
-    def from_checkpoint(cls, ckpt, res_scale=1):
+    def from_checkpoint(cls, ckpt, res_scale=4):
         return cls(quantise_checkpoint(ckpt, res_scale))
 
     def lm_head(self, f):

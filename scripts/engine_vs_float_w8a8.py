@@ -40,7 +40,7 @@ def main():
     ap.add_argument("--seed", type=int, default=11)
     ap.add_argument("--ref-ckpt", default=None, help="float reference (default: --ckpt itself). For a QAT checkpoint, "
                     "pass the original float model: REQ-ACC-3 compares against it")
-    ap.add_argument("--res-scale", type=int, default=1, help="residual-stream scale K (proposal; 1 = engine as specified)")
+    ap.add_argument("--res-scale", type=int, default=4, help="residual-stream scale K (4 = engine as specified, DEC-10; 1 = before DEC-10)")
     ap.add_argument("--out", default=None, help="output JSON (default: results/engine_vs_float_w8a8_<ckpt>_<N>pos_seed<seed>.json)")
     a = ap.parse_args()
     ck = torch.load(a.ref_ckpt or a.ckpt, map_location="cpu")

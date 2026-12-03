@@ -138,7 +138,7 @@ def layer_norm_v2(x, gamma, beta, eps_shift=26):
     S = sum(x)
     cp = [64 * v - S for v in x]
     V = sum(c * c for c in cp)
-    r = isqrt_floor(V + (1 << eps_shift))   # eps_shift 26 (eps = 1/256) is the approved v2; other values only for studies
+    r = isqrt_floor(V + (1 << eps_shift))   # eps_shift 26 (eps = 1/256): Q8.8 engine; 30: INT8 engine (DEC-10, spec/layer_norm v2.1)
     inv = (1 << 33) // r
     z = [sat16((c * inv + (1 << 21)) >> 22) for c in cp]
     y = [fp_sat_add(sat16((g * zz + 128) >> 8), b) for zz, g, b in zip(z, gamma, beta)]

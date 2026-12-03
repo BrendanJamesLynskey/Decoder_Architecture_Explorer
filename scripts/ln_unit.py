@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Unit test of rtl/decoder/layer_norm.sv against model/golden.py layer_norm_v2 (D7/D11), in iverilog.
 
-    python3 scripts/ln_unit.py [--n 10000] [--seed 1] [--rtl DIR]
+    python3 scripts/ln_unit.py [--n 10000] [--seed 1] [--eps-shift 26|30] [--rtl DIR [--v21]]
+
+--eps-shift 30 checks the INT8 engine's epsilon (DEC-10) against layer_norm_v2(eps_shift=30).
 
 --rtl DIR tests a candidate block (REQ-AGT-1 acceptance) in place of rtl/decoder/layer_norm.sv: every .sv in DIR except
 simulation stubs, with the spec's BUFGCE model (spec/layer_norm/sim_models/BUFGCE.v); the candidate's own models are not used.
+--v21 instantiates the candidate with the v2.1 parameters (VEC_LEN, EPS_SHIFT); without it, with none (v2).
 
 Directed vectors (all equal, one outlier, full-range extremes, tiny spread like the trained embeddings, the D7
 case |c| > 11.3, gamma/beta extremes) plus random ones in several profiles. Last line:
@@ -65,6 +68,8 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--no-scope", action="store_true")
     ap.add_argument("--rtl", default=None, help="directory of a candidate LayerNorm block (acceptance run)")
+    ap.add_argument("--v21", action="store_true", help="the candidate takes the v2.1 parameters VEC_LEN and EPS_SHIFT")
+    ap.add_argument("--eps-shift", type=int, default=26, choices=(26, 30), help="LayerNorm epsilon 2^E (30: INT8 engine, DEC-10)")
     a = ap.parse_args()
     d = os.path.join(ROOT, "build", "ln_unit")
     os.makedirs(d, exist_ok=True)
@@ -72,7 +77,7 @@ def main():
     sat = zero_var = 0
     with open(vf, "w") as f:
         for x, g, b in vectors(a.n, a.seed):
-            y, I = layer_norm_v2(x, g, b)
+            y, I = layer_norm_v2(x, g, b, a.eps_shift)
             sat += sum(1 for v in I["z"] if v in (32767, -32768))
             zero_var += I["V"] == 0
             f.write(" ".join("%04x" % (v & 0xFFFF) for v in x + g + b + y) + "\n")
@@ -82,9 +87,10 @@ def main():
     if a.rtl:
         dut = [os.path.join(ROOT, "spec", "layer_norm", "sim_models", "BUFGCE.v")] + \
               sorted(os.path.join(a.rtl, f) for f in os.listdir(a.rtl) if f.endswith(".sv") and "stub" not in f)
-        defs = ["-DCANDIDATE"]
+        defs = ["-DCANDIDATE_V21" if a.v21 else "-DCANDIDATE"]
     else:
         dut, defs = [os.path.join(R, "layer_norm.sv")], []
+    defs.append("-DEPS_SHIFT=%d" % a.eps_shift)
     subprocess.run(["iverilog", "-g2012", *defs, "-o", exe, os.path.join(R, "transformer_pkg.sv"), *dut,
                     os.path.join(ROOT, "tb", "decoder", "tb_layer_norm.sv")], check=True)
     cmd = ([] if a.no_scope else ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=2G", "nice", "-n", "10"]) + \

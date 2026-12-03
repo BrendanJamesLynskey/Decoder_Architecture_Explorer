@@ -12,10 +12,16 @@ module tb_layer_norm;
   logic signed [N-1:0][15:0] x, g, b;
   logic signed [N-1:0][15:0] y;
   logic valid;
+`ifndef EPS_SHIFT
+`define EPS_SHIFT 26
+`endif
 `ifdef CANDIDATE   // a candidate block (scripts/ln_unit.py --rtl): the spec's port list, no parameter (VEC_LEN is fixed at 64)
   layer_norm dut (.clk(clk), .rst_n(rst_n), .start(start), .x_in(x), .gamma(g), .beta(b), .y_out(y), .valid(valid));
+`elsif CANDIDATE_V21   // a v2.1 candidate: VEC_LEN and EPS_SHIFT parameters
+  layer_norm #(.VEC_LEN(N), .EPS_SHIFT(`EPS_SHIFT)) dut (.clk(clk), .rst_n(rst_n), .start(start), .x_in(x), .gamma(g), .beta(b),
+                                 .y_out(y), .valid(valid));
 `else
-  layer_norm #(.VEC_LEN(N)) dut (.clk(clk), .rst_n(rst_n), .start(start), .x_in(x), .gamma(g), .beta(b),
+  layer_norm #(.VEC_LEN(N), .EPS_SHIFT(`EPS_SHIFT)) dut (.clk(clk), .rst_n(rst_n), .start(start), .x_in(x), .gamma(g), .beta(b),
                                  .y_out(y), .valid(valid));
 `endif
   always #5 clk = ~clk;

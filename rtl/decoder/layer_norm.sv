@@ -18,7 +18,9 @@
 module layer_norm
   import transformer_pkg::*;
 #(
-  parameter int VEC_LEN = D_MODEL
+  parameter int VEC_LEN = D_MODEL,
+  parameter int EPS_SHIFT = 26     // epsilon 2^EPS_SHIFT in the 2^34 variance scale: 26 (1/256) for the Q8.8 engine,
+                                   // 30 for the INT8 engine (DEC-10, residual stream 4x); spec/layer_norm v2.1
 )(
   input  logic   clk,
   input  logic   rst_n,
@@ -129,7 +131,7 @@ module layer_norm
           valid <= 1'b0;
           if (start) begin
             sum_acc <= 0;
-            var_acc <= 54'd1 << 26;          // eps = 1/256 in the 2^34 scale
+            var_acc <= 54'd1 << EPS_SHIFT;   // eps = 2^EPS_SHIFT in the 2^34 scale (26: 1/256)
             idx     <= 0;
           end
         end

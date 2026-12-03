@@ -55,7 +55,7 @@ RES_FRAC = 8   # fraction bits of the residual stream, embeddings and layer outp
                # --res_frac 10 tests a wider residual path, results/w8a8_accuracy_2026-12-03.md)
 
 
-RES_SCALE = 1   # --res_scale K: residual stream carried K times larger in Q8.8 (embeddings, Wo, W2 and the W2 bias times K,
+RES_SCALE = 4   # --res_scale K (default 4, the engine as specified since DEC-10; 1 = before DEC-10): residual stream carried K times larger in Q8.8 (embeddings, Wo, W2 and the W2 bias times K,
                 # folded offline into the constants; LM head unscaled; LayerNorm epsilon times K^2). Checkpoints stay unscaled.
 
 EPS_FIXED = False  # --eps_fixed: keep LayerNorm epsilon at 1/256 under --res_scale (LayerNorm v2 unchanged)
@@ -121,7 +121,7 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--eval_every", type=int, default=250)
     ap.add_argument("--res_frac", type=int, default=8, help="residual-stream fraction bits (8 = engine as specified)")
-    ap.add_argument("--res_scale", type=int, default=1, help="carry the residual stream K times larger (see RES_SCALE)")
+    ap.add_argument("--res_scale", type=int, default=4, help="carry the residual stream K times larger (see RES_SCALE; 4 = engine as specified)")
     ap.add_argument("--eps_fixed", action="store_true", help="with --res_scale, keep LayerNorm epsilon at 1/256")
     ap.add_argument("--ln_in8", action="store_true", help="round each LayerNorm input to Q8.8")
     a = ap.parse_args()

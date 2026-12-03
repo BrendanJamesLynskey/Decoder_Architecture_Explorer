@@ -1,8 +1,9 @@
-# Machine-readable specification of the LayerNorm block, v2 (sub-specification for REQ-AGT-1).
-# Approved by the owner on 2 Dec 2026: v1 targets kept, BUFGCE clock gating allowed. The prose is
+# Machine-readable specification of the LayerNorm block, v2.1 (sub-specification for REQ-AGT-1).
+# v2 approved by the owner on 2 Dec 2026 (v1 targets kept, BUFGCE clock gating allowed); v2.1 approved 3 Dec 2026
+# (VEC_LEN and EPS_SHIFT parameters, readiness after reset, power judged against the fallback: DEC-10, DEC-11). The prose is
 # spec.md; the two agree. v1 is archived in v1/ (its arithmetic was wrong: defects D7 and D11).
 schema: fda-arith/spec/1
-version: 2
+version: 2.1
 function: layer_norm
 title: Q8.8 LayerNorm with exact variance, 64 elements, faster and smaller than the fallback, 50 MHz, low idle power
 model: spec/layer_norm/ref_model.py
@@ -11,7 +12,7 @@ semantics:
   - "S = sum of x[i], exact (22 bits signed)"
   - "c[i] = 64*x[i] - S, exact (24 bits signed)"
   - "V = sum of c[i]^2, exact (53 bits unsigned)"
-  - "r = floor(sqrt(V + 2^26)) (r >= 2^13, 27 bits)"
+  - "r = floor(sqrt(V + 2^EPS_SHIFT)) (EPS_SHIFT 26 or 30; r >= 2^13, 27 bits)"
   - "inv = floor(2^33 / r) (<= 2^20, 21 bits)"
   - "z[i] = sat16((c[i]*inv + 2^21) >>> 22)"
   - "y[i] = sat_add16(sat16((gamma[i]*z[i] + 128) >>> 8), beta[i])"
@@ -26,7 +27,8 @@ ports:
   - {name: y_out, dir: out, width: "64 x 16", text: "normalised output, Q8.8 signed; holds its value from valid until the next valid"}
   - {name: valid, dir: out, width: 1, text: "one-clock pulse when y_out is complete"}
 parameters:
-  VEC_LEN: {value: 64, text: "fixed at 64 (the exact centring uses 64*x - S)"}
+  VEC_LEN: {value: 64, text: "a parameter, only 64 legal (the exact centring uses 64*x - S); the engine instantiates the block with #(.VEC_LEN(D_MODEL))"}
+  EPS_SHIFT: {value: 26, legal: [26, 30], text: "epsilon 2^EPS_SHIFT in V units; 26 = 1/256 (Q8.8 engine), 30 for the INT8 engine (DEC-10, residual stream 4x)"}
 signedness: "all data ports are two's complement Q8.8 (8 integer bits including sign, 8 fraction bits)"
 exactness: "exact: every bit of y_out equals ref_model.layer_norm for every input, including saturation cases"
 latency_definition: "clocks from the rising edge that samples start = 1 to the rising edge after which valid = 1"
@@ -38,22 +40,23 @@ contract:
   protocol: "start/valid: start is a one-clock pulse sampled when idle; valid is a one-clock pulse; no backpressure"
   throughput: "one vector per <= 256 clocks (a new start may be issued on the clock after valid)"
   latency: "<= 256 clocks (the fallback takes 262)"
-  reset: "asynchronous active-low; after reset valid = 0 and the block is idle"
+  reset: "asynchronous active-low; after reset valid = 0 and the block is idle; start is accepted from the 10th rising edge of clk after rst_n goes high"
   clock: "one input clock; clock enables allowed; the block may gate its own clock with one BUFGCE (owner decision, 2 Dec 2026); no LUT-gated, divided or derived clocks; start is sampled and the BUFGCE enable is driven from the free-running clk; valid is a one-clock pulse on clk and y_out holds while the gated clock is stopped; sim model sim_models/BUFGCE.v for iverilog"
   stall: "none"
-budget: {lut: 2500, ff: 3000, bram: 0, dsp: 8, power_w: 0.002}
+budget: {lut: 2500, ff: 3000, bram: 0, dsp: 8, power: "below the fallback, same flow (board goal 0.002 W)"}
 power_requirement:
   metric: "dynamic power of this block, Vivado report_power, out-of-context post-route, xc7a100tcsg324-1, 50 MHz"
-  active: "<= 2 mW with switching activity (SAIF) from a simulation issuing one vector every 20,000 clocks (the engine's duty cycle), vectors 100..104 of vectors.hex (scripts/ln_power/tb_ln_power.sv +MODE=active)"
-  idle: "<= 0.2 mW with SAIF from 10,000 clocks with no start (scripts/ln_power/tb_ln_power.sv +MODE=idle)"
+  acceptance: "active and idle dynamic power below the fallback's, same flow (scripts/ln_power/, every net annotated); the absolute goals below are for the board measurement (REQ-PWR-5), because the tool estimate does not credit a BUFGCE held off"
+  active: "board goal <= 2 mW with switching activity (SAIF) from a simulation issuing one vector every 20,000 clocks (the engine's duty cycle), vectors 100..104 of vectors.hex (scripts/ln_power/tb_ln_power.sv +MODE=active)"
+  idle: "board goal <= 0.2 mW with SAIF from 10,000 clocks with no start (scripts/ln_power/tb_ln_power.sv +MODE=idle)"
   report_also: "the vectorless figure for the same netlist (no limit)"
   fallback_measured: "results/ln_power/README.md: active 3.02 mW (clock 2.88 mW), idle 2.87 mW (clock 2.87 mW), vectorless 18.78 mW (corrected 3 Dec 2026, every net annotated; first figures 4.11 and 3.97 mW from 83% of nets); 2,032 LUT, 3,050 FF, 5 DSP, WNS +5.088 ns alone"
   clock_power: "included in both targets (the fallback's clock alone is about 3 mW, which is why BUFGCE gating is allowed)"
 goals:
   - "fmax>=50MHz"
   - "latency<=256clk"
-  - "power<=2mW"
-  - "idle_power<=0.2mW"
+  - "power<fallback"
+  - "idle_power<fallback"
   - "lut<=2500"
   - "ff<=3000"
   - "dsp<=8"
@@ -61,7 +64,7 @@ verification:
   oracle: "ref_model.py (bit-exact); the agent's Verifier writes its own model from this spec; ref_model.py is the independent acceptance check"
   vectors: "vectors.hex: 2,026 vectors (16 directed edge cases including the D7 and D11 cases and the largest V, 10 gamma/beta extremes, 2,000 random at seven activation scales), each line x[64] gamma[64] beta[64] y[64] as 4-digit hex; y produced by the fallback RTL and matched by ref_model.py with zero mismatches (gen_vectors.py, seed 1)"
   hidden: "the 10,000 vectors of scripts/ln_unit.py (seed 1), run by this repository"
-  acceptance: "all vectors.hex vectors bit-exact; the hidden 10,000 bit-exact; latency and throughput as above; post-route WNS >= 0 at 20 ns; both power targets; the budget; the engine benches (golden_vs_rtl.py, engine_vs_rtl.py) still pass with the block in place of the fallback"
+  acceptance: "all vectors.hex (EPS_SHIFT 26) and vectors_eps30.hex (EPS_SHIFT 30) vectors bit-exact; the hidden 10,000 bit-exact at both; latency and throughput as above; post-route WNS >= 0 at 20 ns; active and idle power below the fallback in the same flow; the budget; the engine benches (golden_vs_rtl.py, engine_vs_rtl.py) still pass with the block in place of the fallback"
 guess_wrong:
   - "S and c[i] are exact; nothing is shifted or truncated before squaring (v1 wrapped x - mean to 16 bits: D7)"
   - "V needs 53 bits; squaring 16-bit centred values loses small variances (D11)"

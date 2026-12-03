@@ -211,15 +211,15 @@ entries:
   - id: DEC-10
     date: 2026-12-03
     kind: decision
-    title: "Proposed: carry the residual stream 4 times larger in the INT8 engine"
+    title: "Carry the residual stream 4 times larger in the INT8 engine"
     question: How should the INT8 engine recover the accuracy lost to the Q8.8 residual stream?
     options:
       - Keep the arithmetic as specified (95.57% after fine-tuning, equal to Q8.8)
       - Widen the residual stream to 10 fraction bits (18-bit adders, LayerNorm input and residual registers)
       - Carry the residual stream 4 times larger in Q8.8, folded into the weight constants, with the LayerNorm epsilon at 2^30 in place of 2^26
-    chosen_options: []
-    recommended_options: [2]
-    status: proposed, awaiting the owner's decision
+    chosen_options: [2]
+    chosen: "Residual stream carried 4 times larger in Q8.8 (scale folded into the embedding, Wo and W2 constants and the W2 bias), LayerNorm epsilon 2^30 in the INT8 engine; the Q8.8 engine keeps 2^26 (decided 3 Dec 2026)"
+    decided_by: owner, on the engineer's recommendation
     why:
       - "Residual x4 matches the wider datapath: 96.30% after fine-tuning (bit-exact, 3 seeds) against 96.48% for 10 fraction bits in the emulation, and 95.53% with no fine-tuning, which meets REQ-ACC-3 on its own."
       - "It changes one constant in the RTL. The scale lives in the weight image (embedding, Wo and W2 constants and the W2 bias); the int8 weights, the storage (147,023 B) and every datapath width stay as they are."
@@ -241,19 +241,19 @@ entries:
   - id: DEC-11
     date: 2026-12-03
     kind: decision
-    title: "Proposed: how to judge the agent-built LayerNorm's power"
+    title: "How to judge the agent-built LayerNorm's power"
     question: "The candidate block meets every acceptance item except the two power targets, and the idle target cannot be shown by Vivado's estimate for a block that stops its own clock. Should the power criterion change?"
     options:
       - Keep the targets as approved; the candidate is not accepted and the fallback stays
       - "Accept the candidate: the power criterion becomes lower than the fallback, active and idle, in the same flow; the absolute targets (2 mW, 0.2 mW) move to the board measurement (REQ-PWR-5), where clock gating can show"
       - Accept the candidate and drop the power targets
-    chosen_options: []
-    recommended_options: [1]
-    status: proposed, awaiting the owner's decision
+    chosen_options: [1]
+    chosen: "Candidate A3 accepted against the power criterion lower than the fallback, active and idle, in the same flow; the absolute targets (2 mW active, 0.2 mW idle) move to the board measurement (REQ-PWR-5). The spec clarifications are taken too, as sub-specification v2.1 (decided 3 Dec 2026)"
+    decided_by: owner, on the engineer's recommendation
     why:
       - "A3 is lower than the fallback on both power figures (2.50 against 3.02 mW active, 2.34 against 2.87 mW idle) and better on latency, LUTs and flip-flops, which is the comparison DEC-05 asked for."
       - "94 to 95% of each block's power is the clock, and the clock figure follows the flip-flop count. The tool estimate does not credit a BUFGCE held off (FPGA Force's demonstration; consistent with A3's idle run), so no block using DEC-06's clock gate can show the 0.2 mW idle target in this flow. A target the method cannot show belongs where it can be measured."
       - "Dropping the targets loses the incentive DEC-06 was approved for; the board keeps it."
-    also_proposed: "Two spec clarifications found by the acceptance run: the block must accept start from a stated number of clocks after reset release (10 in the bench), and the block either takes a VEC_LEN parameter fixed at 64 or the engine stops overriding it. If DEC-10 is chosen as well, the adopted block's epsilon constant changes from 2^26 to 2^30"
+    also_decided: "Sub-specification v2.1, from the acceptance run: the block accepts start from 10 clocks after reset release; it takes a VEC_LEN parameter fixed at 64, so the engine's instances stay as they are; with DEC-10 it takes its epsilon as a parameter, EPS_SHIFT, 26 in the Q8.8 engine and 30 in the INT8 engine"
     hardware_cost: None; the candidate is already built and measured
     evidence: [results/ln_acceptance/README.md, results/ln_power/README.md, spec/layer_norm/spec.yaml]

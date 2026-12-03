@@ -44,6 +44,8 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | Path | Contents |
 |------|----------|
 | `rtl/decoder/` | Decoder block RTL (pre-norm, KV cache, systolic array, PWL softmax, LayerNorm), Q8.8; see `PROVENANCE.md` |
+| `rtl/decoder/agent_ln_a3/` | FPGA Force's agent-built LayerNorm, run A3 (accepted against sub-spec v2, not yet in the engine); see its `PROVENANCE.md` |
+| `spec/layer_norm/vectors_eps30.hex`, `gen_vectors_eps30.py` | LayerNorm v2.1 test vectors at EPS_SHIFT 30 (INT8 engine, DEC-10) |
 | `tb/decoder/` | Streaming-decoder testbench, with a cycles-per-token counter |
 | `scripts/run_stream_sim.sh` | iverilog run of the streaming testbench; prints cycles per token |
 | `scripts/synth_impl_ooc.tcl` | Vivado out-of-context synthesis, place and route on xc7a100tcsg324-1 |
