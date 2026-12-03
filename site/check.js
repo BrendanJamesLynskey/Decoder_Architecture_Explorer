@@ -47,7 +47,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     if (small.length) bad(`${tag} targets under 44px: ${small.slice(0, 6).join(", ")}`);
     const empty = await page.$$eval("svg.chart", (a) => a.filter((s) => { const b = s.getBoundingClientRect(); return b.width < 50 || b.height < 30; }).length);
     if (empty) bad(`${tag} ${empty} chart(s) have no size`);
-    await page.screenshot({ path: `${SHOTS}/${tag}-open-full.png`, fullPage: true });
+    // Chrome refuses a full-page capture past ~16,384 px; with every drawer open the page is taller, so clip to the top 16,000 px.
+    try { await page.screenshot({ path: `${SHOTS}/${tag}-open-full.png`, fullPage: true }); }
+    catch (e) { await page.screenshot({ path: `${SHOTS}/${tag}-open-full.png`, clip: { x: 0, y: 0, width: w, height: 16000 }, captureBeyondViewport: true }); }
     await page.close();
   }
   {
