@@ -67,6 +67,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `scripts/engine_vs_rtl.py`, `tb/decoder/tb_engine_compare.sv` | Engine RTL vs golden engine, bit for bit: every intermediate, all 512 logits, top-k candidates and draw; `--agent` adds token masks and prefill tokens (short runs in CI) |
 | `model/qat.py` | Quantisation-aware fine-tuning by distillation from the float model, emulating the hardware arithmetic |
 | `results/` | Reports and logs |
+| `tools/deploy_site.sh` | Owner-run production deploy of `site/public` to https://decoder-explorer.vercel.app (checks the site first) |
 | `docs/landing_entry.md` | Card text for the portfolio on brendanlynskey.com (title, lead, short line, links, conditions) |
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
 | `site/` | Showcase website: `site/build.py` builds `site/public/` from the documents and results; `python3 site/build.py --check` fails on stale output, a figure not in the sources or a missing evidence path; see [site/README.md](site/README.md) |
