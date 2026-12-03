@@ -4,7 +4,8 @@
 > accepted as written. A target that proves infeasible is revised only through the change record at the end of this
 > document, which keeps the original target, the new one, the reason and the evidence. A failed result is never
 > relabelled as a pass. Requirements marked *(SHOULD, stretch)* or *(SHOULD, later)* are stretch goals; all others are
-> core requirements.
+> core requirements. Requirements marked *(provisional)* are proposed and wait for the owner's confirmation before
+> work starts on them.
 
 This project explores autoregressive LLM transformer decoder architectures in hardware. The popular options
 (attention variants, position schemes, normalisation, FFN types, softmax methods, number formats, decoding) are
@@ -76,6 +77,8 @@ It also states the clock, number of layers and positions. Estimates are always l
 | REQ-FUN-4 | A sequence reset clears the position counter so a new prompt starts at position 0. Old KV entries are never read by the new sequence. | Two different prompts run back to back give the same tokens as each run alone. | T | Pending |
 | REQ-FUN-5 | *(added 2 Dec 2026, after the engine was built)* A token mask constrains decoding: a 512-bit allow register (all tokens allowed after reset) limits greedy and top-k to allowed tokens; with fewer than k allowed, top-k samples among those. Rows of the LM head for masked tokens are skipped. A token request with an empty mask is refused with no state change. | Random bench with tight masks (1 to 12 tokens, often fewer than k), half-full masks, an empty mask and allow-all, mixed with greedy, top-k, prefill, seeds and resets: every output, logit of an allowed token, top-k candidate, probability and draw equals the golden model's; the empty mask is refused. | T | Met in simulation (80 tokens, 0 mismatches, `results/agent_features_engine_vs_rtl_2026-12-02.log`; in CI) |
 | REQ-FUN-6 | *(added 2 Dec 2026, after the engine was built)* A prefill mode runs a prompt token through the embedding and both layers (filling the KV caches) and skips the final LayerNorm, LM head and sampler. The random state is untouched. | Same bench: the embedding and both layer outputs of every prefill token, and every later token, equal the golden model's; the golden model shows prefill gives the same next token and logits as full steps. | T | Met in simulation (same run; 86,156 cycles at position 0 against 119,701 for a full token) |
+| REQ-FUN-7 | *(SHOULD, stretch, provisional)* A sequence can be parked and resumed. Its KV caches, position and random state are saved to memory outside the engine over the register interface, another sequence runs, and the saved state is restored so the first sequence continues where it stopped. This models an agent session waiting for a tool result while the engine serves another. | Bench: sequence A runs to position p (p = 1, 63, 127), is parked; sequence B runs; A is restored and continues. Every later token and logit of A equals the golden model's uninterrupted run. Cycles and energy (tool estimate with switching activity) per park and per restore are reported against re-running prefill for the same p tokens. | T | Pending |
+| REQ-FUN-8 | *(SHOULD, stretch, provisional)* A shared prompt prefix is reused. A saved snapshot of the KV caches after a common prefix (for example a system prompt and tool definitions) starts several sequences without processing the prefix again, and a later turn of a sequence appends only its new tokens to the retained caches. | Bench: at least 3 sequences started from one prefix snapshot, each with a different continuation, and a 3-turn sequence that appends each turn: every token and logit equals the golden model's run over the full text. Time to first generated token with the snapshot is reported against full prefill, for prefixes of 16, 64 and 120 tokens. | T | Pending |
 
 ## Accuracy and bit-exactness
 
@@ -105,6 +108,7 @@ It also states the clock, number of layers and positions. Estimates are always l
 | REQ-PWR-5 | *(SHOULD, later)* Whole-board energy per token is measured above idle with a USB power meter. | Decoding vs idle energy-counter readings over at least 60 minutes each, divided by tokens generated; method and meter named. | D | Pending (no meter yet) |
 | REQ-PWR-6 | Every power or energy figure states its method, clock, layers and position range. | Inspection of README, site and results files; the site build fails on an unlabelled power number. | I | Pending |
 | REQ-PWR-7 | *(SHOULD, stretch)* The engine is also estimated as an ASIC on open process kits: sky130 (130 nm) and ASAP7 (7 nm, predictive). Logic area, timing and energy per token come from Yosys and OpenSTA with switching activity from the token simulations. Weight and KV memories are modelled as SRAM macros (OpenRAM on sky130, fake-RAM on ASAP7). Logic and memory energy are reported separately. | Reports per kit and corner in the repo; every figure labelled "tool estimate, <kit>, <corner>, with switching activity", post-synthesis. | A | Pending |
+| REQ-PWR-8 | *(SHOULD, stretch, provisional)* Energy and time are reported per agent task as well as per token. A scripted multi-turn task (at least 5 turns, with tool results and idle gaps of stated lengths) runs on the engine, and its total energy and elapsed time are split into prefill, decode, idle and park/restore. | Report in the repo: the task script, per-phase cycles from the hardware counters, and energy per phase as a tool estimate with switching activity at 50 MHz (board measurement once REQ-PWR-5 is available); the idle share of the task's energy is stated. | A | Pending |
 
 ## Resources and build
 
@@ -150,6 +154,9 @@ It also states the clock, number of layers and positions. Estimates are always l
 
 | Date | ID | Original | Revised | Reason and evidence |
 |---|---|---|---|---|
+| 3 Dec 2026 | REQ-FUN-7 | — (new) | Added as a provisional stretch requirement: park and resume a sequence | Owner asked to cover the needs of agentic inference: sessions pause while tools run, contexts grow and share long prefixes, and the cost that matters is per task. Provisional until the owner confirms. Constrained decoding (REQ-FUN-5), prefill (REQ-FUN-6), idle power (REQ-PWR-3), concurrency (REQ-PERF-3) and speculative decoding (REQ-ARCH-1) already cover the other needs. |
+| 3 Dec 2026 | REQ-FUN-8 | — (new) | Added as a provisional stretch requirement: reuse a shared prompt prefix | Owner asked to cover the needs of agentic inference: sessions pause while tools run, contexts grow and share long prefixes, and the cost that matters is per task. Provisional until the owner confirms. Constrained decoding (REQ-FUN-5), prefill (REQ-FUN-6), idle power (REQ-PWR-3), concurrency (REQ-PERF-3) and speculative decoding (REQ-ARCH-1) already cover the other needs. |
+| 3 Dec 2026 | REQ-PWR-8 | — (new) | Added as a provisional stretch requirement: energy and time per agent task | Owner asked to cover the needs of agentic inference: sessions pause while tools run, contexts grow and share long prefixes, and the cost that matters is per task. Provisional until the owner confirms. Constrained decoding (REQ-FUN-5), prefill (REQ-FUN-6), idle power (REQ-PWR-3), concurrency (REQ-PERF-3) and speculative decoding (REQ-ARCH-1) already cover the other needs. |
 | 3 Dec 2026 | REQ-AGT-1 (sub-spec v2.2) | Outputs from any clock; acceptance judged the block alone | `y_out` and `valid` driven by flip-flops on the free-running `clk`; acceptance adds the whole engine at 50 MHz (Vivado 2026.1, clock buffer modelled) | Owner decision DEC-12 on the engineer's recommendation: with A3 v2.1 the engine missed 50 MHz because the gated clock lags `clk` (INV-12). |
 | 3 Dec 2026 | REQ-AGT-1 (and sub-spec v2.1) | Accepted only if it meets its power budget (≤ 2 mW active, ≤ 0.2 mW idle, tool estimate) | Power below the fallback, active and idle, in the same flow; the absolute goals move to the board measurement (REQ-PWR-5). Sub-spec v2.1 adds VEC_LEN and EPS_SHIFT parameters and readiness 10 clocks after reset | Owner decision DEC-11 on the engineer's recommendation: Vivado's estimate does not credit a BUFGCE held off, so the idle goal cannot be shown in that flow (`results/ln_acceptance/README.md`). EPS_SHIFT follows DEC-10. |
 | 3 Dec 2026 | REQ-PWR-5 | Whole-board energy per token | Also checks the LayerNorm block's goals (2 mW active, 0.2 mW idle), where clock gating can show | DEC-11. |
@@ -257,6 +264,19 @@ The prediction for a prompt token is thrown away unless it is the last one. Skip
 are prefill-heavy (a tool result can be hundreds of tokens; the reply is often a few), so this shortens the wait for
 the first generated token.
 
+### REQ-FUN-7: park and resume
+
+An agent step often ends in a tool call, and the session then waits for milliseconds to minutes. Holding its KV
+cache in the engine blocks other work; dropping it means processing the whole context again on return. Parking the
+state outside the engine and restoring it is the alternative, and its cost in cycles and energy against re-running
+prefill says when parking pays.
+
+### REQ-FUN-8: prefix reuse
+
+Agent prompts repeat: the same system prompt and tool definitions start every session, and each turn resends the
+conversation so far. Processing only the new tokens turns most of a long prompt into a copy. The bench proves the
+reused state gives exactly the tokens a full run gives, and the timing shows the saving in time to first token.
+
 ### REQ-ACC-1: bit-exact in simulation
 
 A bit-exact golden model turns "looks right" into a pass/fail check on every token and logit. It is the oracle every
@@ -333,6 +353,12 @@ standard-cell flow shows what the design would cost as a chip: multipliers becom
 SRAM macros, and the energy split moves accordingly. It reuses the open-PDK flow of the hardware design-space agent
 project and adds switching activity from real token simulations. It is a stretch goal because it is an estimate on a
 second toolchain and not needed for the FPGA result.
+
+### REQ-PWR-8: energy per task
+
+An agent task is many short calls separated by waits, so energy per token alone hides where the energy goes: idle
+gaps, repeated prefill and parked sessions all count. Reporting a whole scripted task, split by phase, shows which
+of the other requirements (REQ-PWR-3, REQ-FUN-6 to REQ-FUN-8) matters most for that kind of work.
 
 ### REQ-RES-1: fit with margin
 
