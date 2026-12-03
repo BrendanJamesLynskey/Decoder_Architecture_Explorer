@@ -96,6 +96,26 @@
 <section id="decisions"><div class="wrap">
   <h2>Decisions and investigations</h2>
   <p class="lead">What was asked, which options were weighed, what was chosen and by whom, and the evidence. Investigations record a measurement or a finding that shaped later choices.</p>
+  <h3>How a decision is made</h3>
+  <ol class="stages">
+    <li><b>Measure</b>A finding first, recorded as an investigation (INV) with its evidence in the repository. No change is made yet.</li>
+    <li><b>Propose</b>The options, each with its measured effect and hardware cost, and one recommended. Logged as a decision (DEC) marked proposed.</li>
+    <li><b>Decide</b>The owner chooses. Anything that changes an approved requirement or sub-specification waits for that choice.</li>
+    <li><b>Record</b>The decision log names who chose what. A changed requirement gets a row in the specification's change record, with the old and new wording.</li>
+    <li><b>Re-verify</b>The affected benches run again against the new rule, and CI runs them on every commit from then on.</li>
+  </ol>
+  <p>Two decisions taken on 3 Dec 2026 show the steps:</p>
+  <div class="tw" tabindex="0" role="region" aria-label="Two decisions traced through the steps, scrolls sideways"><table class="targets">
+    <thead><tr><th scope="col"></th><th scope="col">DEC-10: INT8 accuracy</th><th scope="col">DEC-11: the agent-built LayerNorm's power</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Measure</th><td>In exact integer arithmetic, INT8 scored 95.57%, only equal to Q8.8. An ablation traced the loss to the residual stream's resolution (INV-08).</td><td>FPGA Force's block A3 passed every acceptance check except power: 2.50 mW active and 2.34 mW idle, against targets of 2 mW and 0.2 mW. The tool estimate gives no credit for its clock gate (INV-09).</td></tr>
+      <tr><th scope="row">Propose</th><td>Three options. Recommended: carry the residual stream 4 times larger, at a cost of one LayerNorm constant (2^30 in place of 2^26), giving 96.30%.</td><td>Three options. Recommended: judge power against the hand-written block in the same flow, and move the absolute targets to the board measurement.</td></tr>
+      <tr><th scope="row">Decide</th><td colspan="2">Both went to the owner because each changes an approved sub-specification. The owner took both recommendations.</td></tr>
+      <tr><th scope="row">Record</th><td colspan="2">Decision log entries DEC-10 and DEC-11; two change-record rows (REQ-AGT-1, REQ-PWR-5); LayerNorm sub-specification v2.1 with VEC_LEN and EPS_SHIFT parameters.</td></tr>
+      <tr><th scope="row">Re-verify</th><td>The golden model's default changed. The hand-written LayerNorm gained the EPS_SHIFT parameter and is bit-exact at both values, on 10,000 vectors each, in CI.</td><td>The design agent is rebuilding the block to v2.1. It goes into the engine only after it passes the same acceptance checks again.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>The log</h3>
   {{decisions}}
 </div></section>
 
