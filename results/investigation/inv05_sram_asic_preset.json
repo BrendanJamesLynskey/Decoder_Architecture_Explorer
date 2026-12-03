@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "units": "pJ per row unit (see unit)",
+  "source_file": "results/investigation/inv05_node_energy.json",
+  "reading": "nodes[N][row] = {value, low, high} or null when the table has no figure at that node (never filled from another node)",
+  "units_by_row": {
+    "mac_int8": "pJ per MAC",
+    "mac_fp8": "pJ per MAC",
+    "mac_bf16": "pJ per MAC",
+    "add_int8": "pJ per add",
+    "add_int32": "pJ per add",
+    "register_bit": "pJ per bit",
+    "sram_small_read_bit": "pJ per bit",
+    "sram_small_write_bit": "pJ per bit",
+    "sram_large_read_bit": "pJ per bit",
+    "sram_large_write_bit": "pJ per bit",
+    "wire_bit_mm": "pJ per bit per mm",
+    "hbm3_hbm3e_bit": "pJ per bit",
+    "lpddr5_bit": "pJ per bit",
+    "ddr5_bit": "pJ per bit"
+  },
+  "nodes": {
+    "7": {
+      "mac_int8": {
+        "value": 0.0524,
+        "low": 0.0498,
+        "high": 0.055
+      },
+      "mac_fp8": {
+        "value": 0.559,
+        "low": null,
+        "high": null
+      },
+      "mac_bf16": {
+        "value": 0.349,
+        "low": 0.332,
+        "high": 0.367
+      },
+      "add_int8": {
+        "value": 0.00524,
+        "low": 0.00498,
+        "high": 0.0055
+      },
+      "add_int32": {
+        "value": 0.01746,
+        "low": 0.01659,
+        "high": 0.01833
+      },
+      "register_bit": {
+        "value": 0.001,
+        "low": 0.001,
+        "high": 0.00131
+      },
+      "sram_small_read_bit": {
+        "value": 0.0273,
+        "low": 0.0152,
+        "high": 0.05
+      },
+      "sram_small_write_bit": {
+        "value": 0.0113,
+        "low": 0.0107,
+        "high": 0.0119
+      },
+      "sram_large_read_bit": {
+        "value": 0.273,
+        "low": 0.146,
+        "high": 0.495
+      },
+      "sram_large_write_bit": {
+        "value": 0.112,
+        "low": 0.106,
+        "high": 0.117
+      },
+      "wire_bit_mm": {
+        "value": 0.1,
+        "low": 0.1,
+        "high": 0.1
+      },
+      "hbm3_hbm3e_bit": {
+        "value": 4.2,
+        "low": 3.0,
+        "high": 5.74
+      },
+      "lpddr5_bit": {
+        "value": 5.0,
+        "low": 5.0,
+        "high": 6.6
+      },
+      "ddr5_bit": {
+        "value": 9.2,
+        "low": 9.2,
+        "high": 35.0
+      }
+    },
+    "5": {
+      "mac_int8": null,
+      "mac_fp8": null,
+      "mac_bf16": null,
+      "add_int8": null,
+      "add_int32": null,
+      "register_bit": {
+        "value": 0.001,
+        "low": 0.001,
+        "high": 0.001
+      },
+      "sram_small_read_bit": {
+        "value": 0.05,
+        "low": 0.05,
+        "high": 0.05
+      },
+      "sram_small_write_bit": null,
+      "sram_large_read_bit": null,
+      "sram_large_write_bit": null,
+      "wire_bit_mm": {
+        "value": 0.1,
+        "low": 0.1,
+        "high": 0.1
+      },
+      "hbm3_hbm3e_bit": {
+        "value": 4.2,
+        "low": 3.0,
+        "high": 5.74
+      },
+      "lpddr5_bit": {
+        "value": 5.0,
+        "low": 5.0,
+        "high": 6.6
+      },
+      "ddr5_bit": {
+        "value": 9.2,
+        "low": 9.2,
+        "high": 35.0
+      }
+    },
+    "3": {
+      "mac_int8": null,
+      "mac_fp8": null,
+      "mac_bf16": null,
+      "add_int8": null,
+      "add_int32": null,
+      "register_bit": {
+        "value": 0.001,
+        "low": 0.001,
+        "high": 0.001
+      },
+      "sram_small_read_bit": {
+        "value": 0.05,
+        "low": 0.05,
+        "high": 0.05
+      },
+      "sram_small_write_bit": null,
+      "sram_large_read_bit": {
+        "value": 0.917,
+        "low": 0.917,
+        "high": 2.42
+      },
+      "sram_large_write_bit": null,
+      "wire_bit_mm": {
+        "value": 0.1,
+        "low": 0.1,
+        "high": 0.1
+      },
+      "hbm3_hbm3e_bit": {
+        "value": 4.2,
+        "low": 3.0,
+        "high": 5.74
+      },
+      "lpddr5_bit": {
+        "value": 5.0,
+        "low": 5.0,
+        "high": 6.6
+      },
+      "ddr5_bit": {
+        "value": 9.2,
+        "low": 9.2,
+        "high": 35.0
+      }
+    }
+  }
+}

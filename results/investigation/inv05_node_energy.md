@@ -142,6 +142,10 @@ Same figure in every column: the sources give no node dependence.
 
 Energy factors relative to 65 nm = 1, from the tool's `Energy()` macro: 130 nm 2.52, 90 nm 1.51, 65 nm 1, 45 nm 0.63, 40 nm 0.55, 32 nm 0.44, 28 nm 0.37, 22 nm 0.3, 14 nm 0.19, 10 nm 0.15, 7 nm 0.11. Value at the target = value at the source node / (factor(source) / factor(target)): 45 to 7 nm divides by 5.727, 22 to 7 nm by 2.727. The tool's published accuracy (5% in power for 10 to 7 nm) does not cover a 45 to 7 nm jump of eight nodes.
 
+## JSON schema (for the `sram-asic` preset and model/node_energy.py)
+
+`inv05_node_energy.json`: `rows[]` each with `id`, `label`, `unit`, `node_independent` and `cells`; `cells["7"|"5"|"3"]` holds `value` (central, pJ in the row's unit), `low` and `high` (range, pJ), `source` (keys into `sources`), `method`, `basis`, `note`; a cell with `value: null` has a `reason` and must be reported as not covered, never filled from another node. `chip_level_anchors[]` are whole-chip TOPS/W-derived figures kept apart from the datapath rows. `scale_factors_used` records the DeepScaleTool divisors. A flat per-node extract for presets is `inv05_sram_asic_preset.json` (`python3 model/node_energy.py --export ...`); the adapter is `model/node_energy.py` (no `node=` option was added to `engine_cost_model.py`, by planner instruction).
+
 ## Limits
 
 - Horowitz's 45 nm numbers are 2014 datapath energies at 0.9 V; a 7 nm datapath today runs near 0.5 to 0.75 V, so scaling by the tool's factor is a rough guide, not a prediction for any foundry's 7 nm.
