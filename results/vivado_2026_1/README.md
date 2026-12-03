@@ -32,6 +32,24 @@ unbuffered (`../ooc_token_engine_agentln_20.0ns_*`).
 Area and power are the same as on 2025.2 (`../ln_power/README.md`), to 0.01 mW. The agent block's setup slack differs
 (2025.2: +10.553 / +8.584 ns) and now equals FPGA Force's own 2026.1 figures.
 
+## LayerNorm alone with `power_opt_design` (Vivado's own clock-enable gating)
+
+Same flow as the table above, with `LN_POWER_OPT=1` in `scripts/ln_power/impl_power.tcl`, which runs
+`power_opt_design` after `opt_design`. On 7-series this is the only clock gating Vivado chooses by itself: it adds
+clock enables to flip-flops whose outputs are not used, and never inserts a gated clock buffer. Power from xsim of the
+routed netlist, every design net annotated (9,831 of 9,831 and 7,808 of 7,808), in µW.
+
+| Block | Flip-flops given an enable by the tool | LUT / FF / DSP | WNS / WHS | Active | Idle | Folder |
+|---|---|---|---|---|---|---|
+| Hand-written | 16 of 3,050 | 2,037 / 3,050 / 5 | +5.972 / +0.160 ns | 2.99 mW (was 3.02) | 2.84 mW (was 2.87) | `ln_alone_power_opt/fallback/` |
+| Agent's A3 v2.1, EPS_SHIFT 26 | 2 of 2,365 | 1,167 / 2,365 / 5 | +10.410 / +0.065 ns | 2.50 mW (no change) | 2.33 mW (was 2.34) | `ln_alone_power_opt/agent_a3v21_e26/` |
+
+Result: the tool's own gating saves 0.03 mW on the hand-written block and nothing measurable on the agent's, and
+leaves the order unchanged (the agent's block is still about 0.5 mW lower). It costs no timing here. Almost all the
+dynamic power is the clock (2.84 of 2.99 mW active for the hand-written block), and clock enables do not reduce the
+clock net's own power; only stopping the clock does, which `report_power` does not credit (FPGA Force, brief 266).
+`power_opt_design.log` in each folder holds the tool's summary.
+
 ## INT8 (W8A8) units (`scripts/synth_w8a8_units.tcl`)
 
 `ooc_w8a8_20.0ns_summary.txt`: the same counts and slack as 2025.2 (`../w8a8_units_ooc_2026-12-03.md`): Qa 593 LUT,

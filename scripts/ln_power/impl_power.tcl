@@ -16,6 +16,8 @@ if {[info exists ::env(LN_GENERICS)]} { foreach kv $::env(LN_GENERICS) { lappend
 synth_design -top layer_norm -part $part -mode out_of_context {*}$gargs
 create_clock -name clk -period 20.0 [get_ports clk]
 opt_design
+# LN_POWER_OPT=1: let Vivado add its own clock-enable gating (power_opt_design) before placement.
+if {[info exists ::env(LN_POWER_OPT)] && $::env(LN_POWER_OPT)} { power_opt_design }
 place_design
 route_design
 set out [expr {[info exists ::env(LN_OUT)] ? $::env(LN_OUT) : "../../results/ln_power"}]

@@ -76,7 +76,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | [`results/ln_power/README.md`](results/ln_power/README.md) | Fallback LayerNorm and candidate A3 alone: area, timing, latency, active/idle/vectorless power (fallback corrected 3 Dec 2026: every net annotated) |
 | [`results/ln_acceptance/v21/README.md`](results/ln_acceptance/v21/README.md) | REQ-AGT-1 acceptance of A3 at sub-spec v2.1, EPS_SHIFT 26 and 30: passes every item, engine benches pass as a literal drop-in (INV-10); taken back out when the engine missed 50 MHz with it on Vivado 2026.1 (INV-12) |
 | `results/ooc_token_engine_agentln_20.0ns_*` | Whole engine with the agent-built LayerNorm, Vivado 2025.2, clock unbuffered: WNS +0.310 ns (on 2026.1 with the clock buffer modelled it misses: INV-12) |
-| [`results/vivado_2026_1/README.md`](results/vivado_2026_1/README.md) | Every current Vivado build re-run on 2026.1: the engine meets 50 MHz (WNS +0.067 ns, clock buffer modelled with `OOC_CLK_SRC`); LayerNorm alone and INT8 units unchanged |
+| [`results/vivado_2026_1/README.md`](results/vivado_2026_1/README.md) | Every current Vivado build re-run on 2026.1: the engine meets 50 MHz (WNS +0.067 ns, clock buffer modelled with `OOC_CLK_SRC`); LayerNorm alone and INT8 units unchanged; Vivado's own `power_opt_design` saves 0.03 mW or less on the LayerNorm |
 | [`results/ln_acceptance/README.md`](results/ln_acceptance/README.md) | REQ-AGT-1 acceptance of FPGA Force's LayerNorm candidate A3: passes every check except the power targets (owner decision DEC-11) |
 | `docs/defect_log.md` | Defects found by verification, with effect, fix and evidence |
 | `docs/site_plan.md` | Plan for the project website: main page, one sub-page per variant, links to the explainer sites |
