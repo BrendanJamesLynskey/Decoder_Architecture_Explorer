@@ -52,6 +52,9 @@ def scrape(client):
         return None
     if status != 200:
         return None
+    # The docs (usage/metrics) list vllm:prefix_cache_hits / vllm:prefix_cache_queries as counters; Prometheus exposes
+    # counters with a _total suffix (the exposed form is unverified, so both are tried). The old hit-rate gauge was
+    # replaced by these counters (docs); its name is kept only as a fallback for old servers.
     return {"hits": prom(text, ["vllm:prefix_cache_hits_total", "vllm:prefix_cache_hits"]),
             "queries": prom(text, ["vllm:prefix_cache_queries_total", "vllm:prefix_cache_queries"]),
             "old_rate": prom(text, ["vllm:gpu_prefix_cache_hit_rate"])}
@@ -271,7 +274,14 @@ def cmd_sweep(args):
         print("== %s: %s" % (name, " ".join(cmd)), flush=True)
         proc = subprocess.Popen(cmd, stdout=open(logp, "w"), stderr=subprocess.STDOUT, env=os.environ.copy())
         client = loadgen.Client("http://127.0.0.1:%d" % args.port, choice["model"])
-        if not wait_healthy(client, proc, args.start_timeout):
+        ok = wait_healthy(client, proc, args.start_timeout)
+        if not ok and "unrecognized arguments" in tail(logp, 80) and "--disable-" in " ".join(cmd):
+            cmd = common.server_cmd(choice["model"], args.port, lev, choice["dtype"], choice["max_model_len"], max_conc,
+                                    args.spec_draft, extra=args.vllm_arg or [], negate="no-enable")
+            print("   retrying with --no-enable-... spelling", flush=True)
+            proc = subprocess.Popen(cmd, stdout=open(logp, "w"), stderr=subprocess.STDOUT, env=os.environ.copy())
+            ok = wait_healthy(client, proc, args.start_timeout)
+        if not ok:
             status.append({"config": name, "status": "server_failed", "log_tail": tail(logp)})
             stop_server(proc, sampler)
             print("server failed for", name, flush=True)

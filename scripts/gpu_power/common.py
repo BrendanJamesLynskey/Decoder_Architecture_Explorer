@@ -6,11 +6,12 @@ Nothing here needs a GPU or vLLM. The server is started by harness.py; this modu
 import json
 from dataclasses import dataclass, asdict, fields
 
-# Pinned on 3 Dec 2026 from memory of the releases, NOT checked against PyPI from the machine that wrote this file
-# (no GPU, no install). If pip rejects a pin, change it here and in the notebook's first install cell; the run
-# records the version that was actually imported.
-VLLM_PIN = "vllm==0.11.0"
-NVML_PIN = "nvidia-ml-py==12.575.51"
+# Pins from the planner's PyPI check of 3 Dec 2026 (latest releases that day). The run records the versions that were
+# actually imported. Flags, request fields and metric names below were checked against the vLLM "latest" docs on
+# 3 Dec 2026 (docs.vllm.ai: configuration/engine_args, features/structured_outputs, features/speculative_decoding,
+# usage/metrics, serving/online_serving/openai_compatible_server); anything not confirmed there is marked "unverified".
+VLLM_PIN = "vllm==0.34.0"
+NVML_PIN = "nvidia-ml-py==13.615.71"
 
 LEVER_FIELDS = ("prefix_caching", "kv_fp8", "chunked_prefill", "spec_ngram", "structured")
 CONFIG_NAMES = {"prefix_caching": "prefix_cache", "kv_fp8": "kv_fp8", "chunked_prefill": "chunked_prefill",
@@ -96,8 +97,9 @@ def version_tuple(v):
 
 
 def structured_field(vllm_version):
-    """Request field for JSON-schema decoding: 'structured_outputs' from 0.11, 'guided_json' before. The harness
-    probes the running server and falls back to the other form, and records which one worked."""
+    """Request field for JSON-schema decoding: `structured_outputs: {"json": schema}` (verified in the 0.34 docs, which
+    list guided_json as removed in v0.12.0). 'guided_json' is only for releases before 0.11 (unverified boundary: the
+    harness probes the running server and falls back to the other form, and records which one worked)."""
     return "structured_outputs" if version_tuple(vllm_version) >= (0, 11, 0) else "guided_json"
 
 
@@ -112,19 +114,27 @@ TOOL_CALL_SCHEMA = {
     "required": ["tool", "arg"], "additionalProperties": False}
 
 
-def server_cmd(model, port, lev, dtype, max_model_len, max_num_seqs, spec_draft=None, mem_util=0.90, extra=()):
+def server_cmd(model, port, lev, dtype, max_model_len, max_num_seqs, spec_draft=None, mem_util=0.90, extra=(),
+               negate="disable"):
     """The `vllm serve` command line for one configuration. Chunked prefill off means a token budget of at least the
-    model length, so a whole prompt is one step; on means a budget of 2048 tokens."""
+    model length, so a whole prompt is one step; on means a budget of 2048 tokens.
+
+    Off-switch spelling: the 0.34 engine-args page lists `--enable-prefix-caching, --disable-prefix-caching` and
+    `--enable-chunked-prefill, --disable-chunked-prefill` (verified); older releases used `--no-enable-...`
+    (negate="no-enable", tried by the harness if the server rejects the first form)."""
+    off = (lambda f: "--disable-" + f) if negate == "disable" else (lambda f: "--no-enable-" + f)
     budget = 2048 if lev.chunked_prefill else max(8192, max_model_len)
     cmd = ["vllm", "serve", model, "--port", str(port), "--dtype", dtype, "--max-model-len", str(max_model_len),
            "--max-num-seqs", str(max_num_seqs), "--gpu-memory-utilization", str(mem_util), "--seed", "0",
            "--max-num-batched-tokens", str(budget),
-           "--enable-prefix-caching" if lev.prefix_caching else "--no-enable-prefix-caching",
-           "--enable-chunked-prefill" if lev.chunked_prefill else "--no-enable-chunked-prefill"]
+           "--enable-prefix-caching" if lev.prefix_caching else off("prefix-caching"),
+           "--enable-chunked-prefill" if lev.chunked_prefill else off("chunked-prefill")]
     if lev.kv_fp8:
-        cmd += ["--kv-cache-dtype", "fp8"]
+        cmd += ["--kv-cache-dtype", "fp8"]       # verified: choices include fp8, fp8_e4m3, fp8_e5m2
     if lev.spec_ngram:
-        spec = ({"model": spec_draft, "num_speculative_tokens": 4} if spec_draft else
+        # verified (features/speculative_decoding): draft model {"method": "draft_model", "model": M,
+        # "num_speculative_tokens": N}; n-gram {"method": "ngram", "num_speculative_tokens", "prompt_lookup_min/max"}
+        spec = ({"method": "draft_model", "model": spec_draft, "num_speculative_tokens": 4} if spec_draft else
                 {"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_max": 4, "prompt_lookup_min": 2})
         cmd += ["--speculative-config", json.dumps(spec, separators=(",", ":"))]
     return cmd + list(extra)

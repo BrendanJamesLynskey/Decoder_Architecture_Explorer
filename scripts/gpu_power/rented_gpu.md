@@ -81,11 +81,11 @@ The pins are the ones in `scripts/gpu_power/common.py`.
 ```
 cd ~/work
 python3 -m venv .venv && . .venv/bin/activate
-pip install -q vllm==0.11.0 nvidia-ml-py==12.575.51
+pip install -q vllm==0.34.0 nvidia-ml-py==13.615.71
 sudo nvidia-smi -pm 1                       # persistence mode; clocks and power limits stay at their defaults
 read -rs HF_TOKEN; export HF_TOKEN          # type the Hugging Face read token; it is not written to any file
 ```
-If `pip` rejects a pin or the B200 needs a newer build, install the version the provider documents for the GPU, and
+If `pip` rejects a pin (the planner checked PyPI on 3 Dec 2026) or the B200 needs a different build, install the version the provider documents for the GPU, and
 change `VLLM_PIN` in `common.py` afterwards so the repository matches what was run.
 
 ### 5. Start the idle watchdog, remote

@@ -25,7 +25,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 # ------------------------------------------------------------------------------------------------ common
 def test_server_cmd_levers():
     base = common.server_cmd("m", 8000, common.Levers(), "bfloat16", 16384, 8)
-    assert "--no-enable-prefix-caching" in base and "--no-enable-chunked-prefill" in base
+    assert "--disable-prefix-caching" in base and "--disable-chunked-prefill" in base
     assert "--kv-cache-dtype" not in base and "--speculative-config" not in base
     assert base[base.index("--max-num-batched-tokens") + 1] == "16384"
     allon = common.server_cmd("m", 8000, common.Levers(True, True, True, True, True), "float16", 16384, 8)
@@ -34,8 +34,10 @@ def test_server_cmd_levers():
     assert allon[allon.index("--max-num-batched-tokens") + 1] == "2048"
     spec = json.loads(allon[allon.index("--speculative-config") + 1])
     assert spec["method"] == "ngram"
+    old = common.server_cmd("m", 8000, common.Levers(), "bfloat16", 16384, 8, negate="no-enable")
+    assert "--no-enable-prefix-caching" in old
     draft = common.server_cmd("m", 8000, common.Levers(spec_ngram=True), "float16", 8192, 8, spec_draft="d")
-    assert json.loads(draft[draft.index("--speculative-config") + 1])["model"] == "d"
+    assert json.loads(draft[draft.index("--speculative-config") + 1])["method"] == "draft_model"
 
 
 def test_plan_and_names():

@@ -149,6 +149,9 @@ class Client:
     def complete(self, prompt_ids, max_tokens, min_tokens=None, extra=None):
         """Stream one completion. Returns a dict: ok, t_send, t_first, t_last (monotonic), n_out, n_prompt,
         out_ids (token ids if the server returned them, else None), error."""
+        # Fields: min_tokens, ignore_eos, return_tokens_as_token_ids ("token_id:N" strings with logprobs), structured_outputs
+        # verified in the 0.34 docs. A token-id list as `prompt` and stream_options.include_usage: unverified in those docs
+        # (standard OpenAI API; a failure shows as HTTP 400 in the run's errors).
         body = {"model": self.model, "prompt": prompt_ids, "max_tokens": max_tokens, "temperature": 0.0, "stream": True,
                 "stream_options": {"include_usage": True}, "logprobs": 0, "return_tokens_as_token_ids": True}
         if min_tokens:
