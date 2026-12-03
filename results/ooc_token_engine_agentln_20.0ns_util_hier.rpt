@@ -1,0 +1,44 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
+| Date         : Thu Dec  3 11:52:56 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file /home/brendan/Claude_sandbox/Decoder_Architecture_Explorer/build/cand270/topbuild/results/ooc_token_engine_20.0ns_util_hier.rpt
+| Design       : token_engine
+| Device       : xc7a100tcsg324-1
+| Speed File   : -1
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-------------------+--------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+|      Instance     |             Module             | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
++-------------------+--------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+| token_engine      |                          (top) |      26768 |      26768 |       0 |    0 | 60410 |     84 |      1 |         32 |
+|   (token_engine)  |                          (top) |       1249 |       1249 |       0 |    0 |  5126 |      0 |      0 |          2 |
+|   u_core          | transformer_decoder_top_stream |      23505 |      23505 |       0 |    0 | 52631 |     64 |      1 |         22 |
+|     (u_core)      | transformer_decoder_top_stream |        488 |        488 |       0 |    0 | 10240 |      0 |      0 |          0 |
+|     u_decoder     |     transformer_decoder_stream |      22938 |      22938 |       0 |    0 | 42343 |      0 |      0 |         22 |
+|       (u_decoder) |     transformer_decoder_stream |       1442 |       1442 |       0 |    0 |  2065 |      0 |      0 |          0 |
+|       u_ffn       |            feed_forward_stream |       4341 |       4341 |       0 |    0 |  5226 |      0 |      0 |          3 |
+|       u_ln1       |                   layer_norm_8 |       2981 |       2981 |       0 |    0 |  2371 |      0 |      0 |          5 |
+|       u_ln2       |                   layer_norm_9 |       2466 |       2466 |       0 |    0 |  2368 |      0 |      0 |          5 |
+|       u_mha       |    multi_head_attention_stream |      12732 |      12732 |       0 |    0 | 30313 |      0 |      0 |          9 |
+|   u_lnf           |                     layer_norm |       1376 |       1376 |       0 |    0 |  2370 |      0 |      0 |          5 |
+|     u_core        |                        ln_core |       1175 |       1175 |       0 |    0 |  2364 |      0 |      0 |          5 |
+|     u_clk_gate    |                       clk_gate |        200 |        200 |       0 |    0 |     4 |      0 |      0 |          0 |
+|   u_sm            |   softmax_unit__parameterized0 |        588 |        588 |       0 |    0 |   283 |      0 |      0 |          3 |
+|     (u_sm)        |   softmax_unit__parameterized0 |        502 |        502 |       0 |    0 |   283 |      0 |      0 |          3 |
+|     u_exp_lut     |                        exp_lut |         87 |         87 |       0 |    0 |     0 |      0 |      0 |          0 |
++-------------------+--------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

@@ -1,5 +1,8 @@
 # REQ-AGT-1 acceptance of FPGA Force's LayerNorm block, candidate A3 (3 Dec 2026)
 
+> **Later on 3 Dec 2026:** the owner's decision DEC-11 accepted A3, and its v2.1 version passed acceptance at both
+> `EPS_SHIFT` values and replaced the fallback in the engine: `v21/README.md` (INV-10).
+
 FPGA Force's design agent built the LayerNorm block from this repository's sub-specification (`spec/layer_norm/`, v2) in
 several runs. FPGA Force handed over run A3 as its best passing block. Acceptance is decided here, by this repository's
 own checks (`docs/verification_plan.md` section 9). The candidate's RTL stays with FPGA Force; the SHA-256 hashes of

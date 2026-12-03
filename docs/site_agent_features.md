@@ -14,6 +14,9 @@ Two engine features target exactly that: a **token mask** makes every generated 
 work for the tokens it rules out, and a **prefill mode** reads prompt tokens without paying for a prediction nobody
 uses. Both are bit-exact against the golden model (80 tokens, 0 mismatches, simulation) and run in CI.
 
+Cycle counts on this page were measured on 2 Dec 2026 with the hand-written LayerNorm. With the agent-built block
+(3 Dec) a full token takes 75 cycles fewer and a prefill token 60 fewer: 119,626 at position 0.
+
 Three headline tiles (simulation, cycle counts from the RTL):
 - **28% fewer cycles per prompt token.** 86,156 instead of 119,701 at position 0 (prefill mode).
 - **Masked tokens cost 1 cycle instead of 65 in the LM head.** With 5 allowed tokens a generated token takes

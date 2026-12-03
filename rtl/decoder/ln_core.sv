@@ -4,12 +4,15 @@
 //   t   1..64   S  += xr                           S final after t = 64
 //   t  65..128  c  <= 64*xr - S                    (xr = x[t-65])
 //   t  66..129  pm <= c*c ;  t 67..130  V += pm    V final after t = 130
-//   t 131       M <= V + 2^26 ; t 132..158  27 bit-serial isqrt steps -> root = r (>= 2^13 by construction)
+//   t 131       M <= V + 2^EPS_SHIFT ; t 132..158  27 bit-serial isqrt steps -> root = r (>= 2^13 by construction)
 //   t 159..179  21 bit-serial divide steps: inv = floor(2^33 / r)
 //   t 178+j     xr <= x[j]; 179+j c; 180+j zm=c*inv; 181+j z, gr; 182+j gm=gr*z, br; 183+j y -> stage
 //   t 246       y_out <= {y63, stage}; done flag was high during this step; t returns to 0.
 /* verilator lint_off UNUSEDSIGNAL */  // deliberate: sign/guard bits of wide intermediates and the shifted-out stage bits
-module ln_core (
+module ln_core #(
+    parameter int VEC_LEN   = 64,  // only 64 is legal
+    parameter int EPS_SHIFT = 26   // 26 (Q8.8 engine) or 30 (INT8 engine)
+) (
     input  wire          gclk,
     input  wire          crst,
     input  wire [1023:0] x_in,
@@ -18,7 +21,15 @@ module ln_core (
     output reg  [1023:0] y_out,
     output reg           done
 );
+  if (VEC_LEN != 64) begin : g_bad_len
+    $error("VEC_LEN must be 64");
+  end
+  if (EPS_SHIFT != 26 && EPS_SHIFT != 30) begin : g_bad_eps
+    $error("EPS_SHIFT must be 26 or 30");
+  end
+
   localparam logic [7:0] T_LAST = 8'd246;
+  localparam logic [53:0] EPS_VAL = 54'd1 << EPS_SHIFT;
 
   reg  [  7:0] t;
   reg  [  5:0] xi;
@@ -97,7 +108,7 @@ module ln_core (
 
   always_ff @(posedge gclk) begin
     if (t == 8'd131) begin
-      mreg <= {1'b0, v_acc} + 54'd67108864;
+      mreg <= {1'b0, v_acc} + EPS_VAL;
       rem  <= 30'd0;
       root <= 27'd0;
       dr   <= 27'd4096;

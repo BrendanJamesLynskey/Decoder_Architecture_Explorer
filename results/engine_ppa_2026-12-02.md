@@ -1,5 +1,18 @@
 # Token engine build, 2 Dec 2026
 
+> **Update (agent-built LayerNorm, 3 Dec 2026):** `results/ooc_token_engine_agentln_20.0ns_*` hold the build with
+> FPGA Force's LayerNorm block (A3 at sub-spec v2.1, REQ-AGT-1) in place of the hand-written one, three instances
+> (`u_ln1`, `u_ln2`, `u_lnf`), each with its own BUFGCE. Vivado 2025.2 out-of-context post-route, xc7a100tcsg324-1,
+> 20 ns: **WNS +0.310 ns, WHS +0.028 ns** (met), 26,768 LUT (42.2%), 60,410 FF (47.6%), 84.5 BRAM, 32 DSP, 3 BUFGCTRL,
+> 0.421 W on-chip (vectorless estimate, which gives no credit for a stopped clock). Against the build with the
+> hand-written block (`ooc_token_engine_20.0ns_*`, WNS +0.201 ns): 2,584 fewer LUTs and 2,036 fewer flip-flops; the three
+> LayerNorm instances drop from 9,390 to 6,823 LUTs and from 9,150 to 7,109 flip-flops (`_util_hier.rpt`). The worst
+> path is still the top-k compare in `token_engine` (17 logic levels), now starting at a LayerNorm output register in
+> the gated clock domain; the slack change is mostly placement variation. Bit-exact: `results/ln_acceptance/v21/`.
+> Cycles per token (simulation, `scripts/engine_vs_rtl.py`): **119,626 at position 0** (greedy), 75 fewer than with the
+> hand-written block (five LayerNorms per token, 15 clocks each); a prefill token saves 60 (it skips the final
+> LayerNorm). One decoder layer at position 0: 43,011 cycles (was 43,021).
+
 > **Update (token mask and prefill mode, later on 2 Dec):** `results/ooc_token_engine_20.0ns_*` now hold the build
 > with REQ-FUN-5/6: 29,352 LUT (46.3%), 62,446 FF, 84.5 BRAM, 32 DSP, WNS +0.201 ns, 0.418 W vectorless. The figures
 > below are the build at 245c557; see `results/agent_features_2026-12-02.md`.

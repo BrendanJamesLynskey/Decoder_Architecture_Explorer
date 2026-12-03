@@ -1,7 +1,9 @@
-# LayerNorm on its own: area, timing and power (fallback 2 Dec 2026, re-measured 3 Dec 2026; candidate A3 3 Dec 2026)
+# LayerNorm on its own: area, timing and power (fallback 2 Dec 2026, re-measured 3 Dec 2026; candidate A3 and its v2.1 version 3 Dec 2026)
 
-`rtl/decoder/layer_norm.sv` (the hand-written fallback for REQ-AGT-1, after D7, D11 and D12) built alone, and FPGA
-Force's candidate block A3 built by the same scripts (`candidate_a3/`; the candidate's RTL is not in this repository).
+The hand-written fallback for REQ-AGT-1 (after D7, D11 and D12; `rtl/decoder/fallback/layer_norm.sv` since 3 Dec 2026)
+built alone, and FPGA Force's candidate block A3 built by the same scripts (`candidate_a3/`, sub-spec v2), then its
+v2.1 version at both epsilon values (`candidate_a3_v21_eps26/`, `candidate_a3_v21_eps30/`). The v2.1 version is the
+engine's LayerNorm since 3 Dec 2026 (`rtl/decoder/layer_norm.sv`, `ln_core.sv`, `clk_gate.sv`, `rst_sync.sv`).
 Vivado 2025.2, out-of-context post-route, xc7a100tcsg324-1, 20 ns. Scripts: `scripts/ln_power/` (run from
 `build/ln_power`: `impl_power.tcl`, then `sim_netlist.sh`, then `power_saif.tcl`; a candidate sets `LN_FILES` and
 `LN_OUT`).
@@ -31,6 +33,17 @@ Power of candidate A3, same method (7,807 of 7,807 design nets annotated):
 | Active | 2.50 mW | 2.34 mW | 0.06 mW | 0.07 mW | 0.03 mW | `candidate_a3/ln_power_active.rpt` |
 | Idle | 2.34 mW | 2.34 mW | 0.00 mW | 0.00 mW | 0 | `candidate_a3/ln_power_idle.rpt` |
 | Vectorless | 12.53 mW | 2.40 mW | 3.77 mW | 3.40 mW | 2.95 mW | `candidate_a3/ln_power_vectorless_uW.rpt` |
+
+Power of A3 at sub-spec v2.1, the engine's block, same method (`LN_GENERICS="EPS_SHIFT=<n>"`; every design net
+annotated: 7,807 of 7,807 at 26, 7,802 of 7,802 at 30):
+
+| A3 v2.1 | LUT / FF / DSP | Setup / hold slack | Active | Idle | Reports |
+|---|---|---|---|---|---|
+| EPS_SHIFT 26 (Q8.8 engine) | 1,167 / 2,365 / 5 | +10.553 / +0.037 ns | 2.50 mW (clock 2.34) | 2.34 mW (clock 2.34) | `candidate_a3_v21_eps26/` |
+| EPS_SHIFT 30 (INT8 engine) | 1,168 / 2,365 / 5 | +8.584 / +0.032 ns | 2.52 mW (clock 2.36) | 2.35 mW (clock 2.35) | `candidate_a3_v21_eps30/` |
+
+At 26 the build and its power are the same as A3's. Both are below the fallback (3.02 / 2.87 mW), the criterion of
+DEC-11.
 
 **What this shows.** Almost all of the dynamic power is the clock: 2.88 of 3.02 mW for the fallback, 2.34 of 2.50 mW
 for A3. Logic, signals and DSPs together draw about 0.15 mW at the engine's duty cycle. A3's clock figure is lower

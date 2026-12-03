@@ -402,7 +402,10 @@ def ln_html(ents):
     acc = read("results/ln_acceptance/README.md")
     d.append(drawer("Acceptance of candidate A3, item by item", blocks(strip_title(acc), "results/ln_acceptance", "Acceptance of candidate A3"), did="ln-accept"))
     d.append(drawer('<span class="did">INV-09</span> Every check passes except power', entry_body(ents["INV-09"]), did="ln-inv09"))
-    d.append(drawer('<span class="did">DEC-11</span> How to judge the block\'s power', entry_body(ents["DEC-11"]), did="ln-dec11", open_=True))
+    d.append(drawer('<span class="did">DEC-11</span> How to judge the block\'s power', entry_body(ents["DEC-11"]), did="ln-dec11"))
+    acc21 = read("results/ln_acceptance/v21/README.md")
+    d.append(drawer("Acceptance of version 2.1, at both EPS_SHIFT values", blocks(strip_title(acc21), "results/ln_acceptance/v21", "Acceptance of version 2.1"), did="ln-accept21"))
+    d.append(drawer('<span class="did">INV-10</span> Version 2.1 passes and goes into the engine', entry_body(ents["INV-10"]), did="ln-inv10", open_=True))
     return {"lnstatus": status, "lntargets": ttab, "lndrawers": "".join(d)}
 
 

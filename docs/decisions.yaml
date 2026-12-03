@@ -257,3 +257,12 @@ entries:
     also_decided: "Sub-specification v2.1, from the acceptance run: the block accepts start from 10 clocks after reset release; it takes a VEC_LEN parameter fixed at 64, so the engine's instances stay as they are; with DEC-10 it takes its epsilon as a parameter, EPS_SHIFT, 26 in the Q8.8 engine and 30 in the INT8 engine"
     hardware_cost: None; the candidate is already built and measured
     evidence: [results/ln_acceptance/README.md, results/ln_power/README.md, spec/layer_norm/spec.yaml]
+
+  - id: INV-10
+    date: 2026-12-03
+    kind: investigation
+    title: "The agent-built LayerNorm at sub-spec v2.1 passes acceptance and goes into the engine"
+    question: Does FPGA Force's v2.1 version of block A3 (VEC_LEN and EPS_SHIFT parameters) pass this repository's acceptance at both epsilon values, and does the engine still meet 50 MHz with it?
+    finding: "Bit-exact at EPS_SHIFT 26 and 30 on the spec's 2,026 vectors and this repository's 10,000; 247 clocks; alone at 50 MHz WNS +10.553 / +8.584 ns; 1,167 / 1,168 LUT, 2,365 flip-flops, 5 DSP; power 2.50 / 2.52 mW active and 2.34 / 2.35 mW idle, below the fallback's 3.02 and 2.87 mW (DEC-11). The engine benches pass with it as a literal drop-in. The whole engine with three instances meets 50 MHz out of context (WNS +0.310 ns, WHS +0.028 ns) with 2,584 fewer LUTs and 2,036 fewer flip-flops than with the hand-written block"
+    why_it_matters: "REQ-AGT-1 is met: a block written by an FPGA design agent from this repository's sub-specification is in the engine, accepted by this repository's own checks. The hand-written block stays as the tested fallback"
+    evidence: [results/ln_acceptance/v21/README.md, results/ln_power/README.md, results/engine_ppa_2026-12-02.md, results/ooc_token_engine_agentln_20.0ns_summary.txt, rtl/decoder/PROVENANCE.md]

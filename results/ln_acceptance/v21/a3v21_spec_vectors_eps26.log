@@ -1,0 +1,3 @@
+WARNING: tb/decoder/tb_layer_norm.sv:35: $readmemh(spec/layer_norm/vectors.hex): Not enough words in the file for the requested range [0:2559999].
+LN_UNIT vectors=2026 mismatches=0 cycles=247
+tb/decoder/tb_layer_norm.sv:62: $finish called at 5044870000 (1ps)
