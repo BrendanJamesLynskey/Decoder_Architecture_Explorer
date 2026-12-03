@@ -331,3 +331,22 @@ entries:
       - "Absolute idle-power goals stay with the board measurement (REQ-PWR-5)."
     hardware_cost: "none until a v2.3 block is accepted"
     evidence: [spec/layer_norm/spec.md, spec/layer_norm/spec.yaml]
+
+  - id: DEC-14
+    date: 2026-12-03
+    kind: decision
+    title: "Direction: an investigation into optimising a system for agentic workloads, measured on a ladder of evidence"
+    question: "Should the project stay a build-and-measure of one decoder engine, or become an investigation of how much each known lever improves agentic inference, with the engine as the measuring instrument?"
+    options:
+      - "Investigation: levers measured on four rungs (R1 board, R2 RTL simulation, R3 calibrated engine cost model, R4 system simulation), each rung checked against the one below, every extrapolation with its calibration error; reference systems for R4 are GPUs (H100 and B200 class) and a generic SRAM-heavy transformer ASIC; this repository and site are reframed later"
+      - "Keep the engine as the product and add agent features one at a time"
+      - "Move the investigation to a new repository"
+    chosen_options: [0]
+    chosen: "Investigation, in this repository. Model and system simulation first; compute is the owner's PC and Colab, with Verilator to be added for larger RTL simulations. Requirements REQ-INV-1 to REQ-INV-12 are provisional until the owner confirms them; the site is not changed by this decision."
+    decided_by: owner, on the engineer's recommendations (all four accepted)
+    why:
+      - "The hardware rungs (cycle-exact RTL and a board) give a calibration that a model alone cannot, and trends are credible only if each extrapolation prints its error against the rung below."
+      - "Agentic workloads (long shared prefixes, short structured replies, long tool waits) change which levers matter; measuring them on traces from a seeded generator makes the comparison repeatable."
+      - "The engine, the golden model and the system simulator already exist, so the first comparisons need no heavy simulation."
+    hardware_cost: "none for the model and system rungs; scaled RTL configurations need a generator and Verilator (later phase)"
+    evidence: [docs/investigation.md, results/investigation/README.md]
