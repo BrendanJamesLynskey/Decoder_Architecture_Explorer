@@ -106,7 +106,7 @@
   </ol>
   <p>Two decisions taken on 3 Dec 2026 show the steps:</p>
   <div class="tw" tabindex="0" role="region" aria-label="Two decisions traced through the steps, scrolls sideways"><table class="targets">
-    <thead><tr><th scope="col"></th><th scope="col">DEC-10: INT8 accuracy</th><th scope="col">DEC-11: the agent-built LayerNorm's power</th></tr></thead>
+    <thead><tr><th scope="col">Step</th><th scope="col">DEC-10: INT8 accuracy</th><th scope="col">DEC-11: the agent-built LayerNorm's power</th></tr></thead>
     <tbody>
       <tr><th scope="row">Measure</th><td>In exact integer arithmetic, INT8 scored 95.57%, only equal to Q8.8. An ablation traced the loss to the residual stream's resolution (INV-08).</td><td>FPGA Force's block A3 passed every acceptance check except power: 2.50 mW active and 2.34 mW idle, against targets of 2 mW and 0.2 mW. The tool estimate gives no credit for its clock gate (INV-09).</td></tr>
       <tr><th scope="row">Propose</th><td>Three options. Recommended: carry the residual stream 4 times larger, at a cost of one LayerNorm constant (2^30 in place of 2^26), giving 96.30%.</td><td>Three options. Recommended: judge power against the hand-written block in the same flow, and move the absolute targets to the board measurement.</td></tr>
