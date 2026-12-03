@@ -1,0 +1,671 @@
+{
+  "schema_version": 1,
+  "title": "INV-05 energy per operation and per bit at 7, 5 and 3 nm (published figures, with scaling where stated)",
+  "generated_by": "scripts/inv05_node_table.py",
+  "units": "pJ (picojoules) per the row's unit",
+  "nodes_nm": [
+    7,
+    5,
+    3
+  ],
+  "scaling_factors_deepscaletool_energy_vs_65nm": {
+    "130": 2.52,
+    "90": 1.51,
+    "65": 1.0,
+    "45": 0.63,
+    "40": 0.55,
+    "32": 0.44,
+    "28": 0.37,
+    "22": 0.3,
+    "14": 0.19,
+    "10": 0.15,
+    "7": 0.11
+  },
+  "scale_factors_used": {
+    "45_to_7": 5.7273,
+    "22_to_7": 2.7273
+  },
+  "schema": {
+    "rows[]": "id, label, unit, node_independent (true: same cell in every column), cells, optional note",
+    "cells[node]": "value (central, pJ), low, high (range, pJ), source (keys into sources), method (how the number was obtained), basis (what the number covers), note; or value null with 'reason' when no source exists",
+    "reading": "Use value for a central estimate and low/high for sensitivity. For an ASIC at node N read rows[id].cells[str(N)]; if value is null, the node is not covered and the reader must say so."
+  },
+  "rows": [
+    {
+      "id": "mac_int8",
+      "label": "INT8 multiply-accumulate (8-bit multiply + 32-bit add)",
+      "unit": "pJ per MAC",
+      "node_independent": false,
+      "cells": {
+        "7": {
+          "value": 0.0524,
+          "low": 0.0498,
+          "high": 0.055,
+          "source": [
+            "horowitz2014",
+            "deepscale2021"
+          ],
+          "method": "published at 45 nm: 8b mult 0.2 pJ + 32b int add 0.1 pJ = 0.3 pJ; scaled with DeepScaleTool from 45 nm (0.3 / (0.63/0.11) = 0.0524). Range is the tool's stated 5% error for 10 to 7 nm; the 45 to 7 nm jump spans eight nodes and its error is not quantified in the paper.",
+          "basis": "datapath only (no clock tree, operand fetch or control)",
+          "note": "Whole-chip figures are far higher: see chip_level_anchors."
+        },
+        "5": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        },
+        "3": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        }
+      }
+    },
+    {
+      "id": "add_int8",
+      "label": "8-bit integer add",
+      "unit": "pJ per add",
+      "node_independent": false,
+      "cells": {
+        "7": {
+          "value": 0.00524,
+          "low": 0.00498,
+          "high": 0.0055,
+          "source": [
+            "horowitz2014",
+            "deepscale2021"
+          ],
+          "method": "published at 45 nm 0.03 pJ; scaled with DeepScaleTool from 45 nm (/5.727). Range as for mac_int8.",
+          "basis": "datapath only",
+          "note": ""
+        },
+        "5": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        },
+        "3": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        }
+      }
+    },
+    {
+      "id": "add_int32",
+      "label": "32-bit integer add (accumulator)",
+      "unit": "pJ per add",
+      "node_independent": false,
+      "cells": {
+        "7": {
+          "value": 0.01746,
+          "low": 0.01659,
+          "high": 0.01833,
+          "source": [
+            "horowitz2014",
+            "deepscale2021"
+          ],
+          "method": "published at 45 nm 0.1 pJ; scaled with DeepScaleTool from 45 nm (/5.727). Range as for mac_int8.",
+          "basis": "datapath only",
+          "note": ""
+        },
+        "5": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        },
+        "3": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        }
+      }
+    },
+    {
+      "id": "mac_fp8",
+      "label": "FP8 multiply-accumulate",
+      "unit": "pJ per MAC",
+      "node_independent": false,
+      "cells": {
+        "7": {
+          "value": 0.559,
+          "low": null,
+          "high": null,
+          "source": [
+            "rapid_jssc2021"
+          ],
+          "method": "published, derived: 3.58 TFLOPS/W peak HFP8 training = 0.279 pJ per FLOP; one MAC = 2 FLOP gives 0.559 pJ. Hybrid-FP8 (1-4-3 forward, 1-5-2 backward).",
+          "basis": "whole-chip peak (four cores, on-chip memory and clocking included), training mode, at peak utilisation",
+          "note": "No 45 nm FP8 source was found, so there is no datapath-only FP8 figure; this is a chip-level anchor and sits about 10x above the scaled INT8 datapath figure."
+        },
+        "5": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "No FP8 MAC energy found for 5 nm; DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        },
+        "3": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "No FP8 MAC energy found for 3 nm; DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        }
+      }
+    },
+    {
+      "id": "mac_bf16",
+      "label": "BF16 multiply-accumulate (16-bit FP multiply + 32-bit FP add)",
+      "unit": "pJ per MAC",
+      "node_independent": false,
+      "cells": {
+        "7": {
+          "value": 0.349,
+          "low": 0.332,
+          "high": 0.367,
+          "source": [
+            "horowitz2014",
+            "deepscale2021"
+          ],
+          "method": "published at 45 nm: 16b FP mult 1.1 pJ + 32b FP add 0.9 pJ = 2.0 pJ; scaled with DeepScaleTool from 45 nm (/5.727). The 16b FP row is IEEE half (10-bit mantissa); a BF16 multiplier has an 8-bit mantissa and is smaller, so this overstates the multiply. Range as for mac_int8.",
+          "basis": "datapath only, FP16 proxy for BF16",
+          "note": ""
+        },
+        "5": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        },
+        "3": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        }
+      }
+    },
+    {
+      "id": "register_bit",
+      "label": "register / flip-flop, per bit moved",
+      "unit": "pJ per bit",
+      "node_independent": false,
+      "cells": {
+        "7": {
+          "value": 0.001,
+          "low": 0.001,
+          "high": 0.00131,
+          "source": [
+            "dally2023",
+            "pedram2016",
+            "deepscale2021"
+          ],
+          "method": "low/high from two sources: Dally 2023 'add ~ cost of a flip-flop ~ 1 fJ/bit' = 0.001 pJ (node not stated); Pedram 2016 16-word register file 0.12 pJ per 16-bit access at 45 nm = 0.0075 pJ/bit, scaled from 45 nm (/5.727) = 0.00131 pJ/bit.",
+          "basis": "published figure plus scaled figure",
+          "note": "Value is Dally's number as stated; it is not tied to 7 nm by the source."
+        },
+        "5": {
+          "value": 0.001,
+          "low": 0.001,
+          "high": 0.001,
+          "source": [
+            "dally2023"
+          ],
+          "method": "published, node not stated ('today'); copied, not scaled.",
+          "basis": "published, node unstated",
+          "note": ""
+        },
+        "3": {
+          "value": 0.001,
+          "low": 0.001,
+          "high": 0.001,
+          "source": [
+            "dally2023"
+          ],
+          "method": "published, node not stated ('today'); copied, not scaled.",
+          "basis": "published, node unstated",
+          "note": ""
+        }
+      }
+    },
+    {
+      "id": "sram_small_read_bit",
+      "label": "SRAM read, small macro (8 KB), per bit",
+      "unit": "pJ per bit",
+      "node_independent": false,
+      "cells": {
+        "7": {
+          "value": 0.0273,
+          "low": 0.0152,
+          "high": 0.05,
+          "source": [
+            "horowitz2014",
+            "cacti",
+            "dally2023",
+            "deepscale2021"
+          ],
+          "method": "three sources. (a) Horowitz 32-bit read of an 8 KB SRAM 5 pJ at 45 nm = 0.156 pJ/bit, scaled from 45 nm (/5.727) = 0.0273. (b) CACTI 22 nm 8 KB, 32-bit read 1.324 pJ = 0.0414 pJ/bit, scaled from 22 nm (/2.727) = 0.0152. (c) Dally 2023 'small RAM ~50 fJ/bit' = 0.05, node not stated. Value is (a); range is (b) to (c).",
+          "basis": "macro-level read (array, sense amps, decoder)",
+          "note": "Scaling SRAM energy with the logic factor ignores that bit-cell supply voltage scales more slowly."
+        },
+        "5": {
+          "value": 0.05,
+          "low": 0.05,
+          "high": 0.05,
+          "source": [
+            "dally2023"
+          ],
+          "method": "published, node not stated; copied, not scaled.",
+          "basis": "published, node unstated",
+          "note": "Other sources need DeepScaleTool, which stops at 7 nm."
+        },
+        "3": {
+          "value": 0.05,
+          "low": 0.05,
+          "high": 0.05,
+          "source": [
+            "dally2023"
+          ],
+          "method": "published, node not stated; copied, not scaled.",
+          "basis": "published, node unstated",
+          "note": "Other sources need DeepScaleTool, which stops at 7 nm."
+        }
+      }
+    },
+    {
+      "id": "sram_small_write_bit",
+      "label": "SRAM write, small macro (8 KB), per bit",
+      "unit": "pJ per bit",
+      "node_independent": false,
+      "cells": {
+        "7": {
+          "value": 0.0113,
+          "low": 0.0107,
+          "high": 0.0119,
+          "source": [
+            "cacti",
+            "deepscale2021"
+          ],
+          "method": "CACTI 22 nm 8 KB, 32-bit write 0.987 pJ = 0.0308 pJ/bit, scaled from 22 nm (/2.727). Only source for a write.",
+          "basis": "macro-level write",
+          "note": "Range is the tool's 10 to 7 nm error only."
+        },
+        "5": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "No write-energy source other than CACTI; DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        },
+        "3": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "No write-energy source other than CACTI; DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        }
+      }
+    },
+    {
+      "id": "sram_large_read_bit",
+      "label": "SRAM read, large macro (1 MB and up), per bit",
+      "unit": "pJ per bit",
+      "node_independent": false,
+      "cells": {
+        "7": {
+          "value": 0.273,
+          "low": 0.146,
+          "high": 0.495,
+          "source": [
+            "horowitz2014",
+            "cacti",
+            "llmet2026",
+            "deepscale2021"
+          ],
+          "method": "(a) Dally Hot Chips 2023 'On-Chip SRAM, MB: 50 pJ/word', word taken as 32 bit = 1.56 pJ/bit at 45 nm (word width is not stated on the slide: assumption), scaled from 45 nm (/5.727) = 0.273. (b) CACTI 22 nm 1 MB 32-bit read 12.70 pJ = 0.397 pJ/bit, scaled (/2.727) = 0.146. (c) LLMET Table 2, 40 MB SRAM at 7 nm, 0.495 pJ/bit (modelled). Value is (a); range is (b) to (c). CACTI 16 MB at 22 nm is 1.452 pJ/bit = 0.533 scaled.",
+          "basis": "macro-level read, capacity 1 to 40 MB",
+          "note": "Grows with capacity (wire length): LLMET 1 GB at 7 nm is 2.78 pJ/bit."
+        },
+        "5": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "No large-SRAM figure found for 5 nm; DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        },
+        "3": {
+          "value": 0.917,
+          "low": 0.917,
+          "high": 2.42,
+          "source": [
+            "llmet2026"
+          ],
+          "method": "published (modelled): LLMET Table 2, 128 MB SRAM at 3 nm 0.917 pJ/bit; 1 GB at 3 nm 2.42 pJ/bit (high end). NeuroSim v1.4 projection aligned with IRDS 2024.",
+          "basis": "modelled projection, 128 MB to 1 GB",
+          "note": "Capacity (128 MB) is larger than the 7 nm cell's (1 to 40 MB); not like for like."
+        }
+      }
+    },
+    {
+      "id": "sram_large_write_bit",
+      "label": "SRAM write, large macro (1 MB), per bit",
+      "unit": "pJ per bit",
+      "node_independent": false,
+      "cells": {
+        "7": {
+          "value": 0.112,
+          "low": 0.106,
+          "high": 0.117,
+          "source": [
+            "cacti",
+            "deepscale2021"
+          ],
+          "method": "CACTI 22 nm 1 MB, 32-bit write 9.741 pJ = 0.304 pJ/bit, scaled from 22 nm (/2.727). Only source for a write.",
+          "basis": "macro-level write",
+          "note": "Range is the tool's 10 to 7 nm error only."
+        },
+        "5": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "No write-energy source other than CACTI; DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        },
+        "3": {
+          "value": null,
+          "low": null,
+          "high": null,
+          "source": [],
+          "method": "none",
+          "basis": null,
+          "reason": "No write-energy source other than CACTI; DeepScaleTool has no factor beyond 7 nm (supported: 130 to 7 nm); no 5 nm or 3 nm figure is scaled, and no published source was found for this row at this node."
+        }
+      }
+    },
+    {
+      "id": "hbm3_hbm3e_bit",
+      "label": "HBM3 / HBM3E access, per bit (DRAM read or write, with or without I/O as stated)",
+      "unit": "pJ per bit",
+      "node_independent": true,
+      "cells": {
+        "7": {
+          "value": 4.2,
+          "low": 3.0,
+          "high": 5.74,
+          "source": [
+            "ssdoff2025",
+            "memexplorer2026",
+            "llmet2026",
+            "rpu2026",
+            "oconnor2017"
+          ],
+          "method": "published, not scaled. Value: HBM3 4.2 pJ/bit (ssdoff2025, datasheets plus I/O). Low: 3.0 pJ/bit HBM3E read (memexplorer2026, 'experiments'); a lower 3.44 pJ/bit HBM3e is quoted by rpu2026 and the 2023 reference it cites. High: 5.74 pJ/bit HBM3E (llmet2026, IO included; HBM2E 6.6). Older anchor: HBM2 3.97 pJ/bit (oconnor2017, activation 1.21 + data movement + I/O).",
+          "basis": "published, mixed definitions (core only, or core plus I/O)",
+          "note": "Vendors give no absolute pJ/bit in datasheets (Micron, Samsung, SK hynix claim only relative gains, such as 10% for HBM3E over HBM3). These are third-party figures: 'obtained by experiments' in memexplorer2026 is not described further."
+        },
+        "5": {
+          "value": 4.2,
+          "low": 3.0,
+          "high": 5.74,
+          "source": [
+            "ssdoff2025",
+            "memexplorer2026",
+            "llmet2026",
+            "rpu2026",
+            "oconnor2017"
+          ],
+          "method": "published, not scaled. Value: HBM3 4.2 pJ/bit (ssdoff2025, datasheets plus I/O). Low: 3.0 pJ/bit HBM3E read (memexplorer2026, 'experiments'); a lower 3.44 pJ/bit HBM3e is quoted by rpu2026 and the 2023 reference it cites. High: 5.74 pJ/bit HBM3E (llmet2026, IO included; HBM2E 6.6). Older anchor: HBM2 3.97 pJ/bit (oconnor2017, activation 1.21 + data movement + I/O).",
+          "basis": "published, mixed definitions (core only, or core plus I/O)",
+          "note": "Vendors give no absolute pJ/bit in datasheets (Micron, Samsung, SK hynix claim only relative gains, such as 10% for HBM3E over HBM3). These are third-party figures: 'obtained by experiments' in memexplorer2026 is not described further."
+        },
+        "3": {
+          "value": 4.2,
+          "low": 3.0,
+          "high": 5.74,
+          "source": [
+            "ssdoff2025",
+            "memexplorer2026",
+            "llmet2026",
+            "rpu2026",
+            "oconnor2017"
+          ],
+          "method": "published, not scaled. Value: HBM3 4.2 pJ/bit (ssdoff2025, datasheets plus I/O). Low: 3.0 pJ/bit HBM3E read (memexplorer2026, 'experiments'); a lower 3.44 pJ/bit HBM3e is quoted by rpu2026 and the 2023 reference it cites. High: 5.74 pJ/bit HBM3E (llmet2026, IO included; HBM2E 6.6). Older anchor: HBM2 3.97 pJ/bit (oconnor2017, activation 1.21 + data movement + I/O).",
+          "basis": "published, mixed definitions (core only, or core plus I/O)",
+          "note": "Vendors give no absolute pJ/bit in datasheets (Micron, Samsung, SK hynix claim only relative gains, such as 10% for HBM3E over HBM3). These are third-party figures: 'obtained by experiments' in memexplorer2026 is not described further."
+        }
+      },
+      "note": "Memory energy is set by the DRAM process and package, not by the logic node. The same cell is repeated in every column."
+    },
+    {
+      "id": "lpddr5_bit",
+      "label": "LPDDR5 / LPDDR5X access, per bit",
+      "unit": "pJ per bit",
+      "node_independent": true,
+      "cells": {
+        "7": {
+          "value": 5.0,
+          "low": 5.0,
+          "high": 6.6,
+          "source": [
+            "memexplorer2026",
+            "llmet2026"
+          ],
+          "method": "published, not scaled. Value: LPDDR5X 5 pJ/bit (Harris, NVIDIA 2023 slide, quoted in memexplorer2026; memexplorer2026 'experiments' read 5, write 6.5). High: 6.6 pJ/bit LPDDR5 (llmet2026, which sets it equal to HBM2E by assumption).",
+          "basis": "published, third-party",
+          "note": "The LLMET figure is an assumption in that paper, not a measurement."
+        },
+        "5": {
+          "value": 5.0,
+          "low": 5.0,
+          "high": 6.6,
+          "source": [
+            "memexplorer2026",
+            "llmet2026"
+          ],
+          "method": "published, not scaled. Value: LPDDR5X 5 pJ/bit (Harris, NVIDIA 2023 slide, quoted in memexplorer2026; memexplorer2026 'experiments' read 5, write 6.5). High: 6.6 pJ/bit LPDDR5 (llmet2026, which sets it equal to HBM2E by assumption).",
+          "basis": "published, third-party",
+          "note": "The LLMET figure is an assumption in that paper, not a measurement."
+        },
+        "3": {
+          "value": 5.0,
+          "low": 5.0,
+          "high": 6.6,
+          "source": [
+            "memexplorer2026",
+            "llmet2026"
+          ],
+          "method": "published, not scaled. Value: LPDDR5X 5 pJ/bit (Harris, NVIDIA 2023 slide, quoted in memexplorer2026; memexplorer2026 'experiments' read 5, write 6.5). High: 6.6 pJ/bit LPDDR5 (llmet2026, which sets it equal to HBM2E by assumption).",
+          "basis": "published, third-party",
+          "note": "The LLMET figure is an assumption in that paper, not a measurement."
+        }
+      },
+      "note": "Memory energy is set by the DRAM process and package, not by the logic node. The same cell is repeated in every column."
+    },
+    {
+      "id": "ddr5_bit",
+      "label": "DDR5 access, per bit",
+      "unit": "pJ per bit",
+      "node_independent": true,
+      "cells": {
+        "7": {
+          "value": 9.2,
+          "low": 9.2,
+          "high": 35.0,
+          "source": [
+            "ssdoff2025",
+            "memexplorer2026"
+          ],
+          "method": "published, not scaled. Low: 9.2 pJ/bit DDR5-7200 read (ssdoff2025: datasheet DRAM energy plus I/O). High: 35 pJ/bit (Harris, NVIDIA 2023 slide, quoted in memexplorer2026; the slide's scope, DRAM only or a DIMM system, was not checked).",
+          "basis": "published, definitions differ",
+          "note": "The 4x spread is mostly a definition difference (device versus DIMM system), not a technology difference."
+        },
+        "5": {
+          "value": 9.2,
+          "low": 9.2,
+          "high": 35.0,
+          "source": [
+            "ssdoff2025",
+            "memexplorer2026"
+          ],
+          "method": "published, not scaled. Low: 9.2 pJ/bit DDR5-7200 read (ssdoff2025: datasheet DRAM energy plus I/O). High: 35 pJ/bit (Harris, NVIDIA 2023 slide, quoted in memexplorer2026; the slide's scope, DRAM only or a DIMM system, was not checked).",
+          "basis": "published, definitions differ",
+          "note": "The 4x spread is mostly a definition difference (device versus DIMM system), not a technology difference."
+        },
+        "3": {
+          "value": 9.2,
+          "low": 9.2,
+          "high": 35.0,
+          "source": [
+            "ssdoff2025",
+            "memexplorer2026"
+          ],
+          "method": "published, not scaled. Low: 9.2 pJ/bit DDR5-7200 read (ssdoff2025: datasheet DRAM energy plus I/O). High: 35 pJ/bit (Harris, NVIDIA 2023 slide, quoted in memexplorer2026; the slide's scope, DRAM only or a DIMM system, was not checked).",
+          "basis": "published, definitions differ",
+          "note": "The 4x spread is mostly a definition difference (device versus DIMM system), not a technology difference."
+        }
+      },
+      "note": "Memory energy is set by the DRAM process and package, not by the logic node. The same cell is repeated in every column."
+    },
+    {
+      "id": "wire_bit_mm",
+      "label": "on-chip wire, per bit per mm",
+      "unit": "pJ per bit per mm",
+      "node_independent": true,
+      "cells": {
+        "7": {
+          "value": 0.1,
+          "low": 0.1,
+          "high": 0.1,
+          "source": [
+            "dally2023",
+            "rpu2026"
+          ],
+          "method": "published, not scaled: Dally 2023 'communication ~100 fJ/bit-mm on-chip' = 0.1 pJ/bit/mm (node not stated); rpu2026 uses 0.1 pJ/bit/mm for bus wires on a modelled 2 nm projection and 0.2 pJ/bit/mm inside a DRAM die.",
+          "basis": "published, node unstated",
+          "note": "Wire energy per mm falls slowly with node (wire capacitance per mm is near constant), which is why one figure is repeated."
+        },
+        "5": {
+          "value": 0.1,
+          "low": 0.1,
+          "high": 0.1,
+          "source": [
+            "dally2023",
+            "rpu2026"
+          ],
+          "method": "published, not scaled: Dally 2023 'communication ~100 fJ/bit-mm on-chip' = 0.1 pJ/bit/mm (node not stated); rpu2026 uses 0.1 pJ/bit/mm for bus wires on a modelled 2 nm projection and 0.2 pJ/bit/mm inside a DRAM die.",
+          "basis": "published, node unstated",
+          "note": "Wire energy per mm falls slowly with node (wire capacitance per mm is near constant), which is why one figure is repeated."
+        },
+        "3": {
+          "value": 0.1,
+          "low": 0.1,
+          "high": 0.1,
+          "source": [
+            "dally2023",
+            "rpu2026"
+          ],
+          "method": "published, not scaled: Dally 2023 'communication ~100 fJ/bit-mm on-chip' = 0.1 pJ/bit/mm (node not stated); rpu2026 uses 0.1 pJ/bit/mm for bus wires on a modelled 2 nm projection and 0.2 pJ/bit/mm inside a DRAM die.",
+          "basis": "published, node unstated",
+          "note": "Wire energy per mm falls slowly with node (wire capacitance per mm is near constant), which is why one figure is repeated."
+        }
+      },
+      "note": "Same figure in every column: the sources give no node dependence."
+    }
+  ],
+  "chip_level_anchors": [
+    {
+      "id": "rapid_hfp8_7nm",
+      "node_nm": 7,
+      "precision": "HFP8 (training)",
+      "metric": "3.58 TFLOPS/W peak",
+      "pj_per_mac_derived": 0.559,
+      "source": "rapid_jssc2021",
+      "method": "2 FLOP per MAC / (3.58e12 FLOP/J), in pJ"
+    },
+    {
+      "id": "rapid_int4_7nm",
+      "node_nm": 7,
+      "precision": "INT4 (inference)",
+      "metric": "16.9 TOPS/W peak",
+      "pj_per_mac_derived": 0.118,
+      "source": "rapid_jssc2021",
+      "method": "2 op per MAC / (16.9e12 op/J), in pJ"
+    },
+    {
+      "id": "nvidia_int4_5nm",
+      "node_nm": 5,
+      "precision": "INT4 (per-vector scaled)",
+      "metric": "95.6 TOPS/W at 0.46 V",
+      "pj_per_mac_derived": 0.0209,
+      "source": "keller2023",
+      "method": "2 op per MAC / (95.6e12 op/J), in pJ; best-case voltage"
+    },
+    {
+      "id": "tsmc_cim_3nm",
+      "node_nm": 3,
+      "precision": "INT12 x INT12 (compute-in-memory macro)",
+      "metric": "32.5 TOPS/W",
+      "pj_per_mac_derived": 0.0615,
+      "source": "tsmc_isscc2024",
+      "method": "2 op per MAC / (32.5e12 op/J), in pJ; title figure only, definition of one op in that paper not checked"
+    }
+  ],
+  "sources": {
+    "horowitz2014": "M. Horowitz, 'Computing's energy problem (and what we can do about it)', ISSCC 2014, doi 10.1109/ISSCC.2014.6757323. 45 nm. Table reproduced in Dally, Hot Chips 2023 keynote 'Hardware for Deep Learning' (hc2023.hotchips.org, Keynote 2), 'Cost of Operations' slide.",
+    "pedram2016": "A. Pedram, S. Richardson, S. Galal, S. Kvatinsky, M. Horowitz, 'Dark Memory and Accelerator-Rich System Optimization in the Dark Silicon Era', IEEE Design & Test 2016, arXiv 1602.04183, Table I (45 nm).",
+    "dally2023": "W. Dally, keynote slides, Stanford AHA retreat, Aug 2023 (aha.stanford.edu, 'en eff ai hw'): on-chip communication ~100 fJ/bit-mm, small RAM ~50 fJ/bit, add ~1 fJ/bit, add ~ flip-flop; node not stated ('today', ~0.5 V).",
+    "deepscale2021": "S. Sarangi, B. Baas, 'DeepScaleTool: A Tool for the Accurate Estimation of Technology Scaling in the Deep-Submicron Era', ISCAS 2021, arXiv 2102.10195, sourceforge.net/projects/deepscaletool (DeepScaleTool.xlsm, macro Energy()). Stated error for 10 nm to 7 nm: 5% in power against foundry data.",
+    "cacti": "CACTI 7.0 (HP Labs), ~/.local/opt/cacti, RAM mode, 22 nm (the smallest node this build accepts; 16 nm is rejected as 'Invalid technology nodes'), itrs-hp cells, 32-bit access, one bank, 360 K, ECC off. Outputs in results/investigation/inv05_cacti_22nm.json.",
+    "rapid_jssc2021": "S. K. Lee et al., 'A 7-nm Four-Core Mixed-Precision AI Chip With 26.2-TFLOPS Hybrid-FP8 Training, 104.9-TOPS INT4 Inference, and Workload-Aware Throttling', IEEE JSSC, Dec 2021, doi 10.1109/JSSC.2021.3120113 (abstract: 3.58 TFLOPS/W peak HFP8 training, 16.9 TOPS/W peak INT4 inference; voltage and clock not given on the page read).",
+    "llmet2026": "M.-Y. Lee et al., 'LLMET: Enabling Cross-Layer Evaluation of Emerging M3D Memories for Energy-Efficient LLM Serving', arXiv 2607.26491, Table 2. 7 nm: benchmarked via ASAP7 per the paper; 3 nm: NeuroSim v1.4 projection aligned with IRDS 2024; modelled, not silicon. HBM figures from Moon et al. 2023 (IO energy included).",
+    "ssdoff2025": "'SSD Offloading for LLM Mixture-of-Experts Weights Considered Harmful in Energy Efficiency', arXiv 2508.06978 (2025), Fig. 2 and Section III: HBM3 read/write 4.2 pJ/bit, DDR5-7200 read 9.2 pJ/bit; DRAM energy from Micron datasheets (16Gb DDR5 addendum 2022, DDR4 power note 2017) plus I/O.",
+    "memexplorer2026": "H. Wu et al., 'MemExplorer: Navigating the Heterogeneous Memory Design Space for Agentic Inference NPUs', arXiv 2604.16007, Table II (values 'obtained by experiments': HBM3E read ~3 / write ~3.6 pJ/bit, LPDDR5X read ~5 / write ~6.5 pJ/bit, on-chip SRAM ~0.1 pJ/bit at 256 MB; node not stated). Also cites D. Harris, NVIDIA HPC User Forum, Sep 2023, slide 15: LPDDR5X 5 pJ/bit versus DDR5 35 pJ/bit.",
+    "rpu2026": "M. J. Adiletta, G.-Y. Wei, D. Brooks, 'RPU - A Reasoning Processing Unit', arXiv 2602.18568 (2026): HBM3e 3.44 pJ/bit (cites K.-I. Moon et al. 2023), modelled 2 nm SRAM read/write 0.2 / 0.22 pJ/bit, bus wires 0.1 pJ/bit/mm (N2 projection, modelled).",
+    "oconnor2017": "M. O'Connor et al., 'Fine-Grained DRAM: Energy-Efficient DRAM for Extreme Bandwidth Systems', MICRO 2017, Section 2: HBM2 access 3.97 pJ/bit (3.92 with ECC; activation 1.21, data movement, I/O 0.3 to 0.8).",
+    "keller2023": "B. Keller et al., 'A 95.6-TOPS/W Deep Learning Inference Accelerator With Per-Vector Scaled 4-bit Quantization in 5 nm', IEEE JSSC 2023 (VLSI 2022): 95.6 TOPS/W at 4 bit, 0.46 V (abstract); not an INT8 figure.",
+    "tsmc_isscc2024": "A 3nm, 32.5TOPS/W, 55.0TOPS/mm2 and 3.78Mb/mm2 Fully-Digital Compute-in-Memory Macro Supporting INT12 x INT12, ISSCC 2024 paper 34.4 (title read; the paper body was not read)."
+  }
+}
