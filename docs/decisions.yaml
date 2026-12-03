@@ -303,3 +303,31 @@ entries:
       - "Acceptance missed this because it judged the block alone; v2.2 adds the whole engine."
     hardware_cost: "v2.2: the output registers move to the free-running clock, which the tool estimate does not change but the board will see"
     evidence: [results/engine_ppa_2026-12-02.md, spec/layer_norm/spec.md]
+
+  - id: INV-13
+    date: 2026-12-03
+    kind: investigation
+    title: "Four ways to clock the agent's LayerNorm, compared in the whole engine"
+    question: "With outputs registered on clk (sub-specification v2.2), does the agent's clock-gated block fit the engine at 50 MHz, and which clocking gives the best timing and power?"
+    finding: "FPGA Force ran four variants in this repository's flow (Vivado 2026.1, out of context, clock buffer modelled, 20 ns; block power from xsim of the routed netlist, every net annotated). v2.2 as built by the design agent, BUFGCE with outputs on clk: bit-exact at both EPS_SHIFT values, 247 clocks, but engine WNS -0.030 ns (4 endpoints) and block power 3.46 / 3.30 mW active / idle, above the fallback's 3.02 / 2.87 mW. BUFHCE with a pblock per instance: WNS 0.000 ns, skew still -1.5 ns, 2.21 / 2.04 mW. Clock enables only, no clock buffer (a hand edit of the agent's block by FPGA Force's planner): WNS +0.202 ns, WHS +0.014 ns, 2.53 / 2.36 mW. Clock enables plus power_opt_design: WNS +0.103 ns, 2.53 / 2.36 mW. With clock enables throughout, the clock row is still 2.37 mW active and 2.36 mW idle: enables do not reduce the clock tree's share in Vivado's estimate. Equivalent builds differ by 0.1 to 0.3 ns; the engine's worst paths with the enable-only block end on the top-k register enables, outside the block"
+    why_it_matters: "v2.2 fails acceptance on engine timing and on power. A gated clock buffer either breaks the engine's timing or leaves no margin, and its saving cannot be shown in the tool estimate. Clock enables pass, and their saving over the fallback comes mostly from fewer flip-flops"
+    evidence: [spec/layer_norm/spec.md]
+
+  - id: DEC-13
+    date: 2026-12-03
+    kind: decision
+    title: "LayerNorm sub-specification v2.3: clock enables only, and an agent re-run"
+    question: "After INV-13, should the engine take the hand-edited enable-only block, should the sub-specification change, or should the fallback stay?"
+    options:
+      - "Sub-specification v2.3: no clock-buffer gating, clock enables only; power coverage printed and at least 90%; the design agent re-runs against it and this repository decides acceptance"
+      - "Accept the enable-only variant now, recording the hand edit in its provenance"
+      - "Keep the fallback and record the results only"
+    chosen_options: [0]
+    chosen: "v2.3 written (3 Dec 2026); the hand-written block stays in the engine until the agent's v2.3 block passes this repository's acceptance"
+    decided_by: owner, on the engineer's recommendation
+    why:
+      - "REQ-AGT-1 claims a block produced by the design agent from this repository's sub-specification; a hand edit on top would weaken that claim."
+      - "The measured comparison favours clock enables on timing, and a gated buffer's saving cannot be shown in the tool estimate."
+      - "Absolute idle-power goals stay with the board measurement (REQ-PWR-5)."
+    hardware_cost: "none until a v2.3 block is accepted"
+    evidence: [spec/layer_norm/spec.md, spec/layer_norm/spec.yaml]

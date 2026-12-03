@@ -1,4 +1,8 @@
-# spec/layer_norm: sub-specification pack for the LayerNorm block (REQ-AGT-1), v2
+# spec/layer_norm: sub-specification pack for the LayerNorm block (REQ-AGT-1), v2.3
+
+> **v2.3, approved by the owner on 3 Dec 2026 (DEC-13):** clock enables only, no clock-buffer gating; power figures
+> print their annotation coverage (at least 90%). v2.1 and v2.2 (3 Dec) added parameters, power against the fallback,
+> outputs on `clk` and the whole engine's timing. See [spec.md](spec.md).
 
 > **v2, approved by the owner on 2 Dec 2026.** Exact-variance arithmetic (after defects D7 and D11), the same
 > targets as v1 (the agent's block must beat the hand-written fallback on latency and flip-flops), and BUFGCE clock

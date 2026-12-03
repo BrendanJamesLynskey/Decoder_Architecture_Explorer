@@ -1,10 +1,12 @@
-# LayerNorm block: sub-specification v2.2 (REQ-AGT-1)
+# LayerNorm block: sub-specification v2.3 (REQ-AGT-1)
 
-> **Status: v2.2, approved by the owner on 3 Dec 2026** (v2.1 and v2.2: 3 Dec 2026; v2: 2 Dec 2026). The v1 targets stand, so the agent's block has
-> to beat the hand-written block on latency and flip-flops; clock gating with a BUFGCE is allowed. v2.1 adds two
+> **Status: v2.3, approved by the owner on 3 Dec 2026** (v2.1, v2.2 and v2.3: 3 Dec 2026; v2: 2 Dec 2026). The v1 targets stand, so the agent's block has
+> to beat the hand-written block on latency and flip-flops; v2 to v2.2 allowed clock gating with a BUFGCE. v2.1 adds two
 > parameters (VEC_LEN, EPS_SHIFT), states readiness after reset, and judges power against the fallback in the same flow,
 > with the absolute power targets moved to the board (DEC-10, DEC-11 in `docs/decisions.yaml`). v2.2 makes `y_out`
-> and `valid` registers on the free-running `clk`, and adds the whole engine's timing to acceptance (DEC-12). v1 is archived in
+> and `valid` registers on the free-running `clk`, and adds the whole engine's timing to acceptance (DEC-12). v2.3 removes clock-buffer gating: every flip-flop runs on
+> `clk` and power is saved with clock enables, and each power figure prints its annotation coverage, at least 90%
+> (DEC-13, from the four-way clocking comparison of brief 271). v1 is archived in
 > [v1/](v1/); it described arithmetic that defects D7 and D11 showed to be wrong (`docs/defect_log.md`).
 
 Machine-readable version: [spec.yaml](spec.yaml) (the two agree). Bit-exact reference: [ref_model.py](ref_model.py).
@@ -76,29 +78,32 @@ valid = 1. The fallback takes 262 (measured with a bench that drives start on th
 
 Bold: a missed target, or for power a missed board goal (the v2.1 acceptance compares against the fallback). Details and method: `results/ln_power/README.md`; acceptance of A3: `results/ln_acceptance/README.md`. The fallback's power figures were corrected on 3 Dec 2026, when every net was annotated (first figures 4.11 and 3.97 mW, from 83% of nets). The activity benches are in `scripts/ln_power/` (xsim SAIF; the active run uses vectors 100 to 104 of vectors.hex).
 
-## Clock gating (decided by the owner, 2 Dec 2026)
+## Clocking (v2.3: clock enables only)
 
-The fallback's clock alone costs about 3 mW (the clock reaches all 3,050 flip-flops on every edge, enabled or not),
-above both power targets. The owner chose to allow clock gating with a **BUFGCE**, the 7-series global clock buffer
-with a clock enable, which is AMD's supported way to stop a clock. The power figures include the clock. Vivado's
-estimate does not credit a BUFGCE held off (the acceptance of A3, 3 Dec 2026), so the saving from gating shows only
-on the board; that is why v2.1 moves the absolute power goals to the board measurement (REQ-PWR-5).
+**v2.3 rule:** one clock, `clk`, drives every flip-flop in the block. Save power with clock enables. No clock buffers or
+other clock primitives (BUFGCE, BUFHCE, BUFR, MMCM, PLL), no LUT-gated, divided or derived clocks. `y_out` and `valid`
+are driven directly by flip-flops, with no logic between them and the ports (v2.2).
 
-- The block may instantiate **one BUFGCE** on `clk` and run its datapath from the gated output. No LUT-gated, divided
-  or derived clocks.
-- `start` arrives on the free-running `clk` and must be caught while the gated clock is stopped: the logic that
-  samples it, and the BUFGCE enable, run from `clk`. The latency rule is unchanged (counted on `clk`).
-- `valid` and `y_out` must be correct on `clk`: `valid` is a one-clock pulse in the `clk` domain, and `y_out` holds
-  while the gated clock is stopped.
-- **v2.2:** `y_out` and `valid` are driven directly by flip-flops clocked by the free-running `clk` (not the gated
-  clock), with no logic between those flip-flops and the ports. Reason (INV-12): in a real design the BUFGCE sits behind
-  the global buffer of `clk`, so the gated clock arrives about 2 ns later than `clk`. A path from a gated-clock register
-  into the engine loses that time, and with A3 v2.1 in the engine the engine missed 50 MHz on Vivado 2026.1 (worst
-  slack −0.125 ns from `y_out` into the top-k sampler). The registers may take a clock enable; they count in the
-  budget and the latency.
-- Simulation: [sim_models/BUFGCE.v](sim_models/BUFGCE.v) is a behavioural model for iverilog (this repository's
-  benches); xsim and Vivado use the UNISIM primitive.
-- The block's power is reported with its BUFGCE included (same flow, `scripts/ln_power/`).
+Why (DEC-13; brief 271 compared four clockings of the same block in the whole engine, Vivado 2026.1, clock buffer
+modelled, 50 MHz):
+
+| Clocking | Engine WNS / WHS | Block power, active / idle (EPS_SHIFT 26) |
+|---|---|---|
+| BUFGCE, outputs on `clk` (v2.2) | −0.030 / +0.013 ns (fails) | 3.46 / 3.30 mW |
+| BUFHCE with a pblock per instance | 0.000 / +0.019 ns (clock skew still −1.5 ns) | 2.21 / 2.04 mW |
+| Clock enables only | +0.202 / +0.014 ns | 2.53 / 2.36 mW |
+| Clock enables plus `power_opt_design` | +0.103 / +0.012 ns | 2.53 / 2.36 mW |
+
+A gated clock buffer sits behind `clk`'s global buffer, so its clock arrives late and paths across the block boundary
+lose that time (INV-12). Vivado's estimate never credits a buffer held off, so a gated buffer's saving cannot be shown
+in this flow. Clock enables keep the timing simple and are credited for the flip-flops' own power, but not for the
+clock tree: with enables everywhere, the clock row is still 2.37 mW active and 2.36 mW idle. Fewer flip-flops are the
+main lever. History: v2 to v2.2 allowed one BUFGCE (owner, 2 Dec 2026), because the fallback's clock alone is about
+3 mW.
+
+- Simulation: benches in this repository need no clock models for a v2.3 block. The BUFGCE model in
+  [sim_models/](sim_models/) stays for the earlier candidates.
+- The block's power is reported with its clock tree included (same flow, `scripts/ln_power/`).
 
 ## Acceptance (decided in this repository)
 
@@ -106,10 +111,14 @@ on the board; that is why v2.1 moves the absolute power goals to the board measu
 2. The 10,000 vectors of `scripts/ln_unit.py` (seed 1) are bit-exact at both EPS_SHIFT values (hidden from the agent:
    run by this repository).
 3. Latency, throughput, clock and resources meet their targets; active and idle power are below the fallback's,
-   measured in the same flow (`scripts/ln_power/`, every net annotated).
+   measured in the same flow (`scripts/ln_power/`), with the annotation coverage printed beside each figure and at least
+   90% (v2.3).
 4. In place of the fallback, the engine still passes `scripts/golden_vs_rtl.py` and `scripts/engine_vs_rtl.py`.
 5. **v2.2:** in place of the fallback, the whole engine meets 50 MHz, setup and hold: Vivado 2026.1, out of context
    with the global buffer on `clk` modelled (`OOC_CLK_SRC=BUFGCTRL_X0Y16 ... scripts/synth_impl_ooc_top.tcl`).
+6. **v2.3:** no clock primitives or generated clocks in the block (inspection of the netlist: every flip-flop on `clk`).
+
+Optional, not an acceptance item: idle power measured on the board (REQ-PWR-5).
 
 If the agent's block misses a target, the fallback stays in the engine and REQ-AGT-1 is reported as not met, with the
 agent's figures.
@@ -123,3 +132,4 @@ agent's figures.
 - z saturates before the gamma multiply, and the gamma product saturates before the beta add.
 - All-equal inputs give c = 0, so z = 0 and y = beta (saturated), whatever gamma is.
 - valid is a single-clock pulse (the fallback held it for two clocks until 2 Dec 2026: D12).
+- A clock enable on every register does not stop the clock tree: the tool still charges the clock while idle.
