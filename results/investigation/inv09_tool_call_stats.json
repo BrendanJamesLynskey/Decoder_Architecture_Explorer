@@ -1,0 +1,1755 @@
+{
+ "classes": {
+  "eda_headless": {
+   "by_category_char_share": {
+    "other": {
+     "calls": 1659,
+     "jumpable_share": 0.0323,
+     "mean_tokens_estimated": null
+    }
+   },
+   "call_char_share": {
+    "keys": 0.0144,
+    "name": 0.015,
+    "punctuation": 0.0179,
+    "values": 0.9528
+   },
+   "call_share_of_step_output_estimated": {
+    "n": 0
+   },
+   "call_tokens_estimated": {
+    "n": 0,
+    "rho_tokens_per_char": null
+   },
+   "call_tokens_fit": null,
+   "call_tokens_over_step_output_tokens": null,
+   "calls": 1659,
+   "calls_per_task": {
+    "mean": 8.9,
+    "n": 187,
+    "p25": 3.0,
+    "p5": 1.0,
+    "p50": 6.0,
+    "p75": 13.0,
+    "p90": 21.0,
+    "p95": 24.4,
+    "p99": 30.3
+   },
+   "calls_per_tool_step": {
+    "mean": 1.7281,
+    "mean_of_4plus": 4.564,
+    "share": {
+     "1": 0.4833,
+     "2": 0.3688,
+     "3": 0.1073,
+     "4+": 0.0406
+    }
+   },
+   "date_range": [
+    "2026-11-02",
+    "2026-11-09"
+   ],
+   "duration_s_by_category": {
+    "other": {
+     "call_share": 1.0,
+     "fit": {
+      "mean": 0.2241,
+      "median": 0.0496,
+      "n": 1659,
+      "sigma": 1.7371
+     },
+     "mean": 4.961,
+     "n": 1659,
+     "p25": 0.021,
+     "p5": 0.014,
+     "p50": 0.027,
+     "p75": 0.062,
+     "p90": 0.202,
+     "p95": 1.126,
+     "p99": 181.545,
+     "robust_sigma": 0.803,
+     "sessions": 187
+    }
+   },
+   "duration_s_by_category_note": "sub_agent durations are sub-agent run times, kept apart from tool execution",
+   "duration_s_nonagent_all": {
+    "mean": 4.961,
+    "n": 1659,
+    "p25": 0.021,
+    "p5": 0.014,
+    "p50": 0.027,
+    "p75": 0.062,
+    "p90": 0.202,
+    "p95": 1.126,
+    "p99": 181.545
+   },
+   "errors": {
+    "by_category": {
+     "other": 0.2827
+    },
+    "error_share_of_calls": 0.2827,
+    "retry_share_of_error_steps": 0.8767,
+    "steps_with_an_error": 365
+   },
+   "jumpable_share_of_call": 0.0323,
+   "parallel_step_share": 0.5167,
+   "parallel_step_share_excluding_sub_agent_calls": 0.5167,
+   "result_tokens_by_category": {
+    "other": {
+     "fit": {
+      "mean": 3396.1903,
+      "median": 1223.7188,
+      "n": 464,
+      "sigma": 1.4288
+     },
+     "mean": 3111.7,
+     "n": 464,
+     "p25": 394.8,
+     "p5": 123.6,
+     "p50": 1225.0,
+     "p75": 3644.8,
+     "p90": 6579.7,
+     "p95": 12214.5,
+     "p99": 29613.2
+    }
+   },
+   "result_tokens_fit": {
+    "mean": 2130.5546,
+    "median": 885.7862,
+    "n": 960,
+    "sigma": 1.3249
+   },
+   "result_tokens_histogram": [
+    {
+     "count": 20,
+     "hi": 100,
+     "lo": 0,
+     "sessions": 16
+    },
+    {
+     "count": 232,
+     "hi": 300,
+     "lo": 100,
+     "sessions": 108
+    },
+    {
+     "count": 250,
+     "hi": 1000,
+     "lo": 300,
+     "sessions": 111
+    },
+    {
+     "count": 264,
+     "hi": 3000,
+     "lo": 1000,
+     "sessions": 116
+    },
+    {
+     "count": 156,
+     "hi": 10000,
+     "lo": 3000,
+     "sessions": 98
+    },
+    {
+     "count": 38,
+     "hi": null,
+     "lo": 10000,
+     "sessions": 26
+    }
+   ],
+   "result_tokens_per_call": {
+    "mean": 2127.5,
+    "n": 960,
+    "p25": 288.4,
+    "p5": 123.5,
+    "p50": 935.0,
+    "p75": 2505.6,
+    "p90": 4730.8,
+    "p95": 7103.5,
+    "p99": 19426.1
+   },
+   "serial_over_parallel_wait_ratio_multi_call_steps": {
+    "mean": 1.814,
+    "n": 496,
+    "p25": 1.345,
+    "p5": 1.055,
+    "p50": 1.737,
+    "p75": 1.975,
+    "p90": 2.667,
+    "p95": 2.99,
+    "p99": 4.384
+   },
+   "sessions": 187,
+   "steps": 1147,
+   "tool_step_share": 0.837,
+   "tool_steps": 960,
+   "window_s": {
+    "one_call": {
+     "mean": 0.0,
+     "n": 464,
+     "p25": 0.0,
+     "p5": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "p99": 0.0
+    },
+    "two_or_more_calls": {
+     "mean": 1.323,
+     "n": 496,
+     "p25": 0.044,
+     "p5": 0.007,
+     "p50": 0.191,
+     "p75": 0.452,
+     "p90": 1.635,
+     "p95": 7.577,
+     "p99": 25.81
+    }
+   }
+  },
+  "interactive": {
+   "by_category_char_share": {
+    "edit": {
+     "calls": 724,
+     "jumpable_share": 0.0112,
+     "mean_tokens_estimated": 2024.12
+    },
+    "file_read": {
+     "calls": 480,
+     "jumpable_share": 0.2621,
+     "mean_tokens_estimated": 57.99
+    },
+    "other": {
+     "calls": 1016,
+     "jumpable_share": 0.0966,
+     "mean_tokens_estimated": 444.38
+    },
+    "search": {
+     "calls": 173,
+     "jumpable_share": 0.5743,
+     "mean_tokens_estimated": 33.98
+    },
+    "shell": {
+     "calls": 14882,
+     "jumpable_share": 0.0727,
+     "mean_tokens_estimated": 296.3
+    },
+    "sub_agent": {
+     "calls": 676,
+     "jumpable_share": 0.047,
+     "mean_tokens_estimated": 850.14
+    },
+    "web": {
+     "calls": 197,
+     "jumpable_share": 0.2272,
+     "mean_tokens_estimated": 80.45
+    }
+   },
+   "call_char_share": {
+    "keys": 0.0328,
+    "name": 0.0051,
+    "punctuation": 0.0285,
+    "values": 0.9335
+   },
+   "call_share_of_step_output_estimated": {
+    "mean": 0.562,
+    "n": 16265,
+    "p25": 0.418,
+    "p5": 0.184,
+    "p50": 0.576,
+    "p75": 0.702,
+    "p90": 0.836,
+    "p95": 0.916,
+    "p99": 1.0
+   },
+   "call_tokens_estimated": {
+    "mean": 383.5,
+    "n": 18218,
+    "p25": 118.3,
+    "p5": 60.2,
+    "p50": 190.6,
+    "p75": 367.1,
+    "p90": 843.9,
+    "p95": 1474.0,
+    "p99": 2932.9,
+    "rho_tokens_per_char": 0.4153
+   },
+   "call_tokens_fit": {
+    "mean": 349.2655,
+    "median": 220.6703,
+    "n": 18218,
+    "sigma": 0.9583
+   },
+   "call_tokens_over_step_output_tokens": 0.6173,
+   "calls": 18218,
+   "calls_per_human_turn": {
+    "mean": 10.0,
+    "n": 1829,
+    "p25": 2.0,
+    "p5": 0.0,
+    "p50": 4.0,
+    "p75": 10.0,
+    "p90": 22.0,
+    "p95": 36.0,
+    "p99": 101.4
+   },
+   "calls_per_task": {
+    "mean": 728.7,
+    "n": 25,
+    "p25": 118.0,
+    "p5": 6.2,
+    "p50": 390.0,
+    "p75": 1151.0,
+    "p90": 1394.4,
+    "p95": 2136.0,
+    "p99": 3414.3
+   },
+   "calls_per_tool_step": {
+    "mean": 1.1201,
+    "mean_of_4plus": 4.418,
+    "share": {
+     "1": 0.903,
+     "2": 0.0797,
+     "3": 0.0132,
+     "4+": 0.0041
+    }
+   },
+   "date_range": [
+    "2026-10-24",
+    "2026-12-04"
+   ],
+   "duration_s_by_category": {
+    "edit": {
+     "call_share": 0.0399,
+     "fit": {
+      "mean": 6.4173,
+      "median": 1.1797,
+      "n": 724,
+      "sigma": 1.8405
+     },
+     "mean": 4.72,
+     "n": 724,
+     "p25": 0.293,
+     "p5": 0.067,
+     "p50": 2.089,
+     "p75": 4.354,
+     "p90": 9.701,
+     "p95": 18.91,
+     "p99": 43.906,
+     "robust_sigma": 2.001,
+     "sessions": 21
+    },
+    "file_read": {
+     "call_share": 0.0264,
+     "fit": {
+      "mean": 0.2322,
+      "median": 0.1021,
+      "n": 480,
+      "sigma": 1.2816
+     },
+     "mean": 0.566,
+     "n": 480,
+     "p25": 0.048,
+     "p5": 0.032,
+     "p50": 0.067,
+     "p75": 0.134,
+     "p90": 0.486,
+     "p95": 1.442,
+     "p99": 10.883,
+     "robust_sigma": 0.758,
+     "sessions": 20
+    },
+    "other": {
+     "call_share": 0.056,
+     "fit": {
+      "mean": 2.8276,
+      "median": 1.0638,
+      "n": 1016,
+      "sigma": 1.3983
+     },
+     "mean": 2.365,
+     "n": 1016,
+     "p25": 0.316,
+     "p5": 0.146,
+     "p50": 1.248,
+     "p75": 3.185,
+     "p90": 6.085,
+     "p95": 8.087,
+     "p99": 13.638,
+     "robust_sigma": 1.713,
+     "sessions": 20
+    },
+    "search": {
+     "call_share": 0.0095,
+     "fit": {
+      "mean": 0.0542,
+      "median": 0.0224,
+      "n": 173,
+      "sigma": 1.3284
+     },
+     "mean": 0.297,
+     "n": 173,
+     "p25": 0.012,
+     "p5": 0.009,
+     "p50": 0.016,
+     "p75": 0.021,
+     "p90": 0.059,
+     "p95": 1.006,
+     "p99": 4.812,
+     "robust_sigma": 0.415,
+     "sessions": 21
+    },
+    "shell": {
+     "call_share": 0.82,
+     "fit": {
+      "mean": 4.769,
+      "median": 1.1888,
+      "n": 14882,
+      "sigma": 1.6668
+     },
+     "mean": 8.47,
+     "n": 14882,
+     "p25": 0.3,
+     "p5": 0.153,
+     "p50": 1.006,
+     "p75": 3.01,
+     "p90": 9.944,
+     "p95": 23.919,
+     "p99": 169.668,
+     "robust_sigma": 1.709,
+     "sessions": 25
+    },
+    "sub_agent": {
+     "call_share": 0.0372,
+     "fit": {
+      "mean": 3.4447,
+      "median": 0.9477,
+      "n": 676,
+      "sigma": 1.6066
+     },
+     "mean": 3.633,
+     "n": 676,
+     "p25": 0.208,
+     "p5": 0.135,
+     "p50": 0.758,
+     "p75": 3.421,
+     "p90": 8.713,
+     "p95": 13.649,
+     "p99": 31.674,
+     "robust_sigma": 2.074,
+     "sessions": 18
+    },
+    "web": {
+     "call_share": 0.0109,
+     "fit": {
+      "mean": 8.4881,
+      "median": 6.487,
+      "n": 197,
+      "sigma": 0.7333
+     },
+     "mean": 8.07,
+     "n": 197,
+     "p25": 6.018,
+     "p5": 1.166,
+     "p50": 7.253,
+     "p75": 8.831,
+     "p90": 11.064,
+     "p95": 12.711,
+     "p99": 61.223,
+     "robust_sigma": 0.284,
+     "sessions": 15
+    }
+   },
+   "duration_s_by_category_note": "sub_agent durations are sub-agent run times, kept apart from tool execution",
+   "duration_s_nonagent_all": {
+    "mean": 7.657,
+    "n": 17472,
+    "p25": 0.278,
+    "p5": 0.119,
+    "p50": 0.971,
+    "p75": 3.149,
+    "p90": 9.197,
+    "p95": 20.47,
+    "p99": 150.039
+   },
+   "errors": {
+    "by_category": {
+     "edit": 0.0041,
+     "file_read": 0.0292,
+     "other": 0.0197,
+     "search": 0.0,
+     "shell": 0.0211,
+     "sub_agent": 0.0059,
+     "web": 0.0152
+    },
+    "error_share_of_calls": 0.0197,
+    "retry_share_of_error_steps": 0.769,
+    "steps_with_an_error": 355
+   },
+   "jumpable_share_of_call": 0.0614,
+   "jumpable_share_of_call_upper_bound": 0.2145,
+   "jumpable_tokens_over_step_output_tokens": 0.0379,
+   "jumpable_tokens_per_call_estimated": 23.54,
+   "parallel_step_share": 0.097,
+   "parallel_step_share_excluding_sub_agent_calls": 0.0821,
+   "result_tokens_by_category": {
+    "edit": {
+     "fit": {
+      "mean": 95.9313,
+      "median": 85.1031,
+      "n": 244,
+      "sigma": 0.4894
+     },
+     "mean": 113.1,
+     "n": 244,
+     "p25": 72.0,
+     "p5": 62.1,
+     "p50": 76.0,
+     "p75": 81.2,
+     "p90": 109.4,
+     "p95": 187.8,
+     "p99": 635.3
+    },
+    "file_read": {
+     "fit": {
+      "mean": 2424.681,
+      "median": 1217.9132,
+      "n": 180,
+      "sigma": 1.1735
+     },
+     "mean": 2222.9,
+     "n": 180,
+     "p25": 644.8,
+     "p5": 104.1,
+     "p50": 1433.5,
+     "p75": 2712.0,
+     "p90": 4517.7,
+     "p95": 4826.0,
+     "p99": 19158.0
+    },
+    "human": {
+     "fit": {
+      "mean": 1104.4886,
+      "median": 283.3823,
+      "n": 64,
+      "sigma": 1.6494
+     },
+     "mean": 10034.1,
+     "n": 64,
+     "p25": 129.0,
+     "p5": 85.0,
+     "p50": 184.0,
+     "p75": 277.2,
+     "p90": 875.2,
+     "p95": 3857.9,
+     "p99": 223887.8
+    },
+    "other": {
+     "fit": {
+      "mean": 420.4405,
+      "median": 222.3271,
+      "n": 464,
+      "sigma": 1.1289
+     },
+     "mean": 813.1,
+     "n": 464,
+     "p25": 124.8,
+     "p5": 92.0,
+     "p50": 154.5,
+     "p75": 308.2,
+     "p90": 890.7,
+     "p95": 1472.7,
+     "p99": 13347.3
+    },
+    "search": {
+     "fit": {
+      "mean": 1772.2727,
+      "median": 1224.67,
+      "n": 152,
+      "sigma": 0.8598
+     },
+     "mean": 1725.0,
+     "n": 152,
+     "p25": 504.5,
+     "p5": 323.0,
+     "p50": 2020.0,
+     "p75": 2027.2,
+     "p90": 3018.0,
+     "p95": 3018.9,
+     "p99": 8573.6
+    },
+    "shell": {
+     "fit": {
+      "mean": 681.1032,
+      "median": 254.7904,
+      "n": 13275,
+      "sigma": 1.4023
+     },
+     "mean": 600.9,
+     "n": 13275,
+     "p25": 104.0,
+     "p5": 17.0,
+     "p50": 259.0,
+     "p75": 721.0,
+     "p90": 1446.6,
+     "p95": 2172.8,
+     "p99": 4298.1
+    },
+    "sub_agent": {
+     "fit": {
+      "mean": 515.3314,
+      "median": 456.9807,
+      "n": 251,
+      "sigma": 0.4902
+     },
+     "mean": 554.5,
+     "n": 251,
+     "p25": 377.0,
+     "p5": 371.0,
+     "p50": 382.0,
+     "p75": 389.5,
+     "p90": 905.0,
+     "p95": 1789.5,
+     "p99": 3125.5
+    },
+    "web": {
+     "fit": {
+      "mean": 1159.3829,
+      "median": 773.3592,
+      "n": 54,
+      "sigma": 0.8999
+     },
+     "mean": 1038.8,
+     "n": 54,
+     "p25": 473.2,
+     "p5": 113.2,
+     "p50": 1072.0,
+     "p75": 1388.8,
+     "p90": 1879.0,
+     "p95": 2195.2,
+     "p99": 2531.5
+    }
+   },
+   "result_tokens_fit": {
+    "mean": 662.1708,
+    "median": 262.2163,
+    "n": 16261,
+    "sigma": 1.3611
+   },
+   "result_tokens_histogram": [
+    {
+     "count": 216,
+     "hi": 10,
+     "lo": 0,
+     "sessions": 18
+    },
+    {
+     "count": 873,
+     "hi": 30,
+     "lo": 10,
+     "sessions": 21
+    },
+    {
+     "count": 2489,
+     "hi": 100,
+     "lo": 30,
+     "sessions": 23
+    },
+    {
+     "count": 5195,
+     "hi": 300,
+     "lo": 100,
+     "sessions": 24
+    },
+    {
+     "count": 4715,
+     "hi": 1000,
+     "lo": 300,
+     "sessions": 25
+    },
+    {
+     "count": 2322,
+     "hi": 3000,
+     "lo": 1000,
+     "sessions": 23
+    },
+    {
+     "count": 414,
+     "hi": 10000,
+     "lo": 3000,
+     "sessions": 21
+    },
+    {
+     "count": 30,
+     "hi": 30000,
+     "lo": 10000,
+     "sessions": 12
+    },
+    {
+     "count": 7,
+     "hi": null,
+     "lo": 30000,
+     "sessions": 5
+    }
+   ],
+   "result_tokens_per_call": {
+    "mean": 658.8,
+    "n": 16261,
+    "p25": 109.0,
+    "p5": 19.0,
+    "p50": 252.0,
+    "p75": 698.0,
+    "p90": 1470.0,
+    "p95": 2242.0,
+    "p99": 4732.8
+   },
+   "serial_over_parallel_wait_ratio_multi_call_steps": {
+    "mean": 1.565,
+    "n": 1306,
+    "p25": 1.21,
+    "p5": 1.046,
+    "p50": 1.491,
+    "p75": 1.794,
+    "p90": 1.976,
+    "p95": 2.443,
+    "p99": 3.372
+   },
+   "sessions": 25,
+   "steps": 20261,
+   "tool_step_share": 0.8028,
+   "tool_steps": 16265,
+   "window_s": {
+    "one_call": {
+     "mean": 0.0,
+     "n": 14688,
+     "p25": 0.0,
+     "p5": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "p99": 0.0
+    },
+    "two_or_more_calls": {
+     "mean": 3.986,
+     "n": 1577,
+     "p25": 1.366,
+     "p5": 0.55,
+     "p50": 2.352,
+     "p75": 4.205,
+     "p90": 8.156,
+     "p95": 12.34,
+     "p99": 27.82
+    }
+   }
+  },
+  "subagent": {
+   "by_category_char_share": {
+    "edit": {
+     "calls": 1372,
+     "jumpable_share": 0.0046,
+     "mean_tokens_estimated": 4556.43
+    },
+    "file_read": {
+     "calls": 1966,
+     "jumpable_share": 0.258,
+     "mean_tokens_estimated": 59.08
+    },
+    "other": {
+     "calls": 1243,
+     "jumpable_share": 0.0086,
+     "mean_tokens_estimated": 1799.52
+    },
+    "search": {
+     "calls": 357,
+     "jumpable_share": 0.6281,
+     "mean_tokens_estimated": 31.07
+    },
+    "shell": {
+     "calls": 92698,
+     "jumpable_share": 0.0431,
+     "mean_tokens_estimated": 388.52
+    },
+    "sub_agent": {
+     "calls": 127,
+     "jumpable_share": 0.0326,
+     "mean_tokens_estimated": 1032.06
+    },
+    "web": {
+     "calls": 1741,
+     "jumpable_share": 0.2013,
+     "mean_tokens_estimated": 87.91
+    }
+   },
+   "call_char_share": {
+    "keys": 0.0186,
+    "name": 0.004,
+    "punctuation": 0.0187,
+    "values": 0.9588
+   },
+   "call_share_of_step_output_estimated": {
+    "mean": 0.52,
+    "n": 91705,
+    "p25": 0.384,
+    "p5": 0.139,
+    "p50": 0.542,
+    "p75": 0.644,
+    "p90": 0.779,
+    "p95": 0.899,
+    "p99": 1.0
+   },
+   "call_tokens_estimated": {
+    "mean": 451.4,
+    "n": 99504,
+    "p25": 95.5,
+    "p5": 54.8,
+    "p50": 137.0,
+    "p75": 263.7,
+    "p90": 981.7,
+    "p95": 2128.6,
+    "p99": 5323.2,
+    "rho_tokens_per_char": 0.4153
+   },
+   "call_tokens_fit": {
+    "mean": 333.5933,
+    "median": 185.4075,
+    "n": 99504,
+    "sigma": 1.0839
+   },
+   "call_tokens_over_step_output_tokens": 0.5765,
+   "calls": 99504,
+   "calls_per_task": {
+    "mean": 124.1,
+    "n": 802,
+    "p25": 31.0,
+    "p5": 7.0,
+    "p50": 90.5,
+    "p75": 177.5,
+    "p90": 268.0,
+    "p95": 369.8,
+    "p99": 530.0
+   },
+   "calls_per_tool_step": {
+    "mean": 1.085,
+    "mean_of_4plus": 5.05,
+    "share": {
+     "1": 0.9536,
+     "2": 0.0279,
+     "3": 0.0087,
+     "4+": 0.0098
+    }
+   },
+   "date_range": [
+    "2026-10-24",
+    "2026-12-04"
+   ],
+   "duration_s_by_category": {
+    "edit": {
+     "call_share": 0.0138,
+     "fit": {
+      "mean": 0.2985,
+      "median": 0.1013,
+      "n": 1372,
+      "sigma": 1.4701
+     },
+     "mean": 1.174,
+     "n": 1372,
+     "p25": 0.045,
+     "p5": 0.032,
+     "p50": 0.067,
+     "p75": 0.107,
+     "p90": 0.574,
+     "p95": 4.101,
+     "p99": 27.342,
+     "robust_sigma": 0.642,
+     "sessions": 310
+    },
+    "file_read": {
+     "call_share": 0.0198,
+     "fit": {
+      "mean": 0.1958,
+      "median": 0.0759,
+      "n": 1966,
+      "sigma": 1.3773
+     },
+     "mean": 0.468,
+     "n": 1966,
+     "p25": 0.032,
+     "p5": 0.02,
+     "p50": 0.046,
+     "p75": 0.126,
+     "p90": 0.486,
+     "p95": 1.729,
+     "p99": 7.738,
+     "robust_sigma": 1.017,
+     "sessions": 409
+    },
+    "other": {
+     "call_share": 0.0125,
+     "fit": {
+      "mean": 0.3432,
+      "median": 0.1379,
+      "n": 1243,
+      "sigma": 1.3502
+     },
+     "mean": 0.325,
+     "n": 1243,
+     "p25": 0.111,
+     "p5": 0.006,
+     "p50": 0.142,
+     "p75": 0.23,
+     "p90": 0.766,
+     "p95": 1.298,
+     "p99": 2.35,
+     "robust_sigma": 0.54,
+     "sessions": 789
+    },
+    "search": {
+     "call_share": 0.0036,
+     "fit": {
+      "mean": 0.0252,
+      "median": 0.0189,
+      "n": 357,
+      "sigma": 0.7592
+     },
+     "mean": 0.08,
+     "n": 357,
+     "p25": 0.013,
+     "p5": 0.009,
+     "p50": 0.017,
+     "p75": 0.023,
+     "p90": 0.031,
+     "p95": 0.047,
+     "p99": 1.004,
+     "robust_sigma": 0.423,
+     "sessions": 288
+    },
+    "shell": {
+     "call_share": 0.9316,
+     "fit": {
+      "mean": 94.6308,
+      "median": 2.4817,
+      "n": 92691,
+      "sigma": 2.6985
+     },
+     "mean": 48.748,
+     "n": 92691,
+     "p25": 0.262,
+     "p5": 0.135,
+     "p50": 1.041,
+     "p75": 26.99,
+     "p90": 174.658,
+     "p95": 180.59,
+     "p99": 544.728,
+     "robust_sigma": 3.436,
+     "sessions": 767
+    },
+    "sub_agent": {
+     "call_share": 0.0013,
+     "fit": {
+      "mean": 2.9232,
+      "median": 0.579,
+      "n": 127,
+      "sigma": 1.7995
+     },
+     "mean": 3.735,
+     "n": 127,
+     "p25": 0.167,
+     "p5": 0.128,
+     "p50": 0.241,
+     "p75": 1.563,
+     "p90": 14.164,
+     "p95": 17.965,
+     "p99": 31.968,
+     "robust_sigma": 1.634,
+     "sessions": 84
+    },
+    "web": {
+     "call_share": 0.0175,
+     "fit": {
+      "mean": 8.3562,
+      "median": 5.8672,
+      "n": 1741,
+      "sigma": 0.841
+     },
+     "mean": 8.004,
+     "n": 1741,
+     "p25": 5.136,
+     "p5": 1.08,
+     "p50": 6.879,
+     "p75": 8.65,
+     "p90": 10.903,
+     "p95": 13.248,
+     "p99": 61.087,
+     "robust_sigma": 0.386,
+     "sessions": 107
+    }
+   },
+   "duration_s_by_category_note": "sub_agent durations are sub-agent run times, kept apart from tool execution",
+   "duration_s_nonagent_all": {
+    "mean": 45.642,
+    "n": 99370,
+    "p25": 0.239,
+    "p5": 0.1,
+    "p50": 0.963,
+    "p75": 17.248,
+    "p90": 171.13,
+    "p95": 180.383,
+    "p99": 535.636
+   },
+   "errors": {
+    "by_category": {
+     "edit": 0.0058,
+     "file_read": 0.0046,
+     "other": 0.1118,
+     "search": 0.0,
+     "shell": 0.026,
+     "sub_agent": 0.0,
+     "web": 0.0207
+    },
+    "error_share_of_calls": 0.0261,
+    "retry_share_of_error_steps": 0.871,
+    "steps_with_an_error": 2574
+   },
+   "jumpable_share_of_call": 0.0372,
+   "jumpable_share_of_call_upper_bound": 0.174,
+   "jumpable_tokens_over_step_output_tokens": 0.0215,
+   "jumpable_tokens_per_call_estimated": 16.8,
+   "parallel_step_share": 0.0464,
+   "parallel_step_share_excluding_sub_agent_calls": 0.0463,
+   "result_tokens_by_category": {
+    "edit": {
+     "fit": {
+      "mean": 108.5682,
+      "median": 95.7943,
+      "n": 1123,
+      "sigma": 0.5004
+     },
+     "mean": 131.8,
+     "n": 1123,
+     "p25": 72.0,
+     "p5": 66.0,
+     "p50": 82.0,
+     "p75": 111.0,
+     "p90": 124.0,
+     "p95": 223.9,
+     "p99": 714.1
+    },
+    "file_read": {
+     "fit": {
+      "mean": 5346.5889,
+      "median": 1931.5227,
+      "n": 567,
+      "sigma": 1.427
+     },
+     "mean": 4182.1,
+     "n": 567,
+     "p25": 884.0,
+     "p5": 68.8,
+     "p50": 2361.0,
+     "p75": 5100.5,
+     "p90": 12599.6,
+     "p95": 17599.1,
+     "p99": 22520.7
+    },
+    "other": {
+     "fit": {
+      "mean": 603795.7597,
+      "median": 1341.8287,
+      "n": 547,
+      "sigma": 3.4955
+     },
+     "mean": 86988.9,
+     "n": 547,
+     "p25": 58.0,
+     "p5": 35.0,
+     "p50": 448.0,
+     "p75": 96943.0,
+     "p90": 328661.4,
+     "p95": 440797.5,
+     "p99": 765982.3
+    },
+    "search": {
+     "fit": {
+      "mean": 2515.5874,
+      "median": 1689.3229,
+      "n": 313,
+      "sigma": 0.8924
+     },
+     "mean": 2236.8,
+     "n": 313,
+     "p25": 955.0,
+     "p5": 323.0,
+     "p50": 3018.0,
+     "p75": 3018.0,
+     "p90": 3018.0,
+     "p95": 3312.0,
+     "p99": 4680.6
+    },
+    "shell": {
+     "fit": {
+      "mean": 1090.7238,
+      "median": 257.8337,
+      "n": 84001,
+      "sigma": 1.6984
+     },
+     "mean": 1061.0,
+     "n": 84001,
+     "p25": 81.0,
+     "p5": 12.0,
+     "p50": 258.0,
+     "p75": 904.0,
+     "p90": 2345.0,
+     "p95": 3923.0,
+     "p99": 8491.0
+    },
+    "sub_agent": {
+     "fit": {
+      "mean": 387.0284,
+      "median": 384.8175,
+      "n": 82,
+      "sigma": 0.107
+     },
+     "mean": 387.5,
+     "n": 82,
+     "p25": 376.0,
+     "p5": 370.1,
+     "p50": 379.0,
+     "p75": 382.0,
+     "p90": 385.0,
+     "p95": 387.0,
+     "p99": 743.8
+    },
+    "web": {
+     "fit": {
+      "mean": 2063.2223,
+      "median": 798.9809,
+      "n": 141,
+      "sigma": 1.3775
+     },
+     "mean": 1910.5,
+     "n": 141,
+     "p25": 328.0,
+     "p5": 90.0,
+     "p50": 1102.0,
+     "p75": 1806.0,
+     "p90": 2786.0,
+     "p95": 8560.0,
+     "p99": 16989.2
+    }
+   },
+   "result_tokens_fit": {
+    "mean": 1538.5654,
+    "median": 294.1048,
+    "n": 91006,
+    "sigma": 1.8192
+   },
+   "result_tokens_histogram": [
+    {
+     "count": 2482,
+     "hi": 10,
+     "lo": 0,
+     "sessions": 431
+    },
+    {
+     "count": 7641,
+     "hi": 30,
+     "lo": 10,
+     "sessions": 579
+    },
+    {
+     "count": 14665,
+     "hi": 100,
+     "lo": 30,
+     "sessions": 651
+    },
+    {
+     "count": 22244,
+     "hi": 300,
+     "lo": 100,
+     "sessions": 672
+    },
+    {
+     "count": 20861,
+     "hi": 1000,
+     "lo": 300,
+     "sessions": 751
+    },
+    {
+     "count": 14383,
+     "hi": 3000,
+     "lo": 1000,
+     "sessions": 769
+    },
+    {
+     "count": 6884,
+     "hi": 10000,
+     "lo": 3000,
+     "sessions": 773
+    },
+    {
+     "count": 716,
+     "hi": 30000,
+     "lo": 10000,
+     "sessions": 380
+    },
+    {
+     "count": 716,
+     "hi": 100000,
+     "lo": 30000,
+     "sessions": 99
+    },
+    {
+     "count": 319,
+     "hi": 300000,
+     "lo": 100000,
+     "sessions": 88
+    },
+    {
+     "count": 95,
+     "hi": null,
+     "lo": 300000,
+     "sessions": 46
+    }
+   ],
+   "result_tokens_per_call": {
+    "mean": 2492.1,
+    "n": 91006,
+    "p25": 85.0,
+    "p5": 14.0,
+    "p50": 280.0,
+    "p75": 1020.0,
+    "p90": 2883.0,
+    "p95": 5074.8,
+    "p99": 53635.9
+   },
+   "serial_over_parallel_wait_ratio_multi_call_steps": {
+    "mean": 1.975,
+    "n": 4236,
+    "p25": 1.409,
+    "p5": 1.075,
+    "p50": 1.743,
+    "p75": 2.21,
+    "p90": 3.012,
+    "p95": 3.797,
+    "p99": 5.515
+   },
+   "sessions": 802,
+   "steps": 93226,
+   "tool_step_share": 0.9837,
+   "tool_steps": 91705,
+   "window_s": {
+    "one_call": {
+     "mean": 0.0,
+     "n": 87451,
+     "p25": 0.0,
+     "p5": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "p99": 0.0
+    },
+    "two_or_more_calls": {
+     "mean": 1.982,
+     "n": 4254,
+     "p25": 0.653,
+     "p5": 0.336,
+     "p50": 1.195,
+     "p75": 2.045,
+     "p90": 3.383,
+     "p95": 4.474,
+     "p99": 18.756
+    }
+   }
+  },
+  "unattended": {
+   "by_category_char_share": {
+    "file_read": {
+     "calls": 32,
+     "jumpable_share": 0.3473,
+     "mean_tokens_estimated": 43.04
+    },
+    "shell": {
+     "calls": 447,
+     "jumpable_share": 0.0354,
+     "mean_tokens_estimated": 432.74
+    }
+   },
+   "call_char_share": {
+    "keys": 0.0175,
+    "name": 0.004,
+    "punctuation": 0.0184,
+    "values": 0.9601
+   },
+   "call_share_of_step_output_estimated": {
+    "mean": 0.477,
+    "n": 465,
+    "p25": 0.327,
+    "p5": 0.112,
+    "p50": 0.475,
+    "p75": 0.61,
+    "p90": 0.79,
+    "p95": 0.862,
+    "p99": 1.0
+   },
+   "call_tokens_estimated": {
+    "mean": 428.8,
+    "n": 488,
+    "p25": 72.3,
+    "p5": 37.8,
+    "p50": 113.0,
+    "p75": 284.8,
+    "p90": 995.8,
+    "p95": 1856.9,
+    "p99": 4501.6,
+    "rho_tokens_per_char": 0.4153
+   },
+   "call_tokens_fit": {
+    "mean": 327.5854,
+    "median": 161.2078,
+    "n": 488,
+    "sigma": 1.1908
+   },
+   "call_tokens_over_step_output_tokens": 0.5882,
+   "calls": 488,
+   "calls_per_task": {
+    "mean": 61.0,
+    "n": 8,
+    "p25": 51.0,
+    "p5": 20.4,
+    "p50": 63.0,
+    "p75": 74.8,
+    "p90": 88.1,
+    "p95": 97.5,
+    "p99": 105.1
+   },
+   "calls_per_tool_step": {
+    "mean": 1.0495,
+    "mean_of_4plus": null,
+    "share": {
+     "1": 0.9656,
+     "2": 0.0194,
+     "3": 0.0151,
+     "4+": 0.0
+    }
+   },
+   "date_range": [
+    "2026-11-28",
+    "2026-11-29"
+   ],
+   "duration_s_by_category": {
+    "file_read": {
+     "call_share": 0.0656,
+     "fit": {
+      "mean": 0.5309,
+      "median": 0.0633,
+      "n": 32,
+      "sigma": 2.0622
+     },
+     "mean": 1.608,
+     "n": 32,
+     "p25": 0.017,
+     "p5": 0.013,
+     "p50": 0.028,
+     "p75": 0.089,
+     "p90": 0.483,
+     "p95": 16.366,
+     "p99": 16.632,
+     "robust_sigma": 1.205,
+     "sessions": 8
+    },
+    "shell": {
+     "call_share": 0.916,
+     "fit": {
+      "mean": 39.1346,
+      "median": 0.3987,
+      "n": 447,
+      "sigma": 3.0287
+     },
+     "mean": 41.584,
+     "n": 447,
+     "p25": 0.045,
+     "p5": 0.023,
+     "p50": 0.115,
+     "p75": 1.79,
+     "p90": 85.762,
+     "p95": 500.056,
+     "p99": 598.031,
+     "robust_sigma": 2.731,
+     "sessions": 8
+    }
+   },
+   "duration_s_by_category_note": "sub_agent durations are sub-agent run times, kept apart from tool execution",
+   "duration_s_nonagent_all": {
+    "mean": 38.197,
+    "n": 488,
+    "p25": 0.042,
+    "p5": 0.018,
+    "p50": 0.095,
+    "p75": 1.155,
+    "p90": 69.402,
+    "p95": 408.902,
+    "p99": 598.029
+   },
+   "errors": {
+    "by_category": {
+     "file_read": 0.0,
+     "shell": 0.038
+    },
+    "error_share_of_calls": 0.043,
+    "retry_share_of_error_steps": 0.7143,
+    "steps_with_an_error": 21
+   },
+   "jumpable_share_of_call": 0.0359,
+   "jumpable_share_of_call_upper_bound": 0.179,
+   "jumpable_tokens_over_step_output_tokens": 0.0211,
+   "jumpable_tokens_per_call_estimated": 15.39,
+   "parallel_step_share": 0.0344,
+   "parallel_step_share_excluding_sub_agent_calls": 0.0344,
+   "result_tokens_by_category": {
+    "shell": {
+     "fit": {
+      "mean": 2898.9207,
+      "median": 645.1892,
+      "n": 432,
+      "sigma": 1.7335
+     },
+     "mean": 6513.4,
+     "n": 432,
+     "p25": 178.8,
+     "p5": 78.0,
+     "p50": 451.0,
+     "p75": 1630.2,
+     "p90": 4144.0,
+     "p95": 74254.2,
+     "p99": 107830.4
+    }
+   },
+   "result_tokens_fit": {
+    "mean": 2827.3076,
+    "median": 644.043,
+    "n": 463,
+    "sigma": 1.7201
+   },
+   "result_tokens_histogram": [
+    {
+     "count": 48,
+     "hi": 100,
+     "lo": 0,
+     "sessions": 7
+    },
+    {
+     "count": 136,
+     "hi": 300,
+     "lo": 100,
+     "sessions": 7
+    },
+    {
+     "count": 117,
+     "hi": 1000,
+     "lo": 300,
+     "sessions": 8
+    },
+    {
+     "count": 92,
+     "hi": 3000,
+     "lo": 1000,
+     "sessions": 8
+    },
+    {
+     "count": 70,
+     "hi": null,
+     "lo": 3000,
+     "sessions": 8
+    }
+   ],
+   "result_tokens_per_call": {
+    "mean": 6181.4,
+    "n": 463,
+    "p25": 177.5,
+    "p5": 78.0,
+    "p50": 491.0,
+    "p75": 1652.5,
+    "p90": 4388.9,
+    "p95": 63585.4,
+    "p99": 106712.9
+   },
+   "serial_over_parallel_wait_ratio_multi_call_steps": {
+    "mean": 1.557,
+    "n": 16,
+    "p25": 1.129,
+    "p5": 1.043,
+    "p50": 1.233,
+    "p75": 1.907,
+    "p90": 2.311,
+    "p95": 2.715,
+    "p99": 2.903
+   },
+   "sessions": 8,
+   "steps": 478,
+   "tool_step_share": 0.9728,
+   "tool_steps": 465,
+   "window_s": {
+    "one_call": {
+     "mean": 0.0,
+     "n": 449,
+     "p25": 0.0,
+     "p5": 0.0,
+     "p50": 0.0,
+     "p75": 0.0,
+     "p90": 0.0,
+     "p95": 0.0,
+     "p99": 0.0
+    },
+    "two_or_more_calls": {
+     "mean": 0.567,
+     "n": 16,
+     "p25": 0.307,
+     "p5": 0.25,
+     "p50": 0.587,
+     "p75": 0.751,
+     "p90": 0.836,
+     "p95": 0.892,
+     "p99": 0.973
+    }
+   }
+  }
+ },
+ "fit_params": {
+  "eda_headless": {
+   "tool_calls": {
+    "call_char_share": {
+     "keys": 0.0144,
+     "name": 0.015,
+     "punctuation": 0.0179,
+     "values": 0.9528
+    },
+    "call_tokens": null,
+    "calls_per_step": {
+     "1": 0.4833,
+     "2": 0.3688,
+     "3": 0.1073,
+     "4+": 0.0406,
+     "mean_of_4plus": 4.564
+    },
+    "categories": {
+     "other": {
+      "call_share": 1.0,
+      "mean_s": 0.2241,
+      "median_s": 0.0496,
+      "sigma": 0.803
+     }
+    },
+    "error_share_of_calls": 0.2827,
+    "jumpable_share": 0.0323,
+    "jumpable_share_upper_bound": null,
+    "p_tool_step": 0.837,
+    "result_tokens": {
+     "mean": 2130.5546,
+     "median": 885.7862,
+     "n": 960,
+     "sigma": 1.3249
+    }
+   }
+  },
+  "interactive": {
+   "tool_calls": {
+    "call_char_share": {
+     "keys": 0.0328,
+     "name": 0.0051,
+     "punctuation": 0.0285,
+     "values": 0.9335
+    },
+    "call_tokens": {
+     "mean": 349.2655,
+     "median": 220.6703,
+     "n": 18218,
+     "sigma": 0.9583
+    },
+    "calls_per_step": {
+     "1": 0.903,
+     "2": 0.0797,
+     "3": 0.0132,
+     "4+": 0.0041,
+     "mean_of_4plus": 4.418
+    },
+    "categories": {
+     "edit": {
+      "call_share": 0.0414,
+      "mean_s": 6.4173,
+      "median_s": 1.1797,
+      "sigma": 2.001
+     },
+     "file_read": {
+      "call_share": 0.0274,
+      "mean_s": 0.2322,
+      "median_s": 0.1021,
+      "sigma": 0.758
+     },
+     "other": {
+      "call_share": 0.0582,
+      "mean_s": 2.8276,
+      "median_s": 1.0638,
+      "sigma": 1.713
+     },
+     "search": {
+      "call_share": 0.0099,
+      "mean_s": 0.0542,
+      "median_s": 0.0224,
+      "sigma": 0.415
+     },
+     "shell": {
+      "call_share": 0.8518,
+      "mean_s": 4.769,
+      "median_s": 1.1888,
+      "sigma": 1.709
+     },
+     "web": {
+      "call_share": 0.0113,
+      "mean_s": 8.4881,
+      "median_s": 6.487,
+      "sigma": 0.284
+     }
+    },
+    "error_share_of_calls": 0.0197,
+    "jumpable_share": 0.0614,
+    "jumpable_share_upper_bound": 0.2145,
+    "p_tool_step": 0.8028,
+    "result_tokens": {
+     "mean": 662.1708,
+     "median": 262.2163,
+     "n": 16261,
+     "sigma": 1.3611
+    }
+   }
+  },
+  "subagent": {
+   "tool_calls": {
+    "call_char_share": {
+     "keys": 0.0186,
+     "name": 0.004,
+     "punctuation": 0.0187,
+     "values": 0.9588
+    },
+    "call_tokens": {
+     "mean": 333.5933,
+     "median": 185.4075,
+     "n": 99504,
+     "sigma": 1.0839
+    },
+    "calls_per_step": {
+     "1": 0.9536,
+     "2": 0.0279,
+     "3": 0.0087,
+     "4+": 0.0098,
+     "mean_of_4plus": 5.05
+    },
+    "categories": {
+     "edit": {
+      "call_share": 0.0138,
+      "mean_s": 0.2985,
+      "median_s": 0.1013,
+      "sigma": 0.642
+     },
+     "file_read": {
+      "call_share": 0.0198,
+      "mean_s": 0.1958,
+      "median_s": 0.0759,
+      "sigma": 1.017
+     },
+     "other": {
+      "call_share": 0.0125,
+      "mean_s": 0.3432,
+      "median_s": 0.1379,
+      "sigma": 0.54
+     },
+     "search": {
+      "call_share": 0.0036,
+      "mean_s": 0.0252,
+      "median_s": 0.0189,
+      "sigma": 0.423
+     },
+     "shell": {
+      "call_share": 0.9327,
+      "mean_s": 94.6308,
+      "median_s": 2.4817,
+      "sigma": 3.436
+     },
+     "web": {
+      "call_share": 0.0175,
+      "mean_s": 8.3562,
+      "median_s": 5.8672,
+      "sigma": 0.386
+     }
+    },
+    "error_share_of_calls": 0.0261,
+    "jumpable_share": 0.0372,
+    "jumpable_share_upper_bound": 0.174,
+    "p_tool_step": 0.9837,
+    "result_tokens": {
+     "mean": 1538.5654,
+     "median": 294.1048,
+     "n": 91006,
+     "sigma": 1.8192
+    }
+   }
+  },
+  "unattended": {
+   "tool_calls": {
+    "call_char_share": {
+     "keys": 0.0175,
+     "name": 0.004,
+     "punctuation": 0.0184,
+     "values": 0.9601
+    },
+    "call_tokens": {
+     "mean": 327.5854,
+     "median": 161.2078,
+     "n": 488,
+     "sigma": 1.1908
+    },
+    "calls_per_step": {
+     "1": 0.9656,
+     "2": 0.0194,
+     "3": 0.0151,
+     "4+": 0.0,
+     "mean_of_4plus": null
+    },
+    "categories": {
+     "file_read": {
+      "call_share": 0.0668,
+      "mean_s": 0.5309,
+      "median_s": 0.0633,
+      "sigma": 1.205
+     },
+     "shell": {
+      "call_share": 0.9332,
+      "mean_s": 39.1346,
+      "median_s": 0.3987,
+      "sigma": 2.731
+     }
+    },
+    "error_share_of_calls": 0.043,
+    "jumpable_share": 0.0359,
+    "jumpable_share_upper_bound": 0.179,
+    "p_tool_step": 0.9728,
+    "result_tokens": {
+     "mean": 2827.3076,
+     "median": 644.043,
+     "n": 463,
+     "sigma": 1.7201
+    }
+   }
+  }
+ },
+ "method": {
+  "fixed_tokens_per_step": 74.73161105924902,
+  "note": "call tokens = characters of the call JSON x rho, rho from a least-squares fit out = a + rho x chars over steps holding exactly one tool_use block and nothing else; a = fixed tokens per step the characters do not explain. Character shares are exact; token figures are estimates. eda_headless token figures are left out: its stream output_tokens are not final counts.",
+  "rho_calibration_steps": 33774,
+  "rho_tokens_per_char": 0.4152628641676196,
+  "rung": "R1: measured from the provider's transcripts; call tokens estimated from characters (see rho)",
+  "source": "the author's own agent sessions (coding and hardware-design agents)"
+ }
+}
