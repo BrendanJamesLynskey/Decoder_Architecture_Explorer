@@ -1,0 +1,3 @@
+coverage: 0 saturated normalised values, 4 zero-variance vectors
+LN_UNIT vectors=10000 mismatches=0 cycles=262
+<repo>/tb/decoder/tb_layer_norm.sv:66: $finish called at 26400130000 (1ps)

@@ -32,3 +32,12 @@ is fixed in this repository by the registered top-k insertion (INV-14), so the w
 Accepted (DEC-15). The block is the engine's LayerNorm from this commit. The hand-written block moved to
 `rtl/decoder/fallback/layer_norm.sv` and is tested by `python3 scripts/ln_unit.py --fallback`. With it the engine takes
 75 fewer cycles per full token (247 against 262 clocks in each of 5 LayerNorms): `results/agent_features_2026-12-02.md`.
+
+## Logs
+
+The `*.log` files in this folder were reproduced on 4 Dec 2026 from commit a770a66, by re-running the commands above in a
+fresh clone (the executor's own logs were not committed, because `.gitignore` excludes `*.log`; these are force-added):
+`a3v23_ln_unit_eps26.log` and `a3v23_ln_unit_eps30.log` (10,000 vectors, seed 1, 0 mismatches, 247 cycles),
+`fallback_ln_unit.log`, `wired_engine_vs_rtl_agent.log` (`engine_vs_rtl.py --cases 1,2,3 --tokens 40 --agent`, 120 tokens,
+0 mismatches) and `wired_golden_vs_rtl.log` (`golden_vs_rtl.py`, 67 tokens, 0 mismatches). Absolute paths are replaced by
+`<repo>`.
