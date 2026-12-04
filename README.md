@@ -54,7 +54,7 @@ All in simulation or out-of-context Vivado builds so far; no board results yet.
 - **Number formats:** INT8 with a scale per row (weights) and per token (activations) scores 96.9% agreement after
   fine-tuning against 95.4% for Q8.8, with half the weight memory (GPU sweep of 11 formats, 3 seeds):
   [results/precision_sweep/README.md](results/precision_sweep/README.md).
-- **Not met yet:** cycles per token (REQ-PERF-2: 119,701 to 158,309 against 100,000).
+- **Not met yet:** cycles per token (REQ-PERF-2: 119,626 to 158,234 against 100,000; 119,701 to 158,309 before the agent-built LayerNorm, INV-14).
 - **Investigation into agentic workloads (INV-01):** an agent-trace generator, an engine cost model that reproduces the
   simulated cycle formulae exactly (0 cycles error on 117 held-out tokens) and the cost of tiny agent tasks with each lever
   on and off, in simulation and in the model only: [results/investigation/README.md](results/investigation/README.md).
@@ -72,7 +72,9 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | Path | Contents |
 |------|----------|
 | `rtl/decoder/` | Decoder block RTL (pre-norm, KV cache, systolic array, PWL softmax, LayerNorm), Q8.8; see `PROVENANCE.md` |
-| `rtl/decoder/agent_ln/` | FPGA Force's agent-built LayerNorm, A3 at sub-spec v2.1 (REQ-AGT-1): accepted alone (INV-10), not in the engine because the engine then misses 50 MHz (INV-12, DEC-12); unedited, tested in CI (`scripts/ln_unit.py --agent`); see `../PROVENANCE.md` |
+| `rtl/decoder/agent_ln_v23/` | FPGA Force's agent-built LayerNorm at sub-spec v2.3 (clock enables only): **the engine's LayerNorm** (REQ-AGT-1 met: INV-14, DEC-15); unedited, tested in CI (`scripts/ln_unit.py`); see `../PROVENANCE.md` |
+| `rtl/decoder/fallback/layer_norm.sv` | The hand-written LayerNorm (D7/D11, REQ-PERF-1), kept as the fallback; `scripts/ln_unit.py --fallback` |
+| `rtl/decoder/agent_ln/` | FPGA Force's earlier LayerNorm, A3 at sub-spec v2.1 (BUFGCE): accepted alone (INV-10), not in the engine because the engine then misses 50 MHz (INV-12, DEC-12); unedited, tested in CI (`scripts/ln_unit.py --agent`); see `../PROVENANCE.md` |
 | `spec/layer_norm/vectors_eps30.hex`, `gen_vectors_eps30.py` | LayerNorm v2.1 test vectors at EPS_SHIFT 30 (INT8 engine, DEC-10) |
 | `tb/decoder/` | Streaming-decoder testbench, with a cycles-per-token counter |
 | `scripts/run_stream_sim.sh` | iverilog run of the streaming testbench; prints cycles per token |
@@ -87,7 +89,7 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `docs/w8a8_arithmetic.md`, `model/golden_w8a8.py`, `model/test_golden_w8a8.py` | Bit-exact definition and golden model of the INT8 (W8A8) engine variant: int8 weights with an 18-bit constant per row, int8 activations with a scale per vector, int8 KV cache with a scale per head and token; Q8.8 LayerNorm, softmax and residual unchanged |
 | `model/qat_w8a8.py`, `scripts/engine_vs_float_w8a8.py`, [`results/w8a8_accuracy_2026-12-03.md`](results/w8a8_accuracy_2026-12-03.md) | Fine-tuning that emulates the W8A8 integer arithmetic, and REQ-ACC-3 for the integer engine (simulation) |
 | `scripts/w8a8_ablation.py`, `results/w8a8_ablation_*.json` | Which Q8.8 stage costs the INT8 engine accuracy (one widened at a time), residual fraction bits, and the residual-scale proposal (DEC-10); PyTorch emulation |
-| `scripts/ln_unit.py`, `tb/decoder/tb_layer_norm.sv` | LayerNorm unit bench: 10,000 directed and random vectors against `layer_norm_v2` (in CI); race-free (falling-edge drive, 10 clocks after reset); tests the engine's (hand-written) block by default, `--agent` FPGA Force's block, `--rtl DIR` a candidate |
+| `scripts/ln_unit.py`, `tb/decoder/tb_layer_norm.sv` | LayerNorm unit bench: 10,000 directed and random vectors against `layer_norm_v2` (in CI); race-free (falling-edge drive, 10 clocks after reset); tests the engine's block (the agent's v2.3) by default; `--fallback` the hand-written one, `--agent` the v2.1 block, `--rtl DIR` a candidate |
 | `rtl/decoder/w8a8_qa.sv`, `w8a8_rescale.sv`, `w8a8_wide_rescale.sv`, `scripts/w8a8_units.py`, `tb/decoder/tb_w8a8_qa.sv`, `tb/decoder/tb_w8a8_rescale.sv` | INT8 (W8A8) units (Qa, linear rescale, score and p.V rescale) with iverilog benches, bit-exact against `model/golden_w8a8.py` (50,000 vectors, 0 mismatches) |
 | `scripts/synth_w8a8_units.tcl`, [`results/w8a8_units_ooc_2026-12-03.md`](results/w8a8_units_ooc_2026-12-03.md) | Out-of-context place and route of the four INT8 units on xc7a100t at 50 MHz: all meet timing (Qa 593 LUTs, 1 DSP; rescales 298 to 390 LUTs, 2 to 5 DSPs) |
 | `scripts/gen_exp_lut.py`, `rtl/decoder/exp_lut.sv` | Generator and generated exact exp ROM for the softmax (D8) |
@@ -103,9 +105,10 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | [`spec/layer_norm/`](spec/layer_norm/) | Sub-specification pack v2.2 for the agent-built LayerNorm (spec, YAML, bit-exact reference, vectors at both EPS_SHIFT values); v1 archived in `spec/layer_norm/v1/` |
 | `scripts/ln_power/` | LayerNorm alone: out-of-context build, switching activity from the routed netlist (xsim; `fix_saif.py` rewrites doubly escaped net names so every net is annotated), power reports; `LN_FILES`/`LN_OUT` build a candidate, `LN_GENERICS` sets parameters (e.g. `EPS_SHIFT=30`) |
 | [`results/ln_power/README.md`](results/ln_power/README.md) | Fallback LayerNorm and candidate A3 alone: area, timing, latency, active/idle/vectorless power (fallback corrected 3 Dec 2026: every net annotated) |
+| [`results/ln_acceptance/v23/README.md`](results/ln_acceptance/v23/README.md) | REQ-AGT-1 acceptance of the agent's v2.3 block: passes all six items, both placements of the whole engine meet 50 MHz, 2.53 / 2.36 mW against the fallback's 3.02 / 2.87 mW; wired into the engine (INV-14, DEC-15) |
 | [`results/ln_acceptance/v21/README.md`](results/ln_acceptance/v21/README.md) | REQ-AGT-1 acceptance of A3 at sub-spec v2.1, EPS_SHIFT 26 and 30: passes every item, engine benches pass as a literal drop-in (INV-10); taken back out when the engine missed 50 MHz with it on Vivado 2026.1 (INV-12) |
 | `results/ooc_token_engine_agentln_20.0ns_*` | Whole engine with the agent-built LayerNorm, Vivado 2025.2, clock unbuffered: WNS +0.310 ns (on 2026.1 with the clock buffer modelled it misses: INV-12) |
-| [`results/vivado_2026_1/README.md`](results/vivado_2026_1/README.md) | Every current Vivado build re-run on 2026.1: the engine meets 50 MHz (WNS +0.067 ns, clock buffer modelled with `OOC_CLK_SRC`); LayerNorm alone and INT8 units unchanged; Vivado's own `power_opt_design` saves 0.03 mW or less on the LayerNorm |
+| [`results/vivado_2026_1/README.md`](results/vivado_2026_1/README.md) | Every current Vivado build re-run on 2026.1: the engine meets 50 MHz (WNS +0.067 ns with the hand-written LayerNorm; +1.4 to +2.1 ns after the top-k fix, with either block, INV-14; clock buffer modelled with `OOC_CLK_SRC`); LayerNorm alone and INT8 units unchanged; Vivado's own `power_opt_design` saves 0.03 mW or less on the LayerNorm |
 | [`results/ln_acceptance/README.md`](results/ln_acceptance/README.md) | REQ-AGT-1 acceptance of FPGA Force's LayerNorm candidate A3: passes every check except the power targets (owner decision DEC-11) |
 | `docs/defect_log.md` | Defects found by verification, with effect, fix and evidence |
 | `docs/site_plan.md` | Plan for the project website: main page, one sub-page per variant, links to the explainer sites |

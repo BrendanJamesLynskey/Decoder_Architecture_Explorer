@@ -20,28 +20,28 @@ def test_calibration_file_present():
 
 def test_full_token_formula():
     for p in (0, 1, 5, 64, 127):
-        assert M.token_cycles(p, "full") == 119701 + 304 * p
+        assert M.token_cycles(p, "full") == 119626 + 304 * p
 
 
 def test_prefill_formula():
     for p in (0, 1, 5, 64, 127):
-        assert M.token_cycles(p, "prefill") == 86156 + 304 * p
+        assert M.token_cycles(p, "prefill") == 86096 + 304 * p
 
 
 def test_masked_formula():
     for n in (1, 5, 9, 264, 266, 511, 512):
         for p in (0, 23, 127):
-            assert M.token_cycles(p, "full", n) == 119701 + 304 * p - 64 * (512 - n)
+            assert M.token_cycles(p, "full", n) == 119626 + 304 * p - 64 * (512 - n)
 
 
 def test_prefill_saving_constant():
-    assert M.token_cycles(0, "full") - M.token_cycles(0, "prefill") == 33545
+    assert M.token_cycles(0, "full") - M.token_cycles(0, "prefill") == 33530
 
 
-def test_topk_adds_20_to_50_cycles():
+def test_topk_adds_21_to_51_cycles():
     for k in range(2, 9):
         d = M.token_cycles(10, "full", None, k) - M.token_cycles(10, "full")
-        assert 20 <= d <= 50, (k, d)
+        assert 21 <= d <= 51, (k, d)
 
 
 def test_topk_with_small_mask_uses_allowed_count():

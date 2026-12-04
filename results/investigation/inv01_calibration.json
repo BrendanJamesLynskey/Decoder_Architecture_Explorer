@@ -12,12 +12,12 @@
  "fit_tokens": 11,
  "overhead": {
   "embedding": 1,
-  "final_ln": 73,
+  "final_ln": 58,
   "l0_ffn": 4,
   "l0_handoff": 3,
   "l0_kv_write": 4,
-  "l0_ln1": 73,
-  "l0_ln2": 73,
+  "l0_ln1": 58,
+  "l0_ln2": 58,
   "l0_oproj": 2,
   "l0_other": 1,
   "l0_qkv": 1,
@@ -29,8 +29,8 @@
   "l1_ffn": 4,
   "l1_handoff": 5,
   "l1_kv_write": 4,
-  "l1_ln1": 73,
-  "l1_ln2": 73,
+  "l1_ln1": 58,
+  "l1_ln2": 58,
   "l1_oproj": 2,
   "l1_other": 1,
   "l1_qkv": 1,
@@ -43,7 +43,7 @@
   "lmhead_row": 0,
   "sample_tail": 3,
   "start_done": 3,
-  "topk_softmax": 9
+  "topk_softmax": 10
  },
  "source": "inv01_probe_stages.json (fit tokens)"
 }

@@ -20,8 +20,8 @@ measurement (R1) or a system simulation (R4).
 ## Calibration: the model against RTL simulation
 
 - **Reproduction of the logged formulae: exact.** At the built configuration the model equals the full-token formula
-  (119,701 + 304 p), the prefill formula (86,156 + 304 p) and the masked formula (119,701 + 304 p - 64 (512 - n)) at
-  every position and mask size tried, and all nine logged masked tokens of `results/agent_features_2026-12-02.md`
+  (119,626 + 304 p), the prefill formula (86,096 + 304 p) and the masked formula (119,626 + 304 p - 64 (512 - n)) at
+  every position and mask size tried, and all nine logged masked tokens of `results/agent_features_2026-12-02.md` (less the 75 clocks the new LayerNorm saves)
   (`python3 model/engine_cost_model.py --check`, result in `inv01_model_check.json`).
 - **Held-out check.** 11 tokens were used for the fit (positions 0, 1, 2, 3, 4 to 7, 64, 100, 127; masks of 512, 5 and
   264 allowed tokens; top-k of 2 and 8). 117 other tokens of the same run were held out: positions 8 to 126, top-k with
@@ -70,6 +70,8 @@ corrected and the run is now exact (0 cycles on all six tokens, all stages), but
 independent test, because the correction was made with it. The d_ff 128 run was exact without any correction. These
 size checks cover the cycle schedule only, for three sizes, and say nothing about whether a resized engine computes
 correctly. Heads, vocabulary, context and layer count have not been varied.
+
+**After INV-14 (4 Dec 2026).** The engine's LayerNorm is now the agent's v2.3 block, which takes 247 clocks for exactly 64 elements (`VEC_LEN` 64 is the only legal value), so the model's LayerNorm term no longer scales with `d_model` (constant 3 x 64 plus a fitted 58). The three sizes were re-run on the new RTL and the model reproduces all of them with 0 cycles error (`inv01_resize.json`); the d_model 32 run uses the 64-element block, which is not a legal configuration of the block, so it checks the schedule only.
 
 ## Lever table (tiny traces)
 

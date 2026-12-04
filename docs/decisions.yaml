@@ -350,3 +350,30 @@ entries:
       - "The engine, the golden model and the system simulator already exist, so the first comparisons need no heavy simulation."
     hardware_cost: "none for the model and system rungs; scaled RTL configurations need a generator and Verilator (later phase)"
     evidence: [docs/investigation.md, results/investigation/README.md]
+
+  - id: INV-14
+    date: 2026-12-04
+    kind: investigation
+    title: "FPGA Force's v2.3 LayerNorm in the whole engine, and the engine's top-k timing path"
+    question: "Does the agent's clock-enable block (sub-specification v2.3, brief 272) pass this repository's six acceptance items, and does the engine meet 50 MHz with it once the top-k path that FPGA Force's run failed on (-0.357 ns) is fixed?"
+    finding: "The block (run 1, the agent alone, no hand edits; FPGA Force 8d6e9153, PR #401) is bit-exact on 10,000 vectors at EPS_SHIFT 26 and 30 with a one-clock valid, 247 clocks, 1,174 LUT / 2,365 FF / 5 DSP, alone WNS +10.605 ns, 2.53 mW active and 2.36 mW idle against the fallback's 3.02 / 2.87 mW (every net annotated, 7,814 of 7,814), and no clock primitive in the block or the engine. The engine's failing path was the top-k insertion, which shared a cycle with the last multiply-accumulate of each row (17 logic levels). Registering the row logit and inserting one cycle later, in the next row's first cycle, is bit-exact (engine benches 120 tokens, full context 130, trained checkpoint 40, golden 86; 0 mismatches), costs 1 cycle per top-k token and nothing else, and moves the engine's setup slack from +0.067 ns to +1.602 / +2.081 ns with the hand-written block and to +1.424 / +1.823 ns with the agent's block (two placements each; hold +0.012 to +0.023 ns; 0 failing endpoints). A placer directive alone gave a bit-identical placement on this design. With the agent's block each LayerNorm takes 15 clocks fewer, so a full token takes 75 fewer cycles: 119,626 + 304 p, prefill 86,096 + 304 p; INV-01's cost model re-fitted (top-k overhead 9 to 10, LayerNorm overhead 73 to 58) and reproduces the new probe with 0 cycles error."
+    why_it_matters: "REQ-AGT-1 is met: a block the design agent produced from this repository's sub-specification replaces the hand-written one in a whole engine that meets 50 MHz with margin. The earlier engine failures with the agent's blocks were mostly a thin margin on a path in the engine, not in the block: a fixed engine absorbs placement noise of 0.4 ns. The 0.56 ns spread FPGA Force saw between runs (INV-13) is on the same path."
+    evidence: [results/ln_acceptance/v23/README.md, results/vivado_2026_1/README.md, rtl/decoder/PROVENANCE.md, results/investigation/inv01_calibration.json]
+
+  - id: DEC-15
+    date: 2026-12-04
+    kind: decision
+    title: "Accept the agent's v2.3 LayerNorm and wire it into the engine"
+    question: "Under the owner's v2.3 acceptance rules (DEC-13), is FPGA Force's block accepted as the engine's LayerNorm?"
+    options:
+      - "Accept it, wire it in, keep the hand-written block as the fallback in rtl/decoder/fallback/"
+      - "Keep the hand-written block in the engine and record the results only"
+    chosen_options: [0]
+    chosen: "Accepted (4 Dec 2026): rtl/decoder/agent_ln_v23/ is the engine's LayerNorm; REQ-AGT-1 is met"
+    decided_by: engineer, under the owner's v2.3 acceptance rules (DEC-13)
+    why:
+      - "Items 1 to 6 of the v2.3 acceptance pass (INV-14): bit-exact at both EPS_SHIFT values, 247 clocks, within budget, power below the fallback with 100% annotation, no clock primitive."
+      - "Both placements of the whole engine with the block meet 50 MHz setup and hold (+1.424 and +1.823 ns; hold +0.015 and +0.012 ns), the condition DEC-12 added."
+      - "The block is smaller (26,687 against 29,262 LUT in the engine), faster (75 cycles per token) and draws less in the same flow."
+    hardware_cost: "none beyond the numbers above; the INT8 engine takes EPS_SHIFT 30 (DEC-10), checked bit-exact at the block"
+    evidence: [results/ln_acceptance/v23/README.md, results/vivado_2026_1/README.md, rtl/decoder/PROVENANCE.md, docs/specification.md]

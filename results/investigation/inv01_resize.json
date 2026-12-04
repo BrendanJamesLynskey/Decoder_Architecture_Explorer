@@ -9,49 +9,49 @@
   "compiled": true,
   "compile_warnings": 0,
   "compile_messages_first8": [],
-  "sim_seconds": 42,
+  "sim_seconds": 32,
   "finished": true,
   "tokens": [
    {
     "pos": 0,
     "kind": "G",
-    "cycles": 119701,
-    "model": 119701,
+    "cycles": 119626,
+    "model": 119626,
     "err": 0
    },
    {
     "pos": 1,
     "kind": "G",
-    "cycles": 120005,
-    "model": 120005,
+    "cycles": 119930,
+    "model": 119930,
     "err": 0
    },
    {
     "pos": 2,
     "kind": "P",
-    "cycles": 86764,
-    "model": 86764,
+    "cycles": 86704,
+    "model": 86704,
     "err": 0
    },
    {
     "pos": 3,
     "kind": "G",
-    "cycles": 120613,
-    "model": 120613,
+    "cycles": 120538,
+    "model": 120538,
     "err": 0
    },
    {
     "pos": 4,
     "kind": "P",
-    "cycles": 87372,
-    "model": 87372,
+    "cycles": 87312,
+    "model": 87312,
     "err": 0
    },
    {
     "pos": 5,
     "kind": "G",
-    "cycles": 121221,
-    "model": 121221,
+    "cycles": 121146,
+    "model": 121146,
     "err": 0
    }
   ]
@@ -66,49 +66,49 @@
   "compiled": true,
   "compile_warnings": 0,
   "compile_messages_first8": [],
-  "sim_seconds": 33,
+  "sim_seconds": 26,
   "finished": true,
   "tokens": [
    {
     "pos": 0,
     "kind": "G",
-    "cycles": 86165,
-    "model": 86165,
+    "cycles": 86090,
+    "model": 86090,
     "err": 0
    },
    {
     "pos": 1,
     "kind": "G",
-    "cycles": 86469,
-    "model": 86469,
+    "cycles": 86394,
+    "model": 86394,
     "err": 0
    },
    {
     "pos": 2,
     "kind": "P",
-    "cycles": 53228,
-    "model": 53228,
+    "cycles": 53168,
+    "model": 53168,
     "err": 0
    },
    {
     "pos": 3,
     "kind": "G",
-    "cycles": 87077,
-    "model": 87077,
+    "cycles": 87002,
+    "model": 87002,
     "err": 0
    },
    {
     "pos": 4,
     "kind": "P",
-    "cycles": 53836,
-    "model": 53836,
+    "cycles": 53776,
+    "model": 53776,
     "err": 0
    },
    {
     "pos": 5,
     "kind": "G",
-    "cycles": 87685,
-    "model": 87685,
+    "cycles": 87610,
+    "model": 87610,
     "err": 0
    }
   ]
@@ -121,72 +121,61 @@
    "MAX_SEQ_LEN": 128
   },
   "compiled": true,
-  "compile_warnings": 2,
+  "compile_warnings": 14,
   "compile_messages_first8": [
    "rtl/decoder/token_engine.sv:109: warning: Port 3 (addr) of bram_sp expects 14 bits, got 15.",
-   "rtl/decoder/token_engine.sv:111: warning: Port 3 (addr) of bram_sp expects 12 bits, got 13."
+   "rtl/decoder/token_engine.sv:111: warning: Port 3 (addr) of bram_sp expects 12 bits, got 13.",
+   "rtl/decoder/transformer_decoder_stream.sv:119: warning: Port 4 (x_in) of layer_norm expects 1024 bits, got 512.",
+   "rtl/decoder/transformer_decoder_stream.sv:119: warning: Port 5 (gamma) of layer_norm expects 1024 bits, got 512.",
+   "rtl/decoder/transformer_decoder_stream.sv:119: warning: Port 6 (beta) of layer_norm expects 1024 bits, got 512.",
+   "rtl/decoder/transformer_decoder_stream.sv:119: warning: Port 7 (y_out) of layer_norm expects 1024 bits, got 512.",
+   "rtl/decoder/transformer_decoder_stream.sv:145: warning: Port 4 (x_in) of layer_norm expects 1024 bits, got 512.",
+   "rtl/decoder/transformer_decoder_stream.sv:145: warning: Port 5 (gamma) of layer_norm expects 1024 bits, got 512."
   ],
-  "sim_seconds": 26,
+  "sim_seconds": 18,
   "finished": true,
   "tokens": [
    {
     "pos": 0,
     "kind": "G",
-    "cycles": 39829,
-    "model": 39829,
+    "cycles": 40234,
+    "model": 40234,
     "err": 0
    },
    {
     "pos": 1,
     "kind": "G",
-    "cycles": 39981,
-    "model": 39981,
+    "cycles": 40386,
+    "model": 40386,
     "err": 0
    },
    {
     "pos": 2,
     "kind": "P",
-    "cycles": 23068,
-    "model": 23068,
+    "cycles": 23392,
+    "model": 23392,
     "err": 0
    },
    {
     "pos": 3,
     "kind": "G",
-    "cycles": 40285,
-    "model": 40285,
+    "cycles": 40690,
+    "model": 40690,
     "err": 0
    },
    {
     "pos": 4,
     "kind": "P",
-    "cycles": 23372,
-    "model": 23372,
+    "cycles": 23696,
+    "model": 23696,
     "err": 0
    },
    {
     "pos": 5,
     "kind": "G",
-    "cycles": 40589,
-    "model": 40589,
+    "cycles": 40994,
+    "model": 40994,
     "err": 0
-   }
-  ],
-  "stage_run": [
-   {
-    "pos": 0,
-    "kind": "G",
-    "stage_diff_model_minus_rtl": {}
-   },
-   {
-    "pos": 1,
-    "kind": "P",
-    "stage_diff_model_minus_rtl": {}
-   },
-   {
-    "pos": 5,
-    "kind": "G",
-    "stage_diff_model_minus_rtl": {}
    }
   ]
  }

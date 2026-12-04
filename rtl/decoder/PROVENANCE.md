@@ -37,3 +37,21 @@ It was the engine's LayerNorm from 80dca3d until later on 3 Dec 2026, when the e
 2026.1 (its outputs leave from the gated clock: INV-12). The hand-written `layer_norm.sv` is back in the engine
 (DEC-12); sub-specification v2.2 asks for outputs registered on `clk`. Test this block with
 `python3 scripts/ln_unit.py --agent`.
+
+## LayerNorm block in the engine: agent-built v2.3 (REQ-AGT-1), 4 Dec 2026
+
+`agent_ln_v23/` (`layer_norm.sv`, `ln_core.sv`, `clk_gate.sv`, `rst_sync.sv`) is the engine's LayerNorm from the LN-272
+commit: FPGA Force's block at sub-specification v2.3 (clock enables only; brief 272, run 20261203-201956-0807, run 1, the
+agent alone, no hand edits; FPGA Force commit 8d6e9153, PR #401), kept unedited (SHA-256 in
+`results/ln_acceptance/v23/a3v23_rtl.sha256`; `agent_ln_v23/PROVENANCE.md`). Accepted in INV-14 and DEC-15. The hand-written
+block (the D7/D11 rewrite and the REQ-PERF-1 pipelining above) moved to `fallback/layer_norm.sv` and is tested by
+`python3 scripts/ln_unit.py --fallback`. The earlier v2.1 block stays in `agent_ln/` (BUFGCE; not in the engine, DEC-12).
+
+## Top-k insertion registered (LN-272), 4 Dec 2026
+
+`token_engine.sv`: the logit that finishes an LM-head row is registered (`fin_val_r`, `fin_id_r`, `fin_pend`) and inserted
+into the top-k list one cycle later, in the next row's first cycle (a masked row's skip cycle included), so the compare
+of 8 entries against a logit computed from the last product no longer shares a cycle with it (17 logic levels, the
+engine's worst path with the hand-written block, +0.067 ns). `S_SM` waits one cycle (`sm_settle`) so the last row's
+insertion has landed: every top-k token takes 1 cycle more, greedy, prefill and masked greedy tokens take the same
+number. Greedy (`best_val`) is untouched. Values and ordering are bit-identical (INV-14).

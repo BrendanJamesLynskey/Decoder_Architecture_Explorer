@@ -3,7 +3,9 @@
 > **Update (Vivado 2026.1, 3 Dec 2026):** the current engine (hand-written LayerNorm) re-built on Vivado 2026.1 with
 > the global buffer on `clk` modelled (`OOC_CLK_SRC`): **WNS +0.067 ns, WHS +0.011 ns**, 0 failing endpoints, 29,365 LUT
 > (46.3%), 62,448 FF, 84.5 BRAM, 32 DSP, 0.416 W vectorless: `results/vivado_2026_1/README.md`. Cycles per token are
-> unchanged (119,701 at position 0).
+> unchanged (119,701 at position 0). Later, 4 Dec 2026 (INV-14): with the agent's v2.3 LayerNorm and the registered top-k insertion the
+> engine takes 119,626 at position 0 (−75: the block takes 247 clocks, not 262, in each of 5 LayerNorms) and meets 50 MHz with +1.4 to +2.1 ns:
+> `results/vivado_2026_1/README.md`.
 >
 > **Agent-built LayerNorm in the engine, 3 Dec 2026 (since reverted):** with FPGA Force's block (A3 v2.1) in place,
 > 2025.2 gave WNS +0.310 ns with `clk` unbuffered (`results/ooc_token_engine_agentln_20.0ns_*`: 26,768 LUT, 60,410 FF;

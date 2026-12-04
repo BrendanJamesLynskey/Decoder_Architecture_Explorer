@@ -87,7 +87,10 @@ def structural(cfg, stage, pos=0, n_allowed=None, k_eff=1):
         return D                                    # the K and V vectors are written one word per cycle (found with
                                                     # the resized probe, d_model 32: the first form had a constant 68)
     if stage in ("ln1", "ln2", "final_ln"):
-        return 3 * D                                # mean, variance, normalise each walk the vector once
+        return 3 * 64                               # the agent's LayerNorm (v2.3, INV-14) takes 247 clocks and is legal for
+                                                    # 64 elements only (VEC_LEN), so it does not scale with d_model; the
+                                                    # hand-written block it replaced took 3 * d_model + 73 (mean, variance,
+                                                    # normalise each walk the vector once)
     if stage == "qkv":
         return D * (_mac(D, L) + 2)                 # per output dim: address, D MACs, store (Q, K, V in lockstep)
     if stage == "score":
@@ -267,24 +270,29 @@ def main():
             print("wrote", CAL_PATH)
     if a.check:
         m = EngineModel()
-        print("full 119701 + 304p, prefill 86156 + 304p, masked 119701 + 304p - 64(512 - n):")
+        # LN-272 (4 Dec 2026): the agent's LayerNorm (247 clocks, was 262) saves 15 clocks in each of the 5 LayerNorms of a
+        # full token (4 in a prefill token): 119,626 + 304 p, 86,096 + 304 p. The logged masked examples of
+        # results/agent_features_2026-12-02.json were measured with the earlier block, so LN_SAVED is taken off them.
+        FULL0, PRE0, LN_SAVED = 119626, 86096, 75
+        print("full %d + 304p, prefill %d + 304p, masked %d + 304p - 64(512 - n):" % (FULL0, PRE0, FULL0))
         bad = 0
         for p in (0, 1, 63, 127):
-            for mode, base in (("full", 119701), ("prefill", 86156)):
+            for mode, base in (("full", FULL0), ("prefill", PRE0)):
                 got = m.token_cycles(p, mode)
                 want = base + 304 * p
                 bad += got != want
                 print("  %-8s p=%3d model %6d formula %6d %s" % (mode, p, got, want, "OK" if got == want else "DIFF"))
         for n in (5, 9, 264, 266, 1, 511):
-            got, want = m.token_cycles(0, "full", n), 119701 - 64 * (512 - n)
+            got, want = m.token_cycles(0, "full", n), FULL0 - 64 * (512 - n)
             bad += got != want
             print("  masked   n=%3d model %6d formula %6d %s" % (n, got, want, "OK" if got == want else "DIFF"))
         af = json.load(open(os.path.join(ROOT, "results", "agent_features_2026-12-02.json")))
         for ex in af["cycles"]["masked_examples"]:
             got = m.token_cycles(ex["pos"], "full", ex["allowed"])
-            bad += got != ex["cycles"]
-            print("  logged   n=%3d p=%3d model %6d logged %6d %s" % (ex["allowed"], ex["pos"], got, ex["cycles"],
-                                                                  "OK" if got == ex["cycles"] else "DIFF"))
+            want = ex["cycles"] - LN_SAVED
+            bad += got != want
+            print("  logged   n=%3d p=%3d model %6d logged %6d - %d %s" % (ex["allowed"], ex["pos"], got, ex["cycles"], LN_SAVED,
+                                                                        "OK" if got == want else "DIFF"))
         data = json.load(open(a.probe))
         summary = {"max_heldout_total_err_cycles": 0, "max_heldout_stage_err_cycles": 0, "heldout_tokens": 0,
                    "fit_tokens": 0, "runs": {}}

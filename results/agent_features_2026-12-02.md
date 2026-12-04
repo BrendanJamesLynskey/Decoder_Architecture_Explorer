@@ -23,7 +23,9 @@ These formulae fit every logged greedy, prefill and masked greedy token exactly:
 | Prefill | 86,156 + 304 p | 86,156 (−28.0%) | 124,764 (−21.2%) |
 | Masked greedy, n allowed | 119,701 + 304 p − 64 (512 − n) | 87,253 for n = 5 (−27.1%) | |
 
-Top-k tokens add 20 to 50 cycles (k-way softmax and draw). A masked token is under the 100,000-cycle REQ-PERF-2 limit
+**Update, 4 Dec 2026 (INV-14):** with the agent-built LayerNorm in the engine the constants fall by 75 for full and masked tokens and by 60 for prefill: full 119,626 + 304 p, prefill 86,096 + 304 p, masked 119,626 + 304 p − 64 (512 − n) (measured on the new RTL, 120 tokens, `results/ln_acceptance/v23/wired_engine_vs_rtl_agent.log`). The table above is the record of the hand-written block.
+
+Top-k tokens add 21 to 51 cycles (k-way softmax and draw; 20 to 50 when first measured, +1 since 4 Dec 2026 when the top-k insertion was registered, LN-272, INV-14). The formulae in the table are unchanged: they cover greedy, prefill and masked greedy tokens. A masked token is under the 100,000-cycle REQ-PERF-2 limit
 at position 0 when at most 204 tokens are allowed. That applies to constrained decoding only; REQ-PERF-2 itself is
 still not met.
 
