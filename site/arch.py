@@ -389,7 +389,7 @@ def cost_chart():
     panels = []
     allv = [v for v in per.values()]
     lo, hi = math.floor(math.log10(min(allv))), math.ceil(math.log10(max(allv)))
-    W, H, L, R, T, B = 420, 300, 54, 92, 22, 48
+    W, H, L, R, T, B = 450, 300, 54, 120, 22, 48
     iw, ih = W - L - R, H - T - B
     px = lambda i: L + iw * (i / (len(MODELS) - 1))
     py = lambda v: T + ih * (1 - (math.log10(v) - lo) / (hi - lo))
@@ -415,13 +415,21 @@ def cost_chart():
             s.append(f'<path d="{d}" class="ln pl {cls}"/>')
             for i, v in pts:
                 s.append(f'<circle cx="{px(i):.1f}" cy="{py(v):.1f}" r="3" class="pt {cls}"><title>{escape(pn)}, {escape(MODELS[i][1])}: {usd(v)}</title></circle>')
-            ends.append([py(pts[-1][1]), pn, cls, px(pts[-1][0])])
+            ends.append([py(pts[-1][1]), pn, cls, px(pts[-1][0]), py(pts[-1][1])])
+        # Labels sit in one column right of the plot, in the order of the lines' end heights, 13 px apart; a thin dotted
+        # leader joins each line's last point to its label, so a line that stops early (no configuration at 70B)
+        # is labelled where it ends without the label lying across the lines that go on.
         ends.sort()
         for j in range(1, len(ends)):
             if ends[j][0] - ends[j - 1][0] < 13:
                 ends[j][0] = ends[j - 1][0] + 13
-        for yv, pn, cls, xv in ends:
-            s.append(f'<text x="{xv + 8:.1f}" y="{yv + 4:.1f}" class="lab endl {cls}">{escape(pn)}</text>')
+        over = ends[-1][0] - (T + ih - 2)
+        if over > 0:
+            for e in ends:
+                e[0] -= over
+        for yv, pn, cls, xv, yend in ends:
+            s.append(f'<polyline points="{xv + 4:.1f},{yend:.1f} {L + iw + 8:.1f},{yend:.1f} {L + iw + 14:.1f},{yv:.1f}" class="leader {cls}"/>')
+            s.append(f'<text x="{L + iw + 17:.1f}" y="{yv + 4:.1f}" class="lab endl {cls}">{escape(pn)}</text>')
         s.append("</svg>")
         panels.append(f'<div class="tw chartwrap" tabindex="0" role="region" aria-label="Cost per successful task, {PRESET[preset]}, scrolls sideways on a narrow screen">{"".join(s)}</div>')
     note = ("A placement with no point at a model has no configuration that meets the latency target within 640 chips per instance. "

@@ -9,7 +9,7 @@
   <div class="stats">
     <div class="stat"><div class="n">{{fact:fmhz}}</div><div class="l">Whole engine meets timing: Vivado 2026.1, out of context with the clock buffer modelled, post-route, xc7a100tcsg324-1. Worst setup slack {{fact:fwns}} at 20 ns. Tool result, not a board result.</div></div>
     <div class="stat"><div class="n">{{fact:flutp}} of LUTs</div><div class="l">{{fact:flut}} LUT, {{fact:fbram}} of block RAM, {{fact:fdsp}} of DSP, same build. The engine alone: the soft RISC-V core is still to add.</div></div>
-    <div class="stat"><div class="n">{{fact:fcyc}} cycles</div><div class="l">Per token at position 0, simulation, start pulse to valid pulse. <span class="badge neg">NOT MET</span> Target: at most {{fact:fperf2}}. Next: a wider LM head (prefill mode, which skips the final LayerNorm, LM head and sampler, saves 33,545 cycles).</div></div>
+    <div class="stat"><div class="n">{{fact:fcyc}} cycles</div><div class="l">Per token at position 0, simulation, start pulse to valid pulse. <span class="badge neg">NOT MET</span> Target: at most {{fact:fperf2}}. Next: a wider LM head (prefill mode, which skips the final LayerNorm, LM head and sampler, saves 33,530 cycles).</div></div>
     <div class="stat"><div class="n">{{fact:f599}} to {{fact:f957}}</div><div class="l">Greedy agreement of the Q8.8 engine with the float model: {{fact:f599}} as built, {{fact:f932}} after the arithmetic fixes, {{fact:f957}} after quantisation-aware fine-tuning, on {{fact:f8192}} held-out positions. Simulation of the bit-exact golden engine.</div></div>
     <div class="stat"><div class="n">{{fact:fbit242}}</div><div class="l">Engine RTL against the golden engine, every intermediate and all 512 logits compared, simulation. No mismatches.</div></div>
     <div class="stat"><div class="n">{{fact:fprefill}} fewer cycles</div><div class="l">Per prompt token in prefill mode; a mask of 5 allowed tokens makes a generated token {{fact:fmask}} cheaper. Simulation, bit-exact on {{fact:f80}}.</div></div>
@@ -144,12 +144,43 @@
 <section id="layernorm"><div class="wrap">
   <h2>Agent-built LayerNorm</h2>
   <p class="lead">LayerNorm is the block holding back the clock, and it has a crisp specification and a bit-exact oracle, so it is a fair test of an FPGA design agent. A person writes the sub-specification and owns acceptance; the agent writes RTL and tests; a hand-written block stays as the fallback.</p>
-  <p><span class="st prog">Accepted; not yet in the engine</span> FPGA Force's agent built the block in several runs and handed over its best, run A3, then a version 2.1 with the VEC_LEN and EPS_SHIFT parameters that the engine and the INT8 arithmetic need. This repository's own acceptance checks passed it at both EPS_SHIFT values: bit-exact on the spec's 2,026 vectors and the repository's 10,000, and the engine benches pass with it as a literal drop-in. It takes {{fact:fa3lat}} against the fallback's 262, uses {{fact:fa3lut}} and {{fact:fa3ff}} against 2,032 and 3,050, and meets 50 MHz alone with +9.493 ns of slack. Its power, {{fact:fa3act}} active and {{fact:fa3idle}} idle, is below the fallback's but above the original targets of 2 mW and 0.2 mW. Vivado's estimate cannot credit its clock gate, so the owner judged power against the fallback in the same flow and moved the absolute goals to the board (DEC-11 below).</p>
+  <p><span class="st met">Accepted at version 2.3 and in the engine since 4 Dec 2026 (see below)</span> The paragraphs here are the history up to version 2.2. FPGA Force's agent built the block in several runs and handed over its best, run A3, then a version 2.1 with the VEC_LEN and EPS_SHIFT parameters that the engine and the INT8 arithmetic need. This repository's own acceptance checks passed it at both EPS_SHIFT values: bit-exact on the spec's 2,026 vectors and the repository's 10,000, and the engine benches pass with it as a literal drop-in. It takes {{fact:fa3lat}} against the fallback's 262, uses {{fact:fa3lut}} and {{fact:fa3ff}} against 2,032 and 3,050, and meets 50 MHz alone with +9.493 ns of slack. Its power, {{fact:fa3act}} active and {{fact:fa3idle}} idle, is below the fallback's but above the original targets of 2 mW and 0.2 mW. Vivado's estimate cannot credit its clock gate, so the owner judged power against the fallback in the same flow and moved the absolute goals to the board (DEC-11 below).</p>
   <p>In the engine it did not fit. Its outputs leave from its gated clock, which on the board lags the engine's clock by about 2 ns, and with the clock buffer modelled the whole engine missed 50 MHz by 0.125 ns (INV-12). The block passed every test of its own specification; the specification never said which clock drives the outputs, and its acceptance judged the block alone. The hand-written block is back in the engine. Version 2.2 of the specification asks for outputs registered on the engine's clock and adds the whole engine's timing to acceptance (DEC-12).</p>
   <h3>Targets of the sub-specification against the fallback, measured</h3>
   <p class="src">Bold marks a missed target. Both blocks measured by this repository's scripts: Vivado 2025.2 out of context on xc7a100t (2026.1 gives the same area and power), power as tool estimates with switching activity at 50 MHz, every net annotated.</p>
   {{lntargets}}
   <div class="drawers">{{lndrawers}}</div>
+</div></section>
+
+<section id="ln-accept"><div class="wrap">
+  <h2>LayerNorm acceptance and top-k timing (INV-14, DEC-15)</h2>
+  <p class="lead">Engine-build history, 4 Dec 2026. The engine's LayerNorm is now the block written by the owner's design agent, FPGA Force, accepted under the owner's rules (DEC-15). Putting it in the engine exposed a slow path in the engine's own top-k logic, which was fixed (INV-14). This is a record of how the build changed; it is not part of the agent-workload results above.</p>
+  <h3>What the acceptance found</h3>
+  <p class="src">Method: unit benches in iverilog 12 (R2) against the golden model; area, timing and power from Vivado 2026.1, out of context, post-route, xc7a100tcsg324-1 at 20 ns; power from switching activity of a simulation of the routed netlist with every net annotated. Block alone unless stated.</p>
+  <div class="tw" tabindex="0" role="region" aria-label="Acceptance summary, scrolls sideways"><table>
+    <thead><tr><th scope="col">Check</th><th scope="col">Hand-written block (fallback)</th><th scope="col">Agent's v2.3 block</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Bit-exact against the golden model</th><td>the reference</td><td>10,000 vectors at EPS_SHIFT 26 and 30, 0 mismatches, <code>valid</code> one clock wide</td></tr>
+    <tr><th scope="row">Latency</th><td>262 clocks</td><td>247 clocks</td></tr>
+    <tr><th scope="row">Block power, active / idle</th><td>3.02 / 2.87 mW</td><td>2.53 / 2.36 mW</td></tr>
+    <tr><th scope="row">Whole engine meets 50 MHz, setup and hold, in both placements</th><td>yes: +1.602 and +2.081 ns</td><td>yes: +1.424 and +1.823 ns</td></tr>
+    <tr><th scope="row">Cycles per full token</th><td>119,701 + 304 p</td><td>119,626 + 304 p (75 fewer, R2 simulation)</td></tr>
+    </tbody></table></div>
+  <p>The block is accepted and wired in; the hand-written block stays as the fallback (<code>rtl/decoder/fallback/</code>). Two limits on this result: the engine with the block was built with the default tool settings and two placements each, and the INT8 engine (EPS_SHIFT 30) was checked with the block alone, not in a whole INT8 engine build.</p>
+  <h3>The engine's top-k path</h3>
+  <p>FPGA Force's earlier run had failed the engine's timing by 0.357 ns, with 71 failing endpoints. The failing path was in the engine, not in the block: the top-k insertion shared a cycle with the last multiply-accumulate of each row (17 logic levels). The fix registers the finishing logit and inserts it one cycle later. It is bit-exact on every bench (0 mismatches), costs 1 cycle per top-k token and no cycle for any other token (R2 simulation, 27 matching tokens compared with the 2 Dec log). The setup slack of the whole engine moved:</p>
+  <div class="tw" tabindex="0" role="region" aria-label="Slack before and after the fix, scrolls sideways"><table>
+    <thead><tr><th scope="col">Engine with</th><th scope="col">Before the fix</th><th scope="col">After the fix (default, alternative placement)</th></tr></thead>
+    <tbody>
+    <tr><th scope="row">Hand-written LayerNorm</th><td>+0.067 ns</td><td>+1.602 ns, +2.081 ns</td></tr>
+    <tr><th scope="row">Agent's v2.3 LayerNorm</th><td>-0.357 ns (FPGA Force's run)</td><td>+1.424 ns, +1.823 ns</td></tr>
+    </tbody></table></div>
+  <p class="src">Setup slack, Vivado 2026.1, out of context, 20 ns, post-route. The alternative placement is a second run with a different optimiser and placer directive; a placer directive alone gave an identical placement. Placement moves the slack by up to 0.4 ns, so the fix leaves at least 1.4 ns. Whole-engine power is the tool's vectorless estimate (0.41 W); no activity-based figure exists for the whole engine yet.</p>
+  <h3>The four builds</h3>
+  {{ln272tab}}
+  <p class="src">Rows (a) are the engine with the hand-written block and rows (b) with the agent's block, both with the top-k fix. The (b) builds contain no clock primitive and no flip-flop off the engine clock; the (a) builds contain one buffer the tool added on the hand-written block's reset, not a clock.</p>
+  <h3>Evidence</h3>
+  {{ln272links}}
 </div></section>
 
 <section id="formats"><div class="wrap">

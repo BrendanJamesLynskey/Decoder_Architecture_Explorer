@@ -97,7 +97,7 @@ entries:
     date: 2026-12-02
     kind: investigation
     title: What the agent features cost and save
-    finding: "Full token 119,701 + 304p cycles; prefill 86,156 + 304p (33,545 fewer); masked greedy saves 64 cycles per disallowed vocabulary entry. Bit-exact on 80 tokens. Engine with both features: 29,352 LUT (46.3%), 32 DSP, WNS +0.201 ns at 50 MHz, 0.418 W (vectorless tool estimate)"
+    finding: "Full token 119,701 + 304p cycles; prefill 86,156 + 304p (33,545 fewer); masked greedy saves 64 cycles per disallowed vocabulary entry. Bit-exact on 80 tokens (R2, RTL simulation, 2 Dec; since 4 Dec, INV-14 and DEC-15: 119,626 + 304p, prefill 86,096 + 304p, 33,530 fewer, 120 tokens, results/agent_features_2026-12-04.md). Engine with both features: 29,352 LUT (46.3%), 32 DSP, WNS +0.201 ns at 50 MHz, 0.418 W (vectorless tool estimate)"
     why_it_matters: The features cost little area and keep 50 MHz.
     evidence: [results/agent_features_2026-12-02.json, results/agent_features_engine_vs_rtl_2026-12-02.log]
 

@@ -1,7 +1,7 @@
 # Site copy: "Built for agents" (main-page section 9 and its sub-page)
 
 Source text for the site's agent-features section (see `docs/site_plan.md`). Every number here is read by the site
-from `results/agent_features_2026-12-02.json` (and the PPA summary for area and timing). The check script must fail
+from `results/agent_features_2026-12-04.json` (and the PPA summary for area and timing). The check script must fail
 if this copy and the data file disagree. Provenance labels as on the rest of the site.
 
 ---
@@ -12,12 +12,12 @@ if this copy and the data file disagree. Provenance labels as on the rest of the
 An agent's step reads a lot (a tool result, a file) and writes a little (a tool call that a program will parse).
 Two engine features target exactly that: a **token mask** makes every generated token a valid one and skips the
 work for the tokens it rules out, and a **prefill mode** reads prompt tokens without paying for a prediction nobody
-uses. Both are bit-exact against the golden model (80 tokens, 0 mismatches, simulation) and run in CI.
+uses. Both are bit-exact against the golden model (120 tokens, 0 mismatches, simulation, 4 Dec 2026) and run in CI.
 
 Three headline tiles (simulation, cycle counts from the RTL):
-- **28% fewer cycles per prompt token.** 86,156 instead of 119,701 at position 0 (prefill mode).
+- **28% fewer cycles per prompt token.** 86,096 instead of 119,626 at position 0 (prefill mode; R2, RTL simulation).
 - **Masked tokens cost 1 cycle instead of 65 in the LM head.** With 5 allowed tokens a generated token takes
-  87,253 cycles instead of 119,701.
+  87,178 cycles instead of 119,626 (R2, RTL simulation).
 - **Every output allowed by the grammar.** Greedy and top-k can only return tokens the mask allows.
 
 ---
@@ -57,13 +57,13 @@ A request with an empty mask is refused and nothing changes.
 set it once for a whole reply or update it every token.
 
 **Cost in cycles.** Every masked token saves exactly 64 cycles:
-`cycles = 119,701 + 304 × position − 64 × (512 − allowed)` (greedy; fits every logged token exactly).
+`cycles = 119,626 + 304 × position − 64 × (512 − allowed)` (greedy; fits every logged greedy, prefill and masked token exactly; a top-k token adds its k-way softmax and draw, 21 to 51 cycles).
 
 | Allowed tokens | Position | Cycles (masked) | Cycles (no mask) | Saving |
 |---|---|---|---|---|
-| 5 | 0 | 87,253 | 119,701 | 27.1% |
-| 9 | 23 | 94,501 | 126,693 | 25.4% |
-| 264 | 22 | 110,517 | 126,389 | 12.6% |
+| 5 | 0 | 87,178 | 119,626 | 27.1% |
+| 9 | 23 | 94,426 | 126,618 | 25.4% |
+| 264 | 22 | 110,442 | 126,314 | 12.6% |
 
 Drawer, *what it does not do yet*: the mask is an input. Something must compute it from a grammar: the host, BRV32P
 firmware, or a small on-chip automaton (next step). Sent from the host over the 921,600-baud UART, 16 words per token
@@ -79,14 +79,14 @@ size; the register and the skip scale linearly.
 caches are filled exactly as before) and stops there: no final LayerNorm, no 32,768-multiply LM head, no sampler, no
 change to the random state.
 
-**Cost in cycles.** A constant 33,545 cycles saved per prompt token:
+**Cost in cycles.** A constant 33,530 cycles saved per prompt token:
 
 | Position | Full token | Prefill token | Saving |
 |---|---|---|---|
-| 0 | 119,701 | 86,156 | 28.0% |
-| 127 | 158,309 | 124,764 | 21.2% |
+| 0 | 119,626 | 86,096 | 28.0% |
+| 127 | 158,234 | 124,704 | 21.2% |
 
-A 100-token tool result at 50 MHz: about 67 ms less before the first reply token (100 × 33,545 cycles).
+A 100-token tool result at 50 MHz: about 67 ms less before the first reply token (100 × 33,530 cycles).
 
 Drawer, *does it change the answer*: no, for greedy decoding. The golden model checks that prefilled and fully stepped
 prompts give the same next token and the same logits. For top-k, full steps on prompt tokens would also draw random
@@ -102,7 +102,7 @@ and V reach the cache. Skipping them would save most of a further layer's cost p
   top-k, seeds, resets, prefill tokens and mask changes: tight masks of 1 to 12 tokens (often fewer than k), half-full
   masks, an empty mask (must be refused) and allow-all. Compared per token: refusal, output, embedding, both layer
   outputs, final LayerNorm, the logits of allowed tokens, top-k candidates, probabilities and the draw.
-  **80 tokens, 0 mismatches** (simulation, 2 Dec 2026). A 12-token case runs on every push.
+  **120 tokens, 0 mismatches** (simulation, 4 Dec 2026, with the agent-built LayerNorm wired in; 80 tokens on 2 Dec with the hand-written one). A 12-token case runs on every push.
 
 ### 5. Cost in area and timing
 

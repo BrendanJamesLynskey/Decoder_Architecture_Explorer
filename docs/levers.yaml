@@ -360,16 +360,16 @@ background:
 evidence:
   token-mask:
     - rung: R2
-      result: "Cycles per generated token = 119,701 + 304 p - 64 (512 - n) for n allowed tokens at position p; a mask of 5 allowed tokens makes a token 27.1% cheaper at position 0"
-      method: "RTL simulation (iverilog 12), engine against the golden engine bit for bit: 80 tokens, 0 mismatches"
+      result: "Cycles per generated token = 119,626 + 304 p - 64 (512 - n) for n allowed tokens at position p; a mask of 5 allowed tokens makes a token 27.1% cheaper at position 0"
+      method: "RTL simulation (iverilog 12), engine with the agent-built LayerNorm against the golden engine bit for bit: 120 tokens, 0 mismatches (4 Dec 2026; the 2 Dec record, 80 tokens, had 119,701 and is kept as history)"
       error: "Exact (cycle counts)"
-      source: results/agent_features_2026-12-02.md
+      source: results/agent_features_2026-12-04.md
   prefill-mode:
     - rung: R2
-      result: "86,156 cycles per prompt token instead of 119,701 at position 0: 28% fewer"
-      method: "RTL simulation (iverilog 12), bit-exact against the golden engine: 80 tokens, 0 mismatches"
+      result: "86,096 cycles per prompt token instead of 119,626 at position 0: 28% fewer"
+      method: "RTL simulation (iverilog 12), bit-exact against the golden engine: 120 tokens, 0 mismatches (4 Dec 2026)"
       error: "Exact (cycle counts)"
-      source: results/agent_features_2026-12-02.md
+      source: results/agent_features_2026-12-04.md
   precision:
     - rung: numerics
       result: "INT8 weights and activations: 97.0% next-token agreement with the float model after a 3,000-step fine-tune, half the weight memory of Q8.8"

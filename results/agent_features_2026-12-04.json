@@ -1,0 +1,206 @@
+{
+ "date": "2026-12-04",
+ "supersedes": "results/agent_features_2026-12-02.json (kept as history; measured with the hand-written LayerNorm)",
+ "source": "simulation (iverilog 12), rtl/decoder/token_engine.sv with the agent-built LayerNorm (rtl/decoder/agent_ln_v23/) and the registered top-k insertion (INV-14, DEC-15), scripts/engine_vs_rtl.py --cases 1,2,3 --tokens 40 --agent",
+ "rung": "R2 (RTL simulation, cycle-exact); the R3 model was re-fitted to 0 error",
+ "clock_mhz": 50,
+ "bit_exact": {
+  "tokens": 120,
+  "mismatches": 0,
+  "cases": [
+   1,
+   2,
+   3
+  ],
+  "log": "results/ln_acceptance/v23/wired_engine_vs_rtl_agent.log"
+ },
+ "cycles": {
+  "full_token_pos0": 119626,
+  "full_token_pos127": 158234,
+  "per_position": 304,
+  "prefill_token_pos0": 86096,
+  "prefill_token_pos127": 124704,
+  "prefill_saving": 33530,
+  "mask_saving_per_masked_token": 64,
+  "masked_examples": [
+   {
+    "allowed": 4,
+    "pos": 0,
+    "cycles": 87114,
+    "full_cycles": 119626
+   },
+   {
+    "allowed": 4,
+    "pos": 3,
+    "cycles": 88026,
+    "full_cycles": 120538
+   },
+   {
+    "allowed": 4,
+    "pos": 6,
+    "cycles": 88938,
+    "full_cycles": 121450
+   },
+   {
+    "allowed": 4,
+    "pos": 8,
+    "cycles": 89546,
+    "full_cycles": 122058
+   },
+   {
+    "allowed": 4,
+    "pos": 11,
+    "cycles": 90458,
+    "full_cycles": 122970
+   },
+   {
+    "allowed": 4,
+    "pos": 14,
+    "cycles": 91370,
+    "full_cycles": 123882
+   },
+   {
+    "allowed": 4,
+    "pos": 15,
+    "cycles": 91674,
+    "full_cycles": 124186
+   },
+   {
+    "allowed": 5,
+    "pos": 0,
+    "cycles": 87178,
+    "full_cycles": 119626
+   },
+   {
+    "allowed": 5,
+    "pos": 3,
+    "cycles": 88090,
+    "full_cycles": 120538
+   },
+   {
+    "allowed": 5,
+    "pos": 7,
+    "cycles": 89306,
+    "full_cycles": 121754
+   },
+   {
+    "allowed": 9,
+    "pos": 23,
+    "cycles": 94426,
+    "full_cycles": 126618
+   },
+   {
+    "allowed": 12,
+    "pos": 3,
+    "cycles": 88538,
+    "full_cycles": 120538
+   },
+   {
+    "allowed": 12,
+    "pos": 6,
+    "cycles": 89450,
+    "full_cycles": 121450
+   },
+   {
+    "allowed": 12,
+    "pos": 9,
+    "cycles": 90362,
+    "full_cycles": 122362
+   },
+   {
+    "allowed": 12,
+    "pos": 10,
+    "cycles": 90666,
+    "full_cycles": 122666
+   },
+   {
+    "allowed": 12,
+    "pos": 13,
+    "cycles": 91578,
+    "full_cycles": 123578
+   },
+   {
+    "allowed": 12,
+    "pos": 16,
+    "cycles": 92490,
+    "full_cycles": 124490
+   },
+   {
+    "allowed": 264,
+    "pos": 22,
+    "cycles": 110442,
+    "full_cycles": 126314
+   },
+   {
+    "allowed": 264,
+    "pos": 25,
+    "cycles": 111354,
+    "full_cycles": 127226
+   },
+   {
+    "allowed": 266,
+    "pos": 32,
+    "cycles": 113610,
+    "full_cycles": 129354
+   },
+   {
+    "allowed": 266,
+    "pos": 34,
+    "cycles": 114218,
+    "full_cycles": 129962
+   },
+   {
+    "allowed": 266,
+    "pos": 37,
+    "cycles": 115130,
+    "full_cycles": 130874
+   }
+  ],
+  "topk_extra_cycles": "+1 per top-k token, no other token changes (27 matching tokens compared with the 2 Dec log); top-k adds 21 to 51 cycles"
+ },
+ "formulae": {
+  "full": "119626 + 304*pos",
+  "prefill": "86096 + 304*pos",
+  "masked_greedy": "119626 + 304*pos - 64*(512 - allowed)"
+ },
+ "changes_from_2026-12-02": {
+  "full": -75,
+  "prefill": -60,
+  "masked": -75,
+  "reason": "247 against 262 clocks in each of 5 LayerNorms of a full token (4 in a prefill token, whose final LayerNorm is skipped)"
+ },
+ "check": {
+  "logged_tokens": 118,
+  "non_topk_tokens_equal_to_formula": 78,
+  "topk_tokens_not_in_formula": 40,
+  "refused_tokens_no_cycle_count": 2
+ },
+ "ppa": {
+  "label": "Vivado 2025.2 out-of-context post-route, xc7a100tcsg324-1, 20 ns",
+  "before": {
+   "lut": 28539,
+   "ff": 61932,
+   "bram": 84.5,
+   "dsp": 32,
+   "wns_ns": 0.07,
+   "power_w_vectorless": 0.416
+  },
+  "after": {
+   "lut": 29352,
+   "ff": 62446,
+   "bram": 84.5,
+   "dsp": 32,
+   "wns_ns": 0.201,
+   "whs_ns": 0.096,
+   "power_w_vectorless": 0.418
+  },
+  "delta": {
+   "lut": 813,
+   "ff": 514,
+   "bram": 0,
+   "dsp": 0
+  },
+  "reports": "results/ooc_token_engine_20.0ns_*"
+ },
+ "ppa_note": "ppa is the 2 Dec Vivado 2025.2 record of the engine with the hand-written LayerNorm, repeated here unchanged; the Vivado 2026.1 builds with the agent block are in results/vivado_2026_1/README.md"
+}

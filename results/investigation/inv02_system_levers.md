@@ -259,6 +259,8 @@ Tokens/s/user (the median over model calls of 1/TPOT) against tokens/s/device, o
 
 R3 (INV-01) prices the same levers on the tiny engine (a 50 MHz FPGA decoder, 128-token contexts, 512-token vocabulary, tiny traces); R4 prices them for 8B and 70B models on datacentre parts. The table sets each lever's change from its own baseline side by side, with whether the two agree and why they differ. Where they disagree the cause is stated; none is a bug in either model.
 
+**Note, 4 Dec 2026 (INV-14, DEC-15).** The R3 column was computed with the engine's cycle formulae of 2 Dec (119,701 + 304 p per full token, 86,156 + 304 p per prefill token, R2 RTL simulation). The engine has since taken the agent-built LayerNorm and the top-k timing fix, and R3 was re-fitted to 0 error: 119,626 + 304 p and 86,096 + 304 p (`results/agent_features_2026-12-04.md`). A full token is 75 cycles (about 0.06%) cheaper, a prefill token 60 cycles (about 0.07%) cheaper, and a top-k token 1 cycle dearer. The change is below the resolution of every R3 against R4 comparison in this table (percentages rounded to whole numbers, one seed). The R3 figures above are left as run; they were not recomputed.
+
 | Lever | R3, tiny engine: engine time / wall time / energy | R4, Llama-3-8B on an H100: model time / task latency / energy | R4 on the illustrative SRAM ASIC | Agree? |
 |---|---|---|---|---|
 | Skip the LM head on prompt tokens | -23% / -15% / -20% | -5% / -3% / -3% | +1% / +0% / -1% | Same sign, very different size. The tiny engine's head is about a quarter of a token's cycles (512-token vocabulary against a 64-wide model); at a 128,256-token vocabulary and 4,096 width it is 7% of the matmul parameters, and prefill is a minority of a task's time once KV is reused. |

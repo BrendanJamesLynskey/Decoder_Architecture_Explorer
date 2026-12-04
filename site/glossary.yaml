@@ -94,7 +94,7 @@ groups:
         term: LM head
         def: >-
           The last layer: one dot product per vocabulary entry (512 here) gives a score for every possible next token.
-          On this engine the final LayerNorm, LM head and sampler together take 33,545 of a full token's 119,701 cycles at position 0.
+          On this engine the final LayerNorm, LM head and sampler together take 33,530 of a full token's 119,626 cycles at position 0.
       - id: token-mask
         term: Token mask
         def: >-

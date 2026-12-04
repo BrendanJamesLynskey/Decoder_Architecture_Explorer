@@ -233,7 +233,7 @@ def engine_html():
 
 
 def charts_engine():
-    j = json.load(open(os.path.join(ROOT, "results/agent_features_2026-12-02.json")))
+    j = json.load(open(os.path.join(ROOT, "results/agent_features_2026-12-04.json")))
     c = j["cycles"]
     acc = charts.hbar([("As built (D9 fixed)", 59.9, "59.9%", "c1"), ("After D7, D8, D11", 93.2, "93.2%", "c2"), ("After QAT", 95.7, "95.7%", "c3")],
                       100, "%", "Greedy agreement with the float model for the Q8.8 engine: 59.9 percent as built, 93.2 percent after defect fixes, 95.7 percent after quantisation-aware fine-tuning; target 95 percent",
@@ -287,7 +287,7 @@ def agents_html():
 
 def agents_consistency():
     """The copy and the JSON must say the same: fail the build if a figure in one is not in the other."""
-    j = json.load(open(os.path.join(ROOT, "results/agent_features_2026-12-02.json")))
+    j = json.load(open(os.path.join(ROOT, "results/agent_features_2026-12-04.json")))
     doc = read("docs/site_agent_features.md")
     c, ppa, miss = j["cycles"], j["ppa"], []
     need = [c["full_token_pos0"], c["full_token_pos127"], c["prefill_token_pos0"], c["prefill_token_pos127"], c["prefill_saving"], c["per_position"], c["mask_saving_per_masked_token"],
@@ -308,7 +308,7 @@ def agents_consistency():
     assert c["full_token_pos0"] - c["prefill_token_pos0"] == c["prefill_saving"] and c["full_token_pos127"] - c["prefill_token_pos127"] == c["prefill_saving"]
     assert c["full_token_pos0"] + 127 * c["per_position"] == c["full_token_pos127"]
     if miss:
-        raise SystemExit("site: docs/site_agent_features.md and results/agent_features_2026-12-02.json disagree on: " + ", ".join(miss))
+        raise SystemExit("site: docs/site_agent_features.md and results/agent_features_2026-12-04.json disagree on: " + ", ".join(miss))
     return j
 
 
@@ -411,6 +411,22 @@ def ln_html(ents):
     return {"lnstatus": status, "lntargets": ttab, "lndrawers": "".join(d)}
 
 
+def ln272_html():
+    """Engine-build history: the v2.3 LayerNorm acceptance and the top-k timing fix (INV-14, DEC-15)."""
+    vt = read("results/vivado_2026_1/README.md")
+    _, items = sections(vt, 2)
+    body = dict(items)[[t for t, _ in items if t.startswith("LN-272")][0]]
+    _, hdr, rows = tables(body)[0]
+    keep = [hdr.index(c) for c in ("Build", "Placement", "WNS", "WHS", "LUT", "FF", "Worst path (setup)")]
+    cols = ["Build", "Placement", "Worst setup slack", "Worst hold slack", "LUT", "FF", "Worst setup path"]
+    rows = [[r[i] for i in keep] for r in rows]
+    tab = table_html(cols, rows, "Four builds of the whole engine after the top-k fix", "results/vivado_2026_1", cls="builds")
+    links = " ".join(f"<li>{blob(p)}</li>" for p in (
+        "results/ln_acceptance/v23/README.md", "results/vivado_2026_1/README.md", "results/agent_features_2026-12-04.md",
+        "results/ln_acceptance/v23/wired_engine_vs_rtl_agent.log", "rtl/decoder/PROVENANCE.md", "docs/decisions.yaml"))
+    return {"ln272tab": tab, "ln272links": f"<ul class='ev'>{links}</ul>"}
+
+
 # ======================================================================================================================
 # Number formats
 # ======================================================================================================================
@@ -461,6 +477,6 @@ def formats_html(ents):
 def all_sections():
     dec_html, ents = decisions_html()
     out = {"decisions": dec_html}
-    for f in (lambda: spec_html(ents), engine_html, charts_engine, agents_html, verification_html, bugs_html, lambda: power_html(ents), lambda: ln_html(ents), lambda: formats_html(ents)):
+    for f in (lambda: spec_html(ents), engine_html, charts_engine, agents_html, verification_html, bugs_html, lambda: power_html(ents), lambda: ln_html(ents), ln272_html, lambda: formats_html(ents)):
         out.update(f())
     return out
