@@ -34,15 +34,24 @@ SCHEMA = {
 
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
-         answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes)",
+         answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source)",
          rungs=["trace"],
          current_answer="Input dominates: whole-context input to output ratio 340 to 520 to 1; 97% to 98.5% of the input of later steps is a cached prefix "
                         "(median step 99.6%); the first call already carries 37,000 to 65,000 tokens; total tool wait over total model time is 1.1 "
                         "(interactive), 5.1 (sub-agent), 7.1 (unattended, 8 sessions); 72% of interactive sessions fan out, but only 2.8% of steps do "
                         "and by 1.19 calls (sequential, not wide). Method: statistics of 33 sessions and 783 sub-agent files of one author's coding "
-                        "agent on one provider (trace statistics, not a ladder rung); the provider's cache hit rate is a lower bound.",
-         sources=["results/investigation/inv03_real_traces.md", "results/investigation/inv03_trace_stats.json", "model/agent_traces.py (INV-01)"],
-         confidence="partial", next_step="A second source of traces (another author, another provider, or published statistics); the unattended class has 8 sessions.",
+                        "agent on one provider (trace statistics, not a ladder rung); the provider's cache hit rate is a lower bound. "
+                        "Second source (INV-11, trace statistics of 4,497 sampled trajectories from three published datasets: SWE-agent with Llama 3, "
+                        "SWE-agent with Claude Sonnet, OpenHands with Qwen3-Coder; tokens counted with one open tokenizer): the shape holds, the scale does not. "
+                        "96.9% of later-step input is the previous step's whole input (an upper bound on exact-prefix reuse, derived, not measured; 95.5% to 97.6% by dataset), "
+                        "whole input to output is 118 to 1 (86 to 135) against 340 to 411 to 1, the first call carries a median 2,000 tokens against 15,000 to 65,000, "
+                        "and the median input at step 51 or later is 43,000 against 173,000 to 327,000: benchmark tasks run in a context 5 to 10 times smaller. "
+                        "These scaffolds issue one call per step (0% parallel) and spawn no sub-agents, so they say nothing on fan-out. "
+                        "None of the datasets has timestamps, so the tool-time share is still single-source.",
+         sources=["results/investigation/inv03_real_traces.md", "results/investigation/inv03_trace_stats.json", "model/agent_traces.py (INV-01)",
+                  "results/investigation/inv11_public_traces.md", "results/investigation/inv11_public_traces.json (preset fit_params.agent_public)"],
+         confidence="partial", next_step="A source with tool timings (published statistics, or another author's sessions): the tool-time share and fan-out are still one author; the unattended class has 8 sessions. "
+                   "Run the simulator on the `agent_public` preset next to the measured one (the preset has no wait: state one).",
          rqs=["RQ-5"]),
     dict(id=2, decision="The metric: cost and energy per successful task",
          answers_with="Per-task metrics of the system simulator (`agent_metrics.py`): latency split into model, queue and tool time; energy per task with static power shared by latency; "
