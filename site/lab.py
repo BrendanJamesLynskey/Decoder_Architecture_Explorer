@@ -15,6 +15,7 @@ from html import escape
 
 import yaml
 
+import r4
 import sections
 from mdlite import ROOT, blob_url, blocks, inline, read, tables, table_html
 
@@ -206,8 +207,8 @@ def frames_ref(slug):
 # Small pieces
 # ======================================================================================================================
 RUNG_WORD = {"done": "reached", "partly": "partly", "planned": "not yet measured", "maybe": "maybe", "none": "does not apply"}
-STATUS_CLS = {"accuracy": "part", "measured": "met", "modelled": "prog", "in progress": "part", "not started": "pend", "done": "met"}
-STATUS_WORD = {"accuracy": "Accuracy only (GPU emulation)", "measured": "Measured in simulation", "modelled": "Modelled (R3)", "in progress": "In progress", "not started": "Not started", "done": "Done"}
+STATUS_CLS = {"modelled-r4": "prog", "simulated": "prog", "accuracy": "part", "measured": "met", "modelled": "prog", "in progress": "part", "not started": "pend", "done": "met"}
+STATUS_WORD = {"modelled-r4": "Modelled (R3, R4)", "simulated": "Simulated (R4)", "accuracy": "Accuracy only (GPU emulation)", "measured": "Measured in simulation", "modelled": "Modelled (R3)", "in progress": "In progress", "not started": "Not started", "done": "Done"}
 
 
 def rung_chips(r):
@@ -265,7 +266,7 @@ def ladder_svg(doc, narrow=False):
     chk = jload(f"{INV}/inv01_model_check.json")
     links = {("R1", "R2"): "must match cycle for cycle: not yet run",
              ("R2", "R3"): f"{chk['max_heldout_total_err_cycles']} cycles of error on {chk['runs']['long_w1']['heldout']['tokens']} held-out tokens",
-             ("R3", "R4"): "agree at overlapping points: not yet run"}
+             ("R3", "R4"): r4.ladder_link()}
     W = 360 if narrow else 760
     cardx = 64 if narrow else 150
     cardw = W - cardx - 8
@@ -412,9 +413,9 @@ def tick_txt(v):
     return s.replace("-", "−")
 
 
-def line_chart(series, xlabel, ylabel, label, xlog=False, ylog=False, width=560, height=300, xticks=None, yticks=None):
+def line_chart(series, xlabel, ylabel, label, xlog=False, ylog=False, width=560, height=300, xticks=None, yticks=None, R=168):
     """series: (name, [(x, y)], css class, dashed). Lines are labelled at their right end (no legend needed)."""
-    L, R, T, B = 64, 168, 14, 46
+    L, T, B = 64, 14, 46
     iw, ih = width - L - R, height - T - B
     xs = [x for _, pts, *_ in series for x, _ in pts]
     ys = [y for _, pts, *_ in series for _, y in pts]
@@ -454,9 +455,9 @@ def line_chart(series, xlabel, ylabel, label, xlog=False, ylog=False, width=560,
     return wrap_svg("".join(s), label)
 
 
-def diverging(rows, label, width=560):
+def diverging(rows, label, width=560, L=168, nd=1):
     """rows: (name, value %, (lo, hi) or None, css class). Bars from zero; whiskers give the sensitivity range."""
-    L, R, bh, gap, T = 168, 64, 20, 8, 24
+    R, bh, gap, T = 64, 20, 8, 24
     vals = [v for _, v, rg, _ in rows] + [x for _, _, rg, _ in rows if rg for x in rg]
     lo, hi = min(-100, min(vals)), max(0, max(vals))
     ticks = nice_ticks(lo, hi, 6)
@@ -478,8 +479,8 @@ def diverging(rows, label, width=560):
             s.append(f'<line x1="{X(r0):.1f}" x2="{X(r1):.1f}" y1="{y + bh / 2}" y2="{y + bh / 2}" class="whisk"/>'
                      f'<line x1="{X(r0):.1f}" x2="{X(r0):.1f}" y1="{y + 4}" y2="{y + bh - 4}" class="whisk"/><line x1="{X(r1):.1f}" x2="{X(r1):.1f}" y1="{y + 4}" y2="{y + bh - 4}" class="whisk"/>')
         tx = (max(b, X(max(rg)) if rg else b) + 6) if v >= 0 else (min(a, X(min(rg)) if rg else a) - 6)
-        s.append(f'<text x="{tx:.1f}" y="{y + bh / 2 + 4}" text-anchor="{"start" if v >= 0 else "end"}" class="val">{pct(v)}</text>')
-    s.append(f'<text x="{X(0):.1f}" y="{h - 6}" text-anchor="middle" class="lab">change against no levers</text>')
+        s.append(f'<text x="{tx:.1f}" y="{y + bh / 2 + 4}" text-anchor="{"start" if v >= 0 else "end"}" class="val">{pct(v, nd)}</text>')
+    s.append(f'<text x="{X(0):.1f}" y="{h - 6}" text-anchor="{"end" if hi == 0 else "middle"}" class="lab">change against the baseline</text>')
     s.append("</svg>")
     return wrap_svg("".join(s), label)
 
@@ -590,6 +591,8 @@ def lever_table(doc):
         if not res:
             for e in ev.get(lv["slug"], []):
                 res.append(f'{mtag(e["rung"])} {inline(e["result"])}')
+        if r4.table_line(lv["slug"]):
+            res.append(r4.table_line(lv["slug"]))
         cell = "<br>".join(res) if res else '<span class="nym">Not yet measured</span>'
         rc = "".join(f'<td class="rcell">{_one(lv["rungs"][k], k)}</td>' for k in ("R1", "R2", "R3", "R4"))
         trs.append(f'<tr><th scope="row"><a href="/levers/{lv["slug"]}">{escape(lv["name"])}</a></th><td>{escape(", ".join(lv["metrics"]))}</td>{rc}<td>{status_chip(lv["status"])}</td><td class="res">{cell}</td></tr>')
@@ -637,7 +640,7 @@ def home(doc):
     return {"ladder": ladder(doc), "levergrid": lever_grid(doc), "levertable": lever_table(doc), "rlegend": rung_legend(),
             "inv01energy": e, "inv01wall": w, "inv01method": inv01_method_line(), "inv01table": full_tbl,
             "chartprefix": chart_prefix(), "chartwaitwall": chart_wait("wall"), "chartwaitenergy": chart_wait("energy"), "chartconc": chart_concurrency(),
-            "wlcached": wa, "wlwait": wb, "inv03table": t3, **ph}
+            "wlcached": wa, "wlwait": wb, "inv03table": t3, "findings": r4.findings(), "paretochart": r4.pareto_chart(), "r4method": r4.method_line(), **ph}
 
 
 # ======================================================================================================================
@@ -657,7 +660,7 @@ def method(doc):
             "invacc": table_html(acc[1], acc[2], "Investigation acceptance rows", "docs"),
             "glossary": "".join(gl), "calheld": D(cal["runs"]["long_w1"]["heldout"]["tokens"], "held-out tokens, inv01_model_check.json"),
             "calfit": D(cal["fit_tokens"], "fit tokens, inv01_model_check.json"), "calerr": D(cal["max_heldout_total_err_cycles"], "held-out error, inv01_model_check.json"),
-            "calsrc": blob(f"{INV}/README.md"), "invdoc": blob("docs/investigation.md")}
+            "calsrc": blob(f"{INV}/README.md"), "invdoc": blob("docs/investigation.md"), "r4section": r4.method_section()}
 
 
 # ======================================================================================================================
@@ -677,6 +680,7 @@ def evidence_html(doc, lv):
     by = {"R1": [], "R2": [], "R3": [], "R4": [], "numerics": []}
     for e in doc.get("evidence", {}).get(lv["slug"], []):
         by[e["rung"]].append((inline(e["result"]), inline(e["method"]), inline(e["error"]), blob(e["source"], "source")))
+    by["R4"] += r4.evidence(lv["slug"])
     tbl = [t for t in tables(read(f"{INV}/inv01_lever_table.md")) if t[1][0] == "Lever"][0][2]
     for i in doc["inv01_rows"].get(lv["slug"], []):
         n, r = rows[i - 1]
@@ -720,11 +724,13 @@ def lever_nav(doc, lv):
 
 def stub_page(doc, lv):
     trend = {"concurrency": chart_concurrency()}.get(lv["slug"])
+    r4t = r4.trend_html(lv["slug"])
     sec = [f'<section id="what"><div class="wrap"><h2>1. What it is</h2><p>{escape(" ".join(lv["what"].split()))}</p>{terms_html(lv)}</div></section>',
            f'<section id="how"><div class="wrap"><h2>2. How it works</h2><p class="nym">Not yet written: the stepped animation arrives with phase {escape(str(lv["phase"]))}, driven by the model of that phase.</p></div></section>',
            f'<section id="why"><div class="wrap"><h2>3. Why agentic workloads care</h2>{why_html(lv)}</div></section>',
            f'<section id="trend"><div class="wrap"><h2>4. When it stops paying</h2>'
-           + (f'<figure class="fig"><figcaption><b>Interactivity against throughput, one engine, 1 to 8 sessions</b></figcaption>{trend}<p class="src">{inv01_method_line()}</p></figure>' if trend else '<p class="nym">Not yet measured.</p>')
+           + (f'<figure class="fig"><figcaption><b>Interactivity against throughput, one engine, 1 to 8 sessions (R3)</b></figcaption>{trend}<p class="src">{inv01_method_line()}</p></figure>' if trend else ('' if r4t else '<p class="nym">Not yet measured.</p>'))
+           + r4t
            + "</div></section>",
            '<section id="try"><div class="wrap"><h2>5. Try it</h2><p class="nym">Not yet built: the calculator arrives with the model of its phase.</p></div></section>',
            f'<section id="evidence" class="keysec"><div class="wrap"><h2>6. The evidence</h2>{evidence_html(doc, lv)}</div></section>',
@@ -737,7 +743,7 @@ def full_page(doc, lv, r3):
     trend = {"prefix-reuse": lambda: f'<figure class="fig"><figcaption><b>Energy per task against shared-prefix length</b> (3 calls per task, short structured replies)</figcaption>{chart_prefix()}<p class="src">{inv01_method_line()}</p></figure>',
              "park-resume": lambda: f'<div class="grid2"><figure class="fig"><figcaption><b>Wall time per task</b> against the tool-wait share</figcaption>{chart_wait("wall")}</figure><figure class="fig"><figcaption><b>Energy per task</b>, idle power assumed 0.144 W</figcaption>{chart_wait("energy")}</figure></div><p class="src">{inv01_method_line()}</p>',
              "token-mask": lambda: f'<figure class="fig"><figcaption><b>Cycles saved per generated token</b> against the number of allowed tokens</figcaption>{chart_mask()}<p class="src">{mtag("R2", "")} The R3 model equals the R2 cycle formula 119,701 + 304 p − 64 (512 − n) at every position and mask size checked (0 cycles of error on 117 held-out tokens, masks of 1 to 511 allowed tokens among them). Source: {blob("results/agent_features_2026-12-02.md")}.</p></figure>'}[lv["slug"]]()
-    parts = {"hero": HEROES[lv["slug"]](), "terms": terms_html(lv), "why": why_html(lv, False), "trend": trend, "evidence": evidence_html(doc, lv),
+    parts = {"hero": HEROES[lv["slug"]](), "terms": terms_html(lv), "why": why_html(lv, False), "trend": trend, "evidence": evidence_html(doc, lv), "r4trend": r4.trend_html(lv["slug"]),
              "reading": reading_html(doc, lv), "scen": escape(json.dumps(SCEN[lv["slug"]]), quote=True),
              "heldout": D(r3["heldout_tokens"], "held-out tokens"), "heldouterr": D(r3["heldout_err_cycles"], "held-out error")}
     for k, v in parts.items():

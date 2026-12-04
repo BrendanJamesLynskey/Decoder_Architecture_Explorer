@@ -31,15 +31,16 @@
 
 <section id="trend"><div class="wrap">
   <h2>4. When it stops paying</h2>
-  <p>The saving per token is largest for a tight mask early in the context, and shrinks in share as the position grows. On the tiny INV-01 traces it saves only about 1% of the energy per task, because most outputs there are a few tokens long and prompt tokens dominate. In a workload of long structured outputs it would save far more; the R4 rung will say how much at real scale.</p>
+  <p>The saving per token is largest for a tight mask early in the context, and shrinks in share as the position grows. On the tiny INV-01 traces it saves only about 1% of the energy per task, because most outputs there are a few tokens long and prompt tokens dominate. In a workload of long structured outputs it would save far more. At system scale (R4) only the avoided retries are modelled, and they are worth a percent or two.</p>
   {{trend}}
+  {{r4trend}}
 </div></section>
 
 <section id="try"><div class="wrap">
   <h2>5. Try it</h2>
   <p>Set the number of allowed tokens and the position in the context.</p>
   <div class="calc" id="calc-mask" data-calc="token-mask" data-scen="{{scen}}"><noscript><p>The calculator needs JavaScript.</p></noscript></div>
-  <p class="src rungnote"><span class="mtag r2">R2 RTL simulation</span> The cycle formula is measured in simulation, bit-exact on 80 tokens. <span class="mtag r3">R3 model</span> Equal to R2: {{heldouterr}} cycles of error on {{heldout}} held-out tokens, masks of 1 to 511 allowed tokens among them. Energy uses the vectorless estimate of 0.418 W for every cycle, a tool estimate. <span class="mtag r1">R1 board</span> <span class="mtag r4">R4 system sim</span> Not yet measured.</p>
+  <p class="src rungnote"><span class="mtag r2">R2 RTL simulation</span> The cycle formula is measured in simulation, bit-exact on 80 tokens. <span class="mtag r3">R3 model</span> Equal to R2: {{heldouterr}} cycles of error on {{heldout}} held-out tokens, masks of 1 to 511 allowed tokens among them. Energy uses the vectorless estimate of 0.418 W for every cycle, a tool estimate. <span class="mtag r1">R1 board</span> <span class="mtag r4">R4 system sim</span> Only the retries a masked step avoids are modelled, at an assumed failure probability; the skipped LM-head rows are not. Method and limits on the <a href="/method#r4">method page</a>.</p>
 </div></section>
 
 <section id="evidence" class="keysec"><div class="wrap">

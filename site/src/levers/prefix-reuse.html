@@ -33,13 +33,14 @@
   <h2>4. When it stops paying</h2>
   <p>The saving grows with the prefix only while moving it stays cheaper than computing it. Over the UART it never is in time, and in energy the snapshot saves only a few percent at any length; over a DDR-class link the saving grows with the prefix, to about a quarter of the energy per task at 80 tokens. Keeping the KV over the waits beats both here, because the baseline recomputes the whole context at every call; with keep on, the snapshot adds a little more.</p>
   {{trend}}
+  {{r4trend}}
 </div></section>
 
 <section id="try"><div class="wrap">
   <h2>5. Try it</h2>
   <p>Set the shape of a task. The browser runs the same engine model as the charts, on coefficients exported from it at build time.</p>
   <div class="calc" id="calc-prefix" data-calc="prefix-reuse" data-scen="{{scen}}"><noscript><p>The calculator needs JavaScript.</p></noscript></div>
-  <p class="src rungnote"><span class="mtag r3">R3 model</span> Cycles: {{heldouterr}} cycles of error against R2 on {{heldout}} held-out tokens, at the built size. Link bandwidths (UART from its baud rate; DDR assumed 200 MB/s) and idle power (0.144 W) are assumptions with no calibration error. Past 128 tokens of context the engine is not built: the figures there are structural extrapolation. <span class="mtag r4">R4 system sim</span> Not yet measured.</p>
+  <p class="src rungnote"><span class="mtag r3">R3 model</span> Cycles: {{heldouterr}} cycles of error against R2 on {{heldout}} held-out tokens, at the built size. Link bandwidths (UART from its baud rate; DDR assumed 200 MB/s) and idle power (0.144 W) are assumptions with no calibration error. Past 128 tokens of context the engine is not built: the figures there are structural extrapolation. <span class="mtag r4">R4 system sim</span> Median task latency and cost per successful task are modelled by the system simulator (Disaggregated_Inference_Sim, one seed); the R4 cache includes each session’s own earlier steps, so it prices the whole-context case, not R3’s shared-prefix-only snapshot. Method and limits on the <a href="/method#r4">method page</a>.</p>
 </div></section>
 
 <section id="evidence" class="keysec"><div class="wrap">

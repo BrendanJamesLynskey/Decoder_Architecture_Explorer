@@ -36,13 +36,14 @@
   <h2>4. When it stops paying</h2>
   <p>The gaps between the options are fixed costs per call (link time, or repeated engine time), so as waits take a larger share of the task they stay the same in absolute terms and shrink as a share: every option tends to the cost of waiting itself, idle power times the wait. Swap over the UART is the slowest at every share; swap over a DDR-class link is indistinguishable from keep; recompute pays its extra engine time on every call.</p>
   {{trend}}
+  {{r4trend}}
 </div></section>
 
 <section id="try"><div class="wrap">
   <h2>5. Try it</h2>
   <p>Set the task and the idle power. The cheapest option in energy and in wall time is marked.</p>
   <div class="calc" id="calc-park" data-calc="park-resume" data-scen="{{scen}}"><noscript><p>The calculator needs JavaScript.</p></noscript></div>
-  <p class="src rungnote"><span class="mtag r3">R3 model</span> Cycles: {{heldouterr}} cycles of error against R2 on {{heldout}} held-out tokens, at the built size. Idle power and the DDR bandwidth (200 MB/s) are assumptions with no calibration error; the UART rate comes from its baud setting. Past 128 tokens of context the figures are structural extrapolation. <span class="mtag r4">R4 system sim</span> Not yet measured.</p>
+  <p class="src rungnote"><span class="mtag r3">R3 model</span> Cycles: {{heldouterr}} cycles of error against R2 on {{heldout}} held-out tokens, at the built size. Idle power and the DDR bandwidth (200 MB/s) are assumptions with no calibration error; the UART rate comes from its baud setting. Past 128 tokens of context the figures are structural extrapolation. <span class="mtag r4">R4 system sim</span> Task latency and cost for keep, swap and adaptive on Llama-3-8B and Llama-3-70B, assumed and measured traces (one seed, colocated mode, unlimited host memory). Method and limits on the <a href="/method#r4">method page</a>. The calculator above runs the R3 engine model only.</p>
 </div></section>
 
 <section id="evidence" class="keysec"><div class="wrap">

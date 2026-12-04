@@ -27,6 +27,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mdlite import ROOT, blob_url, read  # noqa: E402
+import r4  # noqa: E402
 import sections  # noqa: E402
 import lab  # noqa: E402
 from facts import FACTS  # noqa: E402
@@ -188,6 +189,8 @@ def build():
     }
     for path, pg in lab.lever_pages(doc, r3).items():
         bodies[path] = (pg["title"], pg["desc"], fill(pg["body"], {}), pg["script"])
+    n_checked = r4.crosscheck()
+    print(f"r4 crosscheck: {n_checked} distinct percentages equal the investigation document's")
     r3json = json.dumps(r3, sort_keys=True, separators=(",", ":"))
     pages = {}
     for path, (title, desc, body, script) in bodies.items():

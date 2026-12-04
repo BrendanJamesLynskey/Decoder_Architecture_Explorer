@@ -21,7 +21,7 @@ extrapolation prints its calibration error.
 | R1 Board | The engine on the Nexys A7-100T, driven by a scripted agent loop | The golden model; R2 cycles, which must match exactly | Not yet run |
 | R2 RTL simulation | The same RTL in simulation; area, timing and power from Vivado | The golden model; R1 | Cycles per stage measured; energy from a vectorless estimate only |
 | R3 Engine model | `model/engine_cost_model.py`, an analytical model fitted to R2 | R2 on held-out tokens | Reproduces every R2 cycle formula exactly; 0 cycles of error on 117 held-out tokens at the built size |
-| R4 System simulation | Disaggregated_Inference_Sim with agent sessions, at real model sizes | R3 at overlapping points; published serving numbers | In progress (phase P2) |
+| R4 System simulation | Disaggregated_Inference_Sim with agent sessions, at real model sizes | R3 at overlapping points; published serving numbers | First lever sweeps done (INV-02, [`results/investigation/inv02_system_levers.md`](results/investigation/inv02_system_levers.md)); one seed; agrees with R3 on structure, not size |
 
 ## The instrument: the LLM Token Engine
 

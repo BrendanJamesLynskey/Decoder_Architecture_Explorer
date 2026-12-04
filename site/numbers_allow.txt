@@ -3,3 +3,5 @@
 # build.py registers each one when it computes it, and the check treats it as derived.
 0 1 2 3 4 5 6 7 8 9   # step, list and section numbers; ordinals in the text
 11                    # the eleven configurations of the precision sweep (also counted from model/precision_sweep.py)
+08142                  # digits of simulator commit 1a08142 (golden digests, before the INV-02 changes), Disaggregated_Inference_Sim; in that repository's log, not in this one
+14 187 233            # bit-identical rule on the method page: 14 golden digests, simulator tests 187 before and 233 after INV-02 (INV-02 hand-back; tests/test_bit_identical_inv02.py in the simulator repository)

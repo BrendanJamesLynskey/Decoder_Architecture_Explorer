@@ -3,14 +3,14 @@
   <h1>Optimising hardware for agentic inference</h1>
   <p class="lead">Which levers make agentic inference faster and cheaper, and by how much? Each is measured on a ladder: an FPGA board, cycle-exact RTL simulation, a calibrated engine model and a system simulator, each rung checked against the one below.</p>
   <p>The instrument is a complete decoder-only language model built as RTL for an Artix-7 FPGA, token in and token out, checked bit for bit against a Python golden model. Its cycle counts calibrate an engine model; the engine model drives a system simulator at real model sizes. Every result is a comparison or a trend, and every figure names the rung it came from and the error of that rung against the one below.</p>
-  <p><span class="badge">STATUS</span> The ladder's R2 and R3 rungs are in place: the engine model reproduces the RTL simulation's cycle counts exactly, and the first lever table runs on it. Board (R1) and system-simulation (R4) results do not exist yet; this page says so wherever they would go.</p>
+  <p><span class="badge">STATUS</span> The ladder's R2, R3 and R4 rungs are in place: the engine model reproduces the RTL simulation's cycle counts exactly, the first lever table runs on it, and the system simulator now runs agent sessions at 8B and 70B model sizes (INV-02; <a href="#findings">findings so far</a>). R4 numbers are modelled, one seed per point, and agree with R3 on structure rather than size. Board (R1) results do not exist yet; this page says so wherever they would go.</p>
   <h2 class="h-sm">How to read a figure</h2>
   <p>Each figure carries a tag for its rung and a line for its method.</p>
   <ul class="labels">
     <li><span class="mtag r1">R1 board</span> measured on the Nexys A7-100T; none yet</li>
     <li><span class="mtag r2">R2 RTL simulation</span> cycles and bit-exactness from the RTL in a simulator; area, timing and power from Vivado</li>
     <li><span class="mtag r3">R3 model</span> the engine cost model, calibrated on R2, with its held-out error; assumptions named</li>
-    <li><span class="mtag r4">R4 system sim</span> the system simulator at real model sizes; none yet</li>
+    <li><span class="mtag r4">R4 system sim</span> the system simulator at real model sizes (Llama-3-8B and 70B on an H100, a B200 and an illustrative SRAM chip); seed, sessions and commit stated; assumed inputs named</li>
   </ul>
 </div></section>
 
@@ -45,7 +45,7 @@
 
 <section id="results"><div class="wrap">
   <h2>First results</h2>
-  <p class="lead">INV-01: tiny agent tasks run through the calibrated engine model with each lever on and off. Small and synthetic, but every cycle count rests on the RTL.</p>
+  <p class="lead">INV-01 (R3): tiny agent tasks run through the calibrated engine model with each lever on and off. Small and synthetic, but every cycle count rests on the RTL.</p>
   <p class="method">{{inv01method}}</p>
   <div class="grid2">
     <figure class="fig"><figcaption><b>Energy per task</b>, change against no levers</figcaption>{{inv01energy}}</figure>
@@ -70,6 +70,16 @@
     <figure class="fig"><figcaption><b>Energy per task against the tool-wait share</b>, log scale</figcaption>{{chartwaitenergy}}</figure>
   </div>
   <p class="src">All four trend charts: R3 model, tiny traces, the method line above. Sizes other than the built engine are not yet validated against RTL (the RTL cannot yet be resized through its package alone; phase P4).</p>
+</div></section>
+
+<section id="findings"><div class="wrap">
+  <h2>Findings so far</h2>
+  <p class="lead">INV-02 ran agent sessions through the system simulator (R4) at real model sizes. Five results, each with its method and its caveat; every one is modelled, none is measured on hardware.</p>
+  {{findings}}
+  <h3>Interactivity against throughput</h3>
+  <p>The curve a serving system is judged on: tokens per second for one user against tokens per second for one device, as the offered load rises from 0.01 to 1 sessions per second. Dashed lines are the baseline, solid lines have every lever on. Stacking the levers moves the whole curve outward on every system instead of trading one axis for the other.</p>
+  <figure class="fig"><figcaption><b>Llama-3-8B, three systems, baseline against all levers</b>. The SRAM chip is illustrative: an invented device built from stated rules, not a product.</figcaption>{{paretochart}}<p class="src">{{r4method}} The other panels (70B, the measured trace) are in the source document.</p></figure>
+  <p class="src">The lever pages show each lever's R4 evidence next to its R3 evidence. Method, limits and the R3 and R4 overlap table: <a href="/method#r4">System simulation (R4)</a>.</p>
 </div></section>
 
 <section id="workload"><div class="wrap">

@@ -37,8 +37,8 @@ rungs:
     scale: Real models, many sessions
     gives: TTFT, TPOT, interactivity against throughput, goodput, energy per task
     checked: R3 at overlapping points; published serving numbers where they exist
-    status: In progress (phase P2); no result yet
-    state: prog
+    status: First lever sweeps done (INV-02, 4 Dec 2026) at 8B and 70B on three systems; one seed; agrees with R3 on structure, not on size
+    state: part
 
 phases:
   - id: P0
@@ -54,8 +54,8 @@ phases:
   - id: P2
     work: Agent sessions in Disaggregated_Inference_Sim (tool waits, keep, swap or recompute, prefix reuse); first R4 sweeps and interactivity curves
     rungs: R4
-    status: in progress
-    note: Running
+    status: done
+    note: "First sweeps done 4 Dec 2026 (INV-02): 6 model and system pairs, 2 traces, 20 lever settings; one seed; keep, swap and adaptive in colocated mode only"
   - id: P3
     work: New RTL levers (prefix snapshot, park and resume, several sessions), measured at R2 and checked against R3
     rungs: R2
@@ -92,10 +92,10 @@ side_studies:
 tools:
   - need: R4 system
     tool: Disaggregated_Inference_Sim (SimPy discrete-event simulator, with speculative decoding, heterogeneous pools, power and energy)
-    state: Built; agent sessions being added (P2)
+    state: Built; agent sessions added (INV-02); Python only
   - need: R4 at sweep scale
     tool: Rust_DES_Kernel, a bit-exact Rust port of that simulator
-    state: Built; port to extend once sessions are added
+    state: Built; no agent sessions in the port yet, so no parity is claimed
   - need: R3 engine
     tool: model/engine_cost_model.py
     state: Built and calibrated (INV-01)
@@ -104,7 +104,7 @@ tools:
     state: Built
   - need: SRAM area, energy and latency for an SRAM-heavy ASIC
     tool: CACTI
-    state: Installed; first runs in INV-05
+    state: Installed; run for the SRAM chip's bandwidth (INV-02) and the node table (INV-05)
   - need: Larger RTL simulations
     tool: Verilator
     state: Installed; used from P4
@@ -117,8 +117,8 @@ levers:
     name: Prefix reuse (KV snapshot)
     short: Restore a saved KV prefix instead of recomputing it
     page: full
-    status: modelled
-    rungs: {R1: planned, R2: planned, R3: done, R4: planned}
+    status: modelled-r4
+    rungs: {R1: planned, R2: planned, R3: done, R4: partly}
     phase: P3 (RTL), P2 (system)
     metrics: [TTFT, energy per task]
     terms: [prefix, kv-cache, snapshot, prefill, ttft, energy-per-task, link-bandwidth]
@@ -136,8 +136,8 @@ levers:
     name: Park and resume across tool waits
     short: Keep, swap or recompute the KV cache while a tool runs
     page: full
-    status: modelled
-    rungs: {R1: planned, R2: planned, R3: done, R4: planned}
+    status: modelled-r4
+    rungs: {R1: planned, R2: planned, R3: done, R4: done}
     phase: P3 (RTL), P2 (system)
     metrics: [TTFT, energy per task, sessions per device]
     terms: [tool-wait, kv-cache, keep-swap-recompute, idle-power, energy-per-task, link-bandwidth, ttft]
@@ -157,7 +157,7 @@ levers:
     short: Skip the LM-head rows of tokens the grammar forbids
     page: full
     status: measured
-    rungs: {R1: planned, R2: done, R3: done, R4: planned}
+    rungs: {R1: planned, R2: done, R3: done, R4: partly}
     phase: Built; R1 in P5
     metrics: [TPOT, valid-output rate, energy per task]
     terms: [token-mask, lm-head, constrained-decoding, tpot, cycles-per-token, structured-output]
@@ -175,7 +175,7 @@ levers:
     short: Process prompt tokens without the final LayerNorm, LM head and sampler
     page: stub
     status: measured
-    rungs: {R1: planned, R2: done, R3: done, R4: planned}
+    rungs: {R1: planned, R2: done, R3: done, R4: done}
     phase: Built; R1 in P5
     metrics: [TTFT, energy per task]
     terms: [prefill, lm-head, ttft, cycles-per-token]
@@ -208,8 +208,8 @@ levers:
     name: KV precision
     short: 8-bit or 4-bit key and value vectors
     page: stub
-    status: accuracy
-    rungs: {R1: planned, R2: planned, R3: planned, R4: planned}
+    status: simulated
+    rungs: {R1: planned, R2: planned, R3: planned, R4: done}
     phase: P4 (sizes where KV matters)
     metrics: [sessions per device, KV footprint]
     terms: [kv-cache, sessions-per-device]
@@ -224,8 +224,8 @@ levers:
     name: Several sessions per engine
     short: Interleave sessions so one engine hides another's tool wait
     page: stub
-    status: modelled
-    rungs: {R1: planned, R2: planned, R3: done, R4: planned}
+    status: modelled-r4
+    rungs: {R1: planned, R2: planned, R3: done, R4: done}
     phase: P3 (RTL), P2 (system)
     metrics: [interactivity, throughput]
     terms: [interactivity, throughput, tool-wait, kv-cache]
@@ -240,8 +240,8 @@ levers:
     name: Speculative decoding (verify k)
     short: Verify k drafted tokens in one pass
     page: stub
-    status: modelled
-    rungs: {R1: maybe, R2: planned, R3: done, R4: planned}
+    status: modelled-r4
+    rungs: {R1: maybe, R2: planned, R3: done, R4: done}
     phase: P6
     metrics: [TPOT]
     terms: [speculative-decoding, acceptance-rate, tpot]
@@ -256,7 +256,7 @@ levers:
     short: Stop the clock and RAM enables while the engine waits
     page: stub
     status: in progress
-    rungs: {R1: planned, R2: partly, R3: done, R4: planned}
+    rungs: {R1: planned, R2: partly, R3: done, R4: partly}
     phase: P5 (board meter)
     metrics: [energy per task, idle power]
     terms: [idle-power, clock-gating, saif, vectorless, energy-per-task]
@@ -302,8 +302,8 @@ levers:
     name: Prefill and decode disaggregation, chunked prefill
     short: Separate or interleave prefill and decode work
     page: stub
-    status: not started
-    rungs: {R1: none, R2: maybe, R3: planned, R4: planned}
+    status: simulated
+    rungs: {R1: none, R2: maybe, R3: planned, R4: done}
     phase: P2
     metrics: [goodput, TTFT, TPOT]
     terms: [disaggregation, chunked-prefill, goodput, ttft, tpot]
