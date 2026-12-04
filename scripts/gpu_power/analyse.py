@@ -8,6 +8,9 @@ Outputs in --out (default results/investigation): inv04_gpu_energy.json, inv04_g
 inv04_energy_pareto.png, inv04_interactivity_vs_throughput.png, inv04_lever_deltas.png and, when the simulator has a
 preset for the measured device and model, inv04_sim_vs_measured.png.
 
+With the INV-06 predictions file (results/investigation/inv06_gpu_predictions.json, written by predict.py before any GPU run) the
+write-up also reports each lever's predicted against measured change, with the error in percentage points (--predictions PATH).
+
 A results zip whose runs carry "synthetic": true (the test fixture) is refused unless --allow-synthetic is given, and
 the write-up then opens with a banner. No result is invented: a missing figure is reported as missing.
 """
@@ -15,6 +18,7 @@ import argparse
 import json
 import math
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -22,7 +26,11 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import common  # noqa: E402
+
 DEFAULT_OUT = os.path.join(ROOT, "results", "investigation")
+DEFAULT_PREDICTIONS = os.path.join(ROOT, "results", "investigation", "inv06_gpu_predictions.json")
 DEFAULT_SIM = os.path.abspath(os.path.join(ROOT, "..", "Disaggregated_Inference_Sim"))
 
 METRICS = {   # name -> (getter, unit, higher_is_better or None)
@@ -31,6 +39,7 @@ METRICS = {   # name -> (getter, unit, higher_is_better or None)
     "j_per_task": (lambda r: r["energy"]["j_per_task"], "J/task", False),
     "mean_power_w": (lambda r: r["energy"]["mean_power_w"], "W", None),
     "idle_power_w": (lambda r: r["idle"]["power_w"], "W", None),
+    "task_latency_p50_s": (lambda r: (r["latency"].get("session_latency_s") or {}).get("p50"), "s", False),
     "tokens_per_s_per_gpu": (lambda r: r["throughput"]["tokens_per_s_per_gpu"], "tok/s", True),
     "tokens_per_s_per_user": (lambda r: r["throughput"]["tokens_per_s_per_user"], "tok/s", True),
     "ttft_p50_s": (lambda r: r["latency"]["ttft_s"]["p50"], "s", False),
@@ -94,7 +103,7 @@ def deltas(agg):
             continue
         d = {"config": a["config"], "concurrency": a["concurrency"]}
         for m in ("j_per_task", "j_per_token_incl_idle", "j_per_token_active", "tokens_per_s_per_gpu",
-                  "tokens_per_s_per_user", "ttft_p50_s", "tpot_p50_s", "mean_power_w"):
+                  "tokens_per_s_per_user", "ttft_p50_s", "tpot_p50_s", "mean_power_w", "task_latency_p50_s"):
             x, y = a[m], b[m]
             if x and y and y["mean"]:
                 pct = 100.0 * (x["mean"] - y["mean"]) / y["mean"]
@@ -115,7 +124,7 @@ def pareto_front(points):
 
 
 # --------------------------------------------------------------------------------------------- simulator
-SIM_DEVICES = [("B200", "b200"), ("H100", "h100"), ("A100", "a100")]    # NVML name substring -> simulator preset
+SIM_DEVICES = [("B200", "b200"), ("H100", "h100"), ("A100", "a100"), ("T4", "t4"), ("L4", "l4")]    # NVML name -> simulator preset
 SIM_LEVER_FLAGS = {"baseline": [], "prefix_cache": ["--prefix-caching"], "kv_fp8": ["--kv-format", "fp8"],
                    "chunked_prefill": ["--batch-policy", "chunked"]}
 SIM_NOT_MODELLED = {"spec_ngram": "the simulator has no n-gram speculation (its speculative mode needs a draft model "
@@ -127,7 +136,8 @@ SIM_NOT_MODELLED = {"spec_ngram": "the simulator has no n-gram speculation (its 
 def sim_device(gpu):
     name = gpu.get("name", "")
     for key, preset in SIM_DEVICES:
-        if key in name:
+        # whole-word match for the short names: "L4" must not match "L40S" (no preset), "T4" not "GT4xx"
+        if re.search(r"(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % key, name) if len(key) <= 2 else key in name:
             if preset == "a100":
                 return "a100-40g" if gpu.get("memory_gb", 80) < 60 else "a100"
             return preset
@@ -159,7 +169,7 @@ def sim_compare(agg, runs, env, sim_dir, device_model=None):
     model = (runs[0]["meta"].get("model") or {}).get("sim_model")
     out = {"device_name": gpu.get("name"), "sim_device": device, "sim_model": model, "rows": [], "unavailable": []}
     if device is None:
-        out["reason"] = "no simulator device preset for %r (presets: h100, a100, a100-40g, h200, b200, gb200)" % gpu.get("name")
+        out["reason"] = "no simulator device preset for %r (presets: h100, a100, a100-40g, h200, b200, gb200, t4, l4)" % gpu.get("name")
         return out
     if model is None:
         out["reason"] = "the model has no simulator preset (llama3.2-1b and llama3-8b exist)"
@@ -224,6 +234,70 @@ def sim_compare(agg, runs, env, sim_dir, device_model=None):
                      "steps, think time = mean capped tool wait (the simulator draws it exponentially, the harness "
                      "lognormally), new input per turn = mean new input of later steps, system prompt of the scaled length. "
                      "Error = (simulator - measured) / measured, measured idle-inclusive.")
+    return out
+
+
+# --------------------------------------------------------------------------------------------- predictions (INV-06)
+PRED_METRICS = [("task_latency_p50_s", "task latency p50"), ("tokens_per_s_per_user", "tok/s/user"),
+                ("tokens_per_s_per_gpu", "tok/s/GPU"), ("j_per_task", "J/task")]
+
+
+def pred_gpu_key(gpu):
+    """The predictions file's GPU key for a measured device: the simulator preset name, when the plan covers it."""
+    return sim_device(gpu)
+
+
+def prediction_check(agg, dl, env, runs, pred_path):
+    """Each lever's predicted change against the measured change (both in per cent of the same-concurrency baseline), with the error
+    in percentage points (predicted - measured) and whether the sign agrees. The predictions were written before any GPU run
+    (predict.py, committed first): this is a test of the datasheet-preset model, not a fit. Absent file or GPU: says so."""
+    out = {"file": pred_path, "rows": [], "unavailable": []}
+    if not pred_path or not os.path.exists(pred_path):
+        out["reason"] = "no predictions file at %s (run predict.py with the simulator's interpreter)" % pred_path
+        return out
+    pred = json.load(open(pred_path))
+    gpu = ((env or {}).get("gpu")) or runs[0]["meta"].get("gpu", {})
+    key = pred_gpu_key(gpu)
+    if key is None or key not in pred.get("gpus", {}):
+        out["reason"] = "the predictions cover %s; the measured device %r is not one of them" % (sorted(pred.get("gpus", {})), gpu.get("name"))
+        return out
+    out.update({"gpu": key, "simulator_commit": pred.get("simulator_commit"), "rung": pred.get("rung"),
+                "model_predicted_for": pred["gpus"][key].get("model"), "model_measured": (runs[0]["meta"].get("model") or {}).get("model")})
+    cap = ((env or {}).get("sweep") or {}).get("sessions_per_run")
+    rows = [r for r in pred["rows"] if r["gpu"] == key]
+    presets = sorted({r["sweep_preset"] for r in rows})
+    preset = next((p for p in presets if common.SWEEP_PRESETS[p]["sessions_per_run"] == cap), presets[0] if presets else None)
+    for d in dl:
+        cands = [r for r in rows if r["config"] == d["config"] and r["concurrency"] == d["concurrency"] and r["sweep_preset"] == preset]
+        if not cands:
+            out["unavailable"].append({"config": d["config"], "concurrency": d["concurrency"], "reason": "no prediction for this configuration"})
+            continue
+        central = cands[0]
+        if central.get("skipped"):
+            out["unavailable"].append({"config": d["config"], "concurrency": d["concurrency"], "reason": central["skipped"]})
+            continue
+        row = {"config": d["config"], "concurrency": d["concurrency"], "note": central.get("note")}
+        for m, _label in PRED_METRICS:
+            if m not in d or "delta_pct" not in central or central["delta_pct"].get(m) is None:
+                continue
+            p = central["delta_pct"][m]
+            lo_hi = [c["delta_pct"][m] for c in cands if c.get("delta_pct", {}).get(m) is not None]
+            row[m] = {"predicted_pct": p, "measured_pct": d[m]["pct"], "error_pp": p - d[m]["pct"],
+                      "sign_agrees": (p > 0) == (d[m]["pct"] > 0) if abs(p) > 0.5 and abs(d[m]["pct"]) > 0.5 else None,
+                      "predicted_range_pct": [min(lo_hi), max(lo_hi)] if len(lo_hi) > 1 else None,
+                      "beyond_spread": d[m]["beyond_spread"]}
+        out["rows"].append(row)
+    summ = {}
+    for m, _l in PRED_METRICS:
+        errs = [r[m]["error_pp"] for r in out["rows"] if m in r]
+        signs = [r[m]["sign_agrees"] for r in out["rows"] if m in r and r[m]["sign_agrees"] is not None]
+        if errs:
+            summ[m] = {"rows": len(errs), "median_abs_error_pp": statistics.median(abs(e) for e in errs),
+                       "max_abs_error_pp": max(abs(e) for e in errs), "sign_agrees": sum(signs), "sign_compared": len(signs)}
+    out["summary"] = summ
+    out["method"] = ("Change from the baseline at the same concurrency, predicted by the simulator on the datasheet preset (predict.py; "
+                     "written before the run) against measured. error_pp = predicted - measured, in percentage points. sign_agrees is "
+                     "left empty when either change is under 0.5%.")
     return out
 
 
@@ -399,12 +473,12 @@ def markdown(res, files):
     w("")
     w("## Lever deltas against the baseline (same concurrency)")
     w("")
-    w("| Config | Conc | J/task | J/token (incl. idle) | tok/s/GPU | tok/s/user | TTFT p50 | TPOT p50 |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("| Config | Conc | J/task | J/token (incl. idle) | tok/s/GPU | tok/s/user | TTFT p50 | TPOT p50 | Task latency p50 |")
+    w("|---|---|---|---|---|---|---|---|---|")
     for d in res["deltas"]:
-        w("| %s | %d | %s | %s | %s | %s | %s | %s |" % (d["config"], d["concurrency"], pctfmt(d, "j_per_task"),
+        w("| %s | %d | %s | %s | %s | %s | %s | %s | %s |" % (d["config"], d["concurrency"], pctfmt(d, "j_per_task"),
           pctfmt(d, "j_per_token_incl_idle"), pctfmt(d, "tokens_per_s_per_gpu"), pctfmt(d, "tokens_per_s_per_user"),
-          pctfmt(d, "ttft_p50_s"), pctfmt(d, "tpot_p50_s")))
+          pctfmt(d, "ttft_p50_s"), pctfmt(d, "tpot_p50_s"), pctfmt(d, "task_latency_p50_s")))
     w("")
     w("Charts: `%s`." % "`, `".join(os.path.basename(f) for f in files))
     w("")
@@ -428,6 +502,35 @@ def markdown(res, files):
                 _g(s["summary"]["median_abs_error_pct_j_per_token"]), _g(s["summary"]["max_abs_error_pct_j_per_token"])))
     for u in (s or {}).get("unavailable", []):
         w("- `%s` at concurrency %s not compared: %s." % (u["config"], u["concurrency"], u["reason"]))
+    w("")
+    w("## Predicted against measured (INV-06, datasheet presets)")
+    w("")
+    pc = res.get("prediction_check") or {}
+    if not pc.get("rows"):
+        w("Not available for this run: %s." % (pc.get("reason") or "no comparable configuration"))
+    else:
+        w("Simulator %s, GPU `%s`. %s" % (pc.get("simulator_commit"), pc["gpu"], pc["method"]))
+        w("")
+        w("| Config | Conc | " + " | ".join("%s: pred / meas / err" % l for _m, l in PRED_METRICS) + " |")
+        w("|---|---|" + "---|" * len(PRED_METRICS))
+        for r in pc["rows"]:
+            cells = []
+            for m, _l in PRED_METRICS:
+                x = r.get(m)
+                cells.append("n/a" if not x else "%+.1f%% / %+.1f%% / %+.1f pp%s" % (
+                    x["predicted_pct"], x["measured_pct"], x["error_pp"], "" if x["sign_agrees"] in (None, True) else " (sign differs)"))
+            w("| %s | %d | %s |" % (r["config"], r["concurrency"], " | ".join(cells)))
+        w("")
+        for m, l in PRED_METRICS:
+            sm = (pc.get("summary") or {}).get(m)
+            if sm:
+                w("- %s: median absolute error %.1f pp, maximum %.1f pp over %d rows; sign agrees in %d of %d comparable rows." % (
+                    l, sm["median_abs_error_pp"], sm["max_abs_error_pp"], sm["rows"], sm["sign_agrees"], sm["sign_compared"]))
+        if pc.get("model_predicted_for") != pc.get("model_measured"):
+            w("- The predictions were made for `%s`; the measured run served `%s`: the comparison is only partly like for like." % (
+                pc.get("model_predicted_for"), pc.get("model_measured")))
+    for u in (pc or {}).get("unavailable", []):
+        w("- `%s` at concurrency %s has no prediction to compare: %s." % (u["config"], u["concurrency"], u["reason"]))
     w("")
     w("## Method notes")
     w("")
@@ -470,7 +573,7 @@ def _e(x):
     return "n/a" if x is None else "%+.0f%%" % x
 
 
-def headline(agg, dl, sim, synthetic):
+def headline(agg, dl, sim, synthetic, pred=None):
     h = []
     base = [a for a in agg if a["config"] == "baseline"]
     if not base:
@@ -488,12 +591,19 @@ def headline(agg, dl, sim, synthetic):
             _g(s["median_abs_error_pct_j_per_token"]), _g(s["max_abs_error_pct_j_per_token"]), s["rows"]))
     elif sim:
         h.append("No simulator comparison for this device and model: %s." % sim.get("reason", "none comparable"))
+    if pred and pred.get("summary"):
+        for m, l in PRED_METRICS:
+            sm = pred["summary"].get(m)
+            if sm:
+                h.append("Predicted against measured change in %s (datasheet-preset simulator, predictions written before the run): "
+                         "median absolute error %.1f percentage points over %d configurations." % (l, sm["median_abs_error_pp"], sm["rows"]))
     if synthetic:
         h.append("These are synthetic test numbers; no conclusion may be drawn from them.")
     return h
 
 
-def analyse(zip_path, out_dir, sim_dir=DEFAULT_SIM, use_sim=True, allow_synthetic=False, device_model=None):
+def analyse(zip_path, out_dir, sim_dir=DEFAULT_SIM, use_sim=True, allow_synthetic=False, device_model=None,
+            predictions=DEFAULT_PREDICTIONS):
     runs, env, status = load_zip(zip_path)
     if not runs:
         raise SystemExit("no runs/*.json in %s" % zip_path)
@@ -514,9 +624,11 @@ def analyse(zip_path, out_dir, sim_dir=DEFAULT_SIM, use_sim=True, allow_syntheti
         "counter_vs_integral": spread(cvi),
         "counter_vs_integral_text": ("%.1f%% to %.1f%% over runs" % (100 * min(cvi) - 100, 100 * max(cvi) - 100)) if cvi else "not applicable (no counter on this GPU)",
         "status": status, "aggregate": agg, "deltas": dl, "sim": sim,
-        "headline": headline(agg, dl, sim, synthetic),
+        "prediction_check": prediction_check(agg, dl, env, runs, predictions),
+        "headline": None,
         "metric_units": {m: u for m, (_g_, u, _h) in METRICS.items()},
     }
+    res["headline"] = headline(agg, dl, sim, synthetic, res["prediction_check"])
     res["counter_vs_integral_text"] = res["counter_vs_integral_text"].replace("+-", "")
     files = charts(agg, dl, sim, out_dir)
     with open(os.path.join(out_dir, "inv04_gpu_energy.json"), "w") as f:
@@ -535,8 +647,9 @@ def main(argv=None):
     ap.add_argument("--allow-synthetic", action="store_true")
     ap.add_argument("--device-model", metavar="FIT_JSON", help="an INV-07 device fit (inv07_device_<gpu>.json): every simulator row "
                     "also gets the fitted-device prediction, beside the uncalibrated one (the confirmation loop's two checks)")
+    ap.add_argument("--predictions", default=DEFAULT_PREDICTIONS, help="the INV-06 predictions file (predict.py), written before the run")
     a = ap.parse_args(argv)
-    r = analyse(a.zip, a.out, a.sim_dir, not a.no_sim, a.allow_synthetic, a.device_model)
+    r = analyse(a.zip, a.out, a.sim_dir, not a.no_sim, a.allow_synthetic, a.device_model, a.predictions)
     print("\n".join(r["headline"]))
 
 

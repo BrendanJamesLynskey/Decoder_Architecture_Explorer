@@ -219,7 +219,8 @@ def synthetic_run(cfg, lev, conc, rep, j_tok, tps_gpu, tps_user, ttft):
                        "active_j_per_output_token": j_tok * 0.6, "j_per_task": j_tok * toks / 12, "active_j_per_task": j_tok * toks * 0.6 / 12},
             "latency": {"requests_ok": 60, "requests_failed": 0, "truncated_steps": 0, "output_tokens": toks, "prompt_tokens": 90000,
                         "ttft_s": {"p50": ttft, "p95": ttft * 2.5, "mean": ttft}, "tpot_s": {"p50": 1 / tps_user, "p95": 1.4 / tps_user, "mean": 1 / tps_user},
-                        "tokens_per_s_per_user_mean": tps_user, "errors": []},
+                        "tokens_per_s_per_user_mean": tps_user, "errors": [],
+                        "session_latency_s": {"p50": 12.0 / tps_gpu * 100, "p95": 20.0 / tps_gpu * 100, "mean": 13.0 / tps_gpu * 100, "n": 12}},
             "throughput": {"tokens_per_s_per_gpu": tps_gpu, "tokens_per_s_per_user": tps_user, "tasks_per_s": 12 / T},
             "prefix_cache": {"rate": 0.8 if lev.prefix_caching else 0.0, "source": "fixture", "queried_tokens": 1}}
 
@@ -321,7 +322,9 @@ def test_sim_comparison_with_a_fitted_device_model(tmp_path):
 def test_sim_device_mapping():
     assert analyse.sim_device({"name": "NVIDIA B200", "memory_gb": 180}) == "b200"
     assert analyse.sim_device({"name": "NVIDIA A100-SXM4-40GB", "memory_gb": 40}) == "a100-40g"
-    assert analyse.sim_device({"name": "Tesla T4", "memory_gb": 15}) is None
+    assert analyse.sim_device({"name": "Tesla T4", "memory_gb": 15}) == "t4"          # INV-06: t4 and l4 presets exist now
+    assert analyse.sim_device({"name": "NVIDIA L4", "memory_gb": 23}) == "l4"
+    assert analyse.sim_device({"name": "NVIDIA L40S", "memory_gb": 48}) is None       # whole-word match: not an L4
 
 
 # ------------------------------------------------------------------------------------------------ notebook
@@ -342,3 +345,115 @@ def test_notebook_syntax():
     assert n >= 5
     first = "".join(nb["cells"][0]["source"])
     assert "compute units" in first and "per hour" in first
+
+
+# ------------------------------------------------------------------------------------------------ INV-06: predictions
+def test_session_latency_in_the_summary():
+    recs = [{"ok": True, "session": 0, "t_send": 10.0, "t_first": 10.5, "t_last": 11.0, "n_out": 5, "n_prompt": 10, "prompt_len": 10},
+            {"ok": True, "session": 0, "t_send": 13.0, "t_first": 13.2, "t_last": 14.0, "n_out": 5, "n_prompt": 10, "prompt_len": 10},     # a 2 s tool wait between
+            {"ok": True, "session": 1, "t_send": 10.0, "t_first": 10.1, "t_last": 11.0, "n_out": 5, "n_prompt": 10, "prompt_len": 10}]
+    lat = loadgen.latency_summary(recs)["session_latency_s"]
+    assert lat["n"] == 2 and lat["p50"] == pytest.approx((4.0 + 1.0) / 2)
+
+
+def test_harness_defaults_come_from_common():
+    src = open(os.path.join(HERE, "harness.py")).read()
+    for name in ("TRACE_CLASS", "MAX_STEPS", "MAX_OUTPUT", "WAIT_CAP_S"):
+        assert "common." + name in src
+
+
+def write_fixture_predictions(path, gpu="h100", shift=0.0):
+    """A synthetic predictions file shaped like predict.py's, matching make_fixture_zip's configurations (flagged synthetic)."""
+    rows = []
+    for cfg, lev, d in (("baseline", common.Levers(), None), ("prefix_cache", common.Levers(prefix_caching=True), -20.0 + shift),
+                        ("spec_ngram", common.Levers(spec_ngram=True), -5.0)):
+        for conc in (1, 8):
+            r = {"gpu": gpu, "sweep_preset": "colab", "concurrency": conc, "config": cfg, "levers": lev.to_dict(),
+                 "pred": {m: 1.0 for m in ("task_latency_p50_s", "tokens_per_s_per_user", "tokens_per_s_per_gpu", "j_per_task")}}
+            if d is not None:
+                r["delta_pct"] = {"j_per_task": d, "tokens_per_s_per_gpu": 25.0 if cfg == "prefix_cache" else 5.0,
+                                  "tokens_per_s_per_user": 0.0, "task_latency_p50_s": -10.0}
+            rows.append(r)
+    json.dump({"schema": "inv06_gpu_predictions_v1", "synthetic": True, "simulator_commit": "fixture", "rung": "fixture",
+               "gpus": {gpu: {"model": "meta-llama/Llama-3.1-8B-Instruct"}}, "rows": rows}, open(path, "w"))
+    return path
+
+
+def test_prediction_check_reports_predicted_against_measured(tmp_path):
+    z = make_fixture_zip(str(tmp_path / "f.zip"))
+    runs, env, _ = analyse.load_zip(z)
+    agg = analyse.aggregate(runs)
+    dl = analyse.deltas(agg)
+    pc = analyse.prediction_check(agg, dl, env, runs, write_fixture_predictions(str(tmp_path / "p.json"), shift=2.0))
+    row = [r for r in pc["rows"] if r["config"] == "prefix_cache" and r["concurrency"] == 8][0]
+    x = row["j_per_task"]
+    assert x["predicted_pct"] == pytest.approx(-18.0) and x["measured_pct"] == pytest.approx(-20.0, abs=0.5)
+    assert x["error_pp"] == pytest.approx(2.0, abs=0.5) and x["sign_agrees"] is True
+    assert row["tokens_per_s_per_gpu"]["error_pp"] == pytest.approx(0.0, abs=0.5)
+    assert pc["summary"]["j_per_task"]["rows"] == 4 and pc["summary"]["j_per_task"]["sign_compared"] == 4
+    assert [r for r in pc["rows"] if r["config"] == "baseline"] == []                 # the baseline has no delta to predict
+
+
+def test_prediction_check_says_when_it_cannot(tmp_path):
+    z = make_fixture_zip(str(tmp_path / "f.zip"), repeats=1)
+    runs, env, _ = analyse.load_zip(z)
+    agg = analyse.aggregate(runs)
+    dl = analyse.deltas(agg)
+    assert "no predictions file" in analyse.prediction_check(agg, dl, env, runs, str(tmp_path / "none.json"))["reason"]
+    other = write_fixture_predictions(str(tmp_path / "p.json"), gpu="t4")
+    assert "not one of them" in analyse.prediction_check(agg, dl, env, runs, other)["reason"]
+
+
+def test_analyse_writes_the_prediction_section(tmp_path):
+    z = make_fixture_zip(str(tmp_path / "f.zip"), repeats=1)
+    out = str(tmp_path / "o")
+    res = analyse.analyse(z, out, analyse.DEFAULT_SIM, use_sim=False, allow_synthetic=True,
+                          predictions=write_fixture_predictions(str(tmp_path / "p.json")))
+    md = open(os.path.join(out, "inv04_gpu_energy.md")).read()
+    assert "Predicted against measured (INV-06" in md and "pp" in md
+    assert any("Predicted against measured change" in h for h in res["headline"])
+    res2 = analyse.analyse(z, str(tmp_path / "o2"), analyse.DEFAULT_SIM, use_sim=False, allow_synthetic=True,
+                           predictions=str(tmp_path / "missing.json"))
+    assert "Not available for this run" in open(os.path.join(str(tmp_path / "o2"), "inv04_gpu_energy.md")).read()
+
+
+SIM_PY = os.path.join(analyse.DEFAULT_SIM, ".venv", "bin", "python")
+
+
+@pytest.mark.skipif(not os.path.exists(SIM_PY), reason="the simulator's interpreter is not available")
+def test_predict_runs_and_is_deterministic(tmp_path):
+    """predict.py on one small GPU and the colab preset, with the simulator's interpreter (a subprocess: this one has no simpy)."""
+    import subprocess
+    outs = []
+    for i in range(2):
+        o = str(tmp_path / ("p%d.json" % i))
+        p = subprocess.run([SIM_PY, os.path.join(HERE, "predict.py"), "--sim-dir", analyse.DEFAULT_SIM, "--out", o, "--gpus", "l4",
+                            "--presets", "colab"], capture_output=True, text=True, timeout=600)
+        assert p.returncode == 0, p.stderr[-800:]
+        outs.append(json.load(open(o)))
+    assert outs[0]["rows"] == outs[1]["rows"]
+    d = outs[0]
+    assert d["gpus"]["l4"]["sim_model"] == "llama3.2-1b" and d["schema"] == "inv06_gpu_predictions_v1"
+    names = {r["config"] for r in d["rows"]}
+    assert names == {"baseline", "prefix_cache", "kv_fp8", "chunked_prefill", "spec_ngram", "structured", "all_on"}
+    st = [r for r in d["rows"] if r["config"] == "structured"]
+    assert all(abs(r["delta_pct"]["j_per_task"]) < 1e-9 and "NULL" in r["note"] for r in st)        # the null prediction
+    pre = [r for r in d["rows"] if r["config"] == "prefix_cache" and r["concurrency"] == 8][0]
+    assert pre["delta_pct"]["j_per_task"] < 0 and pre["pred"]["tokens_per_s_per_gpu"] > 0
+    assert len([r for r in d["rows"] if r["config"] == "spec_ngram" and r["concurrency"] == 8]) == 3        # central and the two alpha ends
+
+
+def test_the_committed_predictions_cover_the_plan():
+    p = analyse.DEFAULT_PREDICTIONS
+    if not os.path.exists(p):
+        pytest.skip("predictions not generated yet")
+    d = json.load(open(p))
+    assert d["committed_before_any_gpu_run"] is True and "DATASHEET" in d["rung"]
+    assert set(d["gpus"]) == {"t4", "l4", "a100-40g", "h100"}
+    for g in d["gpus"]:
+        for preset, pc in common.SWEEP_PRESETS.items():
+            if preset == "smoke":
+                continue
+            for conc in pc["concurrency"]:
+                have = {r["config"] for r in d["rows"] if r["gpu"] == g and r["sweep_preset"] == preset and r["concurrency"] == conc}
+                assert have == {l.name for l in common.lever_plan()}, (g, preset, conc)

@@ -56,6 +56,12 @@ def lever_plan(kind="levers"):
     raise ValueError("unknown plan " + kind)
 
 
+# The workload defaults of harness.py (its argparse defaults read these; predict.py replays the same sessions).
+TRACE_CLASS = "interactive"      # INV-03 class of the fit
+MAX_STEPS = 8                    # cap on steps per session (run time)
+MAX_OUTPUT = 160                 # cap on output tokens per step after scaling
+WAIT_CAP_S = 5.0                 # cap on one tool wait, seconds (heavy tail)
+
 # (minimum GPU memory in GB, gated model, ungated fallback, max_model_len, simulator model name)
 MODEL_TABLE = [
     (30.0, ("meta-llama/Llama-3.1-8B-Instruct", "Qwen/Qwen2.5-7B-Instruct"), 32768, ("llama3-8b", None)),

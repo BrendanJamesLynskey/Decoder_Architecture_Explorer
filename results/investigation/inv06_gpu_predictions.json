@@ -1,0 +1,6043 @@
+{
+ "schema": "inv06_gpu_predictions_v1",
+ "generated": "2026-12-04",
+ "simulator_commit": "e963e96",
+ "rung": "R4 (simulator) on DATASHEET presets, uncalibrated: kind (a) of the confirmation loop; no measured data was used",
+ "committed_before_any_gpu_run": true,
+ "workload": {
+  "trace_class": "interactive",
+  "max_steps": 8,
+  "max_output": 160,
+  "wait_cap_s": 5.0,
+  "closed_loop": "concurrency session threads; session j + C starts when session j ends",
+  "sessions_per_run": "max(4, min(preset cap, 3 x concurrency)), seed = concurrency (repeat 0)"
+ },
+ "gpus": {
+  "t4": {
+   "sim_device": "t4",
+   "device": "T4",
+   "memory_gb": 16.0,
+   "compute_capability": 7.5,
+   "model": "meta-llama/Llama-3.2-1B-Instruct",
+   "sim_model": "llama3.2-1b",
+   "dtype": "float16",
+   "max_model_len": 16384
+  },
+  "l4": {
+   "sim_device": "l4",
+   "device": "L4",
+   "memory_gb": 24.0,
+   "compute_capability": 8.9,
+   "model": "meta-llama/Llama-3.2-1B-Instruct",
+   "sim_model": "llama3.2-1b",
+   "dtype": "bfloat16",
+   "max_model_len": 16384
+  },
+  "a100-40g": {
+   "sim_device": "a100-40g",
+   "device": "A100-SXM-40GB",
+   "memory_gb": 40.0,
+   "compute_capability": 8.0,
+   "model": "meta-llama/Llama-3.1-8B-Instruct",
+   "sim_model": "llama3-8b",
+   "dtype": "bfloat16",
+   "max_model_len": 32768
+  },
+  "h100": {
+   "sim_device": "h100",
+   "device": "H100-SXM",
+   "memory_gb": 80.0,
+   "compute_capability": 9.0,
+   "model": "meta-llama/Llama-3.1-8B-Instruct",
+   "sim_model": "llama3-8b",
+   "dtype": "bfloat16",
+   "max_model_len": 32768
+  }
+ },
+ "metrics": [
+  "task_latency_p50_s",
+  "tokens_per_s_per_user",
+  "tokens_per_s_per_gpu",
+  "j_per_task"
+ ],
+ "assumptions": [
+  "n-gram speculative acceptance 0.5 per drafted token (range 0.3 to 0.7): ASSUMPTION",
+  "the drafter is the simulator's one-layer `mtp` draft, a stand-in for a near-free n-gram drafter",
+  "`structured` has no simulator model: null prediction (0 change)",
+  "datasheet power: idle_w, pj/FLOP and pj/byte of the presets are illustrative (README), the T4 and L4 ones most of all",
+  "no warm-up phase, no network or tokenisation time, tool waits are the capped means the harness replays",
+  "one repeat, no run-to-run spread is predicted"
+ ],
+ "rows": [
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 12.911062556197589,
+    "tokens_per_s_per_user": 79.97663883401752,
+    "tokens_per_s_per_gpu": 37.580409548582416,
+    "j_per_task": 225.15728212386034
+   },
+   "sessions": 6,
+   "window_s": 54.57630783263687,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 10.694823807732584,
+    "tokens_per_s_per_user": 84.00425217155056,
+    "tokens_per_s_per_gpu": 46.34569115186673,
+    "j_per_task": 150.96832226900062
+   },
+   "sessions": 6,
+   "window_s": 44.254383719928384,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -17.1654249123064,
+    "tokens_per_s_per_user": 5.035987253592761,
+    "tokens_per_s_per_gpu": 23.324071527088915,
+    "j_per_task": -32.94983806655115
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "skipped": "kv_fp8 needs compute capability 8.0 or later (the harness skips it on this GPU)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 12.873352104858839,
+    "tokens_per_s_per_user": 81.14205793200655,
+    "tokens_per_s_per_gpu": 37.621841165985174,
+    "j_per_task": 227.24546413849077
+   },
+   "sessions": 6,
+   "window_s": 54.516204854279145,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -0.29207860448827455,
+    "tokens_per_s_per_user": 1.4571993959482668,
+    "tokens_per_s_per_gpu": 0.11024791347522832,
+    "j_per_task": 0.9274325906464408
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 13.546812846527558,
+    "tokens_per_s_per_user": 77.76177285411491,
+    "tokens_per_s_per_gpu": 35.628792223995376,
+    "j_per_task": 250.39680051206565
+   },
+   "sessions": 6,
+   "window_s": 57.56580203745124,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 4.924074122968259,
+    "tokens_per_s_per_user": -2.7693911774653546,
+    "tokens_per_s_per_gpu": -5.193177370949269,
+    "j_per_task": 11.209727773459667
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 14.963201895963973,
+    "tokens_per_s_per_user": 55.82308043669061,
+    "tokens_per_s_per_gpu": 31.984323414459972,
+    "j_per_task": 284.33976843146064
+   },
+   "sessions": 6,
+   "window_s": 64.12516448832405,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 15.894426433410107,
+    "tokens_per_s_per_user": -30.20076706080996,
+    "tokens_per_s_per_gpu": -14.890966334169546,
+    "j_per_task": 26.284953233288572
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 11.823219380313509,
+    "tokens_per_s_per_user": 110.28154911466916,
+    "tokens_per_s_per_gpu": 38.30423725197667,
+    "j_per_task": 224.49864783285398
+   },
+   "sessions": 6,
+   "window_s": 53.54498998395169,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -8.425667300030948,
+    "tokens_per_s_per_user": 37.8922029263396,
+    "tokens_per_s_per_gpu": 1.9260772090802305,
+    "j_per_task": -0.2925218695098861
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 12.911062556197589,
+    "tokens_per_s_per_user": 79.97663883401752,
+    "tokens_per_s_per_gpu": 37.580409548582416,
+    "j_per_task": 225.15728212386034
+   },
+   "sessions": 6,
+   "window_s": 54.57630783263687,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "skipped": "kv_fp8 needs compute capability 8.0 or later (the harness skips it on this GPU)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 8.936598063717595,
+    "tokens_per_s_per_user": 40.615025208788175,
+    "tokens_per_s_per_gpu": 68.69432560526273,
+    "j_per_task": 103.57629517248505
+   },
+   "sessions": 24,
+   "window_s": 79.17684542467236,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 5.1768823423776205,
+    "tokens_per_s_per_user": 66.73867765578481,
+    "tokens_per_s_per_gpu": 92.7872993753728,
+    "j_per_task": 61.421097490415015
+   },
+   "sessions": 24,
+   "window_s": 58.61793625436194,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -42.07099496400474,
+    "tokens_per_s_per_user": 64.3201679986747,
+    "tokens_per_s_per_gpu": 35.072727707606,
+    "j_per_task": -40.69965778547032
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "skipped": "kv_fp8 needs compute capability 8.0 or later (the harness skips it on this GPU)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 8.777135754939078,
+    "tokens_per_s_per_user": 44.79572011050199,
+    "tokens_per_s_per_gpu": 68.64423427795673,
+    "j_per_task": 105.27844090561105
+   },
+   "sessions": 24,
+   "window_s": 79.234622648367,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -1.7843737364213645,
+    "tokens_per_s_per_user": 10.293468686089122,
+    "tokens_per_s_per_gpu": -0.0729191630671877,
+    "j_per_task": 1.643373834033577
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 10.555408775666562,
+    "tokens_per_s_per_user": 40.757807247511735,
+    "tokens_per_s_per_gpu": 61.80862339595664,
+    "j_per_task": 120.64639108014116
+   },
+   "sessions": 24,
+   "window_s": 87.99742982717531,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 18.114395437804298,
+    "tokens_per_s_per_user": 0.3515497971245013,
+    "tokens_per_s_per_gpu": -10.023684123304903,
+    "j_per_task": 16.480697517930498
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 11.370488686784453,
+    "tokens_per_s_per_user": 30.8362798577964,
+    "tokens_per_s_per_gpu": 58.734204494875335,
+    "j_per_task": 127.8739742849038
+   },
+   "sessions": 24,
+   "window_s": 92.60362078241074,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 27.23509109074072,
+    "tokens_per_s_per_user": -24.076669411683334,
+    "tokens_per_s_per_gpu": -14.499190468250765,
+    "j_per_task": 23.4587258329292
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 9.844546107255946,
+    "tokens_per_s_per_user": 50.8531567290807,
+    "tokens_per_s_per_gpu": 66.86389178724393,
+    "j_per_task": 110.59243687439528
+   },
+   "sessions": 24,
+   "window_s": 81.34435275329926,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 10.159884522776082,
+    "tokens_per_s_per_user": 25.207743852581007,
+    "tokens_per_s_per_gpu": -2.664607013593817,
+    "j_per_task": 6.773887490594528
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 8.936598063717595,
+    "tokens_per_s_per_user": 40.615025208788175,
+    "tokens_per_s_per_gpu": 68.69432560526273,
+    "j_per_task": 103.57629517248505
+   },
+   "sessions": 24,
+   "window_s": 79.17684542467236,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "skipped": "kv_fp8 needs compute capability 8.0 or later (the harness skips it on this GPU)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 6.851723067548642,
+    "tokens_per_s_per_user": 89.82488124013175,
+    "tokens_per_s_per_gpu": 28.507842975275967,
+    "j_per_task": 240.64104701384275
+   },
+   "sessions": 4,
+   "window_s": 42.409381904079204,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 5.168908997107021,
+    "tokens_per_s_per_user": 89.82488124013156,
+    "tokens_per_s_per_gpu": 34.77672847122778,
+    "j_per_task": 166.62163603869794
+   },
+   "sessions": 4,
+   "window_s": 34.76462718453392,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -24.560450763280567,
+    "tokens_per_s_per_user": -2.0566808299334312e-13,
+    "tokens_per_s_per_gpu": 21.99003797442211,
+    "j_per_task": -30.7592623509849
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "skipped": "kv_fp8 needs compute capability 8.0 or later (the harness skips it on this GPU)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 6.856973067548642,
+    "tokens_per_s_per_user": 89.82488124013177,
+    "tokens_per_s_per_gpu": 28.490255794465167,
+    "j_per_task": 243.3256289682505
+   },
+   "sessions": 4,
+   "window_s": 42.43556143272233,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0766230617939803,
+    "tokens_per_s_per_user": 3.16412435374374e-14,
+    "tokens_per_s_per_gpu": -0.061692429083648186,
+    "j_per_task": 1.1155960247518861
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 7.423250180297847,
+    "tokens_per_s_per_user": 88.95267165556874,
+    "tokens_per_s_per_gpu": 26.948843565211874,
+    "j_per_task": 267.1077364958136
+   },
+   "sessions": 4,
+   "window_s": 44.862778511234225,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 8.341363290879208,
+    "tokens_per_s_per_user": -0.9710111191032954,
+    "tokens_per_s_per_gpu": -5.468668434213589,
+    "j_per_task": 10.99841020906477
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 8.600944900297852,
+    "tokens_per_s_per_user": 65.9606879338438,
+    "tokens_per_s_per_gpu": 24.348584778410956,
+    "j_per_task": 303.94525816634155
+   },
+   "sessions": 4,
+   "window_s": 49.653809903234226,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 25.529663348974697,
+    "tokens_per_s_per_user": -26.56746435599623,
+    "tokens_per_s_per_gpu": -14.589873391937145,
+    "j_per_task": 26.30648924531036
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 6.492027316297844,
+    "tokens_per_s_per_user": 122.8445693999548,
+    "tokens_per_s_per_gpu": 29.584934869433354,
+    "j_per_task": 236.3714299455671
+   },
+   "sessions": 4,
+   "window_s": 40.865393327234194,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -5.249712338118288,
+    "tokens_per_s_per_user": 36.76006881829375,
+    "tokens_per_s_per_gpu": 3.778230064938685,
+    "j_per_task": -1.7742679901280753
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 6.851723067548642,
+    "tokens_per_s_per_user": 89.82488124013175,
+    "tokens_per_s_per_gpu": 28.507842975275967,
+    "j_per_task": 240.64104701384275
+   },
+   "sessions": 4,
+   "window_s": 42.409381904079204,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "skipped": "kv_fp8 needs compute capability 8.0 or later (the harness skips it on this GPU)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 8.936598063717595,
+    "tokens_per_s_per_user": 40.615025208788175,
+    "tokens_per_s_per_gpu": 68.69432560526273,
+    "j_per_task": 103.57629517248505
+   },
+   "sessions": 24,
+   "window_s": 79.17684542467236,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 5.1768823423776205,
+    "tokens_per_s_per_user": 66.73867765578481,
+    "tokens_per_s_per_gpu": 92.7872993753728,
+    "j_per_task": 61.421097490415015
+   },
+   "sessions": 24,
+   "window_s": 58.61793625436194,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -42.07099496400474,
+    "tokens_per_s_per_user": 64.3201679986747,
+    "tokens_per_s_per_gpu": 35.072727707606,
+    "j_per_task": -40.69965778547032
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "skipped": "kv_fp8 needs compute capability 8.0 or later (the harness skips it on this GPU)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 8.777135754939078,
+    "tokens_per_s_per_user": 44.79572011050199,
+    "tokens_per_s_per_gpu": 68.64423427795673,
+    "j_per_task": 105.27844090561105
+   },
+   "sessions": 24,
+   "window_s": 79.234622648367,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -1.7843737364213645,
+    "tokens_per_s_per_user": 10.293468686089122,
+    "tokens_per_s_per_gpu": -0.0729191630671877,
+    "j_per_task": 1.643373834033577
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 10.555408775666562,
+    "tokens_per_s_per_user": 40.757807247511735,
+    "tokens_per_s_per_gpu": 61.80862339595664,
+    "j_per_task": 120.64639108014116
+   },
+   "sessions": 24,
+   "window_s": 87.99742982717531,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 18.114395437804298,
+    "tokens_per_s_per_user": 0.3515497971245013,
+    "tokens_per_s_per_gpu": -10.023684123304903,
+    "j_per_task": 16.480697517930498
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 11.370488686784453,
+    "tokens_per_s_per_user": 30.8362798577964,
+    "tokens_per_s_per_gpu": 58.734204494875335,
+    "j_per_task": 127.8739742849038
+   },
+   "sessions": 24,
+   "window_s": 92.60362078241074,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 27.23509109074072,
+    "tokens_per_s_per_user": -24.076669411683334,
+    "tokens_per_s_per_gpu": -14.499190468250765,
+    "j_per_task": 23.4587258329292
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 9.844546107255946,
+    "tokens_per_s_per_user": 50.8531567290807,
+    "tokens_per_s_per_gpu": 66.86389178724393,
+    "j_per_task": 110.59243687439528
+   },
+   "sessions": 24,
+   "window_s": 81.34435275329926,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 10.159884522776082,
+    "tokens_per_s_per_user": 25.207743852581007,
+    "tokens_per_s_per_gpu": -2.664607013593817,
+    "j_per_task": 6.773887490594528
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 8.936598063717595,
+    "tokens_per_s_per_user": 40.615025208788175,
+    "tokens_per_s_per_gpu": 68.69432560526273,
+    "j_per_task": 103.57629517248505
+   },
+   "sessions": 24,
+   "window_s": 79.17684542467236,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "skipped": "kv_fp8 needs compute capability 8.0 or later (the harness skips it on this GPU)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 41.39907281689511,
+    "tokens_per_s_per_user": 10.570685555411053,
+    "tokens_per_s_per_gpu": 104.86168767263491,
+    "j_per_task": 89.9468290402067
+   },
+   "sessions": 96,
+   "window_s": 237.04558406117255,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 16.206392494115327,
+    "tokens_per_s_per_user": 27.697402185807817,
+    "tokens_per_s_per_gpu": 265.4002683875337,
+    "j_per_task": 32.16530162877347
+   },
+   "sessions": 96,
+   "window_s": 93.65853377248347,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -60.85324769036508,
+    "tokens_per_s_per_user": 162.0208693241256,
+    "tokens_per_s_per_gpu": 153.09555308329595,
+    "j_per_task": -64.23964916606964
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "skipped": "kv_fp8 needs compute capability 8.0 or later (the harness skips it on this GPU)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 37.578056630271135,
+    "tokens_per_s_per_user": 11.39278790160544,
+    "tokens_per_s_per_gpu": 116.22666049045512,
+    "j_per_task": 87.79649945399045
+   },
+   "sessions": 96,
+   "window_s": 213.86659390460017,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -9.229714403324998,
+    "tokens_per_s_per_user": 7.777190437507226,
+    "tokens_per_s_per_gpu": 10.838060181999195,
+    "j_per_task": -2.3906674745087857
+   }
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 45.14767236049541,
+    "tokens_per_s_per_user": 10.218854308329538,
+    "tokens_per_s_per_gpu": 90.90895978279804,
+    "j_per_task": 106.18247180190076
+   },
+   "sessions": 96,
+   "window_s": 273.42739438872655,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 9.054791058196091,
+    "tokens_per_s_per_user": -3.3283673536331357,
+    "tokens_per_s_per_gpu": -13.305839529681757,
+    "j_per_task": 18.050266957645224
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 48.360181407163196,
+    "tokens_per_s_per_user": 8.71216241425049,
+    "tokens_per_s_per_gpu": 87.68076303656164,
+    "j_per_task": 111.11483266466801
+   },
+   "sessions": 96,
+   "window_s": 283.4943394554514,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 16.814648533450335,
+    "tokens_per_s_per_user": -17.581860054565716,
+    "tokens_per_s_per_gpu": -16.384367844345565,
+    "j_per_task": 23.533907587780682
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 45.2779718028424,
+    "tokens_per_s_per_user": 11.876298101471354,
+    "tokens_per_s_per_gpu": 95.33778912736312,
+    "j_per_task": 102.12925333917589
+   },
+   "sessions": 96,
+   "window_s": 260.72557615945107,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 9.369531059556248,
+    "tokens_per_s_per_user": 12.35125706101406,
+    "tokens_per_s_per_gpu": -9.082343376929249,
+    "j_per_task": 13.544028654443826
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 41.39907281689511,
+    "tokens_per_s_per_user": 10.570685555411053,
+    "tokens_per_s_per_gpu": 104.86168767263491,
+    "j_per_task": 89.9468290402067
+   },
+   "sessions": 96,
+   "window_s": 237.04558406117255,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "t4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "skipped": "kv_fp8 needs compute capability 8.0 or later (the harness skips it on this GPU)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 11.694428442982181,
+    "tokens_per_s_per_user": 77.61954505536468,
+    "tokens_per_s_per_gpu": 41.33110208183387,
+    "j_per_task": 231.48840768880936
+   },
+   "sessions": 6,
+   "window_s": 49.62364652021872,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 10.648244164347814,
+    "tokens_per_s_per_user": 80.16630272245855,
+    "tokens_per_s_per_gpu": 46.3913660083621,
+    "j_per_task": 188.70553175196414
+   },
+   "sessions": 6,
+   "window_s": 44.21081284026655,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -8.946006072337651,
+    "tokens_per_s_per_user": 3.28107780749979,
+    "tokens_per_s_per_gpu": 12.243234928768935,
+    "j_per_task": -18.481649411299408
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 11.474256802448846,
+    "tokens_per_s_per_user": 81.93944535844385,
+    "tokens_per_s_per_gpu": 42.07051996748953,
+    "j_per_task": 226.13903612500496
+   },
+   "sessions": 6,
+   "window_s": 48.751477319152066,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -1.8827054405165071,
+    "tokens_per_s_per_user": 5.565480060463966,
+    "tokens_per_s_per_gpu": 1.7890108136764544,
+    "j_per_task": -2.310859371841883
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 11.63700284063247,
+    "tokens_per_s_per_user": 78.60252164852557,
+    "tokens_per_s_per_gpu": 41.41081337223113,
+    "j_per_task": 233.35560635911716
+   },
+   "sessions": 6,
+   "window_s": 49.528126423504155,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -0.491050953278292,
+    "tokens_per_s_per_user": 1.2664034457555047,
+    "tokens_per_s_per_gpu": 0.19286030708650875,
+    "j_per_task": 0.8066056909501412
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 11.950526625533001,
+    "tokens_per_s_per_user": 75.38124246854645,
+    "tokens_per_s_per_gpu": 40.063610624280265,
+    "j_per_task": 246.7378930898777
+   },
+   "sessions": 6,
+   "window_s": 51.19358859675533,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 2.189916196413214,
+    "tokens_per_s_per_user": -2.883684238578947,
+    "tokens_per_s_per_gpu": -3.06667713588673,
+    "j_per_task": 6.58758058484219
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 13.598441333266337,
+    "tokens_per_s_per_user": 56.370846070937475,
+    "tokens_per_s_per_gpu": 35.76060979619225,
+    "j_per_task": 286.8096820609767
+   },
+   "sessions": 6,
+   "window_s": 57.35360810928868,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 16.28136765783327,
+    "tokens_per_s_per_user": -27.37544901773242,
+    "tokens_per_s_per_gpu": -13.477725018346417,
+    "j_per_task": 23.898075469306395
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 10.678371191810145,
+    "tokens_per_s_per_user": 108.12244446607478,
+    "tokens_per_s_per_gpu": 43.882230604822354,
+    "j_per_task": 217.9730270419506
+   },
+   "sessions": 6,
+   "window_s": 46.73873619757627,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -8.688387432750263,
+    "tokens_per_s_per_user": 39.29796211631093,
+    "tokens_per_s_per_gpu": 6.172418335076951,
+    "j_per_task": -5.838469745330636
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 11.694428442982181,
+    "tokens_per_s_per_user": 77.61954505536468,
+    "tokens_per_s_per_gpu": 41.33110208183387,
+    "j_per_task": 231.48840768880936
+   },
+   "sessions": 6,
+   "window_s": 49.62364652021872,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 10.582798400126029,
+    "tokens_per_s_per_user": 81.42499560443413,
+    "tokens_per_s_per_gpu": 46.12935134688506,
+    "j_per_task": 193.4170704715581
+   },
+   "sessions": 6,
+   "window_s": 44.46193020527908,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -9.50563807608093,
+    "tokens_per_s_per_user": 4.902696281400626,
+    "tokens_per_s_per_gpu": 11.609294268395882,
+    "j_per_task": -16.446325583797993
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 11.993548448535552,
+    "tokens_per_s_per_user": 60.224135874276314,
+    "tokens_per_s_per_gpu": 41.12135484689587,
+    "j_per_task": 228.87447185350592
+   },
+   "sessions": 6,
+   "window_s": 49.876761299240705,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 2.5577992717794866,
+    "tokens_per_s_per_user": -22.411119736247517,
+    "tokens_per_s_per_gpu": -0.5074803825039773,
+    "j_per_task": -1.1291864942184748
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 9.357583049910144,
+    "tokens_per_s_per_user": 117.47240159251558,
+    "tokens_per_s_per_gpu": 50.88480389106778,
+    "j_per_task": 164.84309837109663
+   },
+   "sessions": 6,
+   "window_s": 40.30672898711964,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -19.98255326855565,
+    "tokens_per_s_per_user": 51.3438419520812,
+    "tokens_per_s_per_gpu": 23.115042493466497,
+    "j_per_task": -28.789912196080348
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 6.215693865854689,
+    "tokens_per_s_per_user": 48.155438890512805,
+    "tokens_per_s_per_gpu": 79.4340414913517,
+    "j_per_task": 93.9271269293036
+   },
+   "sessions": 24,
+   "window_s": 68.47190320276182,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 4.291591470985587,
+    "tokens_per_s_per_user": 65.93273530164399,
+    "tokens_per_s_per_gpu": 96.40849138133348,
+    "j_per_task": 68.6725962273823
+   },
+   "sessions": 24,
+   "window_s": 56.41619241283029,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -30.955552773262724,
+    "tokens_per_s_per_user": 36.91648715226126,
+    "tokens_per_s_per_gpu": 21.36923864289323,
+    "j_per_task": -26.887366331272645
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 6.043943558654686,
+    "tokens_per_s_per_user": 54.64494171568355,
+    "tokens_per_s_per_gpu": 80.92021394867254,
+    "j_per_task": 90.77053463054233
+   },
+   "sessions": 24,
+   "window_s": 67.21435516037985,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -2.763171914619173,
+    "tokens_per_s_per_user": 13.476157573655206,
+    "tokens_per_s_per_gpu": 1.8709515837522115,
+    "j_per_task": -3.360682267154993
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 6.138277076367323,
+    "tokens_per_s_per_user": 51.0646239128079,
+    "tokens_per_s_per_gpu": 81.55103618084246,
+    "j_per_task": 93.25190798828851
+   },
+   "sessions": 24,
+   "window_s": 66.69443154515922,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -1.2455051866799318,
+    "tokens_per_s_per_user": 6.041238724683792,
+    "tokens_per_s_per_gpu": 2.665097544761383,
+    "j_per_task": -0.7188753271707204
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 6.68397539939904,
+    "tokens_per_s_per_user": 45.36321272410784,
+    "tokens_per_s_per_gpu": 75.24947449824614,
+    "j_per_task": 103.44711798370959
+   },
+   "sessions": 24,
+   "window_s": 72.27957452549077,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 7.533857742203332,
+    "tokens_per_s_per_user": -5.798360955142425,
+    "tokens_per_s_per_gpu": -5.267976946081929,
+    "j_per_task": 10.135507563828105
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 7.1282501460656915,
+    "tokens_per_s_per_user": 36.5742503259104,
+    "tokens_per_s_per_gpu": 72.34252323368489,
+    "j_per_task": 109.57581160038997
+   },
+   "sessions": 24,
+   "window_s": 75.18399631197043,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 14.68148689278347,
+    "tokens_per_s_per_user": -24.049596123365497,
+    "tokens_per_s_per_gpu": -8.927555648089367,
+    "j_per_task": 16.66045282409704
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 6.52837291648358,
+    "tokens_per_s_per_user": 65.9114774154378,
+    "tokens_per_s_per_gpu": 81.883183546332,
+    "j_per_task": 92.97765103325798
+   },
+   "sessions": 24,
+   "window_s": 66.42389516917656,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 5.030477005094517,
+    "tokens_per_s_per_user": 36.872342842301755,
+    "tokens_per_s_per_gpu": 3.0832398918629202,
+    "j_per_task": -1.0108644084900598
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 6.215693865854689,
+    "tokens_per_s_per_user": 48.155438890512805,
+    "tokens_per_s_per_gpu": 79.4340414913517,
+    "j_per_task": 93.9271269293036
+   },
+   "sessions": 24,
+   "window_s": 68.47190320276182,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 4.02535850966872,
+    "tokens_per_s_per_user": 72.46750357261496,
+    "tokens_per_s_per_gpu": 97.08761044900129,
+    "j_per_task": 70.76715025130716
+   },
+   "sessions": 24,
+   "window_s": 56.02156624152396,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -35.23879076828998,
+    "tokens_per_s_per_user": 50.48664334132343,
+    "tokens_per_s_per_gpu": 22.22418578509768,
+    "j_per_task": -24.657388589590656
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 4.761505998099552,
+    "tokens_per_s_per_user": 53.447203574984925,
+    "tokens_per_s_per_gpu": 88.73516393755328,
+    "j_per_task": 80.76619713096592
+   },
+   "sessions": 24,
+   "window_s": 61.29475349623128,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -23.39542292685258,
+    "tokens_per_s_per_user": 10.988924213739564,
+    "tokens_per_s_per_gpu": 11.709239856836724,
+    "j_per_task": -14.01185177126045
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 3.539037432655946,
+    "tokens_per_s_per_user": 101.6382444592589,
+    "tokens_per_s_per_gpu": 103.91798444509665,
+    "j_per_task": 61.99601555045884
+   },
+   "sessions": 24,
+   "window_s": 52.33935231753466,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -43.062874249690694,
+    "tokens_per_s_per_user": 111.06285562124292,
+    "tokens_per_s_per_gpu": 30.822985327280126,
+    "j_per_task": -33.99562237528934
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 6.088724583107399,
+    "tokens_per_s_per_user": 84.44789355402496,
+    "tokens_per_s_per_gpu": 31.11305097917261,
+    "j_per_task": 255.66522871467126
+   },
+   "sessions": 4,
+   "window_s": 38.85829135848223,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 5.192080140300165,
+    "tokens_per_s_per_user": 84.44789355402494,
+    "tokens_per_s_per_gpu": 34.75007006893601,
+    "j_per_task": 211.93967684071822
+   },
+   "sessions": 4,
+   "window_s": 34.791296754269176,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -14.72630976436166,
+    "tokens_per_s_per_user": -1.68279564085405e-14,
+    "tokens_per_s_per_gpu": 11.689689616740125,
+    "j_per_task": -17.102658853446137
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 5.951475951640732,
+    "tokens_per_s_per_user": 88.33920877009224,
+    "tokens_per_s_per_gpu": 31.621790353000865,
+    "j_per_task": 250.12639616683123
+   },
+   "sessions": 4,
+   "window_s": 38.23312932328221,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -2.254144190516526,
+    "tokens_per_s_per_user": 4.607948229730374,
+    "tokens_per_s_per_gpu": 1.6351317463813209,
+    "j_per_task": -2.1664395176793887
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 6.093974583107399,
+    "tokens_per_s_per_user": 84.44789355402497,
+    "tokens_per_s_per_gpu": 31.088003588591206,
+    "j_per_task": 258.4095932793589
+   },
+   "sessions": 4,
+   "window_s": 38.88959921645414,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.08622495447676902,
+    "tokens_per_s_per_user": 1.68279564085405e-14,
+    "tokens_per_s_per_gpu": -0.08050445003985489,
+    "j_per_task": 1.0734211212391374
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 6.4503375030117915,
+    "tokens_per_s_per_user": 83.51461790203282,
+    "tokens_per_s_per_gpu": 29.96516400558809,
+    "j_per_task": 273.3438467481519
+   },
+   "sessions": 4,
+   "window_s": 40.34685075558199,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 5.939058582279352,
+    "tokens_per_s_per_user": -1.105149711514209,
+    "tokens_per_s_per_gpu": -3.6894066555958354,
+    "j_per_task": 6.914752593599827
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 7.704711871011793,
+    "tokens_per_s_per_user": 61.928226171913316,
+    "tokens_per_s_per_gpu": 26.60074732637902,
+    "j_per_task": 318.16541931280267
+   },
+   "sessions": 4,
+   "window_s": 45.44985090704867,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 26.540653397064485,
+    "tokens_per_s_per_user": -26.666937959446958,
+    "tokens_per_s_per_gpu": -14.502928869991468,
+    "j_per_task": 24.446105132224755
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 5.458483114745122,
+    "tokens_per_s_per_user": 115.33453547376455,
+    "tokens_per_s_per_gpu": 33.50035182101635,
+    "j_per_task": 235.94648876358872
+   },
+   "sessions": 4,
+   "window_s": 36.08917322598198,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -10.350960365506156,
+    "tokens_per_s_per_user": 36.57479259678641,
+    "tokens_per_s_per_gpu": 7.672988558537143,
+    "j_per_task": -7.712718718230215
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 6.088724583107399,
+    "tokens_per_s_per_user": 84.44789355402496,
+    "tokens_per_s_per_gpu": 31.11305097917261,
+    "j_per_task": 255.66522871467126
+   },
+   "sessions": 4,
+   "window_s": 38.85829135848223,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 5.254340951675112,
+    "tokens_per_s_per_user": 85.95730004109323,
+    "tokens_per_s_per_gpu": 34.609261432425605,
+    "j_per_task": 216.27945041971358
+   },
+   "sessions": 4,
+   "window_s": 34.9328460059908,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -13.703750597410938,
+    "tokens_per_s_per_user": 1.787382045358708,
+    "tokens_per_s_per_gpu": 11.237118647069984,
+    "j_per_task": -15.405215051325253
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 6.475002893008449,
+    "tokens_per_s_per_user": 63.74140552996463,
+    "tokens_per_s_per_gpu": 30.307879577848603,
+    "j_per_task": 259.82300165956457
+   },
+   "sessions": 4,
+   "window_s": 39.89061646145753,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 6.344158035539066,
+    "tokens_per_s_per_user": -24.51983957517365,
+    "tokens_per_s_per_gpu": -2.587889570402454,
+    "j_per_task": 1.6262567130446541
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 4.28902917674178,
+    "tokens_per_s_per_user": 118.71647351626204,
+    "tokens_per_s_per_gpu": 39.257091505619115,
+    "j_per_task": 179.95406478715068
+   },
+   "sessions": 4,
+   "window_s": 30.796983516390874,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -29.55783894969904,
+    "tokens_per_s_per_user": 40.579555652639215,
+    "tokens_per_s_per_gpu": 26.175640993543865,
+    "j_per_task": -29.61339886074853
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 6.215693865854689,
+    "tokens_per_s_per_user": 48.155438890512805,
+    "tokens_per_s_per_gpu": 79.4340414913517,
+    "j_per_task": 93.9271269293036
+   },
+   "sessions": 24,
+   "window_s": 68.47190320276182,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 4.291591470985587,
+    "tokens_per_s_per_user": 65.93273530164399,
+    "tokens_per_s_per_gpu": 96.40849138133348,
+    "j_per_task": 68.6725962273823
+   },
+   "sessions": 24,
+   "window_s": 56.41619241283029,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -30.955552773262724,
+    "tokens_per_s_per_user": 36.91648715226126,
+    "tokens_per_s_per_gpu": 21.36923864289323,
+    "j_per_task": -26.887366331272645
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 6.043943558654686,
+    "tokens_per_s_per_user": 54.64494171568355,
+    "tokens_per_s_per_gpu": 80.92021394867254,
+    "j_per_task": 90.77053463054233
+   },
+   "sessions": 24,
+   "window_s": 67.21435516037985,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -2.763171914619173,
+    "tokens_per_s_per_user": 13.476157573655206,
+    "tokens_per_s_per_gpu": 1.8709515837522115,
+    "j_per_task": -3.360682267154993
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 6.138277076367323,
+    "tokens_per_s_per_user": 51.0646239128079,
+    "tokens_per_s_per_gpu": 81.55103618084246,
+    "j_per_task": 93.25190798828851
+   },
+   "sessions": 24,
+   "window_s": 66.69443154515922,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -1.2455051866799318,
+    "tokens_per_s_per_user": 6.041238724683792,
+    "tokens_per_s_per_gpu": 2.665097544761383,
+    "j_per_task": -0.7188753271707204
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 6.68397539939904,
+    "tokens_per_s_per_user": 45.36321272410784,
+    "tokens_per_s_per_gpu": 75.24947449824614,
+    "j_per_task": 103.44711798370959
+   },
+   "sessions": 24,
+   "window_s": 72.27957452549077,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 7.533857742203332,
+    "tokens_per_s_per_user": -5.798360955142425,
+    "tokens_per_s_per_gpu": -5.267976946081929,
+    "j_per_task": 10.135507563828105
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 7.1282501460656915,
+    "tokens_per_s_per_user": 36.5742503259104,
+    "tokens_per_s_per_gpu": 72.34252323368489,
+    "j_per_task": 109.57581160038997
+   },
+   "sessions": 24,
+   "window_s": 75.18399631197043,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 14.68148689278347,
+    "tokens_per_s_per_user": -24.049596123365497,
+    "tokens_per_s_per_gpu": -8.927555648089367,
+    "j_per_task": 16.66045282409704
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 6.52837291648358,
+    "tokens_per_s_per_user": 65.9114774154378,
+    "tokens_per_s_per_gpu": 81.883183546332,
+    "j_per_task": 92.97765103325798
+   },
+   "sessions": 24,
+   "window_s": 66.42389516917656,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 5.030477005094517,
+    "tokens_per_s_per_user": 36.872342842301755,
+    "tokens_per_s_per_gpu": 3.0832398918629202,
+    "j_per_task": -1.0108644084900598
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 6.215693865854689,
+    "tokens_per_s_per_user": 48.155438890512805,
+    "tokens_per_s_per_gpu": 79.4340414913517,
+    "j_per_task": 93.9271269293036
+   },
+   "sessions": 24,
+   "window_s": 68.47190320276182,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 4.02535850966872,
+    "tokens_per_s_per_user": 72.46750357261496,
+    "tokens_per_s_per_gpu": 97.08761044900129,
+    "j_per_task": 70.76715025130716
+   },
+   "sessions": 24,
+   "window_s": 56.02156624152396,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -35.23879076828998,
+    "tokens_per_s_per_user": 50.48664334132343,
+    "tokens_per_s_per_gpu": 22.22418578509768,
+    "j_per_task": -24.657388589590656
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 4.761505998099552,
+    "tokens_per_s_per_user": 53.447203574984925,
+    "tokens_per_s_per_gpu": 88.73516393755328,
+    "j_per_task": 80.76619713096592
+   },
+   "sessions": 24,
+   "window_s": 61.29475349623128,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -23.39542292685258,
+    "tokens_per_s_per_user": 10.988924213739564,
+    "tokens_per_s_per_gpu": 11.709239856836724,
+    "j_per_task": -14.01185177126045
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 3.539037432655946,
+    "tokens_per_s_per_user": 101.6382444592589,
+    "tokens_per_s_per_gpu": 103.91798444509665,
+    "j_per_task": 61.99601555045884
+   },
+   "sessions": 24,
+   "window_s": 52.33935231753466,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -43.062874249690694,
+    "tokens_per_s_per_user": 111.06285562124292,
+    "tokens_per_s_per_gpu": 30.822985327280126,
+    "j_per_task": -33.99562237528934
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 26.68152884999167,
+    "tokens_per_s_per_user": 14.46892952307646,
+    "tokens_per_s_per_gpu": 159.54345314850076,
+    "j_per_task": 63.9293505126897
+   },
+   "sessions": 96,
+   "window_s": 155.80081482167407,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 12.438387717614475,
+    "tokens_per_s_per_user": 30.47926909086034,
+    "tokens_per_s_per_gpu": 307.57079400875506,
+    "j_per_task": 30.189610639169256
+   },
+   "sessions": 96,
+   "window_s": 80.81716627259622,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -53.38202774081906,
+    "tokens_per_s_per_user": 110.65324177748623,
+    "tokens_per_s_per_gpu": 92.78183337455569,
+    "j_per_task": -52.776603552109066
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 23.872629559712404,
+    "tokens_per_s_per_user": 16.349051100248726,
+    "tokens_per_s_per_gpu": 172.0099793225736,
+    "j_per_task": 59.71984640741141
+   },
+   "sessions": 96,
+   "window_s": 144.50905754360446,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -10.52750502443619,
+    "tokens_per_s_per_user": 12.994199565169387,
+    "tokens_per_s_per_gpu": 7.813875109290242,
+    "j_per_task": -6.584618913722146
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 20.60597799059215,
+    "tokens_per_s_per_user": 17.869071098185252,
+    "tokens_per_s_per_gpu": 191.9573245734136,
+    "j_per_task": 59.66297581007412
+   },
+   "sessions": 96,
+   "window_s": 129.4923236466213,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -22.770624927669445,
+    "tokens_per_s_per_user": 23.49960700054496,
+    "tokens_per_s_per_gpu": 20.316641507528647,
+    "j_per_task": -6.673577423203637
+   }
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 27.664875878565404,
+    "tokens_per_s_per_user": 14.076503882834166,
+    "tokens_per_s_per_gpu": 144.97342644024764,
+    "j_per_task": 72.23698471971856
+   },
+   "sessions": 96,
+   "window_s": 171.459008801486,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 3.6854973120254413,
+    "tokens_per_s_per_user": -2.712195395080302,
+    "tokens_per_s_per_gpu": -9.132325031658649,
+    "j_per_task": 12.995023632188836
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 30.35424026950747,
+    "tokens_per_s_per_user": 12.007968245387428,
+    "tokens_per_s_per_gpu": 133.66525837157081,
+    "j_per_task": 77.87535703852599
+   },
+   "sessions": 96,
+   "window_s": 185.96455281521995,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 13.76499615207376,
+    "tokens_per_s_per_user": -17.00859261055941,
+    "tokens_per_s_per_gpu": -16.22015461382981,
+    "j_per_task": 21.814716423668447
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 27.29194743053896,
+    "tokens_per_s_per_user": 16.432072702462833,
+    "tokens_per_s_per_gpu": 157.17760293153898,
+    "j_per_task": 67.40568099196973
+   },
+   "sessions": 96,
+   "window_s": 158.14594151067968,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 2.287794616190008,
+    "tokens_per_s_per_user": 13.567991856310867,
+    "tokens_per_s_per_gpu": -1.4828876837457412,
+    "j_per_task": 5.4377691176293
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 26.68152884999167,
+    "tokens_per_s_per_user": 14.46892952307646,
+    "tokens_per_s_per_gpu": 159.54345314850076,
+    "j_per_task": 63.9293505126897
+   },
+   "sessions": 96,
+   "window_s": 155.80081482167407,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 10.89846288940924,
+    "tokens_per_s_per_user": 44.926826500903985,
+    "tokens_per_s_per_gpu": 364.35007055767863,
+    "j_per_task": 27.690869750987684
+   },
+   "sessions": 96,
+   "window_s": 68.22284942048611,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -59.153529204857975,
+    "tokens_per_s_per_user": 210.50553138191944,
+    "tokens_per_s_per_gpu": 128.3704303545109,
+    "j_per_task": -56.68520088360484
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 12.340052581817218,
+    "tokens_per_s_per_user": 33.839278503397246,
+    "tokens_per_s_per_gpu": 314.030365244937,
+    "j_per_task": 32.057001219303395
+   },
+   "sessions": 96,
+   "window_s": 79.15476575207009,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -53.75057909464183,
+    "tokens_per_s_per_user": 133.87548090152117,
+    "tokens_per_s_per_gpu": 96.83061827215313,
+    "j_per_task": -49.85558125928368
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "l4",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 9.45133667247142,
+    "tokens_per_s_per_user": 60.999425902566855,
+    "tokens_per_s_per_gpu": 422.81944454288407,
+    "j_per_task": 23.721600851573644
+   },
+   "sessions": 96,
+   "window_s": 58.78868704080827,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -64.57722971720051,
+    "tokens_per_s_per_user": 321.58907336772234,
+    "tokens_per_s_per_gpu": 165.0183609535703,
+    "j_per_task": -62.89403746270657
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 13.316725526723664,
+    "tokens_per_s_per_user": 60.38143373102355,
+    "tokens_per_s_per_gpu": 24.72892538625705,
+    "j_per_task": 2393.0001524412273
+   },
+   "sessions": 6,
+   "window_s": 70.80776752932044,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 9.78046645810596,
+    "tokens_per_s_per_user": 67.8920509656962,
+    "tokens_per_s_per_gpu": 37.43929604663646,
+    "j_per_task": 1129.1678988141593
+   },
+   "sessions": 6,
+   "window_s": 46.769041752784496,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -26.5550195618377,
+    "tokens_per_s_per_user": 12.43862023569962,
+    "tokens_per_s_per_gpu": 51.398799025222175,
+    "j_per_task": -52.813713878695964
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 13.095600635559682,
+    "tokens_per_s_per_user": 64.71663290432035,
+    "tokens_per_s_per_gpu": 25.166300720253748,
+    "j_per_task": 2362.906430443482
+   },
+   "sessions": 6,
+   "window_s": 69.5771706562658,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -1.6605049846543252,
+    "tokens_per_s_per_user": 7.179689029261002,
+    "tokens_per_s_per_gpu": 1.7686790960992056,
+    "j_per_task": -1.2575729243913847
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 13.317490827798691,
+    "tokens_per_s_per_user": 60.76992185079194,
+    "tokens_per_s_per_gpu": 24.908852675150655,
+    "j_per_task": 2411.1051647659497
+   },
+   "sessions": 6,
+   "window_s": 70.29629276128068,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.005746916338342287,
+    "tokens_per_s_per_user": 0.6433900220040439,
+    "tokens_per_s_per_gpu": 0.7275984948120662,
+    "j_per_task": 0.7565821634508652
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 13.462584176946507,
+    "tokens_per_s_per_user": 87.35279669097372,
+    "tokens_per_s_per_gpu": 27.80047208112615,
+    "j_per_task": 2364.931901053559
+   },
+   "sessions": 6,
+   "window_s": 62.98454194915492,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 1.095304171660952,
+    "tokens_per_s_per_user": 44.66830496290862,
+    "tokens_per_s_per_gpu": 12.420866038020772,
+    "j_per_task": -1.1729314500475165
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 13.558576254682823,
+    "tokens_per_s_per_user": 61.01343844951,
+    "tokens_per_s_per_gpu": 24.208176029890176,
+    "j_per_task": 2550.1697817702366
+   },
+   "sessions": 6,
+   "window_s": 72.33093471552816,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 1.8161426206000808,
+    "tokens_per_s_per_user": 1.046687167618098,
+    "tokens_per_s_per_gpu": -2.105830917571038,
+    "j_per_task": 6.5678904854507465
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 11.943505031747002,
+    "tokens_per_s_per_user": 123.4369819695118,
+    "tokens_per_s_per_gpu": 29.272896767417233,
+    "j_per_task": 2269.3090484938925
+   },
+   "sessions": 6,
+   "window_s": 59.81642383780018,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -10.31199818769951,
+    "tokens_per_s_per_user": 104.42870323248182,
+    "tokens_per_s_per_gpu": 18.375126739981464,
+    "j_per_task": -5.1688715448325775
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 13.316725526723664,
+    "tokens_per_s_per_user": 60.38143373102355,
+    "tokens_per_s_per_gpu": 24.72892538625705,
+    "j_per_task": 2393.0001524412273
+   },
+   "sessions": 6,
+   "window_s": 70.80776752932044,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 8.672959017896561,
+    "tokens_per_s_per_user": 100.6835523727251,
+    "tokens_per_s_per_gpu": 41.77986096561486,
+    "j_per_task": 1063.7217949936096
+   },
+   "sessions": 6,
+   "window_s": 41.91014425445518,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -34.87168448060381,
+    "tokens_per_s_per_user": 66.74587890912338,
+    "tokens_per_s_per_gpu": 68.9513810771323,
+    "j_per_task": -55.54861148218273
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 9.552147531628542,
+    "tokens_per_s_per_user": 71.89635373581554,
+    "tokens_per_s_per_gpu": 37.76884555419679,
+    "j_per_task": 1189.2091200257012
+   },
+   "sessions": 6,
+   "window_s": 46.360961641980424,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -28.269547101053206,
+    "tokens_per_s_per_user": 19.070299085786207,
+    "tokens_per_s_per_gpu": 52.73144693617214,
+    "j_per_task": -50.30467846763297
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 7.993372438387875,
+    "tokens_per_s_per_user": 148.4922881551466,
+    "tokens_per_s_per_gpu": 45.35567081716247,
+    "j_per_task": 972.2261195085534
+   },
+   "sessions": 6,
+   "window_s": 38.605977344235995,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -39.97494036843382,
+    "tokens_per_s_per_user": 145.92375334547967,
+    "tokens_per_s_per_gpu": 83.41141035739713,
+    "j_per_task": -59.37208284267205
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 40.85082683901375,
+    "tokens_per_s_per_user": 20.522497475781677,
+    "tokens_per_s_per_gpu": 45.067763890966496,
+    "j_per_task": 2088.600647603032
+   },
+   "sessions": 24,
+   "window_s": 183.74552640407052,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 17.619297034241832,
+    "tokens_per_s_per_user": 41.782904636518786,
+    "tokens_per_s_per_gpu": 95.37697153787674,
+    "j_per_task": 679.1144059152307
+   },
+   "sessions": 24,
+   "window_s": 86.82389329914291,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -56.869178918516084,
+    "tokens_per_s_per_user": 103.59561347650903,
+    "tokens_per_s_per_gpu": 111.63013937994461,
+    "j_per_task": -67.48471725819813
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 38.03347015599611,
+    "tokens_per_s_per_user": 22.382755735997492,
+    "tokens_per_s_per_gpu": 46.56557423250606,
+    "j_per_task": 2051.97264067379
+   },
+   "sessions": 24,
+   "window_s": 177.83523851015408,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -6.896694390349467,
+    "tokens_per_s_per_user": 9.064482831151915,
+    "tokens_per_s_per_gpu": 3.323462741935123,
+    "j_per_task": -1.753710407553397
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 37.10167075417461,
+    "tokens_per_s_per_user": 20.68732652161491,
+    "tokens_per_s_per_gpu": 46.60018279074601,
+    "j_per_task": 2080.613284028423
+   },
+   "sessions": 24,
+   "window_s": 177.70316561171222,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -9.177674908794211,
+    "tokens_per_s_per_user": 0.8031627048693555,
+    "tokens_per_s_per_gpu": 3.4002550104037375,
+    "j_per_task": -0.38242655836459577
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 39.691074475167525,
+    "tokens_per_s_per_user": 27.849147440672585,
+    "tokens_per_s_per_gpu": 45.53156579387115,
+    "j_per_task": 2187.896370992756
+   },
+   "sessions": 24,
+   "window_s": 181.8738243593344,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -2.838993610622896,
+    "tokens_per_s_per_user": 35.70057676234089,
+    "tokens_per_s_per_gpu": 1.0291211785584546,
+    "j_per_task": 4.7541746912546525
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 42.83823859908297,
+    "tokens_per_s_per_user": 20.736462294112677,
+    "tokens_per_s_per_gpu": 43.4569862012382,
+    "j_per_task": 2260.7172266056864
+   },
+   "sessions": 24,
+   "window_s": 190.55624247969715,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 4.86504659477586,
+    "tokens_per_s_per_user": 1.0425866470857026,
+    "tokens_per_s_per_gpu": -3.5741238318929844,
+    "j_per_task": 8.240760587725699
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 37.9211854060408,
+    "tokens_per_s_per_user": 38.99198117179306,
+    "tokens_per_s_per_gpu": 47.88157880230333,
+    "j_per_task": 2128.189251854547
+   },
+   "sessions": 24,
+   "window_s": 172.94751357700937,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -7.171559695763748,
+    "tokens_per_s_per_user": 89.99627709934899,
+    "tokens_per_s_per_gpu": 6.2435201314721605,
+    "j_per_task": 1.895460690244852
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 40.85082683901375,
+    "tokens_per_s_per_user": 20.522497475781677,
+    "tokens_per_s_per_gpu": 45.067763890966496,
+    "j_per_task": 2088.600647603032
+   },
+   "sessions": 24,
+   "window_s": 183.74552640407052,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 16.19355581088311,
+    "tokens_per_s_per_user": 69.6652545840387,
+    "tokens_per_s_per_gpu": 112.13967927171161,
+    "j_per_task": 642.589763348304
+   },
+   "sessions": 24,
+   "window_s": 73.84540471116692,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -60.35929486886716,
+    "tokens_per_s_per_user": 239.4579761369187,
+    "tokens_per_s_per_gpu": 148.8245912156054,
+    "j_per_task": -69.23347868891223
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 17.565774264115447,
+    "tokens_per_s_per_user": 49.44986817390393,
+    "tokens_per_s_per_gpu": 101.12167861972249,
+    "j_per_task": 707.5260076462315
+   },
+   "sessions": 24,
+   "window_s": 81.89144121253636,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -57.00019895964599,
+    "tokens_per_s_per_user": 140.954436623803,
+    "tokens_per_s_per_gpu": 124.37696013578253,
+    "j_per_task": -66.12439968079974
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 14.027854160786534,
+    "tokens_per_s_per_user": 97.41337005790375,
+    "tokens_per_s_per_gpu": 126.90535329594532,
+    "j_per_task": 582.5124802507323
+   },
+   "sessions": 24,
+   "window_s": 65.2533544482444,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -65.66078278888222,
+    "tokens_per_s_per_user": 374.6662543038924,
+    "tokens_per_s_per_gpu": 181.58786311868153,
+    "j_per_task": -72.10991575056492
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 12.89018389786218,
+    "tokens_per_s_per_user": 71.12323752186585,
+    "tokens_per_s_per_gpu": 22.05186351689942,
+    "j_per_task": 2711.2451750595674
+   },
+   "sessions": 4,
+   "window_s": 66.43429471968656,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 10.031936273758316,
+    "tokens_per_s_per_user": 71.12323752186589,
+    "tokens_per_s_per_gpu": 27.93364654857258,
+    "j_per_task": 1537.6449181328512
+   },
+   "sessions": 4,
+   "window_s": 52.44571264451909,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -22.173831240513962,
+    "tokens_per_s_per_user": 5.994182159171147e-14,
+    "tokens_per_s_per_gpu": 26.672498798868684,
+    "j_per_task": -43.28639356272645
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 12.688576512550284,
+    "tokens_per_s_per_user": 75.1157648199598,
+    "tokens_per_s_per_gpu": 22.418614260937257,
+    "j_per_task": 2671.0886713090235
+   },
+   "sessions": 4,
+   "window_s": 65.3474823621303,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -1.5640380844010433,
+    "tokens_per_s_per_user": 5.613534250133791,
+    "tokens_per_s_per_gpu": 1.663128124100615,
+    "j_per_task": -1.4811092748062364
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 12.898183897862175,
+    "tokens_per_s_per_user": 71.12323752186585,
+    "tokens_per_s_per_gpu": 22.034852086064863,
+    "j_per_task": 2733.5877794883572
+   },
+   "sessions": 4,
+   "window_s": 66.48558357813918,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.06206272977472692,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": -0.07714282659839965,
+    "j_per_task": 0.8240717082437584
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 12.14036942418267,
+    "tokens_per_s_per_user": 102.97489068426923,
+    "tokens_per_s_per_gpu": 23.748909540961776,
+    "j_per_task": 2641.257558532603
+   },
+   "sessions": 4,
+   "window_s": 61.687042829195555,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -5.816941632647043,
+    "tokens_per_s_per_user": 44.78375039186178,
+    "tokens_per_s_per_gpu": 7.695703461804155,
+    "j_per_task": -2.581382796759671
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 13.264131859166552,
+    "tokens_per_s_per_user": 74.4545811565132,
+    "tokens_per_s_per_gpu": 21.804211946791852,
+    "j_per_task": 2854.207001349702
+   },
+   "sessions": 4,
+   "window_s": 67.18885340020518,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 2.9010289090320205,
+    "tokens_per_s_per_user": 4.683903251202786,
+    "tokens_per_s_per_gpu": -1.1230414604996088,
+    "j_per_task": 5.272921372261862
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 11.321906996710002,
+    "tokens_per_s_per_user": 145.5412475692812,
+    "tokens_per_s_per_gpu": 25.47823957486637,
+    "j_per_task": 2479.2073130212125
+   },
+   "sessions": 4,
+   "window_s": 57.50004805846888,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -12.166443191025959,
+    "tokens_per_s_per_user": 104.63248389745557,
+    "tokens_per_s_per_gpu": 15.537807293887667,
+    "j_per_task": -8.558350390914274
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 12.89018389786218,
+    "tokens_per_s_per_user": 71.12323752186585,
+    "tokens_per_s_per_gpu": 22.05186351689942,
+    "j_per_task": 2711.2451750595674
+   },
+   "sessions": 4,
+   "window_s": 66.43429471968656,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 8.91487115328118,
+    "tokens_per_s_per_user": 107.73772775199282,
+    "tokens_per_s_per_gpu": 31.938034029685134,
+    "j_per_task": 1347.590063839452
+   },
+   "sessions": 4,
+   "window_s": 45.87007448981802,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -30.839845079636923,
+    "tokens_per_s_per_user": 51.48034806327589,
+    "tokens_per_s_per_gpu": 44.83145156965741,
+    "j_per_task": -50.2962669611816
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 9.988470982580216,
+    "tokens_per_s_per_user": 77.89263054714593,
+    "tokens_per_s_per_gpu": 28.65383669645902,
+    "j_per_task": 1551.554705408984
+   },
+   "sessions": 4,
+   "window_s": 51.12753365349645,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -22.511028068134923,
+    "tokens_per_s_per_user": 9.517835887601327,
+    "tokens_per_s_per_gpu": 29.938391258862026,
+    "j_per_task": -42.77335300836835
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 8.132692476702399,
+    "tokens_per_s_per_user": 152.27752899444175,
+    "tokens_per_s_per_gpu": 34.990527879795174,
+    "j_per_task": 1192.356758910717
+   },
+   "sessions": 4,
+   "window_s": 41.868473806191,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -36.907863059648086,
+    "tokens_per_s_per_user": 114.10376453634602,
+    "tokens_per_s_per_gpu": 58.67379123301858,
+    "j_per_task": -56.02180245891926
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 40.85082683901375,
+    "tokens_per_s_per_user": 20.522497475781677,
+    "tokens_per_s_per_gpu": 45.067763890966496,
+    "j_per_task": 2088.600647603032
+   },
+   "sessions": 24,
+   "window_s": 183.74552640407052,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 17.619297034241832,
+    "tokens_per_s_per_user": 41.782904636518786,
+    "tokens_per_s_per_gpu": 95.37697153787674,
+    "j_per_task": 679.1144059152307
+   },
+   "sessions": 24,
+   "window_s": 86.82389329914291,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -56.869178918516084,
+    "tokens_per_s_per_user": 103.59561347650903,
+    "tokens_per_s_per_gpu": 111.63013937994461,
+    "j_per_task": -67.48471725819813
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 38.03347015599611,
+    "tokens_per_s_per_user": 22.382755735997492,
+    "tokens_per_s_per_gpu": 46.56557423250606,
+    "j_per_task": 2051.97264067379
+   },
+   "sessions": 24,
+   "window_s": 177.83523851015408,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -6.896694390349467,
+    "tokens_per_s_per_user": 9.064482831151915,
+    "tokens_per_s_per_gpu": 3.323462741935123,
+    "j_per_task": -1.753710407553397
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 37.10167075417461,
+    "tokens_per_s_per_user": 20.68732652161491,
+    "tokens_per_s_per_gpu": 46.60018279074601,
+    "j_per_task": 2080.613284028423
+   },
+   "sessions": 24,
+   "window_s": 177.70316561171222,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -9.177674908794211,
+    "tokens_per_s_per_user": 0.8031627048693555,
+    "tokens_per_s_per_gpu": 3.4002550104037375,
+    "j_per_task": -0.38242655836459577
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 39.691074475167525,
+    "tokens_per_s_per_user": 27.849147440672585,
+    "tokens_per_s_per_gpu": 45.53156579387115,
+    "j_per_task": 2187.896370992756
+   },
+   "sessions": 24,
+   "window_s": 181.8738243593344,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -2.838993610622896,
+    "tokens_per_s_per_user": 35.70057676234089,
+    "tokens_per_s_per_gpu": 1.0291211785584546,
+    "j_per_task": 4.7541746912546525
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 42.83823859908297,
+    "tokens_per_s_per_user": 20.736462294112677,
+    "tokens_per_s_per_gpu": 43.4569862012382,
+    "j_per_task": 2260.7172266056864
+   },
+   "sessions": 24,
+   "window_s": 190.55624247969715,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 4.86504659477586,
+    "tokens_per_s_per_user": 1.0425866470857026,
+    "tokens_per_s_per_gpu": -3.5741238318929844,
+    "j_per_task": 8.240760587725699
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 37.9211854060408,
+    "tokens_per_s_per_user": 38.99198117179306,
+    "tokens_per_s_per_gpu": 47.88157880230333,
+    "j_per_task": 2128.189251854547
+   },
+   "sessions": 24,
+   "window_s": 172.94751357700937,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -7.171559695763748,
+    "tokens_per_s_per_user": 89.99627709934899,
+    "tokens_per_s_per_gpu": 6.2435201314721605,
+    "j_per_task": 1.895460690244852
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 40.85082683901375,
+    "tokens_per_s_per_user": 20.522497475781677,
+    "tokens_per_s_per_gpu": 45.067763890966496,
+    "j_per_task": 2088.600647603032
+   },
+   "sessions": 24,
+   "window_s": 183.74552640407052,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 16.19355581088311,
+    "tokens_per_s_per_user": 69.6652545840387,
+    "tokens_per_s_per_gpu": 112.13967927171161,
+    "j_per_task": 642.589763348304
+   },
+   "sessions": 24,
+   "window_s": 73.84540471116692,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -60.35929486886716,
+    "tokens_per_s_per_user": 239.4579761369187,
+    "tokens_per_s_per_gpu": 148.8245912156054,
+    "j_per_task": -69.23347868891223
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 17.565774264115447,
+    "tokens_per_s_per_user": 49.44986817390393,
+    "tokens_per_s_per_gpu": 101.12167861972249,
+    "j_per_task": 707.5260076462315
+   },
+   "sessions": 24,
+   "window_s": 81.89144121253636,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -57.00019895964599,
+    "tokens_per_s_per_user": 140.954436623803,
+    "tokens_per_s_per_gpu": 124.37696013578253,
+    "j_per_task": -66.12439968079974
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 14.027854160786534,
+    "tokens_per_s_per_user": 97.41337005790375,
+    "tokens_per_s_per_gpu": 126.90535329594532,
+    "j_per_task": 582.5124802507323
+   },
+   "sessions": 24,
+   "window_s": 65.2533544482444,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -65.66078278888222,
+    "tokens_per_s_per_user": 374.6662543038924,
+    "tokens_per_s_per_gpu": 181.58786311868153,
+    "j_per_task": -72.10991575056492
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 113.02079861417707,
+    "tokens_per_s_per_user": 8.432126981667771,
+    "tokens_per_s_per_gpu": 51.40001236930692,
+    "j_per_task": 1988.5619445806885
+   },
+   "sessions": 96,
+   "window_s": 621.3033524301195,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 74.88421910608787,
+    "tokens_per_s_per_user": 12.068013111011462,
+    "tokens_per_s_per_gpu": 88.26550071406967,
+    "j_per_task": 1101.2472145856152
+   },
+   "sessions": 96,
+   "window_s": 361.8061387704733,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -33.742974722977614,
+    "tokens_per_s_per_user": 43.1194423097333,
+    "tokens_per_s_per_gpu": 71.72272271042617,
+    "j_per_task": -44.62092480514475
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 113.98477196907592,
+    "tokens_per_s_per_user": 6.214799112580856,
+    "tokens_per_s_per_gpu": 55.02077340262357,
+    "j_per_task": 1926.3214922211018
+   },
+   "sessions": 96,
+   "window_s": 580.4171411097838,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.8529167787865338,
+    "tokens_per_s_per_user": -26.296186880339828,
+    "tokens_per_s_per_gpu": 7.044280470793727,
+    "j_per_task": -3.129922732817399
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 103.15782435193181,
+    "tokens_per_s_per_user": 8.564151961246978,
+    "tokens_per_s_per_gpu": 55.92507780020027,
+    "j_per_task": 1959.4053564029725
+   },
+   "sessions": 96,
+   "window_s": 571.0318385982762,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -8.726689585617624,
+    "tokens_per_s_per_user": 1.565737563799041,
+    "tokens_per_s_per_gpu": 8.803627124407956,
+    "j_per_task": -1.4662147315639196
+   }
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 111.91289756552092,
+    "tokens_per_s_per_user": 9.690277618455463,
+    "tokens_per_s_per_gpu": 50.48643300459204,
+    "j_per_task": 2115.656105741899
+   },
+   "sessions": 96,
+   "window_s": 632.5461732876895,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -0.9802629801247691,
+    "tokens_per_s_per_user": 14.920916626647442,
+    "tokens_per_s_per_gpu": -1.77739133242003,
+    "j_per_task": 6.391259850243675
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 117.70766391173959,
+    "tokens_per_s_per_user": 8.402365392227722,
+    "tokens_per_s_per_gpu": 48.649181533999986,
+    "j_per_task": 2163.34612880329
+   },
+   "sessions": 96,
+   "window_s": 656.4344762446052,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 4.146905131649468,
+    "tokens_per_s_per_user": -0.3529547112460928,
+    "tokens_per_s_per_gpu": -5.351809675729904,
+    "j_per_task": 8.789476470618908
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 108.28663626677798,
+    "tokens_per_s_per_user": 11.78726473093368,
+    "tokens_per_s_per_gpu": 51.953865875477334,
+    "j_per_task": 2078.5489149510518
+   },
+   "sessions": 96,
+   "window_s": 614.6799561853893,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -4.188753225466281,
+    "tokens_per_s_per_user": 39.78993386319123,
+    "tokens_per_s_per_gpu": 1.077535744915776,
+    "j_per_task": 4.52522842527483
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 113.02079861417707,
+    "tokens_per_s_per_user": 8.432126981667771,
+    "tokens_per_s_per_gpu": 51.40001236930692,
+    "j_per_task": 1988.5619445806885
+   },
+   "sessions": 96,
+   "window_s": 621.3033524301195,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 33.266048315406756,
+    "tokens_per_s_per_user": 29.082969488829857,
+    "tokens_per_s_per_gpu": 195.44436552471743,
+    "j_per_task": 519.3771871649928
+   },
+   "sessions": 96,
+   "window_s": 163.3968823519819,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -70.56643668837611,
+    "tokens_per_s_per_user": 244.9066831187308,
+    "tokens_per_s_per_gpu": 280.2418647693271,
+    "j_per_task": -73.8817697592765
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 35.87397797753415,
+    "tokens_per_s_per_user": 23.175639025515242,
+    "tokens_per_s_per_gpu": 186.85721969806045,
+    "j_per_task": 536.8005464673693
+   },
+   "sessions": 96,
+   "window_s": 170.9058930214377,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -68.25895904346034,
+    "tokens_per_s_per_user": 174.84926491146584,
+    "tokens_per_s_per_gpu": 263.5353593993309,
+    "j_per_task": -73.00559090300001
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "a100-40g",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 32.021906484895474,
+    "tokens_per_s_per_user": 38.79798819238897,
+    "tokens_per_s_per_gpu": 214.11424715738445,
+    "j_per_task": 484.5320341952102
+   },
+   "sessions": 96,
+   "window_s": 149.14934631382195,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -71.66724454477644,
+    "tokens_per_s_per_user": 360.12101426768606,
+    "tokens_per_s_per_gpu": 316.5645829401414,
+    "j_per_task": -75.63404873981034
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 8.520496493113328,
+    "tokens_per_s_per_user": 136.1998962743596,
+    "tokens_per_s_per_gpu": 44.5694861495418,
+    "j_per_task": 1788.0906760935993
+   },
+   "sessions": 6,
+   "window_s": 39.28696853548986,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 7.363311393612833,
+    "tokens_per_s_per_user": 141.96421302404065,
+    "tokens_per_s_per_gpu": 53.12153762045527,
+    "j_per_task": 1051.8103513370104
+   },
+   "sessions": 6,
+   "window_s": 32.962148281749855,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -13.58119330764101,
+    "tokens_per_s_per_user": 4.232247532751039,
+    "tokens_per_s_per_gpu": 19.188131185132338,
+    "j_per_task": -41.17690084739571
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 8.420457873793934,
+    "tokens_per_s_per_user": 144.95637127016425,
+    "tokens_per_s_per_gpu": 45.17772887547869,
+    "j_per_task": 1763.4280999520863
+   },
+   "sessions": 6,
+   "window_s": 38.75803506692869,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -1.1740937796318514,
+    "tokens_per_s_per_user": 6.429134849093951,
+    "tokens_per_s_per_gpu": 1.3647066154096616,
+    "j_per_task": -1.3792687625547473
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 8.524464132842976,
+    "tokens_per_s_per_user": 136.78791012623716,
+    "tokens_per_s_per_gpu": 44.646427581249114,
+    "j_per_task": 1806.482005123418
+   },
+   "sessions": 6,
+   "window_s": 39.21926332881773,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.04656582785821265,
+    "tokens_per_s_per_user": 0.43172856071276877,
+    "tokens_per_s_per_gpu": 0.17263253035754908,
+    "j_per_task": 1.0285456591048194
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 8.103924060919352,
+    "tokens_per_s_per_user": 197.7207359864652,
+    "tokens_per_s_per_gpu": 47.203128278802794,
+    "j_per_task": 1773.9510008993168
+   },
+   "sessions": 6,
+   "window_s": 37.09499907840452,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -4.889062891237253,
+    "tokens_per_s_per_user": 45.1695202382377,
+    "tokens_per_s_per_gpu": 5.909069986637184,
+    "j_per_task": -0.7907694717794257
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 8.555504091104433,
+    "tokens_per_s_per_user": 140.37143877519557,
+    "tokens_per_s_per_gpu": 44.43687740652194,
+    "j_per_task": 1876.8648813657521
+   },
+   "sessions": 6,
+   "window_s": 39.40420889571796,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.41086335777968536,
+    "tokens_per_s_per_user": 3.062808867660863,
+    "tokens_per_s_per_gpu": -0.2975325822131534,
+    "j_per_task": 4.964748514101968
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 8.04151082516454,
+    "tokens_per_s_per_user": 276.9492649170294,
+    "tokens_per_s_per_gpu": 50.08575987268161,
+    "j_per_task": 1670.2617499656944
+   },
+   "sessions": 6,
+   "window_s": 34.96003663418616,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -5.62156992067219,
+    "tokens_per_s_per_user": 103.34029062632015,
+    "tokens_per_s_per_gpu": 12.376794528506169,
+    "j_per_task": -6.589650497217683
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 8.520496493113328,
+    "tokens_per_s_per_user": 136.1998962743596,
+    "tokens_per_s_per_gpu": 44.5694861495418,
+    "j_per_task": 1788.0906760935993
+   },
+   "sessions": 6,
+   "window_s": 39.28696853548986,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 6.84690241388039,
+    "tokens_per_s_per_user": 217.39993752992706,
+    "tokens_per_s_per_gpu": 57.925285835424944,
+    "j_per_task": 961.3822385799485
+   },
+   "sessions": 6,
+   "window_s": 30.228594900245685,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -19.64197838219424,
+    "tokens_per_s_per_user": 59.61828421073022,
+    "tokens_per_s_per_gpu": 29.96624112082218,
+    "j_per_task": -46.23414508931626
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 7.255725687814717,
+    "tokens_per_s_per_user": 154.58971450320297,
+    "tokens_per_s_per_gpu": 54.09100444473475,
+    "j_per_task": 1074.9029319743556
+   },
+   "sessions": 6,
+   "window_s": 32.37137150575586,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -14.843862752843789,
+    "tokens_per_s_per_user": 13.50207946693229,
+    "tokens_per_s_per_gpu": 21.363311803160276,
+    "j_per_task": -39.88543498685026
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 2,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 6.538131437355033,
+    "tokens_per_s_per_user": 313.494571538133,
+    "tokens_per_s_per_gpu": 60.83726253787102,
+    "j_per_task": 881.4521804459081
+   },
+   "sessions": 6,
+   "window_s": 28.781702643343092,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -23.26583970031015,
+    "tokens_per_s_per_user": 130.17240109099126,
+    "tokens_per_s_per_gpu": 36.49980691665761,
+    "j_per_task": -50.70427958544046
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 13.29408770878345,
+    "tokens_per_s_per_user": 62.32158789764472,
+    "tokens_per_s_per_gpu": 105.98042878976976,
+    "j_per_task": 1407.4866383427845
+   },
+   "sessions": 24,
+   "window_s": 78.13706827349014,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 7.070214951330151,
+    "tokens_per_s_per_user": 100.96369171375234,
+    "tokens_per_s_per_gpu": 159.49237347866818,
+    "j_per_task": 573.8028518809352
+   },
+   "sessions": 24,
+   "window_s": 51.92097790874978,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -46.81684741211062,
+    "tokens_per_s_per_user": 62.00436336694816,
+    "tokens_per_s_per_gpu": 50.4922892839474,
+    "j_per_task": -59.232092422806424
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 13.312439265488575,
+    "tokens_per_s_per_user": 66.45767985235167,
+    "tokens_per_s_per_gpu": 111.92028507555014,
+    "j_per_task": 1369.5261182429422
+   },
+   "sessions": 24,
+   "window_s": 73.99016178711511,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.1380429940521518,
+    "tokens_per_s_per_user": 6.636692186822904,
+    "tokens_per_s_per_gpu": 5.60467281894386,
+    "j_per_task": -2.6970430173701816
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 12.583245459820336,
+    "tokens_per_s_per_user": 63.538316837412786,
+    "tokens_per_s_per_gpu": 111.65513831235033,
+    "j_per_task": 1397.1797415959525
+   },
+   "sessions": 24,
+   "window_s": 74.16586576458548,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -5.34705550718955,
+    "tokens_per_s_per_user": 1.9523394393711375,
+    "tokens_per_s_per_gpu": 5.354488170487897,
+    "j_per_task": -0.7322909124713055
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 12.557448195967448,
+    "tokens_per_s_per_user": 80.75521351446132,
+    "tokens_per_s_per_gpu": 108.96798750116676,
+    "j_per_task": 1441.2120287414564
+   },
+   "sessions": 24,
+   "window_s": 75.99479617728402,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -5.5411061590131006,
+    "tokens_per_s_per_user": 29.578234827860104,
+    "tokens_per_s_per_gpu": 2.8189720927845383,
+    "j_per_task": 2.39614284639896
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 14.188521953468783,
+    "tokens_per_s_per_user": 63.477531427066275,
+    "tokens_per_s_per_gpu": 103.9308460504515,
+    "j_per_task": 1498.1817277011662
+   },
+   "sessions": 24,
+   "window_s": 79.67798122205342,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 6.728060354937903,
+    "tokens_per_s_per_user": 1.8548043597991217,
+    "tokens_per_s_per_gpu": -1.9339256905479694,
+    "j_per_task": 6.443762014335617
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 12.495894935153816,
+    "tokens_per_s_per_user": 125.781738808898,
+    "tokens_per_s_per_gpu": 117.9876731260177,
+    "j_per_task": 1382.1332942416313
+   },
+   "sessions": 24,
+   "window_s": 70.1852980112203,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -6.004118455621942,
+    "tokens_per_s_per_user": 101.82691592434792,
+    "tokens_per_s_per_gpu": 11.329680841418703,
+    "j_per_task": -1.8013204111837935
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 13.29408770878345,
+    "tokens_per_s_per_user": 62.32158789764472,
+    "tokens_per_s_per_gpu": 105.98042878976976,
+    "j_per_task": 1407.4866383427845
+   },
+   "sessions": 24,
+   "window_s": 78.13706827349014,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 5.956725775008586,
+    "tokens_per_s_per_user": 164.51609130426604,
+    "tokens_per_s_per_gpu": 180.06902717570804,
+    "j_per_task": 533.0434675221792
+   },
+   "sessions": 24,
+   "window_s": 45.98791990984409,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -55.19266981311583,
+    "tokens_per_s_per_user": 163.97929971627616,
+    "tokens_per_s_per_gpu": 69.90781150065513,
+    "j_per_task": -62.12799091650348
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 6.430009301880109,
+    "tokens_per_s_per_user": 120.28579987692207,
+    "tokens_per_s_per_gpu": 166.50561537416414,
+    "j_per_task": 587.5995993571391
+   },
+   "sessions": 24,
+   "window_s": 49.73405840632641,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -51.632564469754634,
+    "tokens_per_s_per_user": 93.00823989670513,
+    "tokens_per_s_per_gpu": 57.10977703671722,
+    "j_per_task": -58.25185239065602
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "colab",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 5.542590445312535,
+    "tokens_per_s_per_user": 238.38166928049264,
+    "tokens_per_s_per_gpu": 193.32323085377018,
+    "j_per_task": 483.01454598957406
+   },
+   "sessions": 24,
+   "window_s": 42.83499692938483,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -58.30785408726824,
+    "tokens_per_s_per_user": 282.50256022360054,
+    "tokens_per_s_per_gpu": 82.41408631895588,
+    "j_per_task": -65.68247734427594
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 8.287096886451966,
+    "tokens_per_s_per_user": 147.18176835794273,
+    "tokens_per_s_per_gpu": 33.89691980879101,
+    "j_per_task": 2252.5981724548515
+   },
+   "sessions": 4,
+   "window_s": 43.21926618300164,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 7.386543482141625,
+    "tokens_per_s_per_user": 147.18176835794299,
+    "tokens_per_s_per_gpu": 37.7413586790487,
+    "j_per_task": 1540.0764338098843
+   },
+   "sessions": 4,
+   "window_s": 38.81683254856596,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -10.86693466541458,
+    "tokens_per_s_per_user": 1.737955643062716e-13,
+    "tokens_per_s_per_gpu": 11.341558147300017,
+    "j_per_task": -31.631107019343375
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 8.193514950881818,
+    "tokens_per_s_per_user": 155.1006098633103,
+    "tokens_per_s_per_gpu": 34.29725347014872,
+    "j_per_task": 2219.539724165609
+   },
+   "sessions": 4,
+   "window_s": 42.71479059613596,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -1.1292487206604154,
+    "tokens_per_s_per_user": 5.380314147407934,
+    "tokens_per_s_per_gpu": 1.1810325646576345,
+    "j_per_task": -1.467569702110502
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 8.295096886451965,
+    "tokens_per_s_per_user": 147.18176835794284,
+    "tokens_per_s_per_gpu": 33.86159372508295,
+    "j_per_task": 2272.0833726386663
+   },
+   "sessions": 4,
+   "window_s": 43.26435465188405,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.09653561566388583,
+    "tokens_per_s_per_user": 7.72424730250096e-14,
+    "tokens_per_s_per_gpu": -0.10421620580080655,
+    "j_per_task": 0.8650100325074914
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 7.855789716296081,
+    "tokens_per_s_per_user": 215.31227081788714,
+    "tokens_per_s_per_gpu": 36.09308655252245,
+    "j_per_task": 2157.504159085591
+   },
+   "sessions": 4,
+   "window_s": 40.58949067346015,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -5.204562901406417,
+    "tokens_per_s_per_user": 46.29004204804264,
+    "tokens_per_s_per_gpu": 6.4789566607225275,
+    "j_per_task": -4.221525815482149
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 8.393223473430414,
+    "tokens_per_s_per_user": 155.67788433693187,
+    "tokens_per_s_per_gpu": 33.895762130655974,
+    "j_per_task": 2331.873885622797
+   },
+   "sessions": 4,
+   "window_s": 43.22074229671992,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 1.2806244265340643,
+    "tokens_per_s_per_user": 5.772532884865724,
+    "tokens_per_s_per_gpu": -0.0034152900663760293,
+    "j_per_task": 3.5193011402274137
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 7.464356410409508,
+    "tokens_per_s_per_user": 304.31569594983426,
+    "tokens_per_s_per_gpu": 37.96612007393181,
+    "j_per_task": 2024.8103247530803
+   },
+   "sessions": 4,
+   "window_s": 38.58703489182436,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -9.927969798295747,
+    "tokens_per_s_per_user": 106.76181523362689,
+    "tokens_per_s_per_gpu": 12.004631359116802,
+    "j_per_task": -10.112227315426214
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 8.287096886451966,
+    "tokens_per_s_per_user": 147.18176835794273,
+    "tokens_per_s_per_gpu": 33.89691980879101,
+    "j_per_task": 2252.5981724548515
+   },
+   "sessions": 4,
+   "window_s": 43.21926618300164,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 6.822648376009218,
+    "tokens_per_s_per_user": 224.96471613801967,
+    "tokens_per_s_per_gpu": 41.24104232950277,
+    "j_per_task": 1368.328600880093
+   },
+   "sessions": 4,
+   "window_s": 35.522865506044134,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -17.671429820458354,
+    "tokens_per_s_per_user": 52.848222064373196,
+    "tokens_per_s_per_gpu": 21.666046832984193,
+    "j_per_task": -39.25553977570235
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 7.336797699758468,
+    "tokens_per_s_per_user": 162.64544420454172,
+    "tokens_per_s_per_gpu": 38.51138961842852,
+    "j_per_task": 1535.3031597206764
+   },
+   "sessions": 4,
+   "window_s": 38.04069431187096,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -11.467214631544618,
+    "tokens_per_s_per_user": 10.506515867503154,
+    "tokens_per_s_per_gpu": 13.61324225229681,
+    "j_per_task": -31.84300784335968
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 1,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 6.448057229119662,
+    "tokens_per_s_per_user": 317.967596862551,
+    "tokens_per_s_per_gpu": 43.59280173465636,
+    "j_per_task": 1241.245621745996
+   },
+   "sessions": 4,
+   "window_s": 33.60646578573366,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -22.19160319386189,
+    "tokens_per_s_per_user": 116.03735327412359,
+    "tokens_per_s_per_gpu": 28.604020602930323,
+    "j_per_task": -44.89715756124835
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 13.29408770878345,
+    "tokens_per_s_per_user": 62.32158789764472,
+    "tokens_per_s_per_gpu": 105.98042878976976,
+    "j_per_task": 1407.4866383427845
+   },
+   "sessions": 24,
+   "window_s": 78.13706827349014,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 7.070214951330151,
+    "tokens_per_s_per_user": 100.96369171375234,
+    "tokens_per_s_per_gpu": 159.49237347866818,
+    "j_per_task": 573.8028518809352
+   },
+   "sessions": 24,
+   "window_s": 51.92097790874978,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -46.81684741211062,
+    "tokens_per_s_per_user": 62.00436336694816,
+    "tokens_per_s_per_gpu": 50.4922892839474,
+    "j_per_task": -59.232092422806424
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 13.312439265488575,
+    "tokens_per_s_per_user": 66.45767985235167,
+    "tokens_per_s_per_gpu": 111.92028507555014,
+    "j_per_task": 1369.5261182429422
+   },
+   "sessions": 24,
+   "window_s": 73.99016178711511,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.1380429940521518,
+    "tokens_per_s_per_user": 6.636692186822904,
+    "tokens_per_s_per_gpu": 5.60467281894386,
+    "j_per_task": -2.6970430173701816
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 12.583245459820336,
+    "tokens_per_s_per_user": 63.538316837412786,
+    "tokens_per_s_per_gpu": 111.65513831235033,
+    "j_per_task": 1397.1797415959525
+   },
+   "sessions": 24,
+   "window_s": 74.16586576458548,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -5.34705550718955,
+    "tokens_per_s_per_user": 1.9523394393711375,
+    "tokens_per_s_per_gpu": 5.354488170487897,
+    "j_per_task": -0.7322909124713055
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 12.557448195967448,
+    "tokens_per_s_per_user": 80.75521351446132,
+    "tokens_per_s_per_gpu": 108.96798750116676,
+    "j_per_task": 1441.2120287414564
+   },
+   "sessions": 24,
+   "window_s": 75.99479617728402,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -5.5411061590131006,
+    "tokens_per_s_per_user": 29.578234827860104,
+    "tokens_per_s_per_gpu": 2.8189720927845383,
+    "j_per_task": 2.39614284639896
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 14.188521953468783,
+    "tokens_per_s_per_user": 63.477531427066275,
+    "tokens_per_s_per_gpu": 103.9308460504515,
+    "j_per_task": 1498.1817277011662
+   },
+   "sessions": 24,
+   "window_s": 79.67798122205342,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 6.728060354937903,
+    "tokens_per_s_per_user": 1.8548043597991217,
+    "tokens_per_s_per_gpu": -1.9339256905479694,
+    "j_per_task": 6.443762014335617
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 12.495894935153816,
+    "tokens_per_s_per_user": 125.781738808898,
+    "tokens_per_s_per_gpu": 117.9876731260177,
+    "j_per_task": 1382.1332942416313
+   },
+   "sessions": 24,
+   "window_s": 70.1852980112203,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -6.004118455621942,
+    "tokens_per_s_per_user": 101.82691592434792,
+    "tokens_per_s_per_gpu": 11.329680841418703,
+    "j_per_task": -1.8013204111837935
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 13.29408770878345,
+    "tokens_per_s_per_user": 62.32158789764472,
+    "tokens_per_s_per_gpu": 105.98042878976976,
+    "j_per_task": 1407.4866383427845
+   },
+   "sessions": 24,
+   "window_s": 78.13706827349014,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 5.956725775008586,
+    "tokens_per_s_per_user": 164.51609130426604,
+    "tokens_per_s_per_gpu": 180.06902717570804,
+    "j_per_task": 533.0434675221792
+   },
+   "sessions": 24,
+   "window_s": 45.98791990984409,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -55.19266981311583,
+    "tokens_per_s_per_user": 163.97929971627616,
+    "tokens_per_s_per_gpu": 69.90781150065513,
+    "j_per_task": -62.12799091650348
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 6.430009301880109,
+    "tokens_per_s_per_user": 120.28579987692207,
+    "tokens_per_s_per_gpu": 166.50561537416414,
+    "j_per_task": 587.5995993571391
+   },
+   "sessions": 24,
+   "window_s": 49.73405840632641,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -51.632564469754634,
+    "tokens_per_s_per_user": 93.00823989670513,
+    "tokens_per_s_per_gpu": 57.10977703671722,
+    "j_per_task": -58.25185239065602
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 8,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 5.542590445312535,
+    "tokens_per_s_per_user": 238.38166928049264,
+    "tokens_per_s_per_gpu": 193.32323085377018,
+    "j_per_task": 483.01454598957406
+   },
+   "sessions": 24,
+   "window_s": 42.83499692938483,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -58.30785408726824,
+    "tokens_per_s_per_user": 282.50256022360054,
+    "tokens_per_s_per_gpu": 82.41408631895588,
+    "j_per_task": -65.68247734427594
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "baseline",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 40.976869937482086,
+    "tokens_per_s_per_user": 15.42490308258219,
+    "tokens_per_s_per_gpu": 155.34403497988023,
+    "j_per_task": 1223.8948047005417
+   },
+   "sessions": 96,
+   "window_s": 205.5759656567189,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "prefix_cache",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 14.917230341239941,
+    "tokens_per_s_per_user": 48.434745408438594,
+    "tokens_per_s_per_gpu": 385.31307883087675,
+    "j_per_task": 349.33799002652023
+   },
+   "sessions": 96,
+   "window_s": 82.88065408238334,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -63.59597410929878,
+    "tokens_per_s_per_user": 214.00356390654497,
+    "tokens_per_s_per_gpu": 148.03854160269594,
+    "j_per_task": -71.45686143246641
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "kv_fp8",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": true,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 39.04443696480599,
+    "tokens_per_s_per_user": 17.48174959910887,
+    "tokens_per_s_per_gpu": 163.49766107520065,
+    "j_per_task": 1195.3908879130156
+   },
+   "sessions": 96,
+   "window_s": 195.3238950942027,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -4.71591162434902,
+    "tokens_per_s_per_user": 13.334583079807299,
+    "tokens_per_s_per_gpu": 5.248753900577165,
+    "j_per_task": -2.328951530642404
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "chunked_prefill",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": true,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "pred": {
+    "task_latency_p50_s": 33.64973377448933,
+    "tokens_per_s_per_user": 19.94833649245309,
+    "tokens_per_s_per_gpu": 178.10923522248075,
+    "j_per_task": 1203.6492937834598
+   },
+   "sessions": 96,
+   "window_s": 179.3000793030703,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -17.881151425601033,
+    "tokens_per_s_per_user": 29.325522407844264,
+    "tokens_per_s_per_gpu": 14.654698679321033,
+    "j_per_task": -1.6541871768166792
+   }
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 39.09336066718541,
+    "tokens_per_s_per_user": 18.435798289958456,
+    "tokens_per_s_per_gpu": 153.9221033456293,
+    "j_per_task": 1297.5062122135205
+   },
+   "sessions": 96,
+   "window_s": 207.47507541714484,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -4.596518165419479,
+    "tokens_per_s_per_user": 19.519702595578508,
+    "tokens_per_s_per_gpu": -0.915343569152883,
+    "j_per_task": 6.014520792985124
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 41.08914683869112,
+    "tokens_per_s_per_user": 15.274866074877954,
+    "tokens_per_s_per_gpu": 148.4509112386675,
+    "j_per_task": 1326.457474272673
+   },
+   "sessions": 96,
+   "window_s": 215.1216165231715,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.27400067740736517,
+    "tokens_per_s_per_user": -0.9726933576241295,
+    "tokens_per_s_per_gpu": -4.437327601349821,
+    "j_per_task": 8.380023281267697
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "spec_ngram",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 39.59544722303926,
+    "tokens_per_s_per_user": 26.395214273842644,
+    "tokens_per_s_per_gpu": 158.93627736301966,
+    "j_per_task": 1273.0740974450416
+   },
+   "sessions": 96,
+   "window_s": 200.92958341448133,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -3.37122556347141,
+    "tokens_per_s_per_user": 71.12077873376161,
+    "tokens_per_s_per_gpu": 2.31244307746009,
+    "j_per_task": 4.018261418842521
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "structured",
+   "levers": {
+    "prefix_caching": false,
+    "kv_fp8": false,
+    "chunked_prefill": false,
+    "spec_ngram": false,
+    "structured": true
+   },
+   "pred": {
+    "task_latency_p50_s": 40.976869937482086,
+    "tokens_per_s_per_user": 15.42490308258219,
+    "tokens_per_s_per_gpu": 155.34403497988023,
+    "j_per_task": 1223.8948047005417
+   },
+   "sessions": 96,
+   "window_s": 205.5759656567189,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": 0.0,
+    "tokens_per_s_per_user": 0.0,
+    "tokens_per_s_per_gpu": 0.0,
+    "j_per_task": 0.0
+   },
+   "note": "NULL prediction: the simulator has no constrained-decoding (mask) cost, so the change attributable to `structured` alone is exactly 0; the measured change is the model's error for this lever"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.5,
+   "pred": {
+    "task_latency_p50_s": 12.406667858366902,
+    "tokens_per_s_per_user": 99.82108282400843,
+    "tokens_per_s_per_gpu": 474.48124753178826,
+    "j_per_task": 333.99736282196574
+   },
+   "sessions": 96,
+   "window_s": 67.30508353306521,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -69.72275364786132,
+    "tokens_per_s_per_user": 547.1423664031086,
+    "tokens_per_s_per_gpu": 205.43898746626598,
+    "j_per_task": -72.71028837288945
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.3,
+   "pred": {
+    "task_latency_p50_s": 13.434382468193022,
+    "tokens_per_s_per_user": 73.45352286349585,
+    "tokens_per_s_per_gpu": 447.42444088611165,
+    "j_per_task": 355.3106947611363
+   },
+   "sessions": 96,
+   "window_s": 71.37517998961707,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -67.21471774518236,
+    "tokens_per_s_per_user": 376.20087121610254,
+    "tokens_per_s_per_gpu": 188.02164237851872,
+    "j_per_task": -70.96885341807848
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.3 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  },
+  {
+   "gpu": "h100",
+   "sweep_preset": "full",
+   "concurrency": 32,
+   "config": "all_on",
+   "levers": {
+    "prefix_caching": true,
+    "kv_fp8": true,
+    "chunked_prefill": true,
+    "spec_ngram": true,
+    "structured": true
+   },
+   "alpha_assumption": 0.7,
+   "pred": {
+    "task_latency_p50_s": 12.09395581294498,
+    "tokens_per_s_per_user": 144.46247964564614,
+    "tokens_per_s_per_gpu": 503.56592107507004,
+    "j_per_task": 314.6056978866676
+   },
+   "sessions": 96,
+   "window_s": 63.41771486803856,
+   "rejected": 0,
+   "delta_pct": {
+    "task_latency_p50_s": -70.48589647916842,
+    "tokens_per_s_per_user": 836.553564532754,
+    "tokens_per_s_per_gpu": 224.16173632949,
+    "j_per_task": -74.29471089521911
+   },
+   "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.7 is an ASSUMPTION (range 0.3 to 0.7 rows)"
+  }
+ ]
+}

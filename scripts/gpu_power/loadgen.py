@@ -302,10 +302,17 @@ def latency_summary(records):
     ttft = [r["t_first"] - r["t_send"] for r in ok]
     tpot = [(r["t_last"] - r["t_first"]) / (r["n_out"] - 1) for r in ok if r["n_out"] > 1 and r["t_last"] > r["t_first"]]
     per_user = [1.0 / x for x in tpot if x > 0]
+    # Session (task) latency, INV-06: from a session's first request sent to its last token, tool waits included.
+    by_session = {}
+    for r in ok:
+        by_session.setdefault(r.get("session"), []).append(r)
+    sess = [max(x["t_last"] for x in rs) - min(x["t_send"] for x in rs) for k, rs in by_session.items() if k is not None]
     return {"requests_ok": len(ok), "requests_failed": sum(1 for r in records if r.get("ok") is False),
             "truncated_steps": sum(1 for r in records if r.get("truncated")),
             "output_tokens": sum(r["n_out"] for r in ok), "prompt_tokens": sum((r["n_prompt"] or r["prompt_len"]) for r in ok),
             "ttft_s": {"p50": pct(ttft, 50), "p95": pct(ttft, 95), "mean": statistics.mean(ttft) if ttft else None},
             "tpot_s": {"p50": pct(tpot, 50), "p95": pct(tpot, 95), "mean": statistics.mean(tpot) if tpot else None},
             "tokens_per_s_per_user_mean": statistics.mean(per_user) if per_user else None,
+            "session_latency_s": {"p50": pct(sess, 50), "p95": pct(sess, 95), "mean": statistics.mean(sess) if sess else None,
+                                  "n": len(sess)},
             "errors": sorted({r["error"][:120] for r in records if r.get("error")})[:5]}
