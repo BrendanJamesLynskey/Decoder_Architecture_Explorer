@@ -149,7 +149,6 @@
     }
     var rw = 0;
     window.addEventListener("resize", function () { if (root.clientWidth !== rw) { rw = root.clientWidth; self.draw(); } });
-    self.rebuild();
   }
   Player.prototype.rebuild = function () {
     this.frames = this.opts.frames();
@@ -216,6 +215,7 @@
       render: function (t, i) { self.render(t, i); },
       caption: function (i) { return self.caption(i); }
     });
+    self.player.rebuild();
     LAB.anims[root.id] = self;
   }
   Timeline.prototype.compute = function () {
@@ -331,6 +331,7 @@
       render: function (t, i) { self.render(t, i); },
       caption: function (i) { return self.caption(i); }
     });
+    self.player.rebuild();
     LAB.anims[root.id] = self;
   }
   MaskAnim.prototype.compute = function () {
@@ -456,7 +457,7 @@
   Calc.prototype.updateMask = function (propagate) {
     var sc = this.scen, m = tokCycles(sc.p, "full", sc.n), u = tokCycles(sc.p, "full"), f = R3.clock_hz;
     var tb = h("table", { class: "ctab" });
-    tb.appendChild(h("thead", {}, [h("tr", {}, ["", "Cycles per generated token", "Time at 50 MHz", "Energy (vectorless 0.418 W)"].map(function (x) { return h("th", { scope: "col", text: x }); }))]));
+    tb.appendChild(h("thead", {}, [h("tr", {}, ["Case", "Cycles per generated token", "Time at 50 MHz", "Energy (vectorless 0.418 W)"].map(function (x) { return h("th", { scope: "col", text: x }); }))]));
     var tbody = h("tbody");
     [["With the mask", m, "masked"], ["Without", u, "unmasked"]].forEach(function (r) {
       tbody.appendChild(h("tr", {}, [h("th", { scope: "row", text: r[0] }), h("td", { "data-out": r[2] + "-cycles", "data-v": String(r[1]), text: fmt(r[1]) }),

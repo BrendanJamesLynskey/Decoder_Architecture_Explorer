@@ -163,9 +163,9 @@ footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mut);fon
   #menu{display:inline-flex;align-items:center}
   #theme{font-size:0;padding:0;min-width:44px;position:relative}
   #theme::after{content:"\25D0";font-size:20px}
-  nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;padding:6px 20px 12px;gap:0}
-  nav.open{display:flex}
-  nav a{border-bottom:1px solid var(--line);width:100%}
+  #nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;padding:6px 20px 12px;gap:0}
+  #nav.open{display:flex}
+  #nav a{border-bottom:1px solid var(--line);width:100%}
 }
 
 /* ===== Inference Architecture Lab: shared header, pages, ladder, levers, animations, calculators ===== */
@@ -220,8 +220,7 @@ td.rcell .rc{min-width:26px}
 .lcard b{font-size:16px;line-height:1.3}
 .lshort{color:var(--mut)}
 .lmoves{font-size:13px;color:var(--mut)}
-.lpage{font:11px/1 var(--mono);color:var(--c-c);letter-spacing:.04em;text-transform:uppercase}
-:root[data-theme=dark] .lpage{color:var(--acc)}
+.lpage{font:11px/1 var(--mono);color:var(--acc);letter-spacing:.04em;text-transform:uppercase}
 table.levers{min-width:900px}
 table.levers td.res{font-size:13px;min-width:300px}
 table.levers td.res .mtag{margin:2px 4px 2px 0}
@@ -256,7 +255,7 @@ svg.hero rect.tk.pre[fill^="url"]{fill:url(#hp-h)}
 .flow{fill:none;stroke:var(--mut);stroke-width:2}
 .flow.link{stroke:var(--c-a);stroke-width:2.5}
 .ev{stroke:none}
-.ev.prompt{fill:var(--c-c)}.ev.decode,.ev.dec{fill:var(--c-b)}.ev.link{fill:var(--c-a)}.ev.redo{fill:var(--c-c);stroke:var(--c-warn);stroke-width:2.5}
+.ev.prompt{fill:var(--c-c)}.ev.decode,.ev.dec{fill:var(--c-ok)}.ev.link{fill:var(--c-a)}.ev.redo{fill:var(--c-c);stroke:var(--c-warn);stroke-width:2.5}
 .ev.wait{stroke:var(--mut);stroke-width:1}
 svg.hero .ev.wait{fill:url(#hk-w)}
 .kvheld{fill:var(--c-ok)}
@@ -291,11 +290,10 @@ svg.tl text,svg.mk text{font:12px var(--sans);fill:var(--mut)}
 svg.tl text.lname{fill:var(--fg);font-weight:600}
 svg.tl text.val{fill:var(--fg);font-weight:600;font-family:var(--mono);font-size:11.5px}
 .lanebg{fill:var(--bg);stroke:var(--line)}
-svg.tl .ev.future{opacity:.22}
-svg.tl .ev.now{opacity:.22}
+svg.tl .ev.future,svg.tl .ev.now{fill-opacity:.14;stroke:var(--mut);stroke-width:.75;stroke-dasharray:2 2}
 svg.tl .ev.past,svg.tl .ev.fill{opacity:1}
 .cursor{stroke:var(--fg);stroke-width:1.5;stroke-dasharray:3 3}
-.legend .sw.ev-prompt{background:var(--c-c)}.legend .sw.ev-decode{background:var(--c-b)}.legend .sw.ev-link{background:var(--c-a)}
+.legend .sw.ev-prompt{background:var(--c-c)}.legend .sw.ev-decode{background:var(--c-ok)}.legend .sw.ev-link{background:var(--c-a)}
 .legend .sw.ev-wait{background:repeating-linear-gradient(45deg,var(--mut) 0 2px,transparent 2px 5px);border:1px solid var(--mut)}
 .cell{stroke:var(--line);stroke-width:.5}
 .cell.on{fill:var(--c-c)}.cell.off{stroke:var(--mut)}
@@ -353,3 +351,8 @@ table.evid th[scope=row]{white-space:nowrap}
 tr.nym-row td{color:var(--mut)}
 .reading li{margin:6px 0}
 section.lhero{padding-bottom:20px}
+p.nym{white-space:normal;display:inline-block;max-width:100%}
+.lcard .st,.lcard .rchips{align-self:flex-start}
+table.levers td .st{white-space:nowrap}
+svg.diagram .t-dk{font-size:12px;font-weight:650;fill:var(--fg);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+table.ctab td{white-space:nowrap}

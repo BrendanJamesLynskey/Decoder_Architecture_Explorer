@@ -206,8 +206,8 @@ def frames_ref(slug):
 # Small pieces
 # ======================================================================================================================
 RUNG_WORD = {"done": "reached", "partly": "partly", "planned": "not yet measured", "maybe": "maybe", "none": "does not apply"}
-STATUS_CLS = {"measured": "met", "modelled": "prog", "in progress": "part", "not started": "pend", "done": "met"}
-STATUS_WORD = {"measured": "Measured in simulation", "modelled": "Modelled (R3)", "in progress": "In progress", "not started": "Not started", "done": "Done"}
+STATUS_CLS = {"accuracy": "part", "measured": "met", "modelled": "prog", "in progress": "part", "not started": "pend", "done": "met"}
+STATUS_WORD = {"accuracy": "Accuracy only (GPU emulation)", "measured": "Measured in simulation", "modelled": "Modelled (R3)", "in progress": "In progress", "not started": "Not started", "done": "Done"}
 
 
 def rung_chips(r):
@@ -334,7 +334,7 @@ def hero_prefix():
 <rect x="300" y="98" width="200" height="56" rx="8" class="mem"/><text x="400" y="121" text-anchor="middle" class="t-h">snapshot store</text>
 <text x="400" y="141" text-anchor="middle" class="t-s">512 bytes of KV per token</text>
 <text x="10" y="216" class="t-h">Call 2</text>
-<rect x="80" y="202" width="200" height="24" rx="3" class="tk pre" fill="url(#hp-h)"/><rect x="80" y="202" width="200" height="24" rx="3" class="tk ghost"/><text x="180" y="219" text-anchor="middle" class="t-in">prefix: restored, not computed</text>
+<rect x="80" y="202" width="200" height="24" rx="3" class="tk pre" fill="url(#hp-h)"/><rect x="80" y="202" width="200" height="24" rx="3" class="tk ghost"/><text x="180" y="219" text-anchor="middle" class="t-dk">prefix: restored, not computed</text>
 <rect x="282" y="202" width="84" height="24" rx="3" class="tk hist"/><text x="324" y="219" text-anchor="middle" class="t-in">history</text>
 <rect x="368" y="202" width="48" height="24" rx="3" class="tk new"/><text x="392" y="219" text-anchor="middle" class="t-in">new</text>
 <rect x="418" y="202" width="36" height="24" rx="3" class="tk out"/><text x="436" y="219" text-anchor="middle" class="t-in">out</text>
@@ -397,8 +397,10 @@ def nice_ticks(lo, hi, n=5):
             break
     t = math.floor(lo / step) * step
     out = []
-    while t <= hi + 1e-9:
+    while True:
         out.append(round(t, 10))
+        if t >= hi - 1e-9:
+            break
         t += step
     return out
 
@@ -701,7 +703,9 @@ def terms_html(lv):
     return '<p class="terms">Terms on this page: ' + ", ".join(term_link(t) for t in lv["terms"]) + ".</p>"
 
 
-def why_html(lv):
+def why_html(lv, moves=True):
+    if not moves:
+        return f'<p>{escape(" ".join(lv["why"].split()))}</p>'
     return f'<p>{escape(" ".join(lv["why"].split()))}</p><p class="moves">Metrics it moves: ' + ", ".join(
         f'<b>{escape(mm)}</b>' for mm in lv["metrics"]) + ".</p>"
 
@@ -733,7 +737,7 @@ def full_page(doc, lv, r3):
     trend = {"prefix-reuse": lambda: f'<figure class="fig"><figcaption><b>Energy per task against shared-prefix length</b> (3 calls per task, short structured replies)</figcaption>{chart_prefix()}<p class="src">{inv01_method_line()}</p></figure>',
              "park-resume": lambda: f'<div class="grid2"><figure class="fig"><figcaption><b>Wall time per task</b> against the tool-wait share</figcaption>{chart_wait("wall")}</figure><figure class="fig"><figcaption><b>Energy per task</b>, idle power assumed 0.144 W</figcaption>{chart_wait("energy")}</figure></div><p class="src">{inv01_method_line()}</p>',
              "token-mask": lambda: f'<figure class="fig"><figcaption><b>Cycles saved per generated token</b> against the number of allowed tokens</figcaption>{chart_mask()}<p class="src">{mtag("R2", "")} The R3 model equals the R2 cycle formula 119,701 + 304 p − 64 (512 − n) at every position and mask size checked (0 cycles of error on 117 held-out tokens, masks of 1 to 511 allowed tokens among them). Source: {blob("results/agent_features_2026-12-02.md")}.</p></figure>'}[lv["slug"]]()
-    parts = {"hero": HEROES[lv["slug"]](), "terms": terms_html(lv), "why": why_html(lv), "trend": trend, "evidence": evidence_html(doc, lv),
+    parts = {"hero": HEROES[lv["slug"]](), "terms": terms_html(lv), "why": why_html(lv, False), "trend": trend, "evidence": evidence_html(doc, lv),
              "reading": reading_html(doc, lv), "scen": escape(json.dumps(SCEN[lv["slug"]]), quote=True),
              "heldout": D(r3["heldout_tokens"], "held-out tokens"), "heldouterr": D(r3["heldout_err_cycles"], "held-out error")}
     for k, v in parts.items():

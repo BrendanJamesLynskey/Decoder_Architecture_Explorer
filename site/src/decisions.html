@@ -2,7 +2,7 @@
   <p class="kicker"><a href="/">Inference Architecture Lab</a> · decisions</p>
   <h1>Decisions and investigations</h1>
   <p class="lead">What was asked, which options were weighed, what was chosen and by whom, and the evidence. Investigations record a measurement or a finding that shaped later choices.</p>
-  <h3>How a decision is made</h3>
+  <h2 class="h-sm">How a decision is made</h2>
   <ol class="stages">
     <li><b>Measure</b>A finding first, recorded as an investigation (INV) with its evidence in the repository. No change is made yet.</li>
     <li><b>Propose</b>The options, each with its measured effect and hardware cost, and one recommended. Logged as a decision (DEC) marked proposed.</li>
@@ -21,6 +21,6 @@
       <tr><th scope="row">Re-verify</th><td>The golden model's default changed. The hand-written LayerNorm gained the EPS_SHIFT parameter and is bit-exact at both values, on 10,000 vectors each, in CI.</td><td>The design agent rebuilt the block to v2.1. It passed the same acceptance checks again at both EPS_SHIFT values (INV-10), but the whole engine then missed 50 MHz with it, so it went back out and the specification gained a v2.2 (INV-12, DEC-12).</td></tr>
     </tbody>
   </table></div>
-  <h3>The log</h3>
+  <h2 class="h-sm">The log</h2>
   {{decisions}}
 </div></section>

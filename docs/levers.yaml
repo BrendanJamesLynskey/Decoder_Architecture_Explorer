@@ -208,7 +208,7 @@ levers:
     name: KV precision
     short: 8-bit or 4-bit key and value vectors
     page: stub
-    status: measured
+    status: accuracy
     rungs: {R1: planned, R2: planned, R3: planned, R4: planned}
     phase: P4 (sizes where KV matters)
     metrics: [sessions per device, KV footprint]
