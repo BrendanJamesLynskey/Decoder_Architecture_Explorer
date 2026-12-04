@@ -25,11 +25,11 @@ jobs:
         run: python3 model/test_golden_w8a8.py
       - name: INT8 (W8A8) RTL units (Qa, rescale, score and p.V rescale) vs golden_w8a8, 2,000 vectors each
         run: python3 scripts/w8a8_units.py --n 2000 --no-scope
-      - name: LayerNorm unit bench, the engine's hand-written block (D7/D11), 10,000 vectors
-        run: python3 scripts/ln_unit.py --n 10000 --no-scope
-      - name: LayerNorm unit bench, EPS_SHIFT 30 (INT8 engine, DEC-10), 10,000 vectors
-        run: python3 scripts/ln_unit.py --n 10000 --eps-shift 30 --no-scope
-      - name: LayerNorm unit bench, FPGA Force's block (A3, sub-spec v2.1, not in the engine), EPS_SHIFT 26 and 30, 10,000 vectors
+      - name: LayerNorm unit bench, the engine's block (FPGA Force A3, sub-spec v2.3, INV-14), EPS_SHIFT 26 and 30 (DEC-10), 10,000 vectors
+        run: python3 scripts/ln_unit.py --n 10000 --no-scope && python3 scripts/ln_unit.py --n 10000 --eps-shift 30 --no-scope
+      - name: LayerNorm unit bench, hand-written fallback (D7/D11), EPS_SHIFT 26 and 30, 10,000 vectors
+        run: python3 scripts/ln_unit.py --n 10000 --fallback --no-scope && python3 scripts/ln_unit.py --n 10000 --fallback --eps-shift 30 --no-scope
+      - name: LayerNorm unit bench, FPGA Force's earlier block (A3, sub-spec v2.1, BUFGCE, not in the engine), EPS_SHIFT 26 and 30, 10,000 vectors
         run: python3 scripts/ln_unit.py --n 10000 --agent --no-scope && python3 scripts/ln_unit.py --n 10000 --agent --eps-shift 30 --no-scope
       - name: LayerNorm spec vectors (spec/layer_norm v2.1), both EPS_SHIFT values, against ref_model.py
         run: python3 spec/layer_norm/ref_model.py spec/layer_norm/vectors.hex && python3 spec/layer_norm/ref_model.py spec/layer_norm/vectors_eps30.hex 30

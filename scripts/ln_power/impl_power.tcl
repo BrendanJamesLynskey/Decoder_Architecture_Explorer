@@ -10,7 +10,7 @@
 set part xc7a100tcsg324-1
 set R ../../rtl/decoder
 read_verilog -sv $R/transformer_pkg.sv
-if {[info exists ::env(LN_FILES)]} { foreach f $::env(LN_FILES) { read_verilog -sv $f } } else { read_verilog -sv $R/layer_norm.sv }
+if {[info exists ::env(LN_FILES)]} { foreach f $::env(LN_FILES) { read_verilog -sv $f } } else { read_verilog -sv $R/fallback/layer_norm.sv }   ;# default: the hand-written fallback (the engine's block is rtl/decoder/agent_ln_v23)
 set gargs {}
 if {[info exists ::env(LN_GENERICS)]} { foreach kv $::env(LN_GENERICS) { lappend gargs -generic $kv } }
 synth_design -top layer_norm -part $part -mode out_of_context {*}$gargs

@@ -28,7 +28,7 @@ from golden import to16  # noqa: E402
 from golden_engine import VOCAB, MAX_SEQ_LEN  # noqa: E402
 
 RTL = ["transformer_pkg", "bram_sp", "bram_dp", "kv_cache_bram", "processing_element", "systolic_array", "exp_lut",
-       "softmax_unit", "layer_norm", "multi_head_attention_stream", "feed_forward_stream",
+       "softmax_unit", "agent_ln_v23/rst_sync", "agent_ln_v23/clk_gate", "agent_ln_v23/ln_core", "agent_ln_v23/layer_norm", "multi_head_attention_stream", "feed_forward_stream",
        "transformer_decoder_stream", "transformer_decoder_top_stream", "token_engine"]
 BUILD = os.path.join(ROOT, "build", "engine_compare")
 NO_SCOPE = False

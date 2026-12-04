@@ -1,0 +1,23 @@
+clock primitives (BUFG*/BUFH*/BUFR*/BUFIO*/BUFMR*/MMCM*/PLL*): 1
+  BUFG u_core/u_decoder/u_ln1/rst_n_0_BUFG_inst
+  off-clk FF: u_core/b2_arr_b_reg[0][0][0] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][10] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][11] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][12] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][13] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][14] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][15] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][1] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][2] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][3] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][4] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][5] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][6] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][7] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][8] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][0][9] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][10][0] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][10][10] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][10][11] on u_core/clk
+  off-clk FF: u_core/b2_arr_b_reg[0][10][12] on u_core/clk
+flip-flops (FD*): 62476, clock pin not on net clk: 57319

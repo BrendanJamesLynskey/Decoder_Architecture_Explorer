@@ -1,0 +1,42 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Fri Dec  4 01:28:21 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file /home/brendan/Claude_sandbox/Decoder_Architecture_Explorer/results/ln272_vivado/a_explore/ooc_token_engine_20.0ns_util_hier.rpt
+| Design       : token_engine
+| Device       : xc7a100tcsg324-1
+| Speed File   : -1
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-------------------+--------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+|      Instance     |             Module             | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs  | RAMB36 | RAMB18 | DSP Blocks |
++-------------------+--------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+| token_engine      |                          (top) |      29262 |      29262 |       0 |    0 | 62476 |     84 |      1 |         32 |
+|   (token_engine)  |                          (top) |       1094 |       1094 |       0 |    0 |  5157 |      0 |      0 |          2 |
+|   u_core          | transformer_decoder_top_stream |      25095 |      25095 |       0 |    0 | 53986 |     64 |      1 |         22 |
+|     (u_core)      | transformer_decoder_top_stream |        484 |        484 |       0 |    0 | 10240 |      0 |      0 |          0 |
+|     u_decoder     |     transformer_decoder_stream |      24532 |      24532 |       0 |    0 | 43698 |      0 |      0 |         22 |
+|       (u_decoder) |     transformer_decoder_stream |       1321 |       1321 |       0 |    0 |  2065 |      0 |      0 |          0 |
+|       u_ffn       |            feed_forward_stream |       4340 |       4340 |       0 |    0 |  5226 |      0 |      0 |          3 |
+|       u_ln1       |                   layer_norm_8 |       3842 |       3842 |       0 |    0 |  3050 |      0 |      0 |          5 |
+|       u_ln2       |                   layer_norm_9 |       3330 |       3330 |       0 |    0 |  3050 |      0 |      0 |          5 |
+|       u_mha       |    multi_head_attention_stream |      12723 |      12723 |       0 |    0 | 30307 |      0 |      0 |          9 |
+|   u_lnf           |                     layer_norm |       2438 |       2438 |       0 |    0 |  3050 |      0 |      0 |          5 |
+|   u_sm            |   softmax_unit__parameterized0 |        582 |        582 |       0 |    0 |   283 |      0 |      0 |          3 |
+|     (u_sm)        |   softmax_unit__parameterized0 |        496 |        496 |       0 |    0 |   283 |      0 |      0 |          3 |
+|     u_exp_lut     |                        exp_lut |         87 |         87 |       0 |    0 |     0 |      0 |      0 |          0 |
++-------------------+--------------------------------+------------+------------+---------+------+-------+--------+--------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

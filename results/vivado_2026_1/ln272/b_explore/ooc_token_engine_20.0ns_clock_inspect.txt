@@ -1,0 +1,2 @@
+clock primitives (BUFG*/BUFH*/BUFR*/BUFIO*/BUFMR*/MMCM*/PLL*): 0
+flip-flops (FD*): 60429, clock pin not on net clk: 0

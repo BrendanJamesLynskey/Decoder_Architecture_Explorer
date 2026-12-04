@@ -1,0 +1,3 @@
+clock primitives (BUFG*/BUFH*/BUFR*/BUFIO*/BUFMR*/MMCM*/PLL*): 1
+  BUFG u_core/u_decoder/u_ln1/rst_n_0_BUFG_inst
+flip-flops (FD*): 62476, clock pin not on net clk: 0
