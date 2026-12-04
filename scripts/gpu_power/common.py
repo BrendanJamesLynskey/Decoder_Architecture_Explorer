@@ -74,6 +74,10 @@ SWEEP_PRESETS = {
     "colab": {"concurrency": [2, 8], "repeats": 1, "sessions_per_run": 24, "idle_s": 60.0, "warmup_s": 20.0},
     "full": {"concurrency": [1, 8, 32], "repeats": 3, "sessions_per_run": 96, "idle_s": 60.0, "warmup_s": 30.0},
     "smoke": {"concurrency": [2], "repeats": 1, "sessions_per_run": 4, "idle_s": 5.0, "warmup_s": 5.0},
+    # INV-04b re-run of the two rows the first L4 run left in doubt (spec_ngram, structured) against their baseline, with the
+    # version 2 prompt generator: 3 configurations x 1 concurrency x 3 repeats = 9 runs, about 18 minutes on an L4.
+    "respec": {"concurrency": [8], "repeats": 3, "sessions_per_run": 24, "idle_s": 20.0, "warmup_s": 10.0,
+               "levers": "baseline,spec_ngram,structured"},
 }
 
 

@@ -280,6 +280,7 @@ def test_analyse_outputs_and_banner(tmp_path):
     assert "SYNTHETIC FIXTURE" in md and "NVML" in md and "Colab offers older parts" in md and "excludes the host CPU" in md
     assert not any(w in md.lower().split() for w in ("we", "our", "us"))
     assert json.loads((out / "inv04_gpu_energy.json").read_text())["synthetic"] is True
+    assert "### Workload check: output tokens per task" in md
     assert res["headline"]
 
 
@@ -452,7 +453,7 @@ def test_the_committed_predictions_cover_the_plan():
     assert set(d["gpus"]) == {"t4", "l4", "a100-40g", "h100"}
     for g in d["gpus"]:
         for preset, pc in common.SWEEP_PRESETS.items():
-            if preset == "smoke":
+            if preset in ("smoke", "respec"):      # respec's one concurrency (8, 24 sessions) is the colab preset's row
                 continue
             for conc in pc["concurrency"]:
                 have = {r["config"] for r in d["rows"] if r["gpu"] == g and r["sweep_preset"] == preset and r["concurrency"] == conc}
@@ -509,3 +510,132 @@ def test_get_tokenizer_returns_a_token_source():
         raise OSError("no network")
     fallback = harness.get_tokenizer("any/model", loader=broken)
     assert isinstance(fallback, loadgen.TokenSource) and len(fallback.ids("k", 10)) == 10
+
+
+# --------------------------------------------------------------------------------------------- prompt generator (INV-04b)
+class PieceTok:
+    """A self-contained stand-in for a BPE tokenizer: each word split into pieces of at most 3 characters, one id per piece
+    (a stable hash). Real subword tokenizers differ in detail; the test applies this one to the generator and to the real
+    files alike, so only the comparison between them counts."""
+    def encode(self, text, add_special_tokens=False):
+        import zlib
+        return [zlib.crc32(w[i:i + 3].encode()) % 50000 for w in text.split() for i in range(0, len(w), 3)]
+
+
+class CoarseTok:
+    """One token per 8 words: the generator must still reach the length without repeating text."""
+    def encode(self, text, add_special_tokens=False):
+        w = text.split()
+        return [hash(" ".join(w[i:i + 8])) % 50000 for i in range(0, len(w), 8)]
+
+
+def _real_file_ids(tok):
+    """Token ids of this repository's own Markdown and Python files (tool-result-like text a coding agent reads), in a fixed order."""
+    import glob
+    files = sorted(glob.glob(os.path.join(ROOT, "docs", "*.md")) + glob.glob(os.path.join(ROOT, "scripts", "gpu_power", "*.py"))
+                   + glob.glob(os.path.join(ROOT, "model", "*.py")))
+    ids = []
+    for f in files:
+        ids += tok.encode(open(f, errors="replace").read())
+    return ids
+
+
+def _chunk_shares(ids, n):
+    return sorted(loadgen.repeated_ngram_share(ids[i:i + n]) for i in range(0, len(ids) - n, n))
+
+
+def test_repeated_ngram_share_basics():
+    assert loadgen.repeated_ngram_share(list(range(100))) == 0.0
+    assert loadgen.repeated_ngram_share([1, 2, 3, 4] * 50) > 0.95
+    assert loadgen.repeated_ngram_share([1, 2]) == 0.0
+
+
+def test_prompt_generator_versions_and_default():
+    assert loadgen.PROMPT_GENERATOR_VERSION == 2 and loadgen.PROMPT_GENERATORS == (1, 2)
+    assert loadgen.TokenSource(PieceTok()).generator == 2
+    with pytest.raises(ValueError):
+        loadgen.TokenSource(PieceTok(), generator=3)
+    for g in (1, 2):
+        a, b = loadgen.TokenSource(PieceTok(), generator=g), loadgen.TokenSource(PieceTok(), generator=g)
+        assert a.ids("k", 300) == b.ids("k", 300) and len(a.ids("k", 300)) == 300 and a.ids("k", 300) != a.ids("j", 300)
+    assert loadgen.TokenSource(PieceTok(), generator=2).ids("k", 300) != loadgen.TokenSource(PieceTok(), generator=1).ids("k", 300)
+
+
+def test_v2_reaches_any_length_without_doubling():
+    """Version 2 never repeats a text to reach a length, even when the tokenizer yields far fewer tokens than words; the legacy
+    version still does (kept to reproduce the 4 Dec 2026 run)."""
+    for tok in (PieceTok(), CoarseTok()):
+        ids = loadgen.TokenSource(tok, generator=2).ids("long", 3000)
+        assert len(ids) == 3000
+        assert loadgen.repeated_ngram_share(ids, 16) < 0.01, "a 16-token run repeated: the text was doubled"
+    short = loadgen.TokenSource(CoarseTok(), generator=1)
+    # legacy: 64 words give 8 coarse tokens, so n = 200 can only be reached by doubling
+    assert loadgen.repeated_ngram_share(short.ids("long", 200), 4) > 0.5
+
+
+def test_v2_prompts_are_no_more_repetitive_than_real_files():
+    """Basis for the bound: INV-03 and INV-11 carry no n-gram statistic, so the reference is measured here, on this repository's
+    own Markdown and Python files (real tool-result-like text a coding agent reads), cut into chunks of the prompt's length and
+    tokenised by the same stand-in tokenizer as the generated text. The generator's mean repeated-4-gram share must not
+    exceed the 90th percentile of the real chunks at 178 tokens (a later step's new input) and the median at 3913 tokens (the
+    first input of the L4 run's sessions). Measured when written (stand-in tokenizer): real 0.023 median and 0.137 p90 at 178
+    tokens, 0.128 median at 3913; version 2 0.028 and 0.054; version 1 0.062 and 0.238. With the Qwen2.5 BPE tokenizer the real
+    medians are 0.05 and 0.18 to 0.26, version 1 0.14 and 0.31, version 2 0.04 and 0.09."""
+    tok = PieceTok()
+    real = _real_file_ids(tok)
+    assert len(real) > 100000
+    for n, q, label in ((178, 0.9, "p90"), (3913, 0.5, "median")):
+        ref = _chunk_shares(real, n)
+        bound = ref[int(q * (len(ref) - 1))]
+        v2 = [loadgen.repeated_ngram_share(loadgen.TokenSource(tok, generator=2).ids("k%d" % k, n)) for k in range(20)]
+        assert sum(v2) / len(v2) <= bound, (n, label, sum(v2) / len(v2), bound)
+    # the legacy text at 3913 tokens sits above the real 90th percentile under this tokenizer: why it was replaced
+    ref = _chunk_shares(real, 3913)
+    v1 = [loadgen.repeated_ngram_share(loadgen.TokenSource(tok, generator=1).ids("k%d" % k, 3913)) for k in range(20)]
+    assert sum(v1) / len(v1) > ref[int(0.9 * (len(ref) - 1))]
+
+
+def test_harness_records_the_prompt_generator(tmp_path):
+    env = harness.env_info(None)
+    assert env["prompt_generator"]["version"] == loadgen.PROMPT_GENERATOR_VERSION
+    assert harness.env_info(None, 1)["prompt_generator"]["version"] == 1
+    class FakeTok:
+        def encode(self, text, add_special_tokens=False):
+            return [ord(c) % 997 + 3 for c in text]
+    assert harness.get_tokenizer("m", loader=lambda m: FakeTok()).generator == 2
+    assert harness.get_tokenizer("m", loader=lambda m: FakeTok(), generator=1).generator == 1
+    src = open(os.path.join(HERE, "harness.py")).read()
+    assert "--prompt-generator" in src and src.count("args.prompt_generator") >= 6
+
+
+def test_respec_preset_plans_three_configurations_three_repeats(capsys):
+    harness.main(["plan", "--preset", "respec"])
+    d = json.loads(capsys.readouterr().out)
+    assert d["configs"] == ["baseline", "spec_ngram", "structured"]
+    assert d["sweep"]["repeats"] == 3 and d["runs"] == 9 and 10 <= d["rough_minutes"] <= 25
+    harness.main(["plan", "--preset", "respec", "--levers", "baseline"])       # an explicit --levers still wins
+    assert json.loads(capsys.readouterr().out)["configs"] == ["baseline"]
+
+
+def test_analyse_flags_a_lever_that_changed_the_output(tmp_path):
+    agg_rows = [{"config": "baseline", "concurrency": 2, "output_tokens_per_task": {"mean": 100.0, "sd": None}},
+                {"config": "structured", "concurrency": 2, "output_tokens_per_task": {"mean": 50.0, "sd": None}}]
+    for a in agg_rows:
+        for m in ("j_per_task", "j_per_token_incl_idle", "j_per_token_active", "tokens_per_s_per_gpu", "tokens_per_s_per_user",
+                  "ttft_p50_s", "tpot_p50_s", "mean_power_w", "task_latency_p50_s"):
+            a[m] = {"mean": 1.0, "sd": None}
+    d = analyse.deltas(agg_rows)
+    assert d[0]["output_tokens_per_task"]["pct"] == pytest.approx(-50.0)
+    assert abs(d[0]["output_tokens_per_task"]["pct"]) > analyse.WORKLOAD_CHANGE_PCT
+
+
+def test_diagnose_reads_acceptance_and_tokens(tmp_path):
+    import diagnose
+    line = ("(APIServer) INFO SpecDecoding metrics: Mean acceptance length: %s, Accepted throughput: 1 tokens/s, "
+            "Drafted throughput: 2 tokens/s, Accepted: %d tokens, Drafted: 400 tokens, Avg Draft acceptance rate: 0%%")
+    log = "noise\n" + line % ("3.00", 300) + "\n" + line % ("2.00", 100) + "\n"
+    a = diagnose.acceptance(log)
+    assert a["accepted"] == 400 and a["drafted"] == 800 and a["rate"] == 0.5 and a["mean_acceptance_length"] == 2.5
+    z = make_fixture_zip(str(tmp_path / "f.zip"), repeats=1)
+    res = diagnose.main([z])
+    assert res["tokens_per_task"] and res["speculative_acceptance"] == {}

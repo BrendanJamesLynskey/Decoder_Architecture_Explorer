@@ -86,12 +86,22 @@ def summarise_sessions(sessions, wait_cap_s):
 
 
 # --------------------------------------------------------------------------------------------- token source
+# Prompt generator versions (recorded in env.json as "prompt_generator"; a results zip without the field is version 1):
+#   1  legacy, the generator of the 4 Dec 2026 Colab L4 run: text from a 45-word list in four fixed line templates.
+#   2  seeded lexicon of 3000 pseudo-words with a Zipf rank distribution, lines of prose, log, code and key-value kinds,
+#      numbers and identifiers drawn from wide ranges; never doubles a text to reach a length (INV-04b, 4 Dec 2026).
+PROMPT_GENERATOR_VERSION = 2
+PROMPT_GENERATORS = (1, 2)
 _WORDS = ("read file path config build test run error warning result status ok retry output line total value key "
           "name index list item count start end begin commit diff patch update check pass fail module function").split()
+_FUNCTION_WORDS = ("the of and to in is for that with on as are was this by from or an be at not it if which when all "
+                   "has have but can will no one more their there each than into then also only").split()
+_SYLLABLES = [c + v for c in "bcdfghklmnprstvwz" for v in "aeiou"] + list("aeiou")
+_LEXICON_SIZE = 3000
 
 
 def _corpus(seed, n_words):
-    """Synthetic tool-output-like text: repeated keys, paths, counters. Not real agent output."""
+    """Version 1 text. Synthetic tool-output-like text: repeated keys, paths, counters. Not real agent output."""
     r = random.Random(seed)
     out = []
     while len(out) < n_words:
@@ -107,13 +117,83 @@ def _corpus(seed, n_words):
     return " ".join(out[:n_words])
 
 
-class TokenSource:
-    """Token ids for prompts. With a tokenizer, ids of synthetic tool-output-like text (repetition similar to real
-    tool results, so n-gram speculation sees a plausible, still synthetic, acceptance rate); without one (tests),
-    seeded random ids."""
+_LEXICON_CACHE = {}
 
-    def __init__(self, tokenizer=None, seed=0, vocab=30000):
-        self.tok, self.vocab = tokenizer, vocab
+
+def _lexicon():
+    """The fixed pseudo-word list of version 2: function words first (the most frequent ranks), then words made of 1 to 4
+    syllables. The same list for every prompt and every run, so the vocabulary is shared the way a language's is."""
+    if "w" not in _LEXICON_CACHE:
+        r = random.Random("lexicon-v2")
+        words, seen = list(_FUNCTION_WORDS), set(_FUNCTION_WORDS)
+        while len(words) < _LEXICON_SIZE:
+            w = "".join(r.choice(_SYLLABLES) for _ in range(r.choice((1, 2, 2, 3, 3, 4))))
+            if w not in seen:
+                seen.add(w)
+                words.append(w)
+        cum, tot = [], 0.0
+        for rank in range(1, len(words) + 1):
+            tot += 1.0 / rank ** 1.0                 # Zipf-like rank weights
+            cum.append(tot)
+        _LEXICON_CACHE["w"], _LEXICON_CACHE["cum"] = words, cum
+    return _LEXICON_CACHE["w"], _LEXICON_CACHE["cum"]
+
+
+def _corpus_v2(seed, n_words):
+    """Version 2 text: n_words whitespace-separated words of tool-output-like lines (prose, log, code, key-value) drawn from
+    the seeded lexicon with a Zipf rank distribution. Not real agent output; its repeated-n-gram share is bounded by a test
+    against real files (test_v2_prompts_are_no_more_repetitive_than_real_files)."""
+    import bisect
+    words, cum = _lexicon()
+    r = random.Random(seed)
+
+    def w():
+        return words[min(bisect.bisect_left(cum, r.random() * cum[-1]), len(words) - 1)]
+
+    pool = []                                        # names recur within one text, as identifiers do in code and logs
+
+    def ident():
+        if pool and r.random() < 0.6:
+            return r.choice(pool)
+        pool.append("_".join(w() for _ in range(r.randrange(1, 4))))
+        return pool[-1]
+    out = []
+    while len(out) < n_words:
+        k = r.randrange(4)
+        if k == 0:
+            out += [w() for _ in range(r.randrange(6, 16))]
+        elif k == 1:
+            out += ["[%02d:%02d:%02d]" % (r.randrange(24), r.randrange(60), r.randrange(60)), r.choice(("INFO", "WARN", "DEBUG", "ERROR")),
+                    ident() + ":"] + [w() for _ in range(r.randrange(3, 9))]
+        elif k == 2:
+            out += ["def", ident() + "(" + ", ".join(w() for _ in range(r.randrange(0, 4))) + "):", "return", ident() + "(" + w() + ")"]
+        else:
+            out += [ident(), "=", str(r.randrange(10 ** r.randrange(1, 7))), "#", w(), w()]
+    return " ".join(out[:n_words])
+
+
+def repeated_ngram_share(ids, n=4):
+    """Share of the n-gram positions of ids whose n-gram has already occurred earlier in ids: what an n-gram (prompt
+    lookup) drafter can match. 0.0 for text with no repeats, near 1.0 for a text repeated end to end."""
+    seen, rep, tot = set(), 0, 0
+    for i in range(len(ids) - n + 1):
+        g = tuple(ids[i:i + n])
+        tot += 1
+        if g in seen:
+            rep += 1
+        else:
+            seen.add(g)
+    return rep / tot if tot else 0.0
+
+
+class TokenSource:
+    """Token ids for prompts. With a tokenizer, ids of synthetic tool-output-like text (version 2 by default; version 1 is
+    kept to reproduce the 4 Dec 2026 run, see PROMPT_GENERATOR_VERSION); without one (tests), seeded random ids."""
+
+    def __init__(self, tokenizer=None, seed=0, vocab=30000, generator=PROMPT_GENERATOR_VERSION):
+        if generator not in PROMPT_GENERATORS:
+            raise ValueError("prompt generator must be one of %s, got %r" % (PROMPT_GENERATORS, generator))
+        self.tok, self.vocab, self.generator = tokenizer, vocab, generator
         self.seed = seed
         self._cache = {}
 
@@ -124,10 +204,16 @@ class TokenSource:
         r = random.Random("%s/%s" % (self.seed, key))
         if self.tok is None:
             return [r.randrange(1000, self.vocab) for _ in range(n)]
-        text = _corpus(r.random(), max(64, n))
-        ids = self.tok.encode(text, add_special_tokens=False)
+        if self.generator == 1:                      # legacy: the whole text is generated at once (doubling kept as it was)
+            text = _corpus(r.random(), max(64, n))
+            ids = self.tok.encode(text, add_special_tokens=False)
+            while len(ids) < n:
+                ids = ids + ids
+            return ids[:n]
+        # Version 2: generate fresh text (a new seed per round) until there are n tokens; nothing is repeated to fill.
+        ids, n_words = [], max(32, n // 2)
         while len(ids) < n:
-            ids = ids + ids
+            ids = ids + self.tok.encode(" " + _corpus_v2(r.random(), n_words), add_special_tokens=False)
         return ids[:n]
 
 

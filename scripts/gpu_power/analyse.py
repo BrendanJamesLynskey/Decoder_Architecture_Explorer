@@ -48,7 +48,11 @@ METRICS = {   # name -> (getter, unit, higher_is_better or None)
     "tpot_p95_s": (lambda r: r["latency"]["tpot_s"]["p95"], "s", False),
     "prefix_cache_hit_rate": (lambda r: (r.get("prefix_cache") or {}).get("rate"), "fraction", True),
     "window_s": (lambda r: r["timing"]["window_s"], "s", None),
+    "output_tokens_per_task": (lambda r: (r["latency"]["output_tokens"] / r["timing"]["sessions_done"]
+                                         if r["latency"].get("output_tokens") and r["timing"].get("sessions_done") else None),
+                               "tokens", None),
 }
+WORKLOAD_CHANGE_PCT = 5.0       # a lever that moves the output tokens per task by more than this changed the workload
 ORDER = ["baseline", "prefix_cache", "kv_fp8", "chunked_prefill", "spec_ngram", "structured", "all_on"]
 
 
@@ -103,7 +107,8 @@ def deltas(agg):
             continue
         d = {"config": a["config"], "concurrency": a["concurrency"]}
         for m in ("j_per_task", "j_per_token_incl_idle", "j_per_token_active", "tokens_per_s_per_gpu",
-                  "tokens_per_s_per_user", "ttft_p50_s", "tpot_p50_s", "mean_power_w", "task_latency_p50_s"):
+                  "tokens_per_s_per_user", "ttft_p50_s", "tpot_p50_s", "mean_power_w", "task_latency_p50_s",
+                  "output_tokens_per_task"):
             x, y = a[m], b[m]
             if x and y and y["mean"]:
                 pct = 100.0 * (x["mean"] - y["mean"]) / y["mean"]
@@ -457,6 +462,9 @@ def markdown(res, files):
             res.get("trace_class", "interactive"), sc.get("scale"), 100 * sc.get("context_fraction", 0), sc.get("max_steps"), res["tool_wait_cap_s"]))
     w("| Energy source | %s |" % ", ".join(res["energy_methods"]))
     w("| Repeats | %s per configuration and concurrency |" % res["repeats"])
+    pg = r0.get("prompt_generator")
+    if pg:                              # absent in zips made before 4 Dec 2026 (generator version 1)
+        w("| Prompt generator | version %s |" % pg.get("version"))
     w("")
     w("## Results")
     w("")
@@ -479,6 +487,17 @@ def markdown(res, files):
         w("| %s | %d | %s | %s | %s | %s | %s | %s | %s |" % (d["config"], d["concurrency"], pctfmt(d, "j_per_task"),
           pctfmt(d, "j_per_token_incl_idle"), pctfmt(d, "tokens_per_s_per_gpu"), pctfmt(d, "tokens_per_s_per_user"),
           pctfmt(d, "ttft_p50_s"), pctfmt(d, "tpot_p50_s"), pctfmt(d, "task_latency_p50_s")))
+    w("")
+    w("### Workload check: output tokens per task")
+    w("")
+    changed = [d for d in res["deltas"] if d.get("output_tokens_per_task") and abs(d["output_tokens_per_task"]["pct"]) > WORKLOAD_CHANGE_PCT]
+    if not changed:
+        w("Output tokens per task (completion tokens of the window over sessions done) stay within %.0f%% of the baseline in every "
+          "configuration: the levers did not change the amount of output, so J/task compares like with like." % WORKLOAD_CHANGE_PCT)
+    for d in changed:
+        w("- `%s` at concurrency %d: output tokens per task %+.1f%% against the baseline. The lever changed the workload (the "
+          "model stopped earlier or later), so J/task and task latency are not a like-for-like speed-up; compare J/token." % (
+              d["config"], d["concurrency"], d["output_tokens_per_task"]["pct"]))
     w("")
     w("Charts: `%s`." % "`, `".join(os.path.basename(f) for f in files))
     w("")

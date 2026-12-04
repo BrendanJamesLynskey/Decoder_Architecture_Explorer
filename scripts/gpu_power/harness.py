@@ -140,8 +140,10 @@ def run_one(client, tok, sampler, out_dir, cfg_name, lev, conc, rep, params, inf
 
 
 # --------------------------------------------------------------------------------------------- environment
-def env_info(sampler):
-    d = {"python": platform.python_version(), "platform": platform.platform(), "gpu": sampler.info() if sampler else None,
+def env_info(sampler, prompt_generator=None):
+    d = {"prompt_generator": {"version": prompt_generator or loadgen.PROMPT_GENERATOR_VERSION,
+                              "note": "loadgen.py: 1 = legacy (4 Dec 2026 Colab L4 run), 2 = seeded Zipf lexicon, no doubling"},
+         "python": platform.python_version(), "platform": platform.platform(), "gpu": sampler.info() if sampler else None,
          "packages": {}}
     for pkg in ("vllm", "torch", "transformers", "nvidia-ml-py", "numpy"):
         try:
@@ -198,17 +200,17 @@ def tail(path, n=40):
         return ""
 
 
-def get_tokenizer(model, loader=None):
+def get_tokenizer(model, loader=None, generator=None):
     """The load generator's token source: the model's tokenizer wrapped in loadgen.TokenSource (which supplies .ids),
     or seeded random ids when the tokenizer cannot be loaded. Never the raw tokenizer: run_session calls tok.ids()."""
     try:
         if loader is None:
             from transformers import AutoTokenizer
             loader = AutoTokenizer.from_pretrained
-        return loadgen.TokenSource(loader(model))
+        return loadgen.TokenSource(loader(model), generator=generator or loadgen.PROMPT_GENERATOR_VERSION)
     except Exception as e:
         print("tokenizer unavailable (%s): random token ids, n-gram speculation will see no repetition" % e)
-        return loadgen.TokenSource(None)
+        return loadgen.TokenSource(None, generator=generator or loadgen.PROMPT_GENERATOR_VERSION)
 
 
 def build_plan(args, choice):
@@ -218,8 +220,9 @@ def build_plan(args, choice):
         if v is not None:
             p[k] = v
     plan = common.lever_plan("smoke" if args.preset == "smoke" else "levers")
-    if args.levers:
-        keep = set(args.levers.split(","))
+    levers = args.levers or p.get("levers")          # a preset may name its configurations (respec)
+    if levers:
+        keep = set(levers.split(","))
         plan = [l for l in plan if l.name in keep]
     if args.skip_kv_fp8:
         plan = [l for l in plan if not l.kv_fp8]
@@ -256,18 +259,19 @@ def cmd_sweep(args):
         args.skip_kv_fp8 = True                 # fp8 KV cache needs compute capability 8.0 or later (assumption)
     plan, p = build_plan(args, choice)
     os.makedirs(os.path.join(args.out, "logs"), exist_ok=True)
-    env = env_info(sampler)
+    env = env_info(sampler, args.prompt_generator)
     vllm_v = env["packages"].get("vllm") or "0.0.0"
     meta = {"gpu": gpu, "model": choice, "env_file": "env.json", "gpu_index": args.gpu, "allow_mig": args.allow_mig,
-            "vllm_version": vllm_v, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            "vllm_version": vllm_v, "prompt_generator": args.prompt_generator, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     json.dump({**env, "choice": choice, "sweep": {**p, "hz": args.hz}, "plan": [l.to_dict() | {"name": l.name} for l in plan],
                "skipped_levers": ["kv_fp8 (compute capability < 8.0)"] if args.skip_kv_fp8 else []},
               open(os.path.join(args.out, "env.json"), "w"), indent=1)
-    tok = get_tokenizer(choice["model"])
+    tok = get_tokenizer(choice["model"], generator=args.prompt_generator)
     max_conc = max(p["concurrency"])
     params, info = loadgen.scaled_params(loadgen.load_fit(args.trace_class), choice["max_model_len"],
                                          max_steps=args.max_steps, max_output=args.max_output)
     info["trace_class"] = args.trace_class
+    info["prompt_generator"] = args.prompt_generator
     json.dump(info, open(os.path.join(args.out, "workload_scaling.json"), "w"), indent=1)
     status = []
     for lev in plan:
@@ -331,19 +335,20 @@ def cmd_run(args):
     sampler = power.NvmlSampler(args.gpu)
     lev = common.Levers.from_dict({k: True for k in (args.levers.split(",") if args.levers else [])})
     client = loadgen.Client(args.url, args.model)
-    tok = get_tokenizer(args.model)
+    tok = get_tokenizer(args.model, generator=args.prompt_generator)
     ml = args.max_model_len or 16384
     params, info = loadgen.scaled_params(loadgen.load_fit(args.trace_class), ml, max_steps=args.max_steps,
                                          max_output=args.max_output)
     p = common.SWEEP_PRESETS[args.preset]
-    env = env_info(sampler)
+    env = env_info(sampler, args.prompt_generator)
     if lev.structured:
         client.probe_structured(common.TOOL_CALL_SCHEMA, ["structured_outputs", "guided_json"])
     cfg = {"sessions_per_run": args.sessions_per_run or p["sessions_per_run"], "idle_s": args.idle_s or p["idle_s"],
            "warmup_s": args.warmup_s or p["warmup_s"], "wait_cap_s": args.wait_cap_s, "max_model_len": ml,
            "max_steps": args.max_steps, "hz": args.hz}
     meta = {"gpu": sampler.info(), "model": {"model": args.model, "max_model_len": ml, "sim_model": args.sim_model},
-            "vllm_version": env["packages"].get("vllm"), "server_cmd": "started by the owner"}
+            "vllm_version": env["packages"].get("vllm"), "server_cmd": "started by the owner",
+            "prompt_generator": args.prompt_generator}
     os.makedirs(args.out, exist_ok=True)
     json.dump(env, open(os.path.join(args.out, "env.json"), "w"), indent=1)
     run_one(client, tok, sampler, args.out, lev.name, lev, args.concurrency, args.repeat, params, info, cfg, meta)
@@ -373,6 +378,8 @@ def main(argv=None):
         a.add_argument("--max-steps", type=int, default=common.MAX_STEPS, help="cap on steps per session (run time)")
         a.add_argument("--max-output", type=int, default=common.MAX_OUTPUT, help="cap on output tokens per step after scaling")
         a.add_argument("--wait-cap-s", type=float, default=common.WAIT_CAP_S, help="cap on one tool wait, seconds (heavy tail)")
+        a.add_argument("--prompt-generator", type=int, choices=loadgen.PROMPT_GENERATORS, default=loadgen.PROMPT_GENERATOR_VERSION,
+                       help="prompt text generator: 2 (default) seeded Zipf lexicon, no doubling; 1 reproduces the 4 Dec 2026 Colab L4 run")
         a.add_argument("--hz", type=float, default=20.0)
         a.add_argument("--gpu", type=int, default=0)
         a.add_argument("--out", default="gpu_power_out")
