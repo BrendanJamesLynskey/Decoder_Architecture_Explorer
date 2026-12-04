@@ -136,12 +136,16 @@ ROWS = [
          confidence="partial", next_step="Vary the imbalance; add a finer-grained MoE (many small experts); measure the router on a GPU.",
          rqs=[]),
     dict(id=11, decision="Who schedules: on-chip runtime or host",
-         answers_with="The engine's host API (REQ-API-2) driven by a scripted agent loop (R1); system simulator scheduling policies (R4) say what the scheduler must do, not where it runs",
-         rungs=[],
-         current_answer="Not answered. R4 shows the scheduler's job (route a session's next step to the instance that holds its parked KV; decide keep, swap or discard at each wait: INV-02, INV-06); "
-                        "where that runs, and its latency budget against the 0.04 to 0.9 s median tool wait (trace, INV-03), is untested.",
-         sources=["results/investigation/inv02_system_levers.md", "results/investigation/inv03_real_traces.md"],
-         confidence="not started", next_step="Time the host-API round trip on the board (REQ-INV-11) and compare it with a step's time at R3; decide per policy whether a host decision fits inside a tool wait.",
+         answers_with="INV-12: an opt-in scheduling-placement model in the system simulator (host, on-chip, or host one step ahead; round trip, host scheduler time and the prefix-cache and KV-policy decision events), swept over H100, the four-HBM-stack chip and the SRAM chip, Llama-3-8B and 70B, the two agent workloads",
+         rungs=["R4"],
+         current_answer="The host can schedule at the step times of these agent workloads (5 to 24 ms, small batches): a host round trip of 2 to 50 us adds 0.1% to 1.1% of device busy time; host scheduler computation is what costs, 200 us per decision adds 0.9% to 3.5% (at most 4.2% in any run) and 2 ms adds 8% to 27% "
+                        "(task latency p50 about +11%, cost per successful task about +13%) when every step waits; a host that decides one step ahead hides all but 0.04%, and an on-chip decision of 200 cycles adds under 0.005% (R4, INV-12, 480 runs, 24 cells, one seed). "
+                        "Break-even: host scheduling costs more than 5% of decode time when the step is shorter than 20 times the decision time (0.5 to 1.4 ms for a 20 to 70 us decision, 4 to 5 ms for 200 to 250 us, 40 ms for 2 ms), without overlap. "
+                        "The prefix-cache hit check and the KV-policy choice fit inside a tool wait (at most about 2 ms against a 0.04 to 0.9 s median wait, trace INV-03) and can stay on the host; the per-step sampled-token and stop handling, and batch formation if steps fall below that rule, belong on the chip. "
+                        "Caveat: step times are the simulator's cost model, host scheduler times and the linear decision-time form are assumptions, one seed, nothing measured on hardware; a decode step under 1 ms moves the answer to on-chip or overlapped.",
+         sources=["results/investigation/inv12_who_schedules.md", "results/investigation/inv12_who_schedules.json", "results/investigation/inv12_sched_placement_raw.json",
+                  "results/investigation/inv02_system_levers.md", "results/investigation/inv03_real_traces.md"],
+         confidence="partial", next_step="Time the host-API round trip on the board (REQ-INV-11) to place the 2 to 50 us range; measure a decode step under 1 ms on the engine; second seed; check on a GPU server that a one-step-ahead scheduler hides the decision at the batch sizes of agent sessions.",
          rqs=[]),
     dict(id=12, decision="Is it worth building: cost per successful task against a GPU baseline",
          answers_with="INV-08 cost per successful task at the capacity estimate for the generic chip family against H100 and B200; capital cost by a stated rule (die area, DRAM, package; an H100 set to $3.00 per hour)",
