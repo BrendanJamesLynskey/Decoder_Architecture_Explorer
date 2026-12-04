@@ -1,35 +1,9 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Decoder Architecture Explorer: hardware choices for an LLM decoder on an FPGA</title>
-<meta name="description" content="An exploration of hardware choices for an LLM decoder on an FPGA: number formats, LayerNorm designs and agent features, measured on a complete two-layer token engine, with every decision and the evidence behind each figure.">
-<meta property="og:title" content="Decoder Architecture Explorer: hardware choices for an LLM decoder on an FPGA">
-<meta property="og:description" content="Hardware choices for an LLM decoder, explored on an Artix-7: number formats, LayerNorm designs and agent features, each measured, with every figure labelled simulation, tool estimate or board.">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://decoder-explorer.vercel.app/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://decoder-explorer.vercel.app/og.png">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-</head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap">
-  <b>Decoder Explorer</b>
-  <nav aria-label="Sections" id="nav">
-    <a href="#results">Results</a><a href="#pipeline">Pipeline</a><a href="#engine">Engine</a><a href="#agents">Agents</a><a href="#spec" class="key">Specification</a><a href="#decisions" class="key">Decisions</a><a href="#verification" class="key">Verification</a><a href="#bugs">Bugs found</a><a href="#power">Power</a><a href="#layernorm">LayerNorm</a><a href="#formats">Number formats</a><a href="#next">Next</a>
-  </nav>
-  <button id="theme" type="button" aria-label="Toggle light and dark mode">Light / dark</button>
-  <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Sections menu">Menu</button>
-</div></header>
-
-<main id="main">
 <section class="hero" id="results"><div class="wrap">
-  <h1>Exploring hardware choices for an LLM decoder</h1>
+  <p class="kicker"><a href="/">Inference Architecture Lab</a> · the instrument</p>
+  <h1>The instrument: a decoder engine on an FPGA</h1>
   <p class="lead">Number formats, LayerNorm designs and features for agents, tried on a two-layer decoder-only model on an Artix-7 FPGA. Each choice is measured; the ones taken are built as RTL and checked bit for bit against a Python model.</p>
+  <p>This engine is the measuring instrument of the <a href="/">investigation into agentic inference</a>: its cycle counts calibrate the engine model (R3) behind every lever result. This page is its full record.</p>
+  <nav class="subnav" aria-label="On this page"><a href="#pipeline">Pipeline</a><a href="#engine">Engine</a><a href="#agents">Agents</a><a href="#spec" class="key">Specification</a><a href="#verification" class="key">Verification</a><a href="#bugs">Bugs found</a><a href="#power">Power</a><a href="#layernorm">LayerNorm</a><a href="#formats">Number formats</a><a href="#next">Next</a><a href="/decisions" class="key">Decisions</a></nav>
   <p>The testbed is a complete token engine: embedding, decoder layers, KV cache, LM head and sampler all run in the fabric, token in and token out. Every decision, investigation and figure on this page links to its evidence.</p>
   <p><span class="badge">STATUS</span> The whole engine is built, bit-exact against its golden model in simulation, and meets 50 MHz in an out-of-context build. Every figure below states its method (simulation or Vivado tool run); board measurements are the next step.</p>
   <div class="stats">
@@ -92,32 +66,6 @@
   <p>The specification was approved by the owner on 1 Dec 2026. A target that proves infeasible is revised only through the change record, which keeps the original target, the new one, the reason and the evidence. A failed result is never relabelled as a pass. Requirements marked <i>SHOULD, stretch</i> or <i>SHOULD, later</i> are stretch goals; all others are core.</p>
   {{specwords}}
   <div class="drawers">{{specgroups}}</div>
-</div></section>
-
-<section id="decisions"><div class="wrap">
-  <h2>Decisions and investigations</h2>
-  <p class="lead">What was asked, which options were weighed, what was chosen and by whom, and the evidence. Investigations record a measurement or a finding that shaped later choices.</p>
-  <h3>How a decision is made</h3>
-  <ol class="stages">
-    <li><b>Measure</b>A finding first, recorded as an investigation (INV) with its evidence in the repository. No change is made yet.</li>
-    <li><b>Propose</b>The options, each with its measured effect and hardware cost, and one recommended. Logged as a decision (DEC) marked proposed.</li>
-    <li><b>Decide</b>The owner chooses. Anything that changes an approved requirement or sub-specification waits for that choice.</li>
-    <li><b>Record</b>The decision log names who chose what. A changed requirement gets a row in the specification's change record, with the old and new wording.</li>
-    <li><b>Re-verify</b>The affected benches run again against the new rule, and CI runs them on every commit from then on.</li>
-  </ol>
-  <p>Two decisions taken on 3 Dec 2026 show the steps:</p>
-  <div class="tw" tabindex="0" role="region" aria-label="Two decisions traced through the steps, scrolls sideways"><table class="targets">
-    <thead><tr><th scope="col">Step</th><th scope="col">DEC-10: INT8 accuracy</th><th scope="col">DEC-11: the agent-built LayerNorm's power</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Measure</th><td>In exact integer arithmetic, INT8 scored 95.57%, only equal to Q8.8. An ablation traced the loss to the residual stream's resolution (INV-08).</td><td>FPGA Force's block A3 passed every acceptance check except power: 2.50 mW active and 2.34 mW idle, against targets of 2 mW and 0.2 mW. The tool estimate gives no credit for its clock gate (INV-09).</td></tr>
-      <tr><th scope="row">Propose</th><td>Three options. Recommended: carry the residual stream 4 times larger, at a cost of one LayerNorm constant (2^30 in place of 2^26), giving 96.30%.</td><td>Three options. Recommended: judge power against the hand-written block in the same flow, and move the absolute targets to the board measurement.</td></tr>
-      <tr><th scope="row">Decide</th><td colspan="2">Both went to the owner because each changes an approved sub-specification. The owner took both recommendations.</td></tr>
-      <tr><th scope="row">Record</th><td colspan="2">Decision log entries DEC-10 and DEC-11; two change-record rows (REQ-AGT-1, REQ-PWR-5); LayerNorm sub-specification v2.1 with VEC_LEN and EPS_SHIFT parameters.</td></tr>
-      <tr><th scope="row">Re-verify</th><td>The golden model's default changed. The hand-written LayerNorm gained the EPS_SHIFT parameter and is bit-exact at both values, on 10,000 vectors each, in CI.</td><td>The design agent rebuilt the block to v2.1. It passed the same acceptance checks again at both EPS_SHIFT values (INV-10), but the whole engine then missed 50 MHz with it, so it went back out and the specification gained a v2.2 (INV-12, DEC-12).</td></tr>
-    </tbody>
-  </table></div>
-  <h3>The log</h3>
-  {{decisions}}
 </div></section>
 
 <section id="verification" class="keysec"><div class="wrap">
@@ -218,11 +166,3 @@
     <li><b>Next: this page.</b> An animation of a token through the engine timed by recorded cycle counts, and the share image.</li>
   </ul>
 </div></section>
-</main>
-
-<footer><div class="wrap">
-  <p>Code, results and every document this page reads: <a href="https://github.com/BrendanJamesLynskey/Decoder_Architecture_Explorer">github.com/BrendanJamesLynskey/Decoder_Architecture_Explorer</a> (private until the owner releases it; evidence links work for the owner). Built by <code>site/build.py</code> from those documents; the build fails if a number shown is not in them.</p>
-</div></footer>
-<script src="app.js"></script>
-</body>
-</html>

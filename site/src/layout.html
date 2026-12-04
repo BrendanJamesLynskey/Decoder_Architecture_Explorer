@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{desc}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://inference-architecture-lab.vercel.app{{canon}}">
+<meta property="og:image" content="https://inference-architecture-lab.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://inference-architecture-lab.vercel.app/og.png">
+<link rel="canonical" href="https://inference-architecture-lab.vercel.app{{canon}}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">Inference Architecture Lab</a>
+  <nav aria-label="Site" id="nav">
+    {{nav}}
+  </nav>
+  <button id="theme" type="button" aria-label="Toggle light and dark mode">Light / dark</button>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Site menu">Menu</button>
+</div></header>
+
+<main id="main">
+{{body}}
+</main>
+
+<footer><div class="wrap">
+  <p>Code, results and every document these pages read: <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab">github.com/BrendanJamesLynskey/Inference_Architecture_Lab</a>. Built by <code>site/build.py</code> from those documents; the build fails if a number shown is in none of them, and the browser calculators run on coefficients exported from the tested engine model.</p>
+  <p><a href="/">Home</a> · <a href="/method">Method and glossary</a> · <a href="/instrument">The instrument</a> · <a href="/decisions">Decisions</a></p>
+</div></footer>
+{{scripts}}
+</body>
+</html>

@@ -1,0 +1,407 @@
+# Levers of the investigation (docs/investigation.md), one entry per lever, with its live status per rung.
+# The site (site/build.py) builds the home-page lever table, the lever grid and one page per lever from this file.
+# Rung values: done (a result exists at this rung), planned (reachable, not yet run), maybe, partly, none (cannot be
+# reached at this rung). "evidence" lists results that exist, each with its rung, method and source file.
+# Wording rules: no first-person plural, no target names; every number quoted here must also be in a results file.
+schema: lab-levers/1
+updated: 2026-12-04
+
+rungs:
+  - id: R1
+    name: Board
+    what: The engine on the Nexys A7-100T board, driven by a scripted agent loop
+    scale: Tiny, real (2 layers, d_model 64)
+    gives: Cycles, wall time, board power, idle power
+    checked: The golden model, bit for bit; R2 cycles must match exactly
+    status: Not yet run. Needs the full board build (REQ-PERF-1); board power needs a meter
+    state: pend
+  - id: R2
+    name: RTL simulation
+    what: The same RTL in a simulator, plus Vivado out-of-context builds for area, timing and power
+    scale: Small, cycle-exact
+    gives: Cycles per stage, bit-exact outputs, area, Fmax, energy from switching activity
+    checked: The golden model; R1 on the shared configuration
+    status: Cycles per stage measured for every stage of a token; energy so far from a vectorless estimate only
+    state: part
+  - id: R3
+    name: Calibrated engine model
+    what: An analytical model of the engine's cycles per stage, memory traffic and energy, fitted to R2
+    scale: Any configuration, any agent trace
+    gives: Fast what-if sweeps, lever tables, trend charts
+    checked: R2 on cases not used in the fit; the largest held-out error is printed beside every figure
+    status: Reproduces every R2 cycle formula exactly; 0 cycles of error on 117 held-out tokens at the built size; other sizes unvalidated
+    state: met
+  - id: R4
+    name: System simulation
+    what: Disaggregated_Inference_Sim with agent sessions, driven by R3 or by roofline device models
+    scale: Real models, many sessions
+    gives: TTFT, TPOT, interactivity against throughput, goodput, energy per task
+    checked: R3 at overlapping points; published serving numbers where they exist
+    status: In progress (phase P2); no result yet
+    state: prog
+
+phases:
+  - id: P0
+    work: Investigation section of the specification (provisional), agent-trace generator, lever table filled from existing results
+    rungs: Docs, R2 data
+    status: done
+    note: "Done 3 Dec 2026: docs/investigation.md (DEC-14), model/agent_traces.py; the REQ-INV rows wait for the owner"
+  - id: P1
+    work: Calibrated R3 engine cost model, fitted to the cycle counters; held-out error
+    rungs: R3
+    status: done
+    note: "Done 3 Dec 2026 (INV-01): 0 cycles of held-out error at the built size; energy from a vectorless estimate"
+  - id: P2
+    work: Agent sessions in Disaggregated_Inference_Sim (tool waits, keep, swap or recompute, prefix reuse); first R4 sweeps and interactivity curves
+    rungs: R4
+    status: in progress
+    note: Running
+  - id: P3
+    work: New RTL levers (prefix snapshot, park and resume, several sessions), measured at R2 and checked against R3
+    rungs: R2
+    status: not started
+  - id: P4
+    work: Scaled configurations with Verilator, generator sizes and trained weights; trend charts against size
+    rungs: R2, R3
+    status: not started
+  - id: P5
+    work: Board runs with a power meter (idle power, the agent loop, prefix reuse on hardware); a larger FPGA for useful model sizes
+    rungs: R1
+    status: not started
+  - id: P6
+    work: Speculative verify-k and weights in DDR, if P1 to P4 show they matter
+    rungs: R2, R3
+    status: not started
+
+side_studies:
+  - id: INV-03
+    what: Shape of real agent workloads, measured from the author's own agent sessions
+    status: done
+    source: results/investigation/inv03_real_traces.md
+  - id: INV-04
+    what: GPU power under agent sessions (vLLM with NVML power logging), for an R4 reference point
+    status: in progress
+    note: Harness and notebook prepared and tested on a synthetic fixture; no GPU measurement yet
+    source: scripts/gpu_power/
+  - id: INV-05
+    what: Energy per operation at modern process nodes (published tables and node scaling), for the SRAM-heavy ASIC reference system
+    status: in progress
+    note: Published node table written; synthesis of the engine on an open 7 nm kit not yet run
+    source: results/investigation/inv05_node_energy.md
+
+tools:
+  - need: R4 system
+    tool: Disaggregated_Inference_Sim (SimPy discrete-event simulator, with speculative decoding, heterogeneous pools, power and energy)
+    state: Built; agent sessions being added (P2)
+  - need: R4 at sweep scale
+    tool: Rust_DES_Kernel, a bit-exact Rust port of that simulator
+    state: Built; port to extend once sessions are added
+  - need: R3 engine
+    tool: model/engine_cost_model.py
+    state: Built and calibrated (INV-01)
+  - need: KV swap, weights in DRAM
+    tool: Memory_System_Sim, a command-level DRAM and HBM model with a protocol checker
+    state: Built
+  - need: SRAM area, energy and latency for an SRAM-heavy ASIC
+    tool: CACTI
+    state: Installed; first runs in INV-05
+  - need: Larger RTL simulations
+    tool: Verilator
+    state: Installed; used from P4
+  - need: Golden model and RTL
+    tool: Python golden models (bit-exact), Icarus Verilog and xsim, Vivado 2026.1
+    state: In use
+
+levers:
+  - slug: prefix-reuse
+    name: Prefix reuse (KV snapshot)
+    short: Restore a saved KV prefix instead of recomputing it
+    page: full
+    status: modelled
+    rungs: {R1: planned, R2: planned, R3: done, R4: planned}
+    phase: P3 (RTL), P2 (system)
+    metrics: [TTFT, energy per task]
+    terms: [prefix, kv-cache, snapshot, prefill, ttft, energy-per-task, link-bandwidth]
+    what: >-
+      Every call of an agent starts with the same system prompt and tool definitions, and a later call starts with
+      the whole history of the task. The key and value vectors (the KV cache) of those tokens were already computed
+      once. Prefix reuse saves them as a snapshot and loads it back, so only the new tokens are processed.
+    why: >-
+      Agent calls are prefill-heavy: most input tokens of a call are tokens the model has already seen. In the
+      author's own coding-agent sessions about 97 to 98 percent of each step's input was served from a provider's
+      prefix cache (INV-03). Restoring instead of recomputing cuts the time to first token of every call and the
+      energy per task, but only when moving the snapshot costs less than recomputing it.
+    reading: [sglang, vllm, cachedattention]
+  - slug: park-resume
+    name: Park and resume across tool waits
+    short: Keep, swap or recompute the KV cache while a tool runs
+    page: full
+    status: modelled
+    rungs: {R1: planned, R2: planned, R3: done, R4: planned}
+    phase: P3 (RTL), P2 (system)
+    metrics: [TTFT, energy per task, sessions per device]
+    terms: [tool-wait, kv-cache, keep-swap-recompute, idle-power, energy-per-task, link-bandwidth, ttft]
+    what: >-
+      Between two calls an agent waits for a tool: a search, a build, a test run. The session's KV cache can stay
+      where it is (keep), move to slower memory and come back (swap), or be dropped and rebuilt from the tokens when
+      the agent resumes (recompute). Each option costs something different: memory held idle, link time, or engine
+      time.
+    why: >-
+      Agent sessions spend much of their life waiting. In the author's own sessions, total tool wait was 1.1 to 7
+      times total model time, depending on the kind of agent, with a heavy tail of long builds and polls (INV-03).
+      Which option wins depends on the wait length, the context length, the link and the idle power, so it is a
+      hardware question as much as a scheduling one.
+    reading: [infercept, cachedattention, vllm]
+  - slug: token-mask
+    name: Constrained decoding (token mask)
+    short: Skip the LM-head rows of tokens the grammar forbids
+    page: full
+    status: measured
+    rungs: {R1: planned, R2: done, R3: done, R4: planned}
+    phase: Built; R1 in P5
+    metrics: [TPOT, valid-output rate, energy per task]
+    terms: [token-mask, lm-head, constrained-decoding, tpot, cycles-per-token, structured-output]
+    what: >-
+      A tool call must parse: a JSON object, a function name from a fixed list. A grammar says which tokens may come
+      next, and a token mask carries that as one bit per vocabulary entry. The engine skips the LM-head row of every
+      masked token, so a tighter mask makes a generated token cheaper as well as always valid.
+    why: >-
+      Most agent steps end in a structured tool call: 80 to 98 percent of steps in the author's coding-agent sessions
+      (INV-03). A malformed call costs a retry, a whole extra model call. Hardware that applies the mask in the
+      sampler makes every output valid by construction and spends no cycles on tokens that cannot be chosen.
+    reading: [xgrammar]
+  - slug: prefill-mode
+    name: Prefill mode (skip the LM head)
+    short: Process prompt tokens without the final LayerNorm, LM head and sampler
+    page: stub
+    status: measured
+    rungs: {R1: planned, R2: done, R3: done, R4: planned}
+    phase: Built; R1 in P5
+    metrics: [TTFT, energy per task]
+    terms: [prefill, lm-head, ttft, cycles-per-token]
+    what: >-
+      A prompt token only has to update the KV cache: nobody reads the next-token prediction it would produce,
+      except for the last one. Prefill mode stops each prompt token after the decoder layers, skipping the final
+      LayerNorm, the LM head and the sampler.
+    why: >-
+      Agent calls are dominated by input tokens, so whatever makes a prompt token cheaper moves the time to first
+      token of every call and most of the energy of a task.
+    reading: [sarathi, distserve]
+  - slug: precision
+    name: Weight and activation precision
+    short: Q8.8 against INT8 weights and activations
+    page: stub
+    status: measured
+    rungs: {R1: planned, R2: partly, R3: planned, R4: planned}
+    phase: INT8 engine in RTL next
+    metrics: [TPOT, energy per task, weight memory]
+    terms: [q88, w8a8, tpot, energy-per-task]
+    what: >-
+      Fewer bits per weight and per activation mean less memory, smaller multipliers and less data moved per token.
+      The question is how much accuracy each format costs and how much energy it saves once the parts kept wide
+      (LayerNorm, softmax, the residual stream) are counted.
+    why: >-
+      Decode at small batch is limited by how fast weights can be read. An agent at the interactive end of the curve
+      runs at small batch, so weight bytes per token set its time per output token.
+    reading: []
+  - slug: kv-precision
+    name: KV precision
+    short: 8-bit or 4-bit key and value vectors
+    page: stub
+    status: measured
+    rungs: {R1: planned, R2: planned, R3: planned, R4: planned}
+    phase: P4 (sizes where KV matters)
+    metrics: [sessions per device, KV footprint]
+    terms: [kv-cache, sessions-per-device]
+    what: >-
+      The KV cache grows with every token of every live session. Storing it in 8 or 4 bits shrinks it, at a cost in
+      next-token agreement.
+    why: >-
+      Agent sessions are long-lived and mostly idle, so the number that fit on a device is set by KV bytes, not by
+      compute. A smaller KV format raises sessions per device once KV bytes rival weight bytes.
+    reading: [vllm]
+  - slug: concurrency
+    name: Several sessions per engine
+    short: Interleave sessions so one engine hides another's tool wait
+    page: stub
+    status: modelled
+    rungs: {R1: planned, R2: planned, R3: done, R4: planned}
+    phase: P3 (RTL), P2 (system)
+    metrics: [interactivity, throughput]
+    terms: [interactivity, throughput, tool-wait, kv-cache]
+    what: >-
+      While one session waits for a tool, the engine could serve another. With several KV banks the switch is free;
+      with one bank each switch moves a KV cache out and another in.
+    why: >-
+      The per-user speed (interactivity) against aggregate throughput is the curve every serving system is judged
+      on, and agents sit at its interactive end.
+    reading: [vllm, sarathi]
+  - slug: speculative
+    name: Speculative decoding (verify k)
+    short: Verify k drafted tokens in one pass
+    page: stub
+    status: modelled
+    rungs: {R1: maybe, R2: planned, R3: done, R4: planned}
+    phase: P6
+    metrics: [TPOT]
+    terms: [speculative-decoding, acceptance-rate, tpot]
+    what: >-
+      A cheap drafter guesses the next k tokens and the model checks them all at once, keeping the longest correct
+      run. It pays only when checking k tokens costs much less than k single steps.
+    why: >-
+      Agent output (JSON, code, repeated identifiers) is predictable, so drafts are accepted often.
+    reading: [specdec, medusa, eagle]
+  - slug: idle-power
+    name: Idle power (clock and RAM enables)
+    short: Stop the clock and RAM enables while the engine waits
+    page: stub
+    status: in progress
+    rungs: {R1: planned, R2: partly, R3: done, R4: planned}
+    phase: P5 (board meter)
+    metrics: [energy per task, idle power]
+    terms: [idle-power, clock-gating, saif, vectorless, energy-per-task]
+    what: >-
+      An engine that waits still burns power: device static power and, in FPGA fabric, a clock tree that toggles on
+      every edge. Clock enables and RAM enables cut what the engine draws while it waits.
+    why: >-
+      Tool waits are a large share of an agent's wall time, so idle power is a large share of its energy per task.
+    reading: []
+  - slug: parallelism
+    name: Parallelism (multiply-accumulate lanes)
+    short: More multiply-accumulate lanes per projection
+    page: stub
+    status: modelled
+    rungs: {R1: partly, R2: planned, R3: done, R4: planned}
+    phase: P4
+    metrics: [TPOT, TTFT, area]
+    terms: [mac-lane, cycles-per-token, tpot]
+    what: >-
+      The built engine does one multiply-accumulate per cycle in every projection. More lanes divide those loops;
+      the serial parts (LayerNorm, softmax, sampler) do not shrink and take over.
+    why: >-
+      Time per output token sets interactivity; area and power set the cost. The trade-off between them is the core
+      of an inference accelerator's design.
+    reading: []
+  - slug: weights-placement
+    name: Weights on chip against off chip
+    short: Block RAM against DDR for the weights
+    page: stub
+    status: not started
+    rungs: {R1: maybe, R2: planned, R3: planned, R4: planned}
+    phase: P6
+    metrics: [TPOT, energy per token]
+    terms: [tpot, roofline]
+    what: >-
+      Weights held in on-chip RAM are read for little energy and at high bandwidth; weights streamed from DDR or HBM
+      cost far more per byte but allow a larger model.
+    why: >-
+      It is the line between an SRAM-heavy design and a bandwidth-bound one, and it decides how decode time scales
+      with model size.
+    reading: []
+  - slug: disaggregation
+    name: Prefill and decode disaggregation, chunked prefill
+    short: Separate or interleave prefill and decode work
+    page: stub
+    status: not started
+    rungs: {R1: none, R2: maybe, R3: planned, R4: planned}
+    phase: P2
+    metrics: [goodput, TTFT, TPOT]
+    terms: [disaggregation, chunked-prefill, goodput, ttft, tpot]
+    what: >-
+      Prefill is compute-bound and decode is bandwidth-bound. Running them on separate resources, or slicing long
+      prefills into chunks between decode steps, keeps one from stalling the other.
+    why: >-
+      Agents send long inputs and want short, fast replies, so they need a good time to first token and a good time
+      per output token at once.
+    reading: [distserve, mooncake, sarathi]
+
+# Results of INV-01 that belong to each lever (rows of results/investigation/inv01_lever_table.md, by row number from 1)
+inv01_rows:
+  prefill-mode: [1]
+  token-mask: [2]
+  prefix-reuse: [3, 4]
+  park-resume: [5, 6, 7]
+  parallelism: [8]
+inv01_short:
+  - Prefill mode
+  - Token mask (40 of 512)
+  - Prefix snapshot, UART
+  - Prefix snapshot, DDR
+  - Keep KV over waits
+  - Swap KV, UART
+  - Swap KV, DDR
+  - 4 MAC lanes (what-if)
+  - Stack, UART + keep
+  - Stack, DDR + swap
+
+reading:
+  sglang: {id: "2312.07104", title: "SGLang: Efficient Execution of Structured Language Model Programs (RadixAttention prefix caching)"}
+  vllm: {id: "2309.06180", title: "Efficient Memory Management for Large Language Model Serving with PagedAttention (vLLM)"}
+  cachedattention: {id: "2403.19708", title: "Cost-Efficient Large Language Model Serving for Multi-turn Conversations with CachedAttention"}
+  infercept: {id: "2402.01869", title: "InferCept: Efficient Intercept Support for Augmented Large Language Model Inference"}
+  sarathi: {id: "2403.02310", title: "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve (chunked prefill)"}
+  distserve: {id: "2401.09670", title: "DistServe: Disaggregating Prefill and Decoding for Goodput-optimized LLM Serving"}
+  mooncake: {id: "2407.00079", title: "Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving"}
+  specdec: {id: "2211.17192", title: "Fast Inference from Transformers via Speculative Decoding"}
+  medusa: {id: "2401.10774", title: "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads"}
+  eagle: {id: "2401.15077", title: "EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty"}
+  xgrammar: {id: "2411.15100", title: "XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models"}
+
+background:
+  - {title: "LLM Inference Explained", url: "https://llm-inference-explained.vercel.app", what: "prefill, decode, the KV cache and serving, from first principles"}
+  - {title: "Inference Trade-offs Explained", url: "https://inference-tradeoffs-explained.vercel.app", what: "which serving knob moves which metric, from a recorded simulator sweep"}
+  - {title: "Inference simulators, part 3: LLM inference workloads", url: "https://brendanjameslynskey.github.io/InfSim_03_LLM_Inference_Workloads/", what: "slide deck"}
+  - {title: "Inference simulators, part 5: disaggregated inference", url: "https://brendanjameslynskey.github.io/InfSim_05_Disaggregated_Inference/", what: "slide deck"}
+  - {title: "Inference simulators, part 6: metrics, hot spots and validation", url: "https://brendanjameslynskey.github.io/InfSim_06_Metrics_Hotspots_Validation/", what: "slide deck: TTFT, TPOT, goodput"}
+  - {title: "Inference simulators, part 7: power and energy", url: "https://brendanjameslynskey.github.io/InfSim_07_Power_and_Energy/", what: "slide deck"}
+
+# Evidence that is not a row of the INV-01 lever table. rung: R1, R2, R3, R4, or "numerics" for a GPU emulation of the
+# number formats (accuracy only, below the ladder). Each source must exist in the repository.
+evidence:
+  token-mask:
+    - rung: R2
+      result: "Cycles per generated token = 119,701 + 304 p - 64 (512 - n) for n allowed tokens at position p; a mask of 5 allowed tokens makes a token 27.1% cheaper at position 0"
+      method: "RTL simulation (iverilog 12), engine against the golden engine bit for bit: 80 tokens, 0 mismatches"
+      error: "Exact (cycle counts)"
+      source: results/agent_features_2026-12-02.md
+  prefill-mode:
+    - rung: R2
+      result: "86,156 cycles per prompt token instead of 119,701 at position 0: 28% fewer"
+      method: "RTL simulation (iverilog 12), bit-exact against the golden engine: 80 tokens, 0 mismatches"
+      error: "Exact (cycle counts)"
+      source: results/agent_features_2026-12-02.md
+  precision:
+    - rung: numerics
+      result: "INT8 weights and activations: 97.0% next-token agreement with the float model after a 3,000-step fine-tune, half the weight memory of Q8.8"
+      method: "Fake quantisation in PyTorch, 3 seeds; accuracy only, no hardware"
+      error: "Standard deviation over seeds in the source table"
+      source: results/precision_sweep_3000/README.md
+    - rung: R2
+      result: "The INT8 arithmetic units are bit-exact against their golden model (50,000 vectors, 0 mismatches) and meet 50 MHz alone"
+      method: "iverilog benches; Vivado out-of-context place and route on xc7a100t"
+      error: "Exact (bit-exact)"
+      source: results/w8a8_units_ooc_2026-12-03.md
+  kv-precision:
+    - rung: numerics
+      result: "INT8 weights and activations with a 4-bit KV cache: 89.6% next-token agreement after fine-tuning"
+      method: "Fake quantisation in PyTorch, 3 seeds; accuracy only, no hardware"
+      error: "Standard deviation over seeds in the source table"
+      source: results/precision_sweep_3000/README.md
+  idle-power:
+    - rung: R2
+      result: "LayerNorm block alone: 3.02 mW active and 2.87 mW idle; 2.88 mW of the active figure is the clock"
+      method: "Vivado tool estimate with switching activity from a simulation of the routed netlist, every net annotated, 50 MHz"
+      error: "Tool estimate, not a measurement"
+      source: results/ln_power/README.md
+  concurrency:
+    - rung: R3
+      result: "One engine gains no aggregate throughput once its multiply-accumulate unit is busy; extra sessions only hide tool waits, and swapping KV over the UART collapses throughput at N = 2"
+      method: "R3 engine model, tiny traces (seed 1, 40 tasks), 1 to 8 sessions"
+      error: "Link bandwidths and idle power are assumptions; no calibration error exists for them"
+      source: results/investigation/README.md
+  speculative:
+    - rung: R3
+      result: "No gain on the engine as built: verifying k+1 tokens costs k+1 token passes. A gain appears only under an assumed weight reuse of 4 across the tokens"
+      method: "R3 engine model, position 40, greedy, acceptance 0.5 to 0.9, k of 2 to 8"
+      error: "The weight-reuse rows rest on hardware that is not built"
+      source: results/investigation/inv01_lever_table.md

@@ -1,0 +1,56 @@
+<section id="what"><div class="wrap">
+  <h2>1. What it is</h2>
+  <p>Between two calls an agent waits for a tool. The session's <a class="term" href="/method#g-kv-cache">KV cache</a> is still needed when the agent resumes, and there are three things to do with it over the wait (<a class="term" href="/method#g-keep-swap-recompute">keep, swap, recompute</a>):</p>
+  <ul>
+    <li><b>Keep</b> it in the engine. Nothing moves, but the engine's KV memory is tied to this session for the whole wait.</li>
+    <li><b>Swap</b> it out to slower memory and back. The engine is free during the wait, at the cost of link time in both directions.</li>
+    <li><b>Recompute</b> it: drop it, and process the whole context again when the agent resumes. Nothing moves, but the engine repeats work.</li>
+  </ul>
+  <div class="grid2 whatgrid">
+    <figure class="fig">{{hero}}</figure>
+    <div class="mathbox" aria-label="The maths">
+      <p class="mlabel">For a context of C tokens and a wait W, the extra time each option adds to resuming is</p>
+      <math display="block"><mtable columnalign="left"><mtr><mtd><mtext>keep:</mtext></mtd><mtd><mn>0</mn></mtd></mtr><mtr data-hl="link"><mtd><mtext>swap:</mtext></mtd><mtd><mfrac><mrow><mn>2</mn><mo>&#x22C5;</mo><mn>512</mn><mo>&#x22C5;</mo><mi>C</mi></mrow><mi>B</mi></mfrac></mtd></mtr><mtr data-hl="prompt"><mtd><mtext>recompute:</mtext></mtd><mtd><mfrac><mn>1</mn><mi>f</mi></mfrac><munderover><mo>&#x2211;</mo><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>C</mi><mo>&#x2212;</mo><mn>1</mn></mrow></munderover><msub><mi>c</mi><mtext>pre</mtext></msub><mo>(</mo><mi>p</mi><mo>)</mo></mtd></mtr></mtable></math>
+      <p class="mlabel">and the energy of the wait itself is the same for all three:</p>
+      <math display="block" data-hl="wait"><mrow><msub><mi>E</mi><mtext>wait</mtext></msub><mo>=</mo><msub><mi>P</mi><mtext>idle</mtext></msub><mo>&#x22C5;</mo><mi>W</mi></mrow></math>
+      <p class="mlabel">Swap adds P<sub>idle</sub> times its link time; recompute adds active power times its engine time. Here c<sub>pre</sub>(p) = 86,156 + 304 p cycles (prefill mode, R2 exact), B is the link bandwidth, f = 50 MHz, and P<sub>idle</sub> is an assumption until the board is measured.</p>
+    </div>
+  </div>
+  <p>Keep looks free in this picture because it is: on one engine with one session, holding the KV costs nothing extra. Its cost shows up as capacity, when a second session wants the engine during the wait. That is the <a href="/levers/concurrency">several sessions</a> lever.</p>
+  {{terms}}
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>2. How it works</h2>
+  <p>One agent task of four calls with tool waits between them, run four ways on the engine model. Blue blocks process prompt tokens (prefill mode), light blue blocks generate output, orange blocks move KV over the link, hatched grey blocks wait for a tool. Recompute's blue blocks grow call by call, because each call re-processes the whole context so far.</p>
+  <div class="anim" id="anim-park" data-anim="timeline" data-lever="park-resume" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
+</div></section>
+
+<section id="why"><div class="wrap">
+  <h2>3. Why agentic workloads care</h2>
+  {{why}}
+  <p>The metrics it moves are the time to first token after each tool call (the resume latency) and the energy per task. The workload traits behind it are the tool-wait share of a task and the context length at each wait.</p>
+</div></section>
+
+<section id="trend"><div class="wrap">
+  <h2>4. When it stops paying</h2>
+  <p>The gaps between the options are fixed costs per call (link time, or repeated engine time), so as waits take a larger share of the task they stay the same in absolute terms and shrink as a share: every option tends to the cost of waiting itself, idle power times the wait. Swap over the UART is the slowest at every share; swap over a DDR-class link is indistinguishable from keep; recompute pays its extra engine time on every call.</p>
+  {{trend}}
+</div></section>
+
+<section id="try"><div class="wrap">
+  <h2>5. Try it</h2>
+  <p>Set the task and the idle power. The cheapest option in energy and in wall time is marked.</p>
+  <div class="calc" id="calc-park" data-calc="park-resume" data-scen="{{scen}}"><noscript><p>The calculator needs JavaScript.</p></noscript></div>
+  <p class="src rungnote"><span class="mtag r3">R3 model</span> Cycles: {{heldouterr}} cycles of error against R2 on {{heldout}} held-out tokens, at the built size. Idle power and the DDR bandwidth (200 MB/s) are assumptions with no calibration error; the UART rate comes from its baud setting. Past 128 tokens of context the figures are structural extrapolation. <span class="mtag r4">R4 system sim</span> Not yet measured.</p>
+</div></section>
+
+<section id="evidence" class="keysec"><div class="wrap">
+  <h2>6. The evidence</h2>
+  {{evidence}}
+</div></section>
+
+<section id="reading"><div class="wrap">
+  <h2>7. Further reading</h2>
+  {{reading}}
+</div></section>

@@ -22,7 +22,7 @@
   }
 
   /* nav highlight: the section nearest the top of the window */
-  var links = $$("nav a"), secs = links.map(function (a) { return $(a.getAttribute("href")); });
+  var links = $$("nav a").filter(function (a) { return /^#[\w-]+$/.test(a.getAttribute("href")); }), secs = links.map(function (a) { return $(a.getAttribute("href")); });
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {

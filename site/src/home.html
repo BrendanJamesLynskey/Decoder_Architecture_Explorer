@@ -1,0 +1,107 @@
+<section class="hero" id="top"><div class="wrap">
+  <p class="kicker">Inference Architecture Lab · architecture exploration</p>
+  <h1>Optimising hardware for agentic inference</h1>
+  <p class="lead">Which levers make agentic inference faster and cheaper, and by how much? Each is measured on a ladder: an FPGA board, cycle-exact RTL simulation, a calibrated engine model and a system simulator, each rung checked against the one below.</p>
+  <p>The instrument is a complete decoder-only language model built as RTL for an Artix-7 FPGA, token in and token out, checked bit for bit against a Python golden model. Its cycle counts calibrate an engine model; the engine model drives a system simulator at real model sizes. Every result is a comparison or a trend, and every figure names the rung it came from and the error of that rung against the one below.</p>
+  <p><span class="badge">STATUS</span> The ladder's R2 and R3 rungs are in place: the engine model reproduces the RTL simulation's cycle counts exactly, and the first lever table runs on it. Board (R1) and system-simulation (R4) results do not exist yet; this page says so wherever they would go.</p>
+  <h2 class="h-sm">How to read a figure</h2>
+  <p>Each figure carries a tag for its rung and a line for its method.</p>
+  <ul class="labels">
+    <li><span class="mtag r1">R1 board</span> measured on the Nexys A7-100T; none yet</li>
+    <li><span class="mtag r2">R2 RTL simulation</span> cycles and bit-exactness from the RTL in a simulator; area, timing and power from Vivado</li>
+    <li><span class="mtag r3">R3 model</span> the engine cost model, calibrated on R2, with its held-out error; assumptions named</li>
+    <li><span class="mtag r4">R4 system sim</span> the system simulator at real model sizes; none yet</li>
+  </ul>
+</div></section>
+
+<section id="question"><div class="wrap">
+  <h2>The question</h2>
+  <p class="lead">Which levers make agentic inference faster and cheaper, and by how much, and where does each stop paying?</p>
+  <p>An agent does not send one prompt and read one answer. It runs a chain of model calls separated by tool waits: read a file, run a search, run a build, then call the model again with the result appended. That changes what the hardware is asked to do.</p>
+  <div class="traits">
+    <div class="trait"><b>Input dwarfs output</b><span>Most of a call's input is a prefix the model has already seen: about 97 to 98 percent in the author's own coding-agent sessions (INV-03).</span></div>
+    <div class="trait"><b>Sessions mostly wait</b><span>Tool waits add up to 1.1 to 7 times the model's own time, with a heavy tail of builds and polls (INV-03).</span></div>
+    <div class="trait"><b>Replies are structured</b><span>80 to 98 percent of steps end in a tool call that must parse (INV-03).</span></div>
+    <div class="trait"><b>The task is the unit</b><span>A user waits for, and pays for, the whole chain: time and energy per task, not per token.</span></div>
+  </div>
+  <p>Each trait points at a lever: reuse the prefix, decide what to do with a session's KV cache while it waits, constrain the output, cut idle power. The investigation measures each lever's effect on the per-call measures (<a class="term" href="/method#g-ttft">TTFT</a>, <a class="term" href="/method#g-tpot">TPOT</a>) and the per-task ones (<a class="term" href="/method#g-energy-per-task">energy per task</a>, wall time), and how those gains change with model size, context length, tool-wait share and the number of sessions. Expectations are written down before each measurement, and results that contradict them are kept. The research questions are on the <a href="/method#questions">method page</a>.</p>
+</div></section>
+
+<section id="ladder"><div class="wrap">
+  <h2>The evidence ladder</h2>
+  <p class="lead">Four rungs, from real hardware at tiny scale to simulation at real scale. A trend is only as credible as the check between rungs, so every extrapolation prints its calibration error.</p>
+  {{ladder}}
+</div></section>
+
+<section id="levers"><div class="wrap">
+  <h2>The levers</h2>
+  <p class="lead">Twelve known levers, each with the rungs it can reach and where it stands. Three have full pages that explain the mechanism with an animation and a calculator; the rest open to a summary and their evidence so far.</p>
+  {{levergrid}}
+  {{rlegend}}
+  <h3>The lever table</h3>
+  <p class="src">Generated from <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/docs/levers.yaml"><code>docs/levers.yaml</code></a> and the INV-01 results. ✓ result at this rung, ◐ partly, ○ reachable but not yet measured, ? maybe reachable, – does not apply.</p>
+  {{levertable}}
+</div></section>
+
+<section id="results"><div class="wrap">
+  <h2>First results</h2>
+  <p class="lead">INV-01: tiny agent tasks run through the calibrated engine model with each lever on and off. Small and synthetic, but every cycle count rests on the RTL.</p>
+  <p class="method">{{inv01method}}</p>
+  <div class="grid2">
+    <figure class="fig"><figcaption><b>Energy per task</b>, change against no levers</figcaption>{{inv01energy}}</figure>
+    <figure class="fig"><figcaption><b>Wall time per task</b>, change against no levers</figcaption>{{inv01wall}}</figure>
+  </div>
+  <div class="legend"><span><i class="sw c2"></i>R2-measured mechanism (cycles from RTL)</span><span><i class="sw c1"></i>R3 modelled</span><span><i class="sw c4"></i>Levers stacked, run together</span><span><i class="sw whk"></i>Sensitivity: link bandwidth ×0.5 to ×2</span></div>
+  <h3>What it says</h3>
+  <ul>
+    <li><b>Keeping the KV cache over a tool wait is the largest single lever here</b> (about half the energy per task), because the baseline recomputes the whole context at every step. It needs no new hardware on a one-session engine.</li>
+    <li><b>A prefix snapshot over the board's UART is slower than recomputing.</b> A token's KV is 512 bytes; at 92 kB/s that is 5.6 ms, against 2.4 ms to compute the token. Over a DDR-class link the same lever saves 17% of the energy per task. The link, not the lever, decides the sign.</li>
+    <li><b>Stacked levers do not add.</b> They were run together on the same traces: the DDR stack gives 70% less energy per task, well short of the sum of its parts.</li>
+    <li><b>The token mask saves little on these traces</b> (1%), because most outputs here are a few tokens long. Its value is in validity and in long structured outputs.</li>
+  </ul>
+  <details class="drawer" id="inv01-table"><summary>The lever table in full, with each row's error or sensitivity</summary>{{inv01table}}</details>
+  <h3>Trends: where a lever stops paying</h3>
+  <div class="grid2">
+    <figure class="fig"><figcaption><b>Energy per task against shared-prefix length</b></figcaption>{{chartprefix}}<p class="src">3 calls per task. Over the UART the snapshot saves only a few percent of the energy at any length (and its wall time is worse than recomputing); over a DDR-class link the saving grows with the prefix. Keeping the KV over the waits saves more than either.</p></figure>
+    <figure class="fig"><figcaption><b>Interactivity against throughput</b>, one engine, 1 to 8 sessions</figcaption>{{chartconc}}<p class="src">One engine gains no aggregate throughput once its multiply-accumulate unit is busy; more sessions only hide tool waits. Swapping KV over the UART collapses throughput at two sessions.</p></figure>
+  </div>
+  <div class="grid2">
+    <figure class="fig"><figcaption><b>Wall time per task against the tool-wait share</b>, log scale</figcaption>{{chartwaitwall}}</figure>
+    <figure class="fig"><figcaption><b>Energy per task against the tool-wait share</b>, log scale</figcaption>{{chartwaitenergy}}</figure>
+  </div>
+  <p class="src">All four trend charts: R3 model, tiny traces, the method line above. Sizes other than the built engine are not yet validated against RTL (the RTL cannot yet be resized through its package alone; phase P4).</p>
+</div></section>
+
+<section id="workload"><div class="wrap">
+  <h2>The workload: agent traces</h2>
+  <p class="lead">Synthetic traces from a seeded generator drive the model; real traces set their shape.</p>
+  <p>The generator (<code>model/agent_traces.py</code>) takes steps per task, prompt and tool-definition length, input growth per turn, the output mix (short tool calls against long reasoning), the tool-wait distribution and fan-out. Its <i>tiny</i> preset fits the engine's 128-token context; its <i>realistic</i> preset has thousands of tokens per step for the system simulator. INV-03 measured the shape of real agent sessions, the author's own coding and hardware-design agents, from token counts and timestamps only, to fit those parameters.</p>
+  <div class="grid2">
+    <figure class="fig"><figcaption><b>Share of each step's input served from the prefix cache</b> (token-weighted)</figcaption>{{wlcached}}<p class="src">Measured from the provider's cache accounting: a lower bound on the reuse a serving stack with its own KV management could get.</p></figure>
+    <figure class="fig"><figcaption><b>Total tool wait over total model time</b></figcaption>{{wlwait}}<p class="src">Model time includes the provider's queueing and is measured at the client. Long builds launched in the background do not appear as tool wait in the hardware-design agent.</p></figure>
+  </div>
+  <details class="drawer" id="inv03-table"><summary>INV-03 by kind of agent: sessions, steps, tokens per step, cached share, tool wait</summary>{{inv03table}}<p class="src">One author's sessions, one provider, 24 October to 3 December 2026: one real workload, not a general one. Source: <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv03_real_traces.md"><code>results/investigation/inv03_real_traces.md</code></a>.</p></details>
+</div></section>
+
+<section id="phases"><div class="wrap">
+  <h2>Toolset and phases</h2>
+  <p class="lead">The work runs in phases, each adding a rung or a lever. Side studies supply the reference points the system simulator needs.</p>
+  {{phases}}
+  <h3>Side studies</h3>
+  {{sidestudies}}
+  <h3>Toolset</h3>
+  {{toolset}}
+</div></section>
+
+<section id="instrument-intro" class="keysec"><div class="wrap">
+  <h2>The instrument: a decoder engine on an FPGA</h2>
+  <p class="lead">A two-layer, 140,544-parameter decoder-only model, built as RTL for an Artix-7 at 50 MHz: embedding, decoder layers, KV cache, LM head, sampler, token mask and prefill mode, all in the fabric.</p>
+  <p>It is bit-exact against its golden model in simulation and meets 50 MHz in an out-of-context build. Its specification and verification plan were written and approved before the build, and every decision, investigation and defect is recorded.</p>
+  <ul class="jump">
+    <li><a href="/instrument">The engine: results, pipeline, cycle counts</a></li>
+    <li><a href="/instrument#spec"><b>Specification</b>: what the engine must do</a></li>
+    <li><a href="/instrument#verification"><b>Verification</b>: how each requirement is checked</a></li>
+    <li><a href="/decisions"><b>Decisions and investigations</b></a></li>
+    <li><a href="/instrument#formats">Number formats</a>, <a href="/instrument#layernorm">LayerNorm</a>, <a href="/instrument#agents">features for agents</a>, <a href="/instrument#power">power</a></li>
+  </ul>
+</div></section>

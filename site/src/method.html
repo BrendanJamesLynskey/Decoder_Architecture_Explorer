@@ -1,0 +1,66 @@
+<section class="hero"><div class="wrap">
+  <p class="kicker"><a href="/">Inference Architecture Lab</a> · method</p>
+  <h1>Method: metrics, workload, ladder, calibration</h1>
+  <p class="lead">How each figure on this site is obtained, what it is checked against, and what every term means.</p>
+  <p>The investigation is written up as a draft section of the specification, {{invdoc}}, with research questions stated before their measurements and acceptance rows for the method itself.</p>
+</div></section>
+
+<section id="metrics"><div class="wrap">
+  <h2>Metrics</h2>
+  <p class="lead">Every result is reported per call and per task, because the task is what a user waits for and pays for.</p>
+  <div class="grid2">
+    <div><h3>Per call</h3><ul>
+      <li><a class="term" href="#g-ttft">TTFT</a>: time to first token, mostly the prefill of the new input.</li>
+      <li><a class="term" href="#g-tpot">TPOT</a>: time per output token once generation has started.</li>
+      <li><a class="term" href="#g-e2e">End-to-end latency</a> of a call: one step of the task's critical path.</li>
+      <li><a class="term" href="#g-cycles-per-token">Cycles per token</a> on the engine, the R2 quantity everything else rests on.</li>
+    </ul></div>
+    <div><h3>Per task and per system</h3><ul>
+      <li>Engine time, <a class="term" href="#g-wall-time">wall time</a> and <a class="term" href="#g-energy-per-task">energy per task</a>, split into prefill, decode, idle and KV movement.</li>
+      <li><a class="term" href="#g-interactivity">Interactivity</a> against <a class="term" href="#g-throughput">throughput</a>, the curve a serving system is judged on.</li>
+      <li><a class="term" href="#g-goodput">Goodput</a> under separate TTFT and TPOT limits (R4).</li>
+      <li><a class="term" href="#g-sessions-per-device">Sessions per device</a> and KV footprint.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section id="workload"><div class="wrap">
+  <h2>Workload</h2>
+  <p>Synthetic agent tasks come from a seeded generator, <code>model/agent_traces.py</code>: the same seed and parameters give byte-identical traces. A task is a list of steps; each step has its new input tokens, the tokens in front of them whose KV is reusable, its output tokens, whether the output is a structured tool call, and the tool wait that follows. The <i>tiny</i> preset fits the engine (context 128, vocabulary 512) and every one of its values is an assumption chosen to fit; the <i>realistic</i> preset has thousands of tokens per step for R4.</p>
+  <p>INV-03 measured real agent sessions (token counts, timestamps and tool families only; no content) to fit the realistic preset. Its findings are on the <a href="/#workload">home page</a>.</p>
+</div></section>
+
+<section id="ladder"><div class="wrap">
+  <h2>The ladder</h2>
+  {{ladder}}
+  <h3>Three rules</h3>
+  <ol>
+    <li>Every extrapolated figure prints its calibration error against the rung below.</li>
+    <li>Every lever result names the rung it came from, and its method: tool and version, flow, clock, and how power was obtained.</li>
+    <li>Stacked levers are measured together on the same traces and never multiplied from single-lever gains, because gains overlap.</li>
+  </ol>
+</div></section>
+
+<section id="calibration" class="keysec"><div class="wrap">
+  <h2>Calibration of the engine model (R3 against R2)</h2>
+  <p class="lead">The model's structure is read from the RTL's loops; only one fixed overhead per stage is fitted. It is then checked on tokens the fit never saw.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">{{calerr}} cycles</div><div class="l">Largest error on {{calheld}} held-out tokens, on every token total and every one of the 40 stages. R3 against R2 (iverilog 12, a probe that attributes every clock cycle of a token to a stage).</div></div>
+    <div class="stat"><div class="n">{{calfit}} tokens</div><div class="l">Used for the fit: positions 0 to 7, 64, 100 and 127; masks of 512, 5 and 264 allowed tokens; top-k of 2 and 8.</div></div>
+    <div class="stat"><div class="n">Exact</div><div class="l">Reproduction of the logged R2 formulae: full tokens, prefill tokens and masked tokens at every position and mask size tried.</div></div>
+  </div>
+  <p><b>What the zero error does not say.</b> It covers the built size only. The RTL cannot yet be resized through its package alone, so trends against model size are structural extrapolations until the generator phase (P4) simulates scaled configurations. Energy uses one vectorless power estimate for every cycle; idle power and link bandwidths are assumptions, named as such wherever they are used. Full write-up: {{calsrc}}.</p>
+</div></section>
+
+<section id="questions"><div class="wrap">
+  <h2>Research questions</h2>
+  <p class="lead">Each names its lever, the rungs it can reach, and the result that would count against the expectation. Expectations were written before the measurements.</p>
+  {{rqtable}}
+  <details class="drawer" id="inv-acceptance"><summary>Acceptance rows for the method (REQ-INV), provisional</summary>{{invacc}}</details>
+</div></section>
+
+<section id="glossary"><div class="wrap">
+  <h2>Glossary</h2>
+  <p class="lead">Every term the lever pages use.</p>
+  {{glossary}}
+</div></section>

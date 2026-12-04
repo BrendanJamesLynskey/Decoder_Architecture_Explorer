@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-"""Build site/public/ from the repository's documents, so the numbers cannot drift from them.
+"""Build site/public/ (the Inference Architecture Lab site) from the repository's documents, so the numbers cannot drift.
 
   python3 site/build.py            build site/public/ (fails on a bad fact, a missing evidence path, a number that is
                                    not in the data and evidence files, or a forbidden word)
   python3 site/build.py --check    build in memory; exit 1 if site/public is stale or any check fails (CI)
 
-Reads: docs/*.md, docs/decisions.yaml, results/*, spec/layer_norm/*, model/precision_sweep.py, README.md and the CI
-workflow. site/src/index.html is the page; {{fact:key}} in it becomes a link to the document the figure came from, and
-the build fails if the figure is not in that document. Every number in the visible text must occur in one of the
+Reads: docs/*.md, docs/decisions.yaml, docs/levers.yaml, results/* (results/investigation/ included), spec/layer_norm/*,
+model/precision_sweep.py, the R3 engine model, README.md and the CI workflow. Pages: site/src/home.html (/),
+method.html, instrument.html, decisions.html and levers/<slug>.html (full lever pages; the others are generated from
+docs/levers.yaml), each wrapped in site/src/layout.html. {{fact:key}} becomes a link to the document the figure came
+from, and the build fails if the figure is not in that document. A link to #id that is on another page is rewritten
+to that page; a link to an id or page that does not exist fails the build. site/lab.py exports the R3 model's
+coefficients (public/data/r3.json, also embedded in the lever pages) and writes site/tests/expected.json, the Python
+reference values that site/check.js compares the browser animations and calculators with. Every number in the visible text must occur in one of the
 source files, be computed by the build from a source table, or be listed in site/numbers_allow.txt with a reason.
 Python standard library and PyYAML only.
 """
@@ -16,17 +21,18 @@ import html
 import os
 import re
 import hashlib
-import shutil
+import json
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mdlite import ROOT, blob_url, read  # noqa: E402
 import sections  # noqa: E402
+import lab  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
-STATIC = ["style.css", "app.js", "favicon.svg", "vercel.json"]
+STATIC = ["style.css", "app.js", "lab.js", "favicon.svg", "vercel.json"]
 FORBIDDEN = ["added later", "post hoc", "post-hoc", "posthoc", "labelled as added"]
 # Names that must never appear are checked by hash, so this public file does not spell them out: SHA-256 (first 16 hex
 # digits) of each lower-case word sequence of one to three words. Add one with hashlib.sha256(b"name").hexdigest()[:16].
@@ -34,7 +40,8 @@ FORBIDDEN_SHA = {"1d508b2a8c330d96", "039ddbf8683afd2c", "89815ade6d5de4c2"}
 WORDS = re.compile(r"\b(we|our|us)\b", re.I)
 SOURCES = ["docs/*.md", "docs/decisions.yaml", "results/*.md", "results/*.json", "results/ln_power/README.md", "results/ln_acceptance/README.md", "results/ln_acceptance/v21/README.md", "results/vivado_2026_1/README.md", "results/ooc_token_engine_20.0ns_summary.txt",
            "spec/layer_norm/spec.md", "spec/layer_norm/spec.yaml", "model/precision_sweep.py", "notebooks/precision_sweep_colab.ipynb", "README.md",
-           ".github/workflows/regression.yml", "results/precision_sweep/*.json", "results/precision_sweep/*.md", "results/precision_sweep_3000/*.md"]
+           ".github/workflows/regression.yml", "results/precision_sweep/*.json", "results/precision_sweep/*.md", "results/precision_sweep_3000/*.md",
+           "results/investigation/*.md", "results/investigation/*.json"]
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 
 
@@ -99,41 +106,136 @@ def check_page(page):
     return errors
 
 
-def build():
-    tpl = read("site/src/index.html")
-    parts = sections.all_sections()
+NAV = [("levers", "Levers", False), ("results", "Results", False), ("/method", "Method", False), ("/instrument", "Instrument", False),
+       ("/instrument#spec", "Specification", True), ("/instrument#verification", "Verification", True), ("/decisions", "Decisions", True)]
+
+
+def nav(page):
+    out = []
+    for href, lab_, key in NAV:
+        if not href.startswith("/"):
+            href = ("#" if page == "index.html" else "/#") + href
+        cur = {"method.html": "/method", "instrument.html": "/instrument", "decisions.html": "/decisions"}.get(page)
+        if page.startswith("levers/") and lab_ == "Levers":
+            cur = href
+        a = ' aria-current="page"' if href == cur else ""
+        out.append(f'<a href="{href}"{" class=\"key\"" if key else ""}{a}>{lab_}</a>')
+    return "".join(out)
+
+
+def url_of(page):
+    return "/" if page == "index.html" else "/" + page[:-5]
+
+
+def fill(tpl, parts):
     page = re.sub(r"\{\{fact:(\w+)\}\}", lambda m: fact(m.group(1)), tpl)
-    sections.agents_consistency()
     for k, v in parts.items():
         page = page.replace("{{" + k + "}}", v)
-    left = re.findall(r"\{\{[^}]+\}\}", page)
-    if left:
-        sys.exit(f"build.py: unfilled placeholders {sorted(set(left))}")
-    files = {"index.html": page}
+    return page
+
+
+def link_pass(pages):
+    """Point #id links at the page that holds the id; fail on an id or page that does not exist."""
+    ids = {p: set(re.findall(r'\sid="([^"]+)"', h)) for p, h in pages.items()}
+    where = {}
+    for p, s in ids.items():
+        for i in s:
+            where.setdefault(i, p)
+    urls = {url_of(p): p for p in pages}
+    errors = []
+    out = {}
+    for p, h in pages.items():
+        def fix(m):
+            href = m.group(1)
+            if href.startswith("#") and len(href) > 1:
+                i = href[1:]
+                if i in ids[p]:
+                    return m.group(0)
+                if i in where:
+                    return f'href="{url_of(where[i])}#{i}"'
+                errors.append(f"{p}: link to #{i}, which is on no page")
+            elif href.startswith("/") and not href.startswith("//"):
+                path, _, frag = href.partition("#")
+                if path not in urls and path not in ("/style.css", "/app.js", "/lab.js", "/favicon.svg", "/og.png", "/data/r3.json"):
+                    errors.append(f"{p}: link to {href}: no such page")
+                elif frag and path in urls and frag not in ids[urls[path]]:
+                    errors.append(f"{p}: link to {href}: no id {frag!r} on that page")
+            return m.group(0)
+        out[p] = re.sub(r'href="([^"]*)"', fix, h)
+    if errors:
+        sys.exit("build.py: broken links:\n  " + "\n  ".join(errors))
+    return out
+
+
+def build():
+    """Returns {path relative to site/: content} for every generated file."""
+    r3 = lab.export()
+    doc = lab.levers_doc()
+    parts = sections.all_sections()
+    sections.agents_consistency()
+    layout = read("site/src/layout.html")
+    bodies = {
+        "index.html": ("Inference Architecture Lab: optimising hardware for agentic inference",
+                       "Which levers make agentic inference faster and cheaper, and by how much? Each is measured on a ladder: an FPGA board, cycle-exact RTL simulation, a calibrated engine model and a system simulator, each rung checked against the one below.",
+                       fill(read("site/src/home.html"), lab.home(doc)), False),
+        "method.html": ("Method and glossary: Inference Architecture Lab", "How each figure is obtained: metrics, workload, the evidence ladder, calibration of the engine model, research questions, and a glossary of every term.",
+                        fill(read("site/src/method.html"), lab.method(doc)), False),
+        "instrument.html": ("The instrument, a decoder engine on an FPGA: Inference Architecture Lab",
+                            "A two-layer decoder-only model as RTL on an Artix-7: number formats, LayerNorm designs and agent features, each measured, with the specification, verification, defects and the evidence behind each figure.",
+                            fill(read("site/src/instrument.html"), parts), False),
+        "decisions.html": ("Decisions and investigations: Inference Architecture Lab", "What was asked, which options were weighed, what was chosen and by whom, and the evidence.",
+                           fill(read("site/src/decisions.html"), parts), False),
+    }
+    for path, pg in lab.lever_pages(doc, r3).items():
+        bodies[path] = (pg["title"], pg["desc"], fill(pg["body"], {}), pg["script"])
+    r3json = json.dumps(r3, sort_keys=True, separators=(",", ":"))
+    pages = {}
+    for path, (title, desc, body, script) in bodies.items():
+        scr = '<script src="/app.js"></script>'
+        if script:
+            scr = f'<script type="application/json" id="r3">{html.escape(r3json, quote=False)}</script>\n<script src="/lab.js"></script>\n' + scr
+        page = fill(layout, {"title": html.escape(title), "desc": html.escape(desc), "canon": url_of(path) if path != "index.html" else "",
+                             "nav": nav(path), "body": body, "scripts": scr})
+        left = re.findall(r"\{\{[^}]+\}\}", page)
+        if left:
+            sys.exit(f"build.py: {path}: unfilled placeholders {sorted(set(left))}")
+        pages[path] = page
+    pages = link_pass(pages)
+    files = {"public/" + p: h for p, h in pages.items()}
     for n in STATIC:
-        files[n] = read("site/" + n)
+        files["public/" + n] = read("site/" + n)
+    files["public/data/r3.json"] = json.dumps(r3, indent=1, sort_keys=True) + "\n"
+    files["tests/expected.json"] = json.dumps(lab.expected(), indent=1, sort_keys=True) + "\n"
     return files
 
 
 def main():
     files = build()
-    errs = check_page(files["index.html"])
+    errs = []
+    for p, c in files.items():
+        if p.endswith(".html"):
+            errs += [f"{p}: {e}" for e in check_page(c)]
     for w in sections.WARNINGS:
         print("warning:", w)
     if errs:
         print("\n".join("FAIL " + e for e in errs))
         sys.exit(1)
     if "--check" in sys.argv:
-        stale = [n for n, c in files.items() if not os.path.exists(os.path.join(PUBLIC, n)) or open(os.path.join(PUBLIC, n), encoding="utf-8").read() != c]
-        if stale:
-            sys.exit(f"site/public is stale: {', '.join(stale)} differ from build.py's output; run python3 site/build.py")
-        print("site/public is up to date; numbers, facts, evidence paths and wording checked")
+        stale = [n for n, c in files.items() if not os.path.exists(os.path.join(HERE, n)) or open(os.path.join(HERE, n), encoding="utf-8").read() != c]
+        gone = [os.path.relpath(f, HERE) for f in glob.glob(os.path.join(PUBLIC, "**", "*.html"), recursive=True) if os.path.relpath(f, HERE) not in files]
+        if stale or gone:
+            sys.exit(f"site is stale: {', '.join(stale + gone)} differ from build.py's output; run python3 site/build.py")
+        print(f"site/public is up to date ({sum(1 for n in files if n.endswith('.html'))} pages); numbers, facts, links, evidence paths and wording checked")
         return
-    os.makedirs(PUBLIC, exist_ok=True)
+    for f in glob.glob(os.path.join(PUBLIC, "**", "*.html"), recursive=True):
+        if os.path.relpath(f, HERE) not in files:
+            os.remove(f)
     for n, c in files.items():
-        with open(os.path.join(PUBLIC, n), "w", encoding="utf-8") as f:
+        fp = os.path.join(HERE, n)
+        os.makedirs(os.path.dirname(fp), exist_ok=True)
+        with open(fp, "w", encoding="utf-8") as f:
             f.write(c)
-    print("wrote", ", ".join(files), f"({sum(len(c) for c in files.values()) // 1024} KB); {len(sections.DERIVED)} derived numbers")
+    print("wrote", len(files), f"files ({sum(len(c) for c in files.values()) // 1024} KB); {len(sections.DERIVED)} derived numbers")
 
 
 if __name__ == "__main__":

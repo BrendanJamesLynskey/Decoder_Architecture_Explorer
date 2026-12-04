@@ -7,7 +7,7 @@ import re
 from html import escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO_URL = "https://github.com/BrendanJamesLynskey/Decoder_Architecture_Explorer"
+REPO_URL = "https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab"
 
 
 def blob_url(path):

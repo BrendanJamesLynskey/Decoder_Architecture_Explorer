@@ -1,0 +1,53 @@
+<section id="what"><div class="wrap">
+  <h2>1. What it is</h2>
+  <p>A tool call has to parse. At each point in a JSON object or a function name, a grammar knows which tokens may come next. A <a class="term" href="/method#g-token-mask">token mask</a> carries that as one bit per vocabulary entry, and the engine uses it in two places: the sampler can never choose a masked token, and the <a class="term" href="/method#g-lm-head">LM head</a> skips the row of every masked token instead of computing its score.</p>
+  <p>The LM head is a dot product per vocabulary entry: d<sub>model</sub> = 64 multiply-accumulates for each of the 512 tokens. A masked row costs one cycle to skip instead of 65 to compute. So a tighter mask makes a generated token cheaper as well as always valid.</p>
+  <div class="grid2 whatgrid">
+    <figure class="fig">{{hero}}</figure>
+    <div class="mathbox" aria-label="The maths">
+      <p class="mlabel">With n of the V tokens allowed, the LM head takes</p>
+      <math display="block" data-hl="row"><mrow><msub><mi>c</mi><mtext>LM</mtext></msub><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mi>n</mi><mo>&#x22C5;</mo><mo>(</mo><mi>d</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>+</mo><mo>(</mo><mi>V</mi><mo>&#x2212;</mo><mi>n</mi><mo>)</mo><mo>&#x22C5;</mo><mn>1</mn></mrow></math>
+      <p class="mlabel">cycles, so the mask saves</p>
+      <math display="block"><mrow><mi>d</mi><mo>&#x22C5;</mo><mo>(</mo><mi>V</mi><mo>&#x2212;</mo><mi>n</mi><mo>)</mo><mo>=</mo><mn>64</mn><mo>&#x22C5;</mo><mo>(</mo><mn>512</mn><mo>&#x2212;</mo><mi>n</mi><mo>)</mo></mrow></math>
+      <p class="mlabel">cycles per generated token. A whole token at position p then costs</p>
+      <math display="block"><mrow><mn>119,701</mn><mo>+</mo><mn>304</mn><mi>p</mi><mo>&#x2212;</mo><mn>64</mn><mo>(</mo><mn>512</mn><mo>&#x2212;</mo><mi>n</mi><mo>)</mo></mrow></math>
+      <p class="mlabel">cycles: measured in RTL simulation (R2) and reproduced exactly by the engine model (R3). The saving is fixed in cycles, so its share falls as the position grows and attention's cost rises.</p>
+    </div>
+  </div>
+  {{terms}}
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>2. How it works</h2>
+  <p>The LM head of one generated token, 16 vocabulary rows per step, with a mask that allows 40 of the 512 tokens. Filled squares are allowed rows the engine computes; hatched squares are masked rows it skips in one cycle. The bars compare the cycles spent so far with the cycles the same rows would cost without the mask.</p>
+  <div class="anim" id="anim-mask" data-anim="mask" data-lever="token-mask" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
+</div></section>
+
+<section id="why"><div class="wrap">
+  <h2>3. Why agentic workloads care</h2>
+  {{why}}
+  <p>The metrics it moves are the time per output token of structured outputs, the valid-output rate (to 100%) and so the retries per task. The workload trait behind it is the share of steps that end in a tool call, and the length of those calls.</p>
+</div></section>
+
+<section id="trend"><div class="wrap">
+  <h2>4. When it stops paying</h2>
+  <p>The saving per token is largest for a tight mask early in the context, and shrinks in share as the position grows. On the tiny INV-01 traces it saves only about 1% of the energy per task, because most outputs there are a few tokens long and prompt tokens dominate. In a workload of long structured outputs it would save far more; the R4 rung will say how much at real scale.</p>
+  {{trend}}
+</div></section>
+
+<section id="try"><div class="wrap">
+  <h2>5. Try it</h2>
+  <p>Set the number of allowed tokens and the position in the context.</p>
+  <div class="calc" id="calc-mask" data-calc="token-mask" data-scen="{{scen}}"><noscript><p>The calculator needs JavaScript.</p></noscript></div>
+  <p class="src rungnote"><span class="mtag r2">R2 RTL simulation</span> The cycle formula is measured in simulation, bit-exact on 80 tokens. <span class="mtag r3">R3 model</span> Equal to R2: {{heldouterr}} cycles of error on {{heldout}} held-out tokens, masks of 1 to 511 allowed tokens among them. Energy uses the vectorless estimate of 0.418 W for every cycle, a tool estimate. <span class="mtag r1">R1 board</span> <span class="mtag r4">R4 system sim</span> Not yet measured.</p>
+</div></section>
+
+<section id="evidence" class="keysec"><div class="wrap">
+  <h2>6. The evidence</h2>
+  {{evidence}}
+</div></section>
+
+<section id="reading"><div class="wrap">
+  <h2>7. Further reading</h2>
+  {{reading}}
+</div></section>
