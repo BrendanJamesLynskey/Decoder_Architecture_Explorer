@@ -171,8 +171,8 @@ rate at booking would exceed GBP 15 in the time, choose another offer.
 1. **Quick smoke test on Colab first (free tier or a few compute units).** In a Colab notebook with a T4 or L4 runtime:
    ```
    !pip install -q vllm==0.34.0 nvidia-ml-py==13.615.71 numpy
-   !git clone -q https://github.com/BrendanJamesLynskey/Decoder_Architecture_Explorer.git work && cd work
-   !python3 scripts/device_bench/bench.py --quick --out /content/bench_quick
+   !git clone -q https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab.git work
+   !cd work && python3 scripts/device_bench/bench.py --quick --out /content/bench_quick
    ```
    Expect a few minutes. Download `device_bench_results.zip` and `env.json` from it, and read `skipped` in `env.json`: every
    point that failed is listed with its reason (an API difference or an unsupported dtype, for example fp8 on a T4). Run the fit
