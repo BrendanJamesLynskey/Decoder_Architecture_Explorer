@@ -268,11 +268,19 @@ def run_load(client, tok, sessions, concurrency, max_model_len, wait_cap_s, stru
                 if not queue:
                     return
                 sid, task = queue.pop(0)
-            rr, mode = run_session(client, tok, task, sid, max_model_len, wait_cap_s, structured_on, schema, stop,
-                                   max_steps)
+            try:
+                rr, mode = run_session(client, tok, task, sid, max_model_len, wait_cap_s, structured_on, schema, stop,
+                                       max_steps)
+            except Exception as e:              # a dead worker thread used to vanish silently (Colab smoke, 4 Dec 2026)
+                import traceback
+                tb = traceback.format_exc()
+                print("load generator: session %d raised %s: %s\n%s" % (sid, type(e).__name__, e, tb), flush=True)
+                rr, mode = [{"session": sid, "step": -1, "ok": False,
+                             "error": "worker exception %s: %s" % (type(e).__name__, e), "traceback": tb[-2000:]}], None
             with lock:
                 recs.extend(rr)
-                modes.add(mode)
+                if mode is not None:
+                    modes.add(mode)
                 if rr and all(x.get("ok", False) or x.get("truncated") for x in rr):
                     done[0] += 1
     t0 = time.monotonic()

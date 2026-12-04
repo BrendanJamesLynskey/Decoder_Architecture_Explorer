@@ -457,3 +457,38 @@ def test_the_committed_predictions_cover_the_plan():
             for conc in pc["concurrency"]:
                 have = {r["config"] for r in d["rows"] if r["gpu"] == g and r["sweep_preset"] == preset and r["concurrency"] == conc}
                 assert have == {l.name for l in common.lever_plan()}, (g, preset, conc)
+
+
+def test_run_load_records_worker_exception():
+    """A worker that raises must leave an error record, not vanish (Colab smoke run, 4 Dec 2026: 0 requests, no error)."""
+    import threading
+    import loadgen
+
+    class Boom:
+        structured_field = None
+
+        def complete(self, *a, **k):
+            raise RuntimeError("simulated client failure outside the request")
+
+    task = {"shared_prefix_tokens": 8, "steps": [{"new_input_tokens": 4, "output_tokens": 2, "tool_wait_ms": 0,
+                                                  "structured": False, "prefix_reused_tokens": 0}]}
+    res = loadgen.run_load(Boom(), loadgen.TokenSource(None), [task, task], 2, 4096, 1.0)
+    assert res["sessions_done"] == 0
+    assert len(res["records"]) == 2
+    assert all("worker exception RuntimeError" in r["error"] for r in res["records"])
+    summ = loadgen.latency_summary(res["records"])
+    assert summ["requests_ok"] == 0 and summ["requests_failed"] == 2
+    assert any("worker exception" in e for e in summ["errors"])
+
+
+def test_analyse_refuses_runs_without_requests(tmp_path):
+    """A zip whose runs served no request must not produce a headline (Colab smoke run, 4 Dec 2026)."""
+    import json as _json, zipfile as _zip, pytest as _pytest
+    import analyse
+    run = {"config": "baseline", "concurrency": 2, "repeat": 0, "synthetic": False,
+           "latency": {"requests_ok": 0, "requests_failed": 0, "errors": []}}
+    zp = tmp_path / "empty.zip"
+    with _zip.ZipFile(zp, "w") as z:
+        z.writestr("runs/baseline_c2_r0.json", _json.dumps(run))
+    with _pytest.raises(SystemExit, match="no run"):
+        analyse.analyse(str(zp), str(tmp_path / "out"), use_sim=False)

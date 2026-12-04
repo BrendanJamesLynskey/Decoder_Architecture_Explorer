@@ -607,6 +607,15 @@ def analyse(zip_path, out_dir, sim_dir=DEFAULT_SIM, use_sim=True, allow_syntheti
     runs, env, status = load_zip(zip_path)
     if not runs:
         raise SystemExit("no runs/*.json in %s" % zip_path)
+    empty = [r for r in runs if not (r.get("latency") or {}).get("requests_ok")]
+    if empty:
+        names = ", ".join("%s c=%s r=%s" % (r["config"], r["concurrency"], r.get("repeat")) for r in empty)
+        errs = sorted({e for r in empty for e in (r.get("latency") or {}).get("errors", [])})[:5]
+        print("excluded, no successful requests in the window: %s%s" % (names, ("; errors: " + "; ".join(errs)) if errs else ""))
+        runs = [r for r in runs if r not in empty]
+        if not runs:
+            raise SystemExit("no run in %s served a request: the load generator or the server failed, so there is "
+                             "nothing to analyse (see the notebook's sweep output or sweep_status.json)" % zip_path)
     synthetic = any(r.get("synthetic") for r in runs)
     if synthetic and not allow_synthetic:
         raise SystemExit("the zip holds synthetic fixture runs; pass --allow-synthetic and a scratch --out to analyse it")

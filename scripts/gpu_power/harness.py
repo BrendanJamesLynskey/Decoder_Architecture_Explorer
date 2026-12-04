@@ -305,6 +305,10 @@ def cmd_sweep(args):
                     print("   c=%d r=%d: %.1f s, %.2f J/token (idle-inclusive), %s" % (
                         conc, rep, r["timing"]["window_s"], r["energy"]["idle_inclusive_j_per_output_token"] or -1,
                         r["energy"]["method"]), flush=True)
+                    lat = r.get("latency", {})
+                    if not lat.get("requests_ok"):
+                        raise RuntimeError("no successful requests in the measured window (%d failed; errors: %s)"
+                                           % (lat.get("requests_failed", 0), "; ".join(lat.get("errors", [])) or "none"))
             status.append({"config": name, "status": "ok"})
         except Exception as e:
             status.append({"config": name, "status": "run_failed", "error": "%s: %s" % (type(e).__name__, e)})
@@ -312,6 +316,10 @@ def cmd_sweep(args):
     json.dump(status, open(os.path.join(args.out, "sweep_status.json"), "w"), indent=1)
     zip_results(args.out)
     print("status:", json.dumps(status))
+    bad = [x for x in status if x["status"] != "ok"]
+    if bad:
+        print("\n*** %d of %d configurations did not produce a valid run; see the errors above and sweep_status.json ***"
+              % (len(bad), len(status)), flush=True)
 
 
 def cmd_run(args):
