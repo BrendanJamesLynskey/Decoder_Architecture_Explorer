@@ -21,8 +21,8 @@ measurement (R1) or a system simulation (R4).
 
 - **Reproduction of the logged formulae: exact.** At the built configuration the model equals the full-token formula
   (119,626 + 304 p), the prefill formula (86,096 + 304 p) and the masked formula (119,626 + 304 p - 64 (512 - n)) at
-  every position and mask size tried, and all nine logged masked tokens of `results/agent_features_2026-12-02.md` (less the 75 clocks the new LayerNorm saves)
-  (`python3 model/engine_cost_model.py --check`, result in `inv01_model_check.json`).
+  every position and mask size tried, and all nine logged masked tokens of `results/agent_features_2026-12-02.md`
+  (less the 75 clocks the new LayerNorm saves; `python3 model/engine_cost_model.py --check`, result in `inv01_model_check.json`).
 - **Held-out check.** 11 tokens were used for the fit (positions 0, 1, 2, 3, 4 to 7, 64, 100, 127; masks of 512, 5 and
   264 allowed tokens; top-k of 2 and 8). 117 other tokens of the same run were held out: positions 8 to 126, top-k with
   k 2 to 8 (including k above the number of allowed tokens), masks of 1, 2, 3, 7, 9, 37, 100, 199, 266, 400 and 511

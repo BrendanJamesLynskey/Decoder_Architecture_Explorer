@@ -15,7 +15,7 @@ Test vectors: [vectors.hex](vectors.hex), from [gen_vectors.py](gen_vectors.py).
 ## Purpose
 
 LayerNorm runs before attention and before the feed-forward network in each decoder layer, and once more before the
-LM head: five times per token. The block in [rtl/decoder/layer_norm.sv](../../rtl/decoder/layer_norm.sv) is the
+LM head: five times per token. The block in [rtl/decoder/fallback/layer_norm.sv](../../rtl/decoder/fallback/layer_norm.sv) is the
 hand-written fallback. It is exact and meets 50 MHz inside the engine, but it takes 262 clocks and 3,050 flip-flops.
 This block must be a drop-in replacement that is faster and smaller, meets 50 MHz and draws almost no power when idle.
 

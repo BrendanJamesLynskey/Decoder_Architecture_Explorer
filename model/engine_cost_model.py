@@ -272,7 +272,8 @@ def main():
         m = EngineModel()
         # LN-272 (4 Dec 2026): the agent's LayerNorm (247 clocks, was 262) saves 15 clocks in each of the 5 LayerNorms of a
         # full token (4 in a prefill token): 119,626 + 304 p, 86,096 + 304 p. The logged masked examples of
-        # results/agent_features_2026-12-02.json were measured with the earlier block, so LN_SAVED is taken off them.
+        # results/agent_features_2026-12-02.json was measured with the earlier block (the site is built from it and still
+        # quotes it), so LN_SAVED is taken off its logged examples.
         FULL0, PRE0, LN_SAVED = 119626, 86096, 75
         print("full %d + 304p, prefill %d + 304p, masked %d + 304p - 64(512 - n):" % (FULL0, PRE0, FULL0))
         bad = 0

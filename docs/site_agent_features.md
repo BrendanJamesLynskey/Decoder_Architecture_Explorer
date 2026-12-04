@@ -15,9 +15,9 @@ work for the tokens it rules out, and a **prefill mode** reads prompt tokens wit
 uses. Both are bit-exact against the golden model (80 tokens, 0 mismatches, simulation) and run in CI.
 
 Three headline tiles (simulation, cycle counts from the RTL):
-- **28% fewer cycles per prompt token.** 86,096 instead of 119,626 at position 0 (prefill mode).
+- **28% fewer cycles per prompt token.** 86,156 instead of 119,701 at position 0 (prefill mode).
 - **Masked tokens cost 1 cycle instead of 65 in the LM head.** With 5 allowed tokens a generated token takes
-  87,178 cycles instead of 119,626.
+  87,253 cycles instead of 119,701.
 - **Every output allowed by the grammar.** Greedy and top-k can only return tokens the mask allows.
 
 ---
@@ -57,13 +57,13 @@ A request with an empty mask is refused and nothing changes.
 set it once for a whole reply or update it every token.
 
 **Cost in cycles.** Every masked token saves exactly 64 cycles:
-`cycles = 119,626 + 304 × position − 64 × (512 − allowed)` (greedy; fits every logged token exactly; 119,626 with the agent-built LayerNorm of 4 Dec 2026, 119,701 with the hand-written one).
+`cycles = 119,701 + 304 × position − 64 × (512 − allowed)` (greedy; fits every logged token exactly).
 
 | Allowed tokens | Position | Cycles (masked) | Cycles (no mask) | Saving |
 |---|---|---|---|---|
-| 5 | 0 | 87,178 | 119,626 | 27.1% |
-| 9 | 23 | 94,426 | 126,618 | 25.4% |
-| 264 | 22 | 110,442 | 126,314 | 12.6% |
+| 5 | 0 | 87,253 | 119,701 | 27.1% |
+| 9 | 23 | 94,501 | 126,693 | 25.4% |
+| 264 | 22 | 110,517 | 126,389 | 12.6% |
 
 Drawer, *what it does not do yet*: the mask is an input. Something must compute it from a grammar: the host, BRV32P
 firmware, or a small on-chip automaton (next step). Sent from the host over the 921,600-baud UART, 16 words per token
@@ -79,14 +79,14 @@ size; the register and the skip scale linearly.
 caches are filled exactly as before) and stops there: no final LayerNorm, no 32,768-multiply LM head, no sampler, no
 change to the random state.
 
-**Cost in cycles.** A constant 33,530 cycles saved per prompt token:
+**Cost in cycles.** A constant 33,545 cycles saved per prompt token:
 
 | Position | Full token | Prefill token | Saving |
 |---|---|---|---|
-| 0 | 119,626 | 86,096 | 28.0% |
-| 127 | 158,234 | 124,704 | 21.2% |
+| 0 | 119,701 | 86,156 | 28.0% |
+| 127 | 158,309 | 124,764 | 21.2% |
 
-A 100-token tool result at 50 MHz: about 67 ms less before the first reply token (100 × 33,530 cycles).
+A 100-token tool result at 50 MHz: about 67 ms less before the first reply token (100 × 33,545 cycles).
 
 Drawer, *does it change the answer*: no, for greedy decoding. The golden model checks that prefilled and fully stepped
 prompts give the same next token and the same logits. For top-k, full steps on prompt tokens would also draw random
