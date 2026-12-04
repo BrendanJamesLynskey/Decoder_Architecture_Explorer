@@ -1,0 +1,245 @@
+{
+ "source_zip": "gpu_power_results.zip",
+ "tokens_per_task": [
+  {
+   "config": "all_on",
+   "concurrency": 2,
+   "repeat": 0,
+   "sessions_done": 6,
+   "requests": 24,
+   "output_tokens_per_task": 199.5,
+   "prompt_tokens_per_task": 29126.166666666668,
+   "output_tokens_per_request": 49.875,
+   "j_per_task": 177.90133333333333,
+   "j_per_output_token": 0.891736006683375
+  },
+  {
+   "config": "all_on",
+   "concurrency": 8,
+   "repeat": 0,
+   "sessions_done": 24,
+   "requests": 71,
+   "output_tokens_per_task": 117.625,
+   "prompt_tokens_per_task": 20935.625,
+   "output_tokens_per_request": 39.76056338028169,
+   "j_per_task": 61.902072076084714,
+   "j_per_output_token": 0.5262662875756405
+  },
+  {
+   "config": "baseline",
+   "concurrency": 2,
+   "repeat": 0,
+   "sessions_done": 6,
+   "requests": 24,
+   "output_tokens_per_task": 341.8333333333333,
+   "prompt_tokens_per_task": 29570.666666666668,
+   "output_tokens_per_request": 85.45833333333333,
+   "j_per_task": 410.570111757208,
+   "j_per_output_token": 1.201082725764626
+  },
+  {
+   "config": "baseline",
+   "concurrency": 8,
+   "repeat": 0,
+   "sessions_done": 24,
+   "requests": 71,
+   "output_tokens_per_task": 226.625,
+   "prompt_tokens_per_task": 21126.708333333332,
+   "output_tokens_per_request": 76.6056338028169,
+   "j_per_task": 151.50797073150116,
+   "j_per_output_token": 0.6685404113910696
+  },
+  {
+   "config": "chunked_prefill",
+   "concurrency": 2,
+   "repeat": 0,
+   "sessions_done": 6,
+   "requests": 24,
+   "output_tokens_per_task": 341.8333333333333,
+   "prompt_tokens_per_task": 29570.666666666668,
+   "output_tokens_per_request": 85.45833333333333,
+   "j_per_task": 421.23178313643115,
+   "j_per_output_token": 1.2322724031294914
+  },
+  {
+   "config": "chunked_prefill",
+   "concurrency": 8,
+   "repeat": 0,
+   "sessions_done": 24,
+   "requests": 71,
+   "output_tokens_per_task": 226.625,
+   "prompt_tokens_per_task": 21126.708333333332,
+   "output_tokens_per_request": 76.6056338028169,
+   "j_per_task": 144.3463898827027,
+   "j_per_output_token": 0.6369393927532386
+  },
+  {
+   "config": "kv_fp8",
+   "concurrency": 2,
+   "repeat": 0,
+   "sessions_done": 6,
+   "requests": 24,
+   "output_tokens_per_task": 341.8333333333333,
+   "prompt_tokens_per_task": 29570.666666666668,
+   "output_tokens_per_request": 85.45833333333333,
+   "j_per_task": 410.97085898511364,
+   "j_per_output_token": 1.2022550726039405
+  },
+  {
+   "config": "kv_fp8",
+   "concurrency": 8,
+   "repeat": 0,
+   "sessions_done": 24,
+   "requests": 71,
+   "output_tokens_per_task": 226.625,
+   "prompt_tokens_per_task": 21126.708333333332,
+   "output_tokens_per_request": 76.6056338028169,
+   "j_per_task": 139.76126538703838,
+   "j_per_output_token": 0.6167071831750177
+  },
+  {
+   "config": "prefix_cache",
+   "concurrency": 2,
+   "repeat": 0,
+   "sessions_done": 6,
+   "requests": 24,
+   "output_tokens_per_task": 341.8333333333333,
+   "prompt_tokens_per_task": 29570.666666666668,
+   "output_tokens_per_request": 85.45833333333333,
+   "j_per_task": 348.78663563533195,
+   "j_per_output_token": 1.0203412061491914
+  },
+  {
+   "config": "prefix_cache",
+   "concurrency": 8,
+   "repeat": 0,
+   "sessions_done": 24,
+   "requests": 71,
+   "output_tokens_per_task": 226.625,
+   "prompt_tokens_per_task": 21126.708333333332,
+   "output_tokens_per_request": 76.6056338028169,
+   "j_per_task": 97.20799961377122,
+   "j_per_output_token": 0.42893767066198
+  },
+  {
+   "config": "spec_ngram",
+   "concurrency": 2,
+   "repeat": 0,
+   "sessions_done": 6,
+   "requests": 24,
+   "output_tokens_per_task": 341.8333333333333,
+   "prompt_tokens_per_task": 29570.666666666668,
+   "output_tokens_per_request": 85.45833333333333,
+   "j_per_task": 274.68100914466385,
+   "j_per_output_token": 0.8035524402086703
+  },
+  {
+   "config": "spec_ngram",
+   "concurrency": 8,
+   "repeat": 0,
+   "sessions_done": 24,
+   "requests": 71,
+   "output_tokens_per_task": 226.625,
+   "prompt_tokens_per_task": 21126.708333333332,
+   "output_tokens_per_request": 76.6056338028169,
+   "j_per_task": 113.43427714602525,
+   "j_per_output_token": 0.5005373508925549
+  },
+  {
+   "config": "structured",
+   "concurrency": 2,
+   "repeat": 0,
+   "sessions_done": 6,
+   "requests": 24,
+   "output_tokens_per_task": 172.66666666666666,
+   "prompt_tokens_per_task": 29129.166666666668,
+   "output_tokens_per_request": 43.166666666666664,
+   "j_per_task": 306.2629486081302,
+   "j_per_output_token": 1.7737236405876269
+  },
+  {
+   "config": "structured",
+   "concurrency": 8,
+   "repeat": 0,
+   "sessions_done": 24,
+   "requests": 71,
+   "output_tokens_per_task": 101.75,
+   "prompt_tokens_per_task": 20864.5,
+   "output_tokens_per_request": 34.394366197183096,
+   "j_per_task": 113.51135720666436,
+   "j_per_output_token": 1.1155907342178315
+  }
+ ],
+ "speculative_acceptance": {
+  "all_on": {
+   "accepted": 3182,
+   "drafted": 7384,
+   "rate": 0.430931744312026,
+   "mean_acceptance_length": 2.901111111111111,
+   "log_lines": 9
+  },
+  "spec_ngram": {
+   "accepted": 6541,
+   "drafted": 10600,
+   "rate": 0.6170754716981132,
+   "mean_acceptance_length": 3.517777777777778,
+   "log_lines": 9
+  }
+ },
+ "repeated_4gram_share": {
+  "generator_1": {
+   "system prompt": {
+    "tokens": 2887,
+    "mean": 0.29065533980582525,
+    "min": 0.239251040221914,
+    "max": 0.33217753120665744,
+    "texts": 20
+   },
+   "first input": {
+    "tokens": 6800,
+    "mean": 0.3542224510813594,
+    "min": 0.3232308371340297,
+    "max": 0.38796527879947035,
+    "texts": 20
+   },
+   "a later step's new input": {
+    "tokens": 120,
+    "mean": 0.10256410256410256,
+    "min": 0.042735042735042736,
+    "max": 0.19658119658119658,
+    "texts": 20
+   },
+   "session first prompt": {
+    "tokens": 6800,
+    "mean": 0.36839782256878034
+   }
+  },
+  "generator_2": {
+   "system prompt": {
+    "tokens": 2887,
+    "mean": 0.08746532593619973,
+    "min": 0.0638002773925104,
+    "max": 0.10991678224687934,
+    "texts": 20
+   },
+   "first input": {
+    "tokens": 6800,
+    "mean": 0.11058555244961012,
+    "min": 0.09460055907017802,
+    "max": 0.12579079005443577,
+    "texts": 20
+   },
+   "a later step's new input": {
+    "tokens": 120,
+    "mean": 0.038461538461538464,
+    "min": 0.0,
+    "max": 0.18803418803418803,
+    "texts": 20
+   },
+   "session first prompt": {
+    "tokens": 6800,
+    "mean": 0.10813594232749743
+   }
+  }
+ }
+}
