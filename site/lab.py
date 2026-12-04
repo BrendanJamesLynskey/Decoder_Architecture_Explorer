@@ -2,7 +2,7 @@
 animations run on. Everything numeric is computed here from the model (model/engine_cost_model.py, the INV-01 task
 runner) or read from a results file; nothing is retyped into the JavaScript.
 
-  export()         coefficients of the R3 model for site/lab.js (written to public/data/r3.json and embedded)
+  export()         coefficients of the R3 model for site/lab.js (written to public/r3.json and embedded)
   expected()       reference values from the Python model for site/check.js (frame tests and calculator points)
   home(), method(), lever_pages()   page bodies
 """

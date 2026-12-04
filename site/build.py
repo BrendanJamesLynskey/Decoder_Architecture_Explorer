@@ -11,7 +11,7 @@ method.html, instrument.html, decisions.html and levers/<slug>.html (full lever 
 docs/levers.yaml), each wrapped in site/src/layout.html. {{fact:key}} becomes a link to the document the figure came
 from, and the build fails if the figure is not in that document. A link to #id that is on another page is rewritten
 to that page; a link to an id or page that does not exist fails the build. site/lab.py exports the R3 model's
-coefficients (public/data/r3.json, also embedded in the lever pages) and writes site/tests/expected.json, the Python
+coefficients (public/r3.json, also embedded in the lever pages) and writes site/tests/expected.json, the Python
 reference values that site/check.js compares the browser animations and calculators with. Every number in the visible text must occur in one of the
 source files, be computed by the build from a source table, or be listed in site/numbers_allow.txt with a reason.
 Python standard library and PyYAML only.
@@ -156,7 +156,7 @@ def link_pass(pages):
                 errors.append(f"{p}: link to #{i}, which is on no page")
             elif href.startswith("/") and not href.startswith("//"):
                 path, _, frag = href.partition("#")
-                if path not in urls and path not in ("/style.css", "/app.js", "/lab.js", "/favicon.svg", "/og.png", "/data/r3.json"):
+                if path not in urls and path not in ("/style.css", "/app.js", "/lab.js", "/favicon.svg", "/og.png", "/r3.json"):
                     errors.append(f"{p}: link to {href}: no such page")
                 elif frag and path in urls and frag not in ids[urls[path]]:
                     errors.append(f"{p}: link to {href}: no id {frag!r} on that page")
@@ -204,7 +204,7 @@ def build():
     files = {"public/" + p: h for p, h in pages.items()}
     for n in STATIC:
         files["public/" + n] = read("site/" + n)
-    files["public/data/r3.json"] = json.dumps(r3, indent=1, sort_keys=True) + "\n"
+    files["public/r3.json"] = json.dumps(r3, indent=1, sort_keys=True) + "\n"
     files["tests/expected.json"] = json.dumps(lab.expected(), indent=1, sort_keys=True) + "\n"
     return files
 

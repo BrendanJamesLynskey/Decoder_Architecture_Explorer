@@ -14,7 +14,7 @@ PyYAML only; no npm build step.
 | Path | Contents |
 |------|----------|
 | `build.py` | Builds `public/`; `--check` exits 1 if `public/` or `tests/expected.json` is stale, a `{{fact:key}}` figure is not in its document, an evidence path or an internal link target is missing, a visible number is in no source file or `numbers_allow.txt`, or a forbidden word appears (employer names, first-person words, "added later" labels) |
-| `lab.py` | The investigation pages: ladder and hero diagrams (hand-placed SVG), charts, lever table and pages, method page; exports the R3 model's coefficients (`public/data/r3.json`, also embedded in each full lever page) after checking them against the model at every position; writes `tests/expected.json` (Python reference values for the browser tests) |
+| `lab.py` | The investigation pages: ladder and hero diagrams (hand-placed SVG), charts, lever table and pages, method page; exports the R3 model's coefficients (`public/r3.json`, also embedded in each full lever page) after checking them against the model at every position; writes `tests/expected.json` (Python reference values for the browser tests) |
 | `lab.js` | Animations and calculators on the lever pages. `runTask()` mirrors `scripts/inv01_task_costs.py` `Runner.run_task`; every coefficient comes from the exported JSON. Controls: play/pause, step, scrub, speed, reset, keyboard; reduced motion starts paused; off-screen animations pause |
 | `facts.py` | Figures quoted in prose: text shown, document, text that must be in it |
 | `sections.py`, `mdlite.py`, `charts.py` | Section builders for the instrument and decisions pages, a small Markdown reader, SVG charts |

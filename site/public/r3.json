@@ -1,0 +1,24 @@
+{
+ "active_w": 0.418,
+ "bandwidth": {
+  "ddr": 200000000.0,
+  "uart": 92160.0
+ },
+ "clock_hz": 50000000.0,
+ "context": 128,
+ "d_model": 64,
+ "full0": 119701,
+ "heldout_err_cycles": 0,
+ "heldout_tokens": 129,
+ "idle_w": 0.144,
+ "kv_bytes_per_token": 512,
+ "lm_row_allowed": 65,
+ "lm_row_masked": 1,
+ "mask_saving_per_row": 64,
+ "per_pos": 304,
+ "power_source": "Vivado 2025.2 out of context, post-route, vectorless report_power, 0.418 W (results/ooc_token_engine_20.0ns_power.rpt); idle power is an assumption",
+ "prefill0": 86156,
+ "r4": null,
+ "source": "model/engine_cost_model.py (R3), calibration results/investigation/inv01_calibration.json",
+ "vocab": 512
+}
