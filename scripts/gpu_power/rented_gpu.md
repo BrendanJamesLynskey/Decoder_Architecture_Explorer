@@ -228,4 +228,18 @@ rate at booking would exceed GBP 15 in the time, choose another offer.
     Later sessions: `fit.py --check FIT.json NEW.zip` reports each curve's error on new data and exits non-zero when a refit is
     due.
 
+## Predicted against measured (INV-06)
+
+The sweep itself is unchanged (the five levers and their stack, concurrency 2 and 8 on Colab, 1, 8 and 32 on the full preset), and
+so is its cost: Colab about 1.4 compute units on a T4, 3.6 on an L4, 12 on an A100 (the notebook's estimate, GBP 0.15, 0.35 and 1.10),
+the rented H100 GBP 5 to 15 as above. What changed is the analysis. `results/investigation/inv06_gpu_predictions.json` holds the
+simulator's prediction, made on the datasheet presets (no fitted model) and committed before any GPU run, of each lever's change in task
+latency, tokens/s/user, tokens/s/GPU and energy per task on a T4, L4, A100 40 GB and H100. `analyse.py` reads it (default path, or
+`--predictions FILE`, also with `--no-sim`) and its write-up gains a "Predicted against measured" section: per lever and concurrency the
+predicted and measured change in per cent of the same baseline, the error in percentage points and whether the sign agrees. The runs
+now also record a per-session latency (`latency.session_latency_s`). Do not regenerate the predictions after a run: that turns the
+comparison into a fit. Notes: `structured` is a null prediction (the simulator has no mask cost, so its error is the measured change),
+the n-gram acceptance rate behind the `spec_ngram` prediction is an assumption (0.5, range 0.3 to 0.7 in the file), and `kv_fp8` is
+skipped on a T4 (compute capability 7.5).
+
 Raw zips stay local. No keys are written to any file; the Hugging Face token lives in the shell session only.

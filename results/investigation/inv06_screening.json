@@ -1,0 +1,5106 @@
+{
+ "schema": "inv06_screening_v1",
+ "meta": {
+  "generated": "2026-12-04",
+  "simulator_commit": "e963e96",
+  "quick": false,
+  "jobs": 2124,
+  "workers": 2,
+  "wall_s": 4966.1,
+  "reference_rate_sessions_per_s": 0.1,
+  "seed": 1,
+  "sessions_per_run": {
+   "agent": 16,
+   "agent-measured": 24
+  },
+  "idle_gate_saving_assumption": 0.5,
+  "idle_gate_range": [
+   0.25,
+   0.75
+  ],
+  "parse_failure_assumed": 0.05,
+  "parse_failure_range": [
+   0.01,
+   0.2
+  ],
+  "axes": {
+   "idle_w": {
+    "job_key": "idle_scale",
+    "values": [
+     0.5,
+     2.0
+    ],
+    "levers": [
+     "prefix",
+     "keep",
+     "swap",
+     "adaptive",
+     "chunked",
+     "spec",
+     "kv-fp8",
+     "kv-int4",
+     "disagg",
+     "idle-gate",
+     "prefix+adaptive",
+     "all",
+     "disagg+prefix"
+    ],
+    "label": "idle (static) power x the preset's idle_w"
+   },
+   "tool_wait": {
+    "job_key": "wait_scale",
+    "values": [
+     0.25,
+     4.0
+    ],
+    "levers": [
+     "prefix",
+     "keep",
+     "swap",
+     "adaptive",
+     "chunked",
+     "spec",
+     "kv-fp8",
+     "kv-int4",
+     "disagg",
+     "idle-gate",
+     "prefix+adaptive",
+     "all",
+     "disagg+prefix"
+    ],
+    "label": "every tool wait x"
+   },
+   "shared_prefix": {
+    "job_key": "shared",
+    "values": [
+     1000,
+     32000
+    ],
+    "levers": [
+     "prefix",
+     "keep",
+     "swap",
+     "adaptive",
+     "chunked",
+     "spec",
+     "kv-fp8",
+     "kv-int4",
+     "disagg",
+     "idle-gate",
+     "prefix+adaptive",
+     "all",
+     "disagg+prefix"
+    ],
+    "label": "shared system prompt + tool definitions, tokens (trace: 6,000)"
+   },
+   "fanout": {
+    "job_key": "fanout",
+    "values": [
+     0.0,
+     2.0
+    ],
+    "levers": [
+     "prefix",
+     "keep",
+     "swap",
+     "adaptive",
+     "chunked",
+     "spec",
+     "kv-fp8",
+     "kv-int4",
+     "disagg",
+     "idle-gate",
+     "prefix+adaptive",
+     "all",
+     "disagg+prefix"
+    ],
+    "label": "sub-agent fan-out x the trace's (0 = none, 2 = twice the sub-agents)"
+   },
+   "load": {
+    "job_key": "rate",
+    "values": [
+     0.03,
+     0.3
+    ],
+    "levers": [
+     "prefix",
+     "keep",
+     "swap",
+     "adaptive",
+     "chunked",
+     "spec",
+     "kv-fp8",
+     "kv-int4",
+     "disagg",
+     "idle-gate",
+     "prefix+adaptive",
+     "all",
+     "disagg+prefix"
+    ],
+    "label": "offered load, sessions/s (reference 0.1)"
+   },
+   "host_link": {
+    "job_key": "host_bw_scale",
+    "values": [
+     0.5,
+     2.0
+    ],
+    "levers": [
+     "swap",
+     "adaptive",
+     "prefix+adaptive",
+     "all"
+    ],
+    "label": "host-link bandwidth x PCIe Gen5 x16 (64 GB/s)"
+   },
+   "alpha": {
+    "job_key": "alpha",
+    "values": [
+     0.5,
+     0.9
+    ],
+    "levers": [
+     "spec",
+     "all"
+    ],
+    "label": "speculative acceptance per drafted token (reference 0.7)"
+   }
+  },
+  "usd_per_device_hour": {
+   "h100": 3.0,
+   "b200": 5.0,
+   "sram-asic": 2.0
+  },
+  "speculative_alpha_assumption": 0.7,
+  "method": "rung R4 (simulator, no hardware measured); one-at-a-time and stacked at the reference point, then one input moved at a time; gain = relative change against the same scenario's baseline"
+ },
+ "cells": [
+  "llama3-8b|h100|agent",
+  "llama3-8b|h100|agent-measured",
+  "llama3-8b|b200|agent",
+  "llama3-8b|b200|agent-measured",
+  "llama3-8b|sram-asic|agent",
+  "llama3-8b|sram-asic|agent-measured",
+  "llama3-70b|h100|agent",
+  "llama3-70b|h100|agent-measured",
+  "llama3-70b|b200|agent",
+  "llama3-70b|b200|agent-measured",
+  "llama3-70b|sram-asic|agent",
+  "llama3-70b|sram-asic|agent-measured"
+ ],
+ "ranking": {
+  "levers": {
+   "prefix": {
+    "family": "prefix caching",
+    "depends_on": "scheduling software",
+    "rung": "GPU (R1-GPU, INV-04 harness on vLLM)",
+    "rung_reason": "vLLM implements automatic prefix caching; the harness's `prefix_cache` configuration measures its hit rate, latency and energy on a real GPU.",
+    "score": 0.4913569272590119,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.0710506615960504,
+       "median": 0.46615006610543563,
+       "max": 0.6257155530645867,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.015546334229397621,
+       "median": 0.4490509622326799,
+       "max": 0.8183953551944133,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.011724539085077923,
+       "tool_wait": 0.11649696609147925,
+       "shared_prefix": 0.16551647077204376,
+       "fanout": 0.06513481223595183,
+       "load": 0.10034675899328309,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.00374214728413573
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.17036076380848336,
+       "median": 0.4870115209363171,
+       "max": 0.7318604315566682,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.04119413817553551,
+       "median": 0.47283370816978265,
+       "max": 0.8219392979743387,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.004592039020983318,
+       "tool_wait": 0.18169225600269337,
+       "shared_prefix": 0.09875497115067189,
+       "fanout": 0.05030460674350465,
+       "load": 0.03499835296553788,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004536019270120692
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.24757244218407115,
+       "median": 0.5484711757166096,
+       "max": 0.7544688883418338,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.10701387930305219,
+       "median": 0.5374857305657411,
+       "max": 0.8745557386365157,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.041137492052189195,
+       "tool_wait": 0.11952314726440061,
+       "shared_prefix": 0.12975605874314228,
+       "fanout": 0.06987664729208473,
+       "load": 0.09292600279100172,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.00549061339568116
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.1592087932151419,
+       "median": 0.45944953995499044,
+       "max": 0.7257503472311956,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.07845774525559804,
+       "median": 0.45344287297908525,
+       "max": 0.8175167149127477,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0018151686990019456,
+       "tool_wait": 0.06275351972392773,
+       "shared_prefix": 0.09439459536404171,
+       "fanout": 0.03659262273860478,
+       "load": 0.03613879223269667,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004633427128291345
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.1930641091836261,
+       "median": 0.949359962745701,
+       "max": 2.2449484831275752,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.01164618428818496,
+       "median": 0.7617194492616438,
+       "max": 4.854788196514063,
+       "n": 132
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.040914920745312444,
+       "tool_wait": 0.2128184947489683,
+       "shared_prefix": 0.6367793716266525,
+       "fanout": 0.3341260329725242,
+       "load": 0.36424632256732525,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.03173803601246547,
+       "median": 0.34467930599721414,
+       "max": 0.969099049519994,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.16266335748146382,
+       "median": 0.3580666602947438,
+       "max": 3.8076997548726945,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0210520139803322,
+       "tool_wait": 0.27961493132306076,
+       "shared_prefix": 0.3137797192888697,
+       "fanout": 0.07143400933051594,
+       "load": 0.16132479585124926,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "shared_prefix",
+    "limiting_by_metric": {
+     "latency_p50": "shared_prefix",
+     "energy_per_task": "shared_prefix",
+     "cost_per_success": "shared_prefix"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.6207570423661994,
+     "b200": 0.625445588240966,
+     "sram-asic": 0.28687144830740763
+    }
+   },
+   "keep": {
+    "family": "tool-wait KV",
+    "depends_on": "hardware design and scheduling",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "pinning a waiting session's KV needs spare capacity; no serving stack here has a pin-over-tool-wait mode to measure, so the mechanism (park and resume) is tested on the small engine, scale stays simulated.",
+    "score": 0.33552083097508345,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.058210556238118626,
+       "median": 0.24469003509119208,
+       "max": 0.6487323442392328,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.03683302562044426,
+       "median": 0.2609254410748192,
+       "max": 0.7713401839926366,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "load"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.010083710762379988,
+       "tool_wait": 0.1490472390089509,
+       "shared_prefix": 0.18936372313207853,
+       "fanout": 0.08547704196898341,
+       "load": 0.1190267551662542,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0020671423163780983
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.14015112980909575,
+       "median": 0.35073094862922605,
+       "max": 0.6830666963316128,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.018086926967373913,
+       "median": 0.34657813402351917,
+       "max": 0.7427474627181446,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.009209149630903884,
+       "tool_wait": 0.17266857206368558,
+       "shared_prefix": 0.10235097793141876,
+       "fanout": 0.07966988959587766,
+       "load": 0.04240723829231986,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.005219345980441603
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.21269161582609727,
+       "median": 0.38481552081816883,
+       "max": 0.7370859169376468,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.044006810148086335,
+       "median": 0.39935545969509556,
+       "max": 0.8204903595818801,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.07222400569485471,
+       "tool_wait": 0.12907510545407624,
+       "shared_prefix": 0.15278142487102497,
+       "fanout": 0.08658635235484596,
+       "load": 0.08885270136269591,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0059077260124771325
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.18961205043155308,
+       "median": 0.37705693701588944,
+       "max": 0.7024773131134732,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.1462871527794002,
+       "median": 0.3875511856289775,
+       "max": 0.7342276954201686,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0049680467046252785,
+       "tool_wait": 0.049451212416261076,
+       "shared_prefix": 0.09682555404531004,
+       "fanout": 0.04380967674715505,
+       "load": 0.036439394795132835,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.006706060133612926
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.16328494457524168,
+       "median": 0.7001669943017226,
+       "max": 2.2332954517563444,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.004884124283885071,
+       "median": 0.6586141389433482,
+       "max": 4.817232519595247,
+       "n": 132
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.01876819531638696,
+       "tool_wait": 0.29565497465604773,
+       "shared_prefix": 0.7200380092980087,
+       "fanout": 0.4460991134712263,
+       "load": 0.3942170706064882,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.1128968683673731,
+       "median": 0.14257089307152293,
+       "max": 0.8949048694067885,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.31267428668194214,
+       "median": 0.17724480414473248,
+       "max": 2.83141308678008,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.013991388084291095,
+       "tool_wait": 0.29605659773289505,
+       "shared_prefix": 0.5593273813436421,
+       "fanout": 0.05698789804732446,
+       "load": 0.30130278659260223,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": false,
+    "most_limiting_input": "shared_prefix",
+    "limiting_by_metric": {
+     "latency_p50": "shared_prefix",
+     "energy_per_task": "shared_prefix",
+     "cost_per_success": "shared_prefix"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.4422731056312067,
+     "b200": 0.5757978869885279,
+     "sram-asic": 0.2933630314308341
+    }
+   },
+   "swap": {
+    "family": "tool-wait KV",
+    "depends_on": "hardware design (host or off-chip link)",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "the cost is the copy over the host link and the resume; a park-and-resume datapath can be timed in RTL or on a board, a datacentre GPU's PCIe path cannot be changed.",
+    "score": 0.5280253388253404,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": -0.1764676084848743,
+       "median": 0.4724019289039254,
+       "max": 0.632687813525663,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.6569668252920572,
+       "median": 0.43558731946601925,
+       "max": 0.6962313920972418,
+       "n": 180
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "host_link",
+       "idle_w",
+       "load",
+       "parse_failure_p",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.00363132961087341,
+       "tool_wait": 0.14440677591578455,
+       "shared_prefix": 0.12991581720388184,
+       "fanout": 0.05484718735751566,
+       "load": 0.07717272063794574,
+       "host_link": 0.06635527524043996,
+       "alpha": null,
+       "parse_failure_p": 0.004662286703076061
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": -0.14439269102459293,
+       "median": 0.46311520547647833,
+       "max": 0.6345619665497073,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.6895290163970971,
+       "median": 0.4537677140271805,
+       "max": 0.7064965109871271,
+       "n": 180
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "host_link",
+       "idle_w",
+       "load",
+       "parse_failure_p",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.004162682875374135,
+       "tool_wait": 0.13058620335146215,
+       "shared_prefix": 0.09549598951484017,
+       "fanout": 0.043777231267619426,
+       "load": 0.0338988268164448,
+       "host_link": 0.06611646705167798,
+       "alpha": null,
+       "parse_failure_p": 0.007370723211691639
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.1910490313717244,
+       "median": 0.63538724206859,
+       "max": 0.7527921576417079,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.07384249588174353,
+       "median": 0.618579408387109,
+       "max": 0.819727336899866,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.05152479353579953,
+       "tool_wait": 0.09764727337053686,
+       "shared_prefix": 0.08857713875867684,
+       "fanout": 0.06324754910599129,
+       "load": 0.057101269223375356,
+       "host_link": 0.013455235542912058,
+       "alpha": null,
+       "parse_failure_p": 0.004234730597094102
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": -0.21380998507362722,
+       "median": 0.47628684550350575,
+       "max": 0.6382800097166782,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.7730203090720629,
+       "median": 0.4687459543232066,
+       "max": 0.7073761487518949,
+       "n": 180
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "host_link",
+       "idle_w",
+       "load",
+       "parse_failure_p",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "host_link",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0016973302955557434,
+       "tool_wait": 0.04374455059886316,
+       "shared_prefix": 0.07279940043747424,
+       "fanout": 0.023273539224160783,
+       "load": 0.03629845563863393,
+       "host_link": 0.07302998956326634,
+       "alpha": null,
+       "parse_failure_p": 0.002963032773046853
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": -0.3102959644337845,
+       "median": 0.930937402048363,
+       "max": 1.4582133691846895,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.6345991846656813,
+       "median": 0.7641013706515493,
+       "max": 2.9457879626564933,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "host_link",
+       "idle_w",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.03664655034293718,
+       "tool_wait": 0.1304915780352338,
+       "shared_prefix": 0.3042987155844798,
+       "fanout": 0.08992251305873389,
+       "load": 0.16986755097172934,
+       "host_link": 0.29812918028140556,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.08761415756876188,
+       "median": 0.5158849082569188,
+       "max": 0.9227613280106906,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.38819904547814066,
+       "median": 0.4323143068549521,
+       "max": 2.1184714528502213,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "host_link",
+       "idle_w",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.04193095206192274,
+       "tool_wait": 0.18525913059812127,
+       "shared_prefix": 0.2411135923548324,
+       "fanout": 0.15997564899622696,
+       "load": 0.14446899129872853,
+       "host_link": 0.15177625678248602,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "not robust (sign changes)"
+    },
+    "robust": false,
+    "most_limiting_input": "tool_wait",
+    "limiting_by_metric": {
+     "latency_p50": "tool_wait",
+     "energy_per_task": "tool_wait",
+     "cost_per_success": "host_link"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.7017263457941603,
+     "b200": 0.6609733775840236,
+     "sram-asic": 0.2561951629861856
+    }
+   },
+   "adaptive": {
+    "family": "tool-wait KV",
+    "depends_on": "hardware design and scheduling",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "a per-wait choice between keep, swap and discard rests on the same park-and-resume costs; those costs are what the small engine can measure.",
+    "score": 0.5426488634142405,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.049164364735046644,
+       "median": 0.469016035263196,
+       "max": 0.6618451796328113,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.005062143063528823,
+       "median": 0.4585408668697325,
+       "max": 0.7807071424831963,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.019311979107690752,
+       "tool_wait": 0.16941363533116616,
+       "shared_prefix": 0.1537650139820758,
+       "fanout": 0.046163859481723926,
+       "load": 0.08903657797444087,
+       "host_link": 0.015013843943121385,
+       "alpha": null,
+       "parse_failure_p": 0.001819278189190584
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.1656567575715115,
+       "median": 0.4989357195638193,
+       "max": 0.6929144395575612,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.021943418161806297,
+       "median": 0.4872962742580337,
+       "max": 0.761193438354694,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.006003686410830877,
+       "tool_wait": 0.17704090950936685,
+       "shared_prefix": 0.09073125207349594,
+       "fanout": 0.03873575715921987,
+       "load": 0.03306856819629202,
+       "host_link": 0.01448643075629559,
+       "alpha": null,
+       "parse_failure_p": 0.004167661181523674
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.23396246219645048,
+       "median": 0.6417991128098688,
+       "max": 0.7535713969693986,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.05571774280577631,
+       "median": 0.6229627543158659,
+       "max": 0.8287419159973518,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.049881761490912335,
+       "tool_wait": 0.12589940483554968,
+       "shared_prefix": 0.10259465228009074,
+       "fanout": 0.05171701698452397,
+       "load": 0.06359753568418325,
+       "host_link": 0.006410761931885778,
+       "alpha": null,
+       "parse_failure_p": 0.003971606780595521
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.17726313751401923,
+       "median": 0.5171314421696567,
+       "max": 0.7015579473689871,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.11496594897111619,
+       "median": 0.4878106135356594,
+       "max": 0.767147459245494,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0038415827118595536,
+       "tool_wait": 0.08401742028679521,
+       "shared_prefix": 0.07465467047240415,
+       "fanout": 0.01656391188838413,
+       "load": 0.03651154526721527,
+       "host_link": 0.011180889640003355,
+       "alpha": null,
+       "parse_failure_p": 0.006031265504758659
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.15529803664972505,
+       "median": 1.1059050197009153,
+       "max": 2.1863666643052997,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.022831502928677406,
+       "median": 0.9697423277463306,
+       "max": 4.688815353681341,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.03773682718134724,
+       "tool_wait": 0.25462606814004723,
+       "shared_prefix": 0.5364090621784667,
+       "fanout": 0.24833116877379507,
+       "load": 0.29644065542808495,
+       "host_link": 0.06635282162366218,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.034529716767711265,
+       "median": 0.552650654456387,
+       "max": 1.1316364678698743,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.31267428668194214,
+       "median": 0.516111209908601,
+       "max": 2.876599159376158,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "tool_wait"
+      ],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.03608117204223801,
+       "tool_wait": 0.2732678274273563,
+       "shared_prefix": 0.26221950777739317,
+       "fanout": 0.11264248134683635,
+       "load": 0.2204253161107907,
+       "host_link": 0.039407994770920135,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "tool_wait",
+    "limiting_by_metric": {
+     "latency_p50": "tool_wait",
+     "energy_per_task": "tool_wait",
+     "cost_per_success": "tool_wait"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.7072447962448731,
+     "b200": 0.6661897754554255,
+     "sram-asic": 0.29467962614583665
+    }
+   },
+   "chunked": {
+    "family": "chunked prefill",
+    "depends_on": "scheduling software",
+    "rung": "GPU (R1-GPU, INV-04 harness on vLLM)",
+    "rung_reason": "vLLM implements chunked prefill with a token budget; the harness's `chunked_prefill` configuration measures it.",
+    "score": 0.04010253807238569,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.004331246804736609,
+       "median": 0.06879405334414083,
+       "max": 0.13603554067686283,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.031724756277084175,
+       "median": 0.05108999171308223,
+       "max": 0.17951069342727602,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "idle_w",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.012489425469929226,
+       "tool_wait": 0.0492526854595557,
+       "shared_prefix": 0.067293035205345,
+       "fanout": 0.05452908581773703,
+       "load": 0.04425448246764983,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004010556705417133
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.00893813419918291,
+       "median": 0.03722965331477377,
+       "max": 0.08063097920095372,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.010566449302599633,
+       "median": 0.039925355036205895,
+       "max": 0.11332799927238242,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "tool_wait"
+      ],
+      "most_limiting_input": "fanout",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.010379964025228748,
+       "tool_wait": 0.03173916167683426,
+       "shared_prefix": 0.025223889553167744,
+       "fanout": 0.03777037901076882,
+       "load": 0.021749683629000875,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.009381407044694059
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": -0.011629299196724488,
+       "median": 0.005796729424930471,
+       "max": 0.029835735357821594,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.032023351262881826,
+       "median": 0.0024119162077799764,
+       "max": 0.06963592924692903,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "parse_failure_p",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "idle_w",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.023372548210148586,
+       "tool_wait": 0.009546391366125374,
+       "shared_prefix": 0.012664665657316488,
+       "fanout": 0.008182217562562483,
+       "load": 0.012992582996984903,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0019324935865586857
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.02237496882970909,
+       "median": 0.04571683144808575,
+       "max": 0.055643355399886116,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.01012183381956495,
+       "median": 0.04497332111690651,
+       "max": 0.1154214921267086,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "load",
+       "tool_wait"
+      ],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.007765237124427227,
+       "tool_wait": 0.0205851172287551,
+       "shared_prefix": 0.02041035270717056,
+       "fanout": 0.019625947643690127,
+       "load": 0.013006040942541767,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0009576518608462592
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.012803852700987698,
+       "median": 0.059888651245877986,
+       "max": 0.1457594204472895,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.017075677209701757,
+       "median": 0.06430598697512968,
+       "max": 0.29688006453111243,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.009437632777917634,
+       "tool_wait": 0.030347339322794986,
+       "shared_prefix": 0.05213381623498144,
+       "fanout": 0.03233350451039594,
+       "load": 0.02764297198570345,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.011453131735251337,
+       "median": 0.03428490878842959,
+       "max": 0.13671328016446083,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.5338097685533006,
+       "median": 0.049034032593710836,
+       "max": 0.25117196993692076,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.011816804074366489,
+       "tool_wait": 0.07993343177185824,
+       "shared_prefix": 0.06231838327196415,
+       "fanout": 0.051536575450136186,
+       "load": 0.051222953177272636,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "not robust (sign changes)",
+     "cost_per_success": "not robust (sign changes)"
+    },
+    "robust": false,
+    "most_limiting_input": "shared_prefix",
+    "limiting_by_metric": {
+     "latency_p50": "shared_prefix",
+     "energy_per_task": "idle_w",
+     "cost_per_success": "tool_wait"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.009518338627386687,
+     "b200": 0.01045225479147909,
+     "sram-asic": -0.004331496326659262
+    }
+   },
+   "spec": {
+    "family": "speculative decoding",
+    "depends_on": "scheduling software and the draft",
+    "rung": "GPU (R1-GPU, INV-04 harness on vLLM)",
+    "rung_reason": "vLLM implements n-gram and draft-model speculation; the acceptance rate, the sweep's main assumption, is only measurable on real text and a real model.",
+    "score": 0.1533734220154564,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.13212549321015615,
+       "median": 0.18342270487063372,
+       "max": 0.49636263343956594,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.036587215760372806,
+       "median": 0.1904212291738519,
+       "max": 0.6567760554274771,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.013124389934118769,
+       "tool_wait": 0.10049895318873898,
+       "shared_prefix": 0.07215155487642354,
+       "fanout": 0.031812110303628245,
+       "load": 0.09187111003322318,
+       "host_link": null,
+       "alpha": 0.08901312835231259,
+       "parse_failure_p": 0.007420173168111263
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.0769453496115479,
+       "median": 0.16104488854260518,
+       "max": 0.3918351682315787,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.03834541635477965,
+       "median": 0.16102833320126664,
+       "max": 0.5255397109782524,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "alpha",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.00752368588255465,
+       "tool_wait": 0.04728772884120774,
+       "shared_prefix": 0.03348798500797001,
+       "fanout": 0.023371889695128836,
+       "load": 0.03963394197720902,
+       "host_link": null,
+       "alpha": 0.05512344884957851,
+       "parse_failure_p": 0.007006722914741234
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.032985026732689444,
+       "median": 0.08277069670435247,
+       "max": 0.24041527302617446,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.009776965331112155,
+       "median": 0.08411229301957637,
+       "max": 0.2883293653373927,
+       "n": 180
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "alpha",
+       "shared_prefix"
+      ],
+      "most_limiting_input": "alpha",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.02872950844959211,
+       "tool_wait": 0.018445883969611714,
+       "shared_prefix": 0.035209878231381636,
+       "fanout": 0.026615064863465994,
+       "load": 0.02532812270830326,
+       "host_link": null,
+       "alpha": 0.03790516003115014,
+       "parse_failure_p": 0.006598908010627874
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.09262008600434787,
+       "median": 0.19392686447138296,
+       "max": 0.4028448777727569,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.049028915072137545,
+       "median": 0.19586158324733144,
+       "max": 0.4870807839831943,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "alpha",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.004206782794199698,
+       "tool_wait": 0.017086092395144192,
+       "shared_prefix": 0.03801594600533774,
+       "fanout": 0.029129764472975148,
+       "load": 0.014153110450690135,
+       "host_link": null,
+       "alpha": 0.060659425308438056,
+       "parse_failure_p": 0.0028665089731687438
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.25313204588643695,
+       "median": 0.4295494894954919,
+       "max": 2.595422654062454,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.1462954835815394,
+       "median": 0.48718685113205595,
+       "max": 4.305149836268363,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "fanout",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.02042344743791999,
+       "tool_wait": 0.3485775489892828,
+       "shared_prefix": 0.23019474259552686,
+       "fanout": 0.3937133141751309,
+       "load": 0.2654345086497969,
+       "host_link": null,
+       "alpha": 0.20672856280668567,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.08429193447455625,
+       "median": 0.14068860317849907,
+       "max": 0.41380051091024855,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.44128595383150987,
+       "median": 0.14196541753528993,
+       "max": 0.5603280418729255,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.013177833983717926,
+       "tool_wait": 0.1368460007418676,
+       "shared_prefix": 0.09571942150889257,
+       "fanout": 0.07660413171258816,
+       "load": 0.1123227189357679,
+       "host_link": null,
+       "alpha": 0.09890541190221463,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "not robust (sign changes)",
+     "cost_per_success": "robust gain"
+    },
+    "robust": false,
+    "most_limiting_input": "tool_wait",
+    "limiting_by_metric": {
+     "latency_p50": "tool_wait",
+     "energy_per_task": "alpha",
+     "cost_per_success": "alpha"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.07292619086708152,
+     "b200": 0.07388690663808928,
+     "sram-asic": 0.1266509633368747
+    }
+   },
+   "kv-fp8": {
+    "family": "KV format",
+    "depends_on": "hardware support for the format",
+    "rung": "GPU (R1-GPU, INV-04 harness on vLLM)",
+    "rung_reason": "vLLM's fp8 KV cache runs on compute capability 8.0 or later (L4, A100, H100); T4 is skipped by the harness.",
+    "score": 0.06838192245904899,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.018795538283409654,
+       "median": 0.086030512727648,
+       "max": 0.31635631211762394,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.04986385085232307,
+       "median": 0.08169014324764398,
+       "max": 0.4174122119091743,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.010137519935403318,
+       "tool_wait": 0.07341747235328068,
+       "shared_prefix": 0.0699154036028726,
+       "fanout": 0.042696660931287225,
+       "load": 0.06437411281345673,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.006995196397889168
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": -0.0007807629965185802,
+       "median": 0.07688562786363656,
+       "max": 0.2671878044201547,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.0007807629965185802,
+       "median": 0.07608394341318685,
+       "max": 0.3344924282743238,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.009039216659920924,
+       "tool_wait": 0.03764780615758892,
+       "shared_prefix": 0.021125620096956843,
+       "fanout": 0.020672462246103016,
+       "load": 0.024298772152565845,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.008547606362153572
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.013979399514266045,
+       "median": 0.03696276523068222,
+       "max": 0.1631088055199337,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.009506948934684786,
+       "median": 0.03720925394302177,
+       "max": 0.21454537265208984,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "tool_wait"
+      ],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.016507583287276997,
+       "tool_wait": 0.021682909137000175,
+       "shared_prefix": 0.010720503037968447,
+       "fanout": 0.013796250047949663,
+       "load": 0.01798246427240626,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.002676646470395944
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.02216009242903835,
+       "median": 0.08215248941881675,
+       "max": 0.22974702478227307,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.01883997118339759,
+       "median": 0.07793501705642446,
+       "max": 0.2814980369290547,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "load",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.001678456882073187,
+       "tool_wait": 0.013609800927303808,
+       "shared_prefix": 0.013393475944364047,
+       "fanout": 0.0061327889247247865,
+       "load": 0.014291825350203192,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0009450892910993318
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": -0.17852194378675987,
+       "median": 0.1313727839465345,
+       "max": 0.8710112655503552,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.2515377983967157,
+       "median": 0.15188338073924568,
+       "max": 1.0493144101544554,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "load",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.023535458230323866,
+       "tool_wait": 0.10172955639534575,
+       "shared_prefix": 0.10426564432503198,
+       "fanout": 0.08591451073406553,
+       "load": 0.13715775316418585,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.004691076301273902,
+       "median": 0.07970848460854313,
+       "max": 0.25653691268914497,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.5265183596503876,
+       "median": 0.06503335453059002,
+       "max": 0.3495475599429234,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.034297118212013526,
+       "tool_wait": 0.06659678708822275,
+       "shared_prefix": 0.0734327434862235,
+       "fanout": 0.05165091014698005,
+       "load": 0.0670249031193389,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "not robust (sign changes)",
+     "cost_per_success": "robust gain"
+    },
+    "robust": false,
+    "most_limiting_input": "tool_wait",
+    "limiting_by_metric": {
+     "latency_p50": "tool_wait",
+     "energy_per_task": "tool_wait",
+     "cost_per_success": "load"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.05575249760148499,
+     "b200": 0.03398110154107518,
+     "sram-asic": 0.03647367110600394
+    }
+   },
+   "kv-int4": {
+    "family": "KV format",
+    "depends_on": "hardware support for the format",
+    "rung": "simulation only",
+    "rung_reason": "no vLLM release the harness pins serves an int4 KV cache, and the tiny engine cannot show a bandwidth effect at scale.",
+    "score": 0.09061939844168214,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": -0.028769711635916434,
+       "median": 0.10571358797827751,
+       "max": 0.4617386180418545,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.028769711635916434,
+       "median": 0.1087193533995153,
+       "max": 0.5930537810438791,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "parse_failure_p"
+      ],
+      "most_limiting_input": "load",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.022005338200891275,
+       "tool_wait": 0.07703229225953745,
+       "shared_prefix": 0.06944717495347907,
+       "fanout": 0.04644355820194468,
+       "load": 0.09216588767957684,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0065750518350433315
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.03055010700380982,
+       "median": 0.108191066965727,
+       "max": 0.3341251761518131,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.010715771644861668,
+       "median": 0.10355422627199912,
+       "max": 0.4878713487421722,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.00950543306859944,
+       "tool_wait": 0.056384565778187457,
+       "shared_prefix": 0.027559748707381943,
+       "fanout": 0.0292097230939138,
+       "load": 0.026595627374203325,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.005472544892017532
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.007774863545480761,
+       "median": 0.046590811341638644,
+       "max": 0.22428133998850927,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.005072517263526689,
+       "median": 0.05545973161163727,
+       "max": 0.30377112326627603,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "load",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.013565562963735397,
+       "tool_wait": 0.02063465900557112,
+       "shared_prefix": 0.0155718704532276,
+       "fanout": 0.013929489467542551,
+       "load": 0.021273010543663394,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004692339555315238
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.03656694676258673,
+       "median": 0.11955379600513025,
+       "max": 0.34238752232876746,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0314455522734522,
+       "median": 0.11279431719002211,
+       "max": 0.40122274280863657,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "load",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0030418892232550107,
+       "tool_wait": 0.01615052202772238,
+       "shared_prefix": 0.013859548272148234,
+       "fanout": 0.007653280968981262,
+       "load": 0.02055824100721125,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0011033691745168592
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": -0.10580851306016674,
+       "median": 0.23539340654946223,
+       "max": 1.8808848880077884,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.19150033034127611,
+       "median": 0.24433241336572792,
+       "max": 2.0634133190814636,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "load",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.02305818403125167,
+       "tool_wait": 0.12035995483548913,
+       "shared_prefix": 0.0993961375620447,
+       "fanout": 0.10956373406414445,
+       "load": 0.1624385783778479,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.001967583426787371,
+       "median": 0.08606966894650583,
+       "max": 0.4056010183492333,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.05501023972487489,
+       "median": 0.08955497046496164,
+       "max": 0.6336993576463829,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "load",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.018362916837125154,
+       "tool_wait": 0.08468378790554038,
+       "shared_prefix": 0.11577698032220822,
+       "fanout": 0.05804059481640411,
+       "load": 0.057896981175491656,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": false,
+    "most_limiting_input": "load",
+    "limiting_by_metric": {
+     "latency_p50": "load",
+     "energy_per_task": "load",
+     "cost_per_success": "load"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.06349485355536036,
+     "b200": 0.05217609533429124,
+     "sram-asic": 0.0459596927458652
+    }
+   },
+   "lm-head-last": {
+    "family": "prefill LM head",
+    "depends_on": "engine datapath (the baseline is naive)",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "serving stacks already compute logits only where a token is sampled, so on a GPU the lever is already in the baseline; the saving is a property of an engine datapath, which the RTL engine of INV-01 measures.",
+    "score": 0.00799087232303542,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": -0.032978217803101256,
+       "median": 0.00043950097859206676,
+       "max": 0.03757614503295846,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.0484073709966472,
+       "median": 0.0018393697607061205,
+       "max": 0.03757614503295846,
+       "n": 36
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "parse_failure_p"
+      ],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.006504635643825864
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": -0.010475521285395563,
+       "median": 0.008819071864149028,
+       "max": 0.031785702665947754,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.018657772317116236,
+       "median": 0.012022504827287806,
+       "max": 0.04112285741386764,
+       "n": 36
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "parse_failure_p"
+      ],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.007294558478999113
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": -0.00843467196594225,
+       "median": 0.013872803412229804,
+       "max": 0.03160521679870814,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.008471109381555235,
+       "median": 0.013492194123771763,
+       "max": 0.03363701411177337,
+       "n": 36
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "parse_failure_p"
+      ],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.001394984108857908
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": -0.001047773269176763,
+       "median": 0.009660312578284386,
+       "max": 0.02601848345786366,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.00291554685678446,
+       "median": 0.009038761930794878,
+       "max": 0.02615140509416559,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0006552034965209858
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": -0.029136079414480473,
+       "median": 0.01716609430068838,
+       "max": 0.0636711498887172,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.029136079414480473,
+       "median": 0.01716609430068838,
+       "max": 0.0636711498887172,
+       "n": 12
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.022299527344796368,
+       "median": -0.002791255610035336,
+       "max": 0.051724230692712904,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.022299527344796368,
+       "median": -0.002791255610035336,
+       "max": 0.051724230692712904,
+       "n": 12
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "not robust (sign changes)",
+     "cost_per_success": "robust gain"
+    },
+    "robust": false,
+    "most_limiting_input": "parse_failure_p",
+    "limiting_by_metric": {
+     "latency_p50": "parse_failure_p",
+     "energy_per_task": "parse_failure_p",
+     "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.014163282311045133,
+     "b200": 0.01533968681324583,
+     "sram-asic": 0.01138364455844883
+    }
+   },
+   "disagg": {
+    "family": "disaggregation",
+    "depends_on": "scheduling software and the interconnect",
+    "rung": "simulation only",
+    "rung_reason": "the harness drives one GPU and vLLM's disaggregated prefill needs two devices and a KV connector: no rung here can test it honestly yet.",
+    "score": -0.1048822207830645,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": -0.6200077986638203,
+       "median": -0.14334359414194997,
+       "max": -0.025770532762067106,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.6397872562553021,
+       "median": -0.14680265458561653,
+       "max": 0.11917627620874853,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "load",
+       "shared_prefix"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0054928986144714,
+       "tool_wait": 0.09848772828840775,
+       "shared_prefix": 0.12397550846509353,
+       "fanout": 0.10293820871170531,
+       "load": 0.11045257279467885,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0062854490166297725
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": -0.4039477243359802,
+       "median": -0.2404095780838395,
+       "max": -0.02416801833825845,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.544743117307619,
+       "median": -0.20090535339229668,
+       "max": 0.009891192314131691,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "shared_prefix"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.009124458056555481,
+       "tool_wait": 0.09213134910479855,
+       "shared_prefix": 0.10936455281537975,
+       "fanout": 0.052794071739607346,
+       "load": 0.023808368125204798,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.031150143361771132
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": -0.20295307262041873,
+       "median": -0.07973580964197026,
+       "max": 0.009215293079625174,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.2499011372382779,
+       "median": -0.07417634995004113,
+       "max": 0.0461708471078542,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "parse_failure_p",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.020420754378162227,
+       "tool_wait": 0.030185944098044454,
+       "shared_prefix": 0.0649675505498173,
+       "fanout": 0.03886583086917103,
+       "load": 0.049370927845321315,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004736487618359306
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": -0.27528092634165896,
+       "median": -0.09156725856527327,
+       "max": 0.14567535164435322,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.2999673078159464,
+       "median": -0.09172349788474396,
+       "max": 0.20861986390542198,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "parse_failure_p",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0029459431412338644,
+       "tool_wait": 0.034366526236517314,
+       "shared_prefix": 0.06852163449066799,
+       "fanout": 0.03181019005120459,
+       "load": 0.02364769451766298,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.001661072824169177
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": -0.4863716790424655,
+       "median": 1.775700753871961,
+       "max": 3.2560409302676456,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.4863716790424655,
+       "median": 1.6374390951342526,
+       "max": 5.970329383822733,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.019237926811129735,
+       "tool_wait": 0.20170163933071628,
+       "shared_prefix": 1.2574054167485236,
+       "fanout": 0.30886460402577676,
+       "load": 0.4622702046706984,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.3174323914139469,
+       "median": -0.052524071651342714,
+       "max": 0.08407788672125724,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.40422715529336756,
+       "median": -0.07208397072397288,
+       "max": 0.10940428894937852,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.010359890099927431,
+       "tool_wait": 0.08608533133518684,
+       "shared_prefix": 0.133083938254152,
+       "fanout": 0.03614693830412004,
+       "load": 0.10122474569990952,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "not robust (sign changes)",
+     "cost_per_success": "not robust (sign changes)"
+    },
+    "robust": false,
+    "most_limiting_input": "shared_prefix",
+    "limiting_by_metric": {
+     "latency_p50": "shared_prefix",
+     "energy_per_task": "shared_prefix",
+     "cost_per_success": "shared_prefix"
+    },
+    "energy_gain_median_by_system": {
+     "h100": -0.11294705660723775,
+     "b200": -0.12208826753044495,
+     "sram-asic": -0.001243098007834154
+    }
+   },
+   "idle-gate": {
+    "family": "idle power",
+    "depends_on": "hardware design",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "clock enables and power gating through tool waits are properties of the silicon; the small engine on a board with measurable rails can give the mechanism's saving and wake cost, which is the parameter this sweep assumes.",
+    "score": 0.005786735543703281,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.0,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.0,
+       "n": 156
+      },
+      "verdict": "robust no effect",
+      "sign_flips_in": [],
+      "most_limiting_input": "idle_w",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0,
+       "tool_wait": 0.0,
+       "shared_prefix": 0.0,
+       "fanout": 0.0,
+       "load": 0.0,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.0,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.0,
+       "n": 156
+      },
+      "verdict": "robust no effect",
+      "sign_flips_in": [],
+      "most_limiting_input": "idle_w",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0,
+       "tool_wait": 0.0,
+       "shared_prefix": 0.0,
+       "fanout": 0.0,
+       "load": 0.0,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.004834412582823789,
+       "median": 0.01736020663110984,
+       "max": 0.12145670465499447,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0027371256546553607,
+       "median": 0.018740241336896966,
+       "max": 0.3095220410844133,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.013667762400141791,
+       "tool_wait": 0.03667788334084959,
+       "shared_prefix": 0.006966362849630411,
+       "fanout": 0.017442015692526146,
+       "load": 0.003700127311311685,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.00045571720067179473
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.0,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.0,
+       "n": 156
+      },
+      "verdict": "robust no effect",
+      "sign_flips_in": [],
+      "most_limiting_input": "idle_w",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0,
+       "tool_wait": 0.0,
+       "shared_prefix": 0.0,
+       "fanout": 0.0,
+       "load": 0.0,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.0,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.0,
+       "n": 132
+      },
+      "verdict": "robust no effect",
+      "sign_flips_in": [],
+      "most_limiting_input": "idle_w",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0,
+       "tool_wait": 0.0,
+       "shared_prefix": 0.0,
+       "fanout": 0.0,
+       "load": 0.0,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.0,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.0,
+       "n": 132
+      },
+      "verdict": "robust no effect",
+      "sign_flips_in": [],
+      "most_limiting_input": "idle_w",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0,
+       "tool_wait": 0.0,
+       "shared_prefix": 0.0,
+       "fanout": 0.0,
+       "load": 0.0,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust no effect",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust no effect"
+    },
+    "robust": false,
+    "most_limiting_input": "tool_wait",
+    "limiting_by_metric": {
+     "latency_p50": "idle_w",
+     "energy_per_task": "tool_wait",
+     "cost_per_success": "idle_w"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.012477379038546264,
+     "b200": 0.014106877158861018,
+     "sram-asic": 0.0914026467120167
+    }
+   },
+   "prefix+keep": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
+    "score": 0.5722505708742058,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.061502713601927,
+       "median": 0.5284598718480115,
+       "max": 0.7200231597869915,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.06028136364570527,
+       "median": 0.5284598718480115,
+       "max": 0.7200231597869915,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0017564903696453
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.14703129132125048,
+       "median": 0.515461244797401,
+       "max": 0.7338936622312972,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.14665324927196163,
+       "median": 0.5150239120575824,
+       "max": 0.7354161812447227,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0034609061373444133
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.259991960056365,
+       "median": 0.6490509453929365,
+       "max": 0.774468656998472,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.2594995887079754,
+       "median": 0.6500878400920667,
+       "max": 0.7755620244593365,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.005048757649309343
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.1954442766418584,
+       "median": 0.5392408953816696,
+       "max": 0.7484212124750175,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.19469651413411557,
+       "median": 0.5388057432408102,
+       "max": 0.7505286966350032,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.005340148443411574
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.17113642898899475,
+       "median": 1.1912764684647112,
+       "max": 2.30145201341293,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.17113642898899475,
+       "median": 1.1912764684647112,
+       "max": 2.30145201341293,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.04894536449735778,
+       "median": 0.6589220655975128,
+       "max": 1.7349323157544234,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.04894536449735778,
+       "median": 0.6589220655975128,
+       "max": 1.7349323157544234,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "parse_failure_p",
+    "limiting_by_metric": {
+     "latency_p50": "parse_failure_p",
+     "energy_per_task": "parse_failure_p",
+     "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.7170180510387443,
+     "b200": 0.6900783645212103,
+     "sram-asic": 0.31881648542070556
+    }
+   },
+   "prefix+swap": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
+    "score": 0.5468006672761895,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": -0.18872178881013,
+       "median": 0.47809423632810666,
+       "max": 0.6882414641734729,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.19485844577991454,
+       "median": 0.47809423632810666,
+       "max": 0.6882414641734729,
+       "n": 36
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "parse_failure_p"
+      ],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.005281900452216617
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": -0.14692153013322415,
+       "median": 0.4906464507230779,
+       "max": 0.6663740910457118,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.18675046014075145,
+       "median": 0.4889065799076362,
+       "max": 0.6691186279126531,
+       "n": 36
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "parse_failure_p"
+      ],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.005840333831171829
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.22110744290295128,
+       "median": 0.6571687997892193,
+       "max": 0.7850312165670664,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.21995675395221645,
+       "median": 0.6614438895836215,
+       "max": 0.7902919601948533,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0038402024482386277
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": -0.20420092088248934,
+       "median": 0.5051389657112424,
+       "max": 0.6799456333552935,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.20420092088248934,
+       "median": 0.5011572897046342,
+       "max": 0.6822128858160653,
+       "n": 36
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "parse_failure_p"
+      ],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0028976284405206054
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": -0.30838162156972593,
+       "median": 0.8130147711410936,
+       "max": 1.5341798460183094,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.30838162156972593,
+       "median": 0.8130147711410936,
+       "max": 1.5341798460183094,
+       "n": 12
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.08157409730857737,
+       "median": 0.5319709554041283,
+       "max": 1.255473578074127,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.08157409730857737,
+       "median": 0.5319709554041283,
+       "max": 1.255473578074127,
+       "n": 12
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "not robust (sign changes)"
+    },
+    "robust": false,
+    "most_limiting_input": "parse_failure_p",
+    "limiting_by_metric": {
+     "latency_p50": "parse_failure_p",
+     "energy_per_task": "parse_failure_p",
+     "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.732462072184332,
+     "b200": 0.6799891837607819,
+     "sram-asic": 0.2410027147791886
+    }
+   },
+   "prefix+adaptive": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
+    "score": 0.5717433617271238,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.03605511359114667,
+       "median": 0.5276283153465344,
+       "max": 0.7351968586759812,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0002769771953892545,
+       "median": 0.485547622798677,
+       "max": 0.8201684539664285,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0023110491866313587,
+       "tool_wait": 0.13919026490477493,
+       "shared_prefix": 0.17137103742332344,
+       "fanout": 0.06853190838948037,
+       "load": 0.07147091060498381,
+       "host_link": 0.014579644277469515,
+       "alpha": null,
+       "parse_failure_p": 0.00215419498019824
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.10594726517513431,
+       "median": 0.5056841958635524,
+       "max": 0.7113971206124505,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.016058596468531177,
+       "median": 0.5010446224986075,
+       "max": 0.8097962909849545,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.003498759575945698,
+       "tool_wait": 0.2010087580216039,
+       "shared_prefix": 0.10629794046144186,
+       "fanout": 0.05796015992196797,
+       "load": 0.021077362384409007,
+       "host_link": 0.01558980087196793,
+       "alpha": null,
+       "parse_failure_p": 0.004703452529585539
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.21543068604469864,
+       "median": 0.6628001217626253,
+       "max": 0.7887892240407012,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.09277272476064619,
+       "median": 0.6358910597864378,
+       "max": 0.8827030645262047,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.04893597764825042,
+       "tool_wait": 0.11458623293290535,
+       "shared_prefix": 0.11818333368895739,
+       "fanout": 0.06748261243946539,
+       "load": 0.0695409017894679,
+       "host_link": 0.006282152234068139,
+       "alpha": null,
+       "parse_failure_p": 0.0038095035873196292
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.14058084946481386,
+       "median": 0.5248016480722117,
+       "max": 0.7331893958954966,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.08150554848834393,
+       "median": 0.49799296876636573,
+       "max": 0.8184754685604186,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0025518747454083557,
+       "tool_wait": 0.07764386200506768,
+       "shared_prefix": 0.09835194052779289,
+       "fanout": 0.05337326915987359,
+       "load": 0.05179267564526793,
+       "host_link": 0.01792510914960238,
+       "alpha": null,
+       "parse_failure_p": 0.004895951606683227
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.17241718082996121,
+       "median": 1.0782126171477628,
+       "max": 2.184675089437428,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.037949062421842907,
+       "median": 0.926206332156146,
+       "max": 4.908376575521545,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.06342707809673237,
+       "tool_wait": 0.2952314863880443,
+       "shared_prefix": 0.5084163641489667,
+       "fanout": 0.2607090049702989,
+       "load": 0.29908734254866043,
+       "host_link": 0.06898553448094913,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.012973011073247102,
+       "median": 0.5888963195212205,
+       "max": 1.5479378937531927,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.014708267423443739,
+       "median": 0.5606605990636588,
+       "max": 4.1001536898435225,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.015614877533017574,
+       "tool_wait": 0.3954812420822066,
+       "shared_prefix": 0.49349645222325234,
+       "fanout": 0.13545238465112575,
+       "load": 0.3499410021989949,
+       "host_link": 0.047268010223276036,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "shared_prefix",
+    "limiting_by_metric": {
+     "latency_p50": "shared_prefix",
+     "energy_per_task": "shared_prefix",
+     "cost_per_success": "shared_prefix"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.7367418648370088,
+     "b200": 0.6896309442417875,
+     "sram-asic": 0.2844864893256073
+    }
+   },
+   "prefix+adaptive+chunked": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
+    "score": 0.5687666834472251,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.030733663933690564,
+       "median": 0.5177238646966509,
+       "max": 0.7234265022956314,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.028693000348226437,
+       "median": 0.5177238646966509,
+       "max": 0.7234265022956314,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0021335476952577294
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.12097721354080762,
+       "median": 0.5075031153298998,
+       "max": 0.7106817195960619,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.10916983458800517,
+       "median": 0.5063221510361868,
+       "max": 0.7121448895735449,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004511378189543225
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.22224737071763476,
+       "median": 0.6591614812249064,
+       "max": 0.7872144722994795,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.2217121433577977,
+       "median": 0.6638769869102089,
+       "max": 0.7926420340919363,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.005658041028073102
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.1501850447599711,
+       "median": 0.5294147044201182,
+       "max": 0.7410475931060095,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.1498539664565822,
+       "median": 0.5244783528906984,
+       "max": 0.7438028814490258,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004220051761243002
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.16258898057089402,
+       "median": 1.0853728404550054,
+       "max": 2.1470891733075703,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.16258898057089402,
+       "median": 1.0853728404550054,
+       "max": 2.1470891733075703,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.0072066191092764785,
+       "median": 0.5774952716756176,
+       "max": 1.6355136281248832,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.0072066191092764785,
+       "median": 0.5774952716756176,
+       "max": 1.6355136281248832,
+       "n": 12
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "parse_failure_p",
+    "limiting_by_metric": {
+     "latency_p50": "parse_failure_p",
+     "energy_per_task": "parse_failure_p",
+     "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.7352005080907489,
+     "b200": 0.6851281183379838,
+     "sram-asic": 0.288473025338421
+    }
+   },
+   "prefix+adaptive+chunked+kv-fp8": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
+    "score": 0.6422992139372213,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.06511380293780135,
+       "median": 0.581085010073585,
+       "max": 0.7970513496026919,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.06511380293780135,
+       "median": 0.574196633880112,
+       "max": 0.7970513496026919,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.002163921385487211
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.14150339000621318,
+       "median": 0.6267637756559192,
+       "max": 0.7433772167187592,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.14077348881281343,
+       "median": 0.637047623699404,
+       "max": 0.7449879629370206,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.005154737114440644
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.25214945339921957,
+       "median": 0.7059752603889027,
+       "max": 0.8220379024420316,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.25193093001434125,
+       "median": 0.7097002284373728,
+       "max": 0.8249429809488913,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0037508165703490914
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.24202193919755588,
+       "median": 0.6398373713491763,
+       "max": 0.7571520102633162,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.24202193919755588,
+       "median": 0.6407490533412956,
+       "max": 0.7591762168776615,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0037096738532561846
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.2592431063652024,
+       "median": 1.8925046565014747,
+       "max": 2.984109079124143,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.2592431063652024,
+       "median": 1.8925046565014747,
+       "max": 2.984109079124143,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.05093913661129686,
+       "median": 0.79205879195418,
+       "max": 2.250923597012806,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.05093913661129686,
+       "median": 0.79205879195418,
+       "max": 2.250923597012806,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "parse_failure_p",
+    "limiting_by_metric": {
+     "latency_p50": "parse_failure_p",
+     "energy_per_task": "parse_failure_p",
+     "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.7825237491329873,
+     "b200": 0.721739124520165,
+     "sram-asic": 0.362518521554601
+    }
+   },
+   "all": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "contains the tool-wait KV policy (`adaptive` or `keep`/`swap`), which no serving stack here implements: the software levers in it are verified on the GPU one at a time, the KV policy's mechanism on the engine",
+    "score": 0.7550975101039857,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.16778701425162426,
+       "median": 0.7268781114388476,
+       "max": 0.8964801597721573,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.042399117211717324,
+       "median": 0.7254600759983345,
+       "max": 0.9154184614237091,
+       "n": 204
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.002137986534113734,
+       "tool_wait": 0.27687072097829335,
+       "shared_prefix": 0.13412684589305307,
+       "fanout": 0.03542558441121477,
+       "load": 0.055348086122242346,
+       "host_link": 0.006169452924333463,
+       "alpha": 0.028737049623537902,
+       "parse_failure_p": 0.004596984430970313
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.23439567099130995,
+       "median": 0.7170350676428714,
+       "max": 0.8301778745889796,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.05382062824738572,
+       "median": 0.7030808373360727,
+       "max": 0.8952605930478804,
+       "n": 204
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.002232668799582005,
+       "tool_wait": 0.29136225029333207,
+       "shared_prefix": 0.08658772472069565,
+       "fanout": 0.04393060881267141,
+       "load": 0.014189108508423975,
+       "host_link": 0.008600094407837877,
+       "alpha": 0.02590398608229305,
+       "parse_failure_p": 0.008150143029896487
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.36537370095245036,
+       "median": 0.7642002813893554,
+       "max": 0.8616685890982092,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.16059073586985165,
+       "median": 0.7568894848339068,
+       "max": 0.9209579129568229,
+       "n": 204
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.031087405365689325,
+       "tool_wait": 0.1153474592441538,
+       "shared_prefix": 0.09555270296352075,
+       "fanout": 0.034926839030302526,
+       "load": 0.06938034644676855,
+       "host_link": 0.0061298975723168,
+       "alpha": 0.026513351389374384,
+       "parse_failure_p": 0.0023827289293856246
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.531916121848925,
+       "median": 0.7742141374837543,
+       "max": 0.8460225898845015,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.4745936940856745,
+       "median": 0.764861130869497,
+       "max": 0.8979974069666604,
+       "n": 204
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0016790792786918196,
+       "tool_wait": 0.04138287911750915,
+       "shared_prefix": 0.05814080790050563,
+       "fanout": 0.024339630202477702,
+       "load": 0.03173015388631251,
+       "host_link": 0.015296047720685602,
+       "alpha": 0.046170586167796734,
+       "parse_failure_p": 0.002091967399558803
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 2.2223099136077193,
+       "median": 6.1028671506052685,
+       "max": 8.661596063669887,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 1.3774464016141543,
+       "median": 6.063120157956638,
+       "max": 16.76460089599459,
+       "n": 180
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.06673966298845135,
+       "tool_wait": 1.342244408415413,
+       "shared_prefix": 2.9244189298353573,
+       "fanout": 1.454780187599179,
+       "load": 1.250915093367989,
+       "host_link": 0.261798823503097,
+       "alpha": 2.893805595460418,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.03211453827954749,
+       "median": 1.1253762319097231,
+       "max": 3.5684581585012616,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.03099004519868888,
+       "median": 1.017893271134586,
+       "max": 6.3762086258535495,
+       "n": 180
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "load",
+       "tool_wait"
+      ],
+      "most_limiting_input": "load",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.027173172450939365,
+       "tool_wait": 0.827429175726758,
+       "shared_prefix": 0.9918205272141483,
+       "fanout": 0.3914427166985805,
+       "load": 1.0468316844063892,
+       "host_link": 0.05182080559710367,
+       "alpha": 0.10570700672300196,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "tool_wait",
+    "limiting_by_metric": {
+     "latency_p50": "tool_wait",
+     "energy_per_task": "tool_wait",
+     "cost_per_success": "shared_prefix"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.837725725854639,
+     "b200": 0.7863531821479748,
+     "sram-asic": 0.4708731134555003
+    }
+   },
+   "all-int4": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "simulation only",
+    "rung_reason": "contains a lever no rung here can test honestly yet (int4 KV, disaggregation): simulation only",
+    "score": 0.7723841148501509,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.17527828809408294,
+       "median": 0.7495692334379899,
+       "max": 0.9099140438209741,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.17527828809408294,
+       "median": 0.7451791025877783,
+       "max": 0.9107516117112497,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004163976331715696
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.2676410480807552,
+       "median": 0.7398900077254345,
+       "max": 0.8475161906707918,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.26622476895179353,
+       "median": 0.7487940575412267,
+       "max": 0.8499334158771722,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.007918880530200983
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.3748071149728698,
+       "median": 0.7713641229967665,
+       "max": 0.867714778999905,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.3748071149728698,
+       "median": 0.7714142159667614,
+       "max": 0.8694230186775175,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.003060439261896808
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.6294385315241702,
+       "median": 0.7962189881156962,
+       "max": 0.8547696033512282,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.6294385315241702,
+       "median": 0.7968173612090726,
+       "max": 0.8563522167720724,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.001392402750317212
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 2.3982241702025218,
+       "median": 8.15455316907573,
+       "max": 11.04501329607577,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 2.3982241702025218,
+       "median": 8.15455316907573,
+       "max": 11.04501329607577,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.036099143039503616,
+       "median": 1.1299691739813384,
+       "max": 3.805409667428647,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.036099143039503616,
+       "median": 1.1299691739813384,
+       "max": 3.805409667428647,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "parse_failure_p",
+    "limiting_by_metric": {
+     "latency_p50": "parse_failure_p",
+     "energy_per_task": "parse_failure_p",
+     "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.8443071421062155,
+     "b200": 0.7920835924560649,
+     "sram-asic": 0.48635940050457394
+    }
+   },
+   "disagg+prefix": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "simulation only",
+    "rung_reason": "contains a lever no rung here can test honestly yet (int4 KV, disaggregation): simulation only",
+    "score": 0.28379293689947804,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": -0.5918236777675417,
+       "median": 0.11734067739945145,
+       "max": 0.5927602177843095,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.6235303426028231,
+       "median": 0.14109763451100393,
+       "max": 0.7803459188502424,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "parse_failure_p",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.007424121358162797,
+       "tool_wait": 0.06694228804153587,
+       "shared_prefix": 0.15230466673789925,
+       "fanout": 0.08813411975375557,
+       "load": 0.08663011420138586,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0040591643697996185
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": -0.27664172561106487,
+       "median": 0.19545850607496068,
+       "max": 0.6908111089886242,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.3841903030308935,
+       "median": 0.18964645484405798,
+       "max": 0.7801732139254163,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "parse_failure_p",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.001833281362098732,
+       "tool_wait": 0.08657849545923571,
+       "shared_prefix": 0.0674837117243968,
+       "fanout": 0.04476466454133618,
+       "load": 0.012858025866803431,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.003706748875130339
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.09129953222243854,
+       "median": 0.2788918606662014,
+       "max": 0.788351359362539,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.059015388506434834,
+       "median": 0.3225429231290216,
+       "max": 0.8816249619880989,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "idle_w",
+       "shared_prefix"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.06767843329948246,
+       "tool_wait": 0.09731451740737802,
+       "shared_prefix": 0.10790300206755177,
+       "fanout": 0.07129844056484394,
+       "load": 0.08316373886805659,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0025523147535856383
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.19783480673354606,
+       "median": 0.45514627263278135,
+       "max": 0.8077312572150825,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.12424009750321557,
+       "median": 0.44933641058489254,
+       "max": 0.8595089641393381,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "tool_wait",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0009114472413568331,
+       "tool_wait": 0.06457244620178104,
+       "shared_prefix": 0.05032503192927809,
+       "fanout": 0.041799622820514803,
+       "load": 0.027717106449582335,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004463851776399408
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": -0.47928460427719344,
+       "median": 0.37371508179297974,
+       "max": 2.566541121597303,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.5804049733349133,
+       "median": 0.34539901460237965,
+       "max": 2.9614343076367984,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.012949296273766953,
+       "tool_wait": 0.11931935265977917,
+       "shared_prefix": 0.4040080987073692,
+       "fanout": 0.16746708083856265,
+       "load": 0.2555806839678779,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.24130995464726604,
+       "median": 0.10317394292701261,
+       "max": 0.9402186629539668,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.25661452129184154,
+       "median": 0.11058109769652191,
+       "max": 3.059174987686388,
+       "n": 132
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "fanout",
+       "idle_w",
+       "load",
+       "shared_prefix",
+       "tool_wait"
+      ],
+      "most_limiting_input": "shared_prefix",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.015003937913942434,
+       "tool_wait": 0.18103995914110438,
+       "shared_prefix": 0.19684185347837413,
+       "fanout": 0.04466600957474192,
+       "load": 0.11365175081556393,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "not robust (sign changes)",
+     "cost_per_success": "robust gain"
+    },
+    "robust": false,
+    "most_limiting_input": "shared_prefix",
+    "limiting_by_metric": {
+     "latency_p50": "shared_prefix",
+     "energy_per_task": "shared_prefix",
+     "cost_per_success": "tool_wait"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.4343461631952182,
+     "b200": 0.5859456751217598,
+     "sram-asic": 0.2438983537936945
+    }
+   },
+   "disagg+prefix+kv-fp8": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "simulation only",
+    "rung_reason": "contains a lever no rung here can test honestly yet (int4 KV, disaggregation): simulation only",
+    "score": 0.6577614597247534,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.04744417487068677,
+       "median": 0.5678535786762448,
+       "max": 0.73768863919335,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.04713390492934897,
+       "median": 0.5632717396616245,
+       "max": 0.73768863919335,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.002839042975086248
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.13847590773080753,
+       "median": 0.5668003360749947,
+       "max": 0.7378126167509172,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.13794245240439504,
+       "median": 0.5668949031419597,
+       "max": 0.7392126036202025,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.005685698386463045
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.27447129175550905,
+       "median": 0.7012576343911181,
+       "max": 0.8018381748400358,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.2740392147232623,
+       "median": 0.705347473333453,
+       "max": 0.8023932322171876,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.00344754914287812
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.49211538309403796,
+       "median": 0.7041731661068975,
+       "max": 0.8313177812354595,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.4918235772034997,
+       "median": 0.7046419386819871,
+       "max": 0.8324928045868352,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0032029696639375715
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": -0.1440626554537034,
+       "median": 1.3320156526677212,
+       "max": 2.2635159136284044,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.1440626554537034,
+       "median": 1.3320156526677212,
+       "max": 2.2635159136284044,
+       "n": 12
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.04321439777841156,
+       "median": 0.7554157315237205,
+       "max": 1.6846335305223141,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.04321439777841156,
+       "median": 0.7554157315237205,
+       "max": 1.6846335305223141,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "parse_failure_p",
+    "limiting_by_metric": {
+     "latency_p50": "parse_failure_p",
+     "energy_per_task": "parse_failure_p",
+     "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.7584408099685873,
+     "b200": 0.7201552664089206,
+     "sram-asic": 0.35547432179279703
+    }
+   },
+   "prefix+adaptive+idle-gate": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "contains idle gating, a hardware-design lever: its mechanism is measured on the engine; the rest on the GPU one lever at a time",
+    "score": 0.5762882898963271,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.03605511359114667,
+       "median": 0.5276283153465344,
+       "max": 0.7351968586759812,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.03345894782984805,
+       "median": 0.5276283153465344,
+       "max": 0.7351968586759812,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.00215419498019824
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.10594726517513431,
+       "median": 0.5056841958635524,
+       "max": 0.7113971206124505,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.10594726517513431,
+       "median": 0.5052671790192633,
+       "max": 0.7130696370336067,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004703452529585539
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.36307463582107175,
+       "median": 0.6764349062702352,
+       "max": 0.7916958186712721,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.362575061737455,
+       "median": 0.6810817777272637,
+       "max": 0.7948114058949325,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.002728260549321404
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.14058084946481386,
+       "median": 0.5248016480722117,
+       "max": 0.7331893958954966,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.1402732419069865,
+       "median": 0.520111096482295,
+       "max": 0.7355260964241628,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004895951606683227
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 0.17241718082996121,
+       "median": 1.0782126171477628,
+       "max": 2.184675089437428,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.17241718082996121,
+       "median": 1.0782126171477628,
+       "max": 2.184675089437428,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.012973011073247102,
+       "median": 0.5888963195212205,
+       "max": 1.5479378937531927,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.012973011073247102,
+       "median": 0.5888963195212205,
+       "max": 1.5479378937531927,
+       "n": 12
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "parse_failure_p",
+    "limiting_by_metric": {
+     "latency_p50": "parse_failure_p",
+     "energy_per_task": "parse_failure_p",
+     "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.7466908148307823,
+     "b200": 0.7023796341234556,
+     "sram-asic": 0.37788359710083563
+    }
+   },
+   "all+idle-gate": {
+    "family": "stack",
+    "depends_on": "scheduling software and hardware design",
+    "rung": "RTL or board (R2/R1)",
+    "rung_reason": "contains idle gating, a hardware-design lever: its mechanism is measured on the engine; the rest on the GPU one lever at a time",
+    "score": 0.7615311712550724,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.16778701425162426,
+       "median": 0.7268781114388476,
+       "max": 0.8964801597721573,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.16778701425162426,
+       "median": 0.7218039670963081,
+       "max": 0.8974426282617962,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.004596984430970313
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.23439567099130995,
+       "median": 0.7170350676428714,
+       "max": 0.8301778745889796,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.23278923417358036,
+       "median": 0.7263917720296729,
+       "max": 0.8383403305425976,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.008150143029896487
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": 0.5493823589966216,
+       "median": 0.7835012648426153,
+       "max": 0.8646732502579219,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.5493823589966216,
+       "median": 0.7853954654802862,
+       "max": 0.8648044262886231,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.0024495847051630437
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.531916121848925,
+       "median": 0.7742141374837543,
+       "max": 0.8460225898845015,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.529909376907625,
+       "median": 0.774791887127084,
+       "max": 0.8474761797719247,
+       "n": 36
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.002091967399558803
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": 2.2223099136077193,
+       "median": 6.1028671506052685,
+       "max": 8.661596063669887,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 2.2223099136077193,
+       "median": 6.1028671506052685,
+       "max": 8.661596063669887,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": 0.03211453827954749,
+       "median": 1.1253762319097231,
+       "max": 3.5684581585012616,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.03211453827954749,
+       "median": 1.1253762319097231,
+       "max": 3.5684581585012616,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "robust gain",
+     "energy_per_task": "robust gain",
+     "cost_per_success": "robust gain"
+    },
+    "robust": true,
+    "most_limiting_input": "parse_failure_p",
+    "limiting_by_metric": {
+     "latency_p50": "parse_failure_p",
+     "energy_per_task": "parse_failure_p",
+     "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_median_by_system": {
+     "h100": 0.8463942630241849,
+     "b200": 0.8009291174082265,
+     "sram-asic": 0.6147098851011297
+    }
+   },
+   "structured": {
+    "family": "structured output",
+    "depends_on": "scheduling software and the token-mask datapath",
+    "rung": "GPU (R1-GPU, INV-04 harness on vLLM) for the software lever; RTL (R2) for the mask datapath",
+    "rung_reason": "vLLM implements guided JSON, so its overhead is measurable on a GPU; the parse-failure rate the gain rests on is an assumption only real traffic can set, and the mask datapath's cycle cost is an RTL measurement.",
+    "score": 0.004068651415762046,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": 0.0,
+       "median": 0.003621428927469025,
+       "max": 0.074320231333275,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0,
+       "median": 0.0,
+       "max": 0.17472091891769903,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0,
+       "tool_wait": 0.004060052245437818,
+       "shared_prefix": 0.0014989603799068192,
+       "fanout": 0.002647125085060503,
+       "load": 0.0003496856978110431,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.015950985827096115
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": 0.004160131844456647,
+       "median": 0.009055422982457883,
+       "max": 0.015216845039641607,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0,
+       "median": 0.008871796540674094,
+       "max": 0.0793078852635037,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0014100460817226524,
+       "tool_wait": 0.004524654906697628,
+       "shared_prefix": 0.003549722342169329,
+       "fanout": 0.0048551312972810075,
+       "load": 0.002808595052401989,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.04150594055417319
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": -0.001072062447947393,
+       "median": -0.0004481632558977425,
+       "max": 0.007062491934771184,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.0056949168716732765,
+       "median": -0.00031424563918804987,
+       "max": 0.04398862645678464,
+       "n": 156
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [
+       "idle_w"
+      ],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.0009806455032663071,
+       "tool_wait": 0.0017882681562451672,
+       "shared_prefix": 0.0007009248574877188,
+       "fanout": 0.0019349775622965418,
+       "load": 0.00039282848354985653,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.02843071123755897
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.00447601471156509,
+       "median": 0.009032688575714855,
+       "max": 0.018736372007623413,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0006952915367984758,
+       "median": 0.0089159432229206,
+       "max": 0.08069259223653187,
+       "n": 156
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": "parse_failure_p",
+      "movement_of_gain_by_input": {
+       "idle_w": 0.00010738901040195387,
+       "tool_wait": 0.000673821671598756,
+       "shared_prefix": 0.0008643762831542974,
+       "fanout": 0.004500626875150448,
+       "load": 0.0006391003757756507,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": 0.03425818622911563
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": null,
+      "all_scenarios": null,
+      "verdict": "no data",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": null,
+      "all_scenarios": null,
+      "verdict": "no data",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null,
+       "parse_failure_p": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "not robust (sign changes)",
+     "cost_per_success": "robust gain"
+    },
+    "robust": false,
+    "most_limiting_input": "parse_failure_p",
+    "limiting_by_metric": {
+     "latency_p50": "parse_failure_p",
+     "energy_per_task": "parse_failure_p",
+     "cost_per_success": "parse_failure_p"
+    },
+    "energy_gain_median_by_system": {
+     "h100": -0.00038194555972393383,
+     "b200": -0.0005121968684011743,
+     "sram-asic": 0.0015257174419097005
+    }
+   },
+   "load-x3": {
+    "family": "concurrency",
+    "depends_on": "scheduling software",
+    "rung": "GPU (R1-GPU, INV-04 harness on vLLM)",
+    "rung_reason": "concurrency is an axis of the harness sweep; tokens/s per GPU against latency is the first thing a real GPU shows.",
+    "score": -0.023401402768330685,
+    "metrics": {
+     "latency_p50": {
+      "ref_cells": {
+       "min": -0.47865312088260153,
+       "median": -0.0957821483907446,
+       "max": 0.014028991909002746,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.47865312088260153,
+       "median": -0.0957821483907446,
+       "max": 0.014028991909002746,
+       "n": 12
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null
+      }
+     },
+     "latency_p95": {
+      "ref_cells": {
+       "min": -0.13598024059131575,
+       "median": -0.024351443527729243,
+       "max": -0.00027963876881115544,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.13598024059131575,
+       "median": -0.024351443527729243,
+       "max": -0.00027963876881115544,
+       "n": 12
+      },
+      "verdict": "robust loss",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null
+      }
+     },
+     "energy_per_task": {
+      "ref_cells": {
+       "min": -0.015719972115381158,
+       "median": 0.007410186965403973,
+       "max": 0.09887481441076046,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.015719972115381158,
+       "median": 0.007410186965403973,
+       "max": 0.09887481441076046,
+       "n": 12
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null
+      }
+     },
+     "cost_per_success": {
+      "ref_cells": {
+       "min": 0.0019366401206252354,
+       "median": 0.018167753120348577,
+       "max": 0.14214953539534655,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": 0.0019366401206252354,
+       "median": 0.018167753120348577,
+       "max": 0.14214953539534655,
+       "n": 12
+      },
+      "verdict": "robust gain",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null
+      }
+     },
+     "tok_s_user": {
+      "ref_cells": {
+       "min": -0.3648308220432991,
+       "median": -0.06820342573346999,
+       "max": -0.00993400932780284,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.3648308220432991,
+       "median": -0.06820342573346999,
+       "max": -0.00993400932780284,
+       "n": 12
+      },
+      "verdict": "robust loss",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null
+      }
+     },
+     "tok_s_device": {
+      "ref_cells": {
+       "min": -0.06333252702119356,
+       "median": 0.1638251778297958,
+       "max": 0.49226388019438155,
+       "n": 12
+      },
+      "all_scenarios": {
+       "min": -0.06333252702119356,
+       "median": 0.1638251778297958,
+       "max": 0.49226388019438155,
+       "n": 12
+      },
+      "verdict": "not robust (sign changes)",
+      "sign_flips_in": [],
+      "most_limiting_input": null,
+      "movement_of_gain_by_input": {
+       "idle_w": null,
+       "tool_wait": null,
+       "shared_prefix": null,
+       "fanout": null,
+       "load": null,
+       "host_link": null,
+       "alpha": null
+      }
+     }
+    },
+    "robust_by_metric": {
+     "latency_p50": "not robust (sign changes)",
+     "energy_per_task": "not robust (sign changes)",
+     "cost_per_success": "robust gain"
+    },
+    "robust": false,
+    "most_limiting_input": null,
+    "limiting_by_metric": {},
+    "energy_gain_median_by_system": {
+     "h100": -0.012132096389341623,
+     "b200": 0.007410186965403973,
+     "sram-asic": 0.05216393727616271
+    }
+   }
+  },
+  "order": [
+   "all-int4",
+   "all+idle-gate",
+   "all",
+   "disagg+prefix+kv-fp8",
+   "prefix+adaptive+chunked+kv-fp8",
+   "prefix+adaptive+idle-gate",
+   "prefix+keep",
+   "prefix+adaptive",
+   "prefix+adaptive+chunked",
+   "prefix+swap",
+   "adaptive",
+   "swap",
+   "prefix",
+   "keep",
+   "disagg+prefix",
+   "spec",
+   "kv-int4",
+   "kv-fp8",
+   "chunked",
+   "lm-head-last",
+   "idle-gate",
+   "structured",
+   "disagg"
+  ],
+  "marginals": {
+   "adaptive | prefix": {
+    "latency_p50": {
+     "min": -0.07849642850312111,
+     "median": -0.013293427856103879,
+     "max": 0.35419382680546285,
+     "n": 12
+    },
+    "energy_per_task": {
+     "min": -0.044801094588350576,
+     "median": 0.062073065788445125,
+     "max": 0.5084940693584714,
+     "n": 12
+    },
+    "cost_per_success": {
+     "min": -0.1406407013959996,
+     "median": 0.007184492543091059,
+     "max": 0.2072719233943643,
+     "n": 12
+    }
+   },
+   "keep | prefix": {
+    "latency_p50": {
+     "min": -0.04209423057683348,
+     "median": 0.022765685897573218,
+     "max": 0.25196774136510824,
+     "n": 12
+    },
+    "energy_per_task": {
+     "min": 0.014540593947651614,
+     "median": 0.07238598863879797,
+     "max": 0.40297982631517915,
+     "n": 12
+    },
+    "cost_per_success": {
+     "min": 0.024205303054996463,
+     "median": 0.07844714383533125,
+     "max": 0.16344457863911332,
+     "n": 12
+    }
+   },
+   "swap | prefix": {
+    "latency_p50": {
+     "min": -0.6124016523661449,
+     "median": -0.1334427168004585,
+     "max": 0.29304896753085896,
+     "n": 12
+    },
+    "energy_per_task": {
+     "min": -0.17272543827376263,
+     "median": 0.04155784994232131,
+     "max": 0.4997488576035436,
+     "n": 12
+    },
+    "cost_per_success": {
+     "min": -0.7642492198290967,
+     "median": -0.12902008744327886,
+     "max": 0.15101997695221914,
+     "n": 12
+    }
+   },
+   "chunked | prefix+adaptive": {
+    "latency_p50": {
+     "min": -0.04444945902642172,
+     "median": 0.0044998455624361555,
+     "max": 0.06507006473563592,
+     "n": 12
+    },
+    "energy_per_task": {
+     "min": -0.026114276791428637,
+     "median": -0.004511352179419226,
+     "max": 0.03975192142836881,
+     "n": 12
+    },
+    "cost_per_success": {
+     "min": -0.001569780055942882,
+     "median": 0.011287197134744686,
+     "max": 0.04581209614783888,
+     "n": 12
+    }
+   },
+   "kv-fp8 | prefix+adaptive+chunked": {
+    "latency_p50": {
+     "min": -0.00207776204394694,
+     "median": 0.10875311557074996,
+     "max": 0.40325355770496996,
+     "n": 12
+    },
+    "energy_per_task": {
+     "min": 0.024864331108577775,
+     "median": 0.08812970711097196,
+     "max": 0.2738348183930477,
+     "n": 12
+    },
+    "cost_per_success": {
+     "min": 0.00789378604120028,
+     "median": 0.18220767633384233,
+     "max": 0.29668994770553325,
+     "n": 12
+    }
+   },
+   "spec (and fp8 KV already on) | prefix+adaptive+chunked+kv-fp8": {
+    "latency_p50": {
+     "min": 0.10982428838554348,
+     "median": 0.31978701910699936,
+     "max": 0.519287284843666,
+     "n": 12
+    },
+    "energy_per_task": {
+     "min": 0.14519905258326882,
+     "median": 0.216880435550157,
+     "max": 0.2793561909213427,
+     "n": 12
+    },
+    "cost_per_success": {
+     "min": 0.3231098067854493,
+     "median": 0.3731582248965056,
+     "max": 0.4630449776473933,
+     "n": 12
+    }
+   },
+   "idle-gate | prefix+adaptive": {
+    "latency_p50": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0,
+     "n": 12
+    },
+    "energy_per_task": {
+     "min": 0.013761583031781877,
+     "median": 0.04928215337829994,
+     "max": 0.20119236007901342,
+     "n": 12
+    },
+    "cost_per_success": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0,
+     "n": 12
+    }
+   },
+   "idle-gate | all": {
+    "latency_p50": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0,
+     "n": 12
+    },
+    "energy_per_task": {
+     "min": 0.021720743973657752,
+     "median": 0.08198721071553422,
+     "max": 0.30411070338664026,
+     "n": 12
+    },
+    "cost_per_success": {
+     "min": 0.0,
+     "median": 0.0,
+     "max": 0.0,
+     "n": 12
+    }
+   },
+   "prefix | disagg": {
+    "latency_p50": {
+     "min": 0.01739752174003395,
+     "median": 0.28450605756611447,
+     "max": 0.6927120465278824,
+     "n": 12
+    },
+    "energy_per_task": {
+     "min": 0.2168261858582815,
+     "median": 0.3265820129425464,
+     "max": 0.8174053569253794,
+     "n": 12
+    },
+    "cost_per_success": {
+     "min": 0.23477861698330116,
+     "median": 0.4298127738528701,
+     "max": 0.8400160719888091,
+     "n": 12
+    }
+   },
+   "kv-fp8 | disagg+prefix": {
+    "latency_p50": {
+     "min": 0.054029973642996776,
+     "median": 0.22586675828811398,
+     "max": 0.7041041316975563,
+     "n": 12
+    },
+    "energy_per_task": {
+     "min": 0.04601087826179884,
+     "median": 0.13472009968728715,
+     "max": 0.7395783256500295,
+     "n": 12
+    },
+    "cost_per_success": {
+     "min": 0.11311449971118415,
+     "median": 0.22788023059417284,
+     "max": 0.6550863506908329,
+     "n": 12
+    }
+   }
+  }
+ }
+}

@@ -88,7 +88,7 @@ Provisional until the owner confirms. Rung gives where the check is made.
 - R2: cycles per stage measured in simulation (`results/investigation/inv01_probe_stages.json`); energy from the
   vectorless estimate only.
 - R3: first version (`model/engine_cost_model.py`); results in `results/investigation/README.md`.
-- R4: not started; `Disaggregated_Inference_Sim` needs agent sessions (next phase).
+- R4: first lever sweeps (INV-02) and the lever screening with sensitivity (INV-06, see the Screening section below); GPU predictions committed before any GPU run.
 
 ## Device calibration and the confirmation loop (INV-07, 4 Dec 2026)
 
@@ -144,6 +144,47 @@ squares; windows at 97% or more of the board limit are left out (the clocks thro
 | Date | Fit | Reason | Result |
 |---|---|---|---|
 | (none yet) | | No real run exists. | |
+
+## Screening (INV-06, 4 Dec 2026)
+
+Rung R4 throughout; nothing here is measured on hardware. [`results/investigation/inv06_screening.md`](../results/investigation/inv06_screening.md)
+(and `.json`) ranks every lever of the system simulator on twelve cells (Llama-3-8B and 70B; H100, B200 and the illustrative
+`sram-asic`; the `agent` and `agent-measured` workloads), gives each gain as a range, marks it robust only when its sign holds in every
+one-at-a-time perturbation of an uncertain input (static power, tool-wait fraction, shared-prefix length, sub-agent fan-out, offered load,
+host-link bandwidth, speculative acceptance, parse-failure probability), names what the gain depends on and the input that limits
+confidence in it, and routes each lever to the rung that can verify it best. It is a screen: one-at-a-time and stacked, then one input
+moved at a time, not a full factorial (about 10^4 runs). The idle-gating saving is an assumption (50% of static power while a device is
+not executing a step, range 25% to 75%); wake latency is not modelled.
+
+**Reading.** (1) Against the bare baseline prefix caching and the tool-wait KV policies are one saving; with a prefix cache the KV policy
+adds a median 6% of energy per task (and swap is worse than discarding on the SRAM ASIC). (2) Idle gating is never worse and is worth about
+1% of energy per task on H100 and B200 but 5% to 12% on the SRAM ASIC, up to 31% with long tool waits: it depends on the hardware design
+and on the assumed saving. (3) Structured output and the LM-head skip are small (about 1% to 4% at most) and rest on assumptions
+(parse-failure probability) or on a naive baseline. (4) Disaggregation without a prefix cache loses.
+
+**Routing.** GPU verification set (R1-GPU, INV-04 harness on vLLM): prefix caching, chunked prefill, speculative decoding, KV fp8,
+structured output, concurrency. Hardware candidates for the RTL or board rung (R2/R1), in order: idle power through tool waits, KV park
+and resume, the token-mask datapath. Simulation only for now: int4 KV and disaggregation.
+
+**Statuses changed by this screening** (R4 only; none moves to measured):
+
+| Item | Status after INV-06 |
+|---|---|
+| RQ-3 prefill mode | LM-head skip at system level is about 1% of energy per task (range -1% to +3%); not robust; R2 stays the measurement |
+| RQ-4 constrained decoding | gain at system level is 0.2% (p = 0.01) to 3% (p = 0.2) of energy per task, set by the assumed parse-failure probability; R2 cycle cost unchanged |
+| RQ-5 prefix reuse | gain rises from 1,000 to 32,000 shared tokens on every system (energy per task, median: H100 58% to 71%, B200 50% to 72%, SRAM ASIC 23% to 42%); the flattening is not tested at two points |
+| RQ-6 park and resume | no option wins in every cell (swap loses on the SRAM ASIC; keep's gain is the most sensitive to the shared-prefix length); consistent with the expectation, R3/R4 only |
+| RQ-7 concurrency | offered load x3 raises tokens/s/device by a median 16% and lowers tokens/s/user by 7% at nonzero tool wait; the serial-engine claim is not tested here |
+| RQ-8 speculative decoding | gain in energy per task, median by system, 3% to 16% across acceptance 0.5 to 0.9 (assumed 0.7; largest cell 27%); the break-even is not tested |
+| RQ-9 idle power | gain grows with the tool-wait fraction (SRAM ASIC 2.6% to 23% for waits x0.25 to x4); supported at R4, R1/R2 pending |
+| RQ-12 disaggregation | disaggregation alone loses (task latency -14%, energy -8%, median); dependence on the cached share not tested here |
+| REQ-INV-3 stacked levers | met at R4 for the stacks in the table (each stack run as one configuration, none a product of single gains) |
+| REQ-INV-4 expectations before measurement | for the GPU rung: `inv06_gpu_predictions.json` is committed before any GPU run |
+
+**GPU predictions.** `results/investigation/inv06_gpu_predictions.json` (made by `scripts/gpu_power/predict.py` with the datasheet
+presets, no fitted device model: kind (a) of the confirmation loop above) predicts each lever's change in task latency, tokens/s/user,
+tokens/s/GPU and energy per task on T4, L4, A100 40 GB and H100, for the harness's own scaled sessions as a closed loop. `analyse.py`
+reports predicted against measured with the error in percentage points. Owner steps are in `scripts/gpu_power/rented_gpu.md`.
 
 ## Cloud FPGA (AWS F2): what it would calibrate (plan only, no code)
 
