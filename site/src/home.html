@@ -6,11 +6,13 @@
   <p>Every figure carries a tag for its rung and a line for its method. How to read the tags, and the limits of each rung, are on the <a href="/method#read">method page</a>.</p>
 </div></section>
 
-<section id="question"><div class="wrap">
-  <h2>The question</h2>
-  <p class="lead">Which improvements make agent workloads faster and cheaper, and where does each stop paying?</p>
-  <p>An agent does not send one prompt and read one answer. It runs a chain of model calls separated by tool waits: read a file, run a search, run a build, then call the model again with the result appended. A user waits for, and pays for, the whole chain, so the unit is the task: time and energy per task, not per token.</p>
-  <p>Twelve known improvements are on the list (<a href="#levers">the levers</a>). Each is judged on the per-call measures (<a class="term" href="/method#g-ttft">TTFT</a>, <a class="term" href="/method#g-tpot">TPOT</a>) and the per-task ones (<a class="term" href="/method#g-energy-per-task">energy per task</a>, task latency, cost per successful task), and on how its gain changes with model size, context length, tool-wait share and load. Expectations are written down before each measurement, and results that contradict them are kept. The research questions are on the <a href="/method#questions">method page</a>.</p>
+<section id="architect" class="keysec"><div class="wrap">
+  <h2>What an architect needs to know</h2>
+  {{architect}}
+  <details class="drawer" id="question"><summary>Why the unit is the task, and how each improvement is judged</summary>
+    <p>An agent does not send one prompt and read one answer. It runs a chain of model calls separated by tool waits: read a file, run a search, run a build, then call the model again with the result appended. A user waits for, and pays for, the whole chain, so the unit is the task: time and energy per task, not per token.</p>
+    <p>Twelve known improvements are on the list (<a href="#levers">the levers</a>). Each is judged on the per-call measures (<a class="term" href="/method#g-ttft">TTFT</a>, <a class="term" href="/method#g-tpot">TPOT</a>) and the per-task ones (<a class="term" href="/method#g-energy-per-task">energy per task</a>, task latency, cost per successful task), and on how its gain changes with model size, context length, tool-wait share and load. Expectations are written down before each measurement, and results that contradict them are kept. The research questions are on the <a href="/method#questions">method page</a>.</p>
+  </details>
 </div></section>
 
 <section id="workload"><div class="wrap">
@@ -55,6 +57,16 @@
   </details>
 </div></section>
 
+<section id="tools"><div class="wrap">
+  <h2>Tool calls (INV-09)</h2>
+  {{toolssection}}
+</div></section>
+
+<section id="memory" class="keysec"><div class="wrap">
+  <h2>Memory hierarchy (INV-08)</h2>
+  {{memorysection}}
+</div></section>
+
 <section id="gpus"><div class="wrap">
   <h2>Verified on GPUs</h2>
   <p class="lead">No GPU result exists yet. The predictions below were committed on {{predwhen}}, before any GPU run, and are not regenerated after one.</p>
@@ -82,6 +94,7 @@
   <p class="lead">Twelve known levers, each with the rungs it can reach and where it stands. Every page leads with the screen and GPU evidence, then shows the mechanism on the test engine. Three have full pages with an animation and a calculator.</p>
   {{levergrid}}
   {{rlegend}}
+  {{familygrid}}
 </div></section>
 
 <section id="more"><div class="wrap">

@@ -30,6 +30,7 @@ from mdlite import ROOT, blob_url, read  # noqa: E402
 import r4  # noqa: E402
 import sections  # noqa: E402
 import lab  # noqa: E402
+import arch  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -181,16 +182,16 @@ def build():
     layout = read("site/src/layout.html")
     bodies = {
         "index.html": ("Making agentic inference faster and cheaper: Inference Architecture Lab", HOME_DESC,
-                       fill(read("site/src/home.html"), lab.home(doc)), False),
+                       fill(read("site/src/home.html"), {**lab.home(doc), **arch.parts(doc)}), False),
         "method.html": ("Method and glossary: Inference Architecture Lab", "How each figure is obtained: metrics, workload, the evidence ladder, calibration of the engine model, research questions, and a glossary of every term.",
-                        fill(read("site/src/method.html"), lab.method(doc)), False),
+                        fill(read("site/src/method.html"), {**lab.method(doc), **arch.method_parts()}), False),
         "instrument.html": ("The test engine, a decoder on an FPGA: Inference Architecture Lab",
                             "A two-layer decoder on an Artix-7 that measures what one mechanism costs in cycles and power: first results, number formats, LayerNorm designs and agent features, with the specification, verification, defects and the evidence behind each figure.",
                             fill(read("site/src/instrument.html"), {**parts, **lab.engine_results(doc)}), False),
         "decisions.html": ("Decisions and investigations: Inference Architecture Lab", "What was asked, which options were weighed, what was chosen and by whom, and the evidence.",
                            fill(read("site/src/decisions.html"), parts), False),
     }
-    for path, pg in lab.lever_pages(doc, r3).items():
+    for path, pg in {**lab.lever_pages(doc, r3), **arch.pages(doc)}.items():
         bodies[path] = (pg["title"], pg["desc"], fill(pg["body"], {}), pg["script"])
     n_checked = r4.crosscheck()
     print(f"r4 crosscheck: {n_checked} distinct percentages equal the investigation document's")
@@ -223,6 +224,7 @@ def main():
             errs += [f"{p}: {e}" for e in check_page(c)]
     idx = files["public/index.html"]
     lead_ok = f'<p class="lead">{LEAD_Q} ' in idx and f"<h1>{H1}</h1>" in idx and f'<meta property="og:description" content="{LEAD_Q} ' in idx
+    errs += [f"index.html: {e}" for e in arch.trace_check(idx)]
     if not lead_ok:
         errs.append("index.html: the h1, the hero lead's first sentence or og:description differs from the text quoted on the landing card")
     for w in sections.WARNINGS:

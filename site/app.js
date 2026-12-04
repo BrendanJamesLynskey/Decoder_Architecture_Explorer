@@ -46,6 +46,11 @@
     if (a && a.getAttribute("href").length > 1) setTimeout(function () { openFor(a.getAttribute("href").slice(1)); }, 0);
   });
 
+  /* the architect's decision rows are open in the HTML; on a phone each is a collapsed row */
+  if (window.matchMedia && window.matchMedia("(max-width: 860px)").matches) {
+    $$("details.decision").forEach(function (d) { if (!(location.hash && d.id === location.hash.slice(1))) d.open = false; });
+  }
+
   /* expand / collapse all inside a section */
   $$("button[data-open],button[data-close]").forEach(function (b) {
     b.addEventListener("click", function () {

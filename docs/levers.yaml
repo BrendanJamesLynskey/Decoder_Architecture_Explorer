@@ -405,3 +405,16 @@ evidence:
       method: "R3 engine model, position 40, greedy, acceptance 0.5 to 0.9, k of 2 to 8"
       error: "The weight-reuse rows rest on hardware that is not built"
       source: results/investigation/inv01_lever_table.md
+
+# Pages that answer a design decision rather than one lever (site/arch.py builds them from results/investigation/inv08_* and inv09_*).
+families:
+  - slug: tool-calls
+    name: Tool calls
+    short: What a token-in, token-out inference system can do about tool waits, call decoding and tool results, from measured tool-call statistics and a system simulation
+    decisions: [14]
+    source: results/investigation/inv09_tool_calling.md
+  - slug: memory-hierarchy
+    name: Memory hierarchy
+    short: Where the weights and the KV cache live, how many chips a model needs, and whether a chip built for this is worth building, from a system simulation of one generic chip family
+    decisions: [3, 4, 9, 10, 12]
+    source: results/investigation/inv08_memory_hierarchy.md
