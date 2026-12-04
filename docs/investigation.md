@@ -89,3 +89,89 @@ Provisional until the owner confirms. Rung gives where the check is made.
   vectorless estimate only.
 - R3: first version (`model/engine_cost_model.py`); results in `results/investigation/README.md`.
 - R4: not started; `Disaggregated_Inference_Sim` needs agent sessions (next phase).
+
+## Device calibration and the confirmation loop (INV-07, 4 Dec 2026)
+
+The simulator's device model multiplies datasheet peaks by two constant efficiencies and carries illustrative power
+coefficients. INV-07 replaces them, as an opt-in, with curves fitted to measurements on rented hardware, and keeps a loop of
+occasional real runs that confirm or correct the model. Rung: the fitted model is R4 (simulation) whose inputs are R1
+measurements of a GPU; it says nothing about the FPGA engine.
+
+**Suite and fit.** `scripts/device_bench/bench.py` measures (quick mode on a Colab T4 or L4, full mode on a rented whole
+H100, about 60 to 75 minutes by the plan's estimate, not yet measured); `fit.py` fits and writes
+`results/investigation/inv07_device_<gpu>.json` and a `.md` write-up. Method: each timed window runs at least a stated
+time with NVML power at 10 to 20 Hz (INV-04 logger); a point is the median of repeats; about 20% of each benchmark's points
+are held out at random (recorded seed, stratified by benchmark) and the error is the relative error of the achieved rate.
+Until a real run exists, every file produced by the tests is synthetic and flagged.
+
+**JSON schema `device_fit_v1`** (read by `disagg-sim --device-model fitted:FILE`):
+
+| Key | Content |
+|---|---|
+| `schema`, `gpu`, `preset` | `"device_fit_v1"`; the NVML name; the simulator preset whose datasheet peaks the efficiencies are relative to |
+| `datasheet` | `peak_flops` (dense bf16), `mem_bw`, `mem_capacity`, `tdp_w`, `fp8_speedup`, `source` |
+| `env` | driver, CUDA, torch, vLLM, attention kernel and version, whole device or MIG, power limit, clocks |
+| `fit` | `seed`, `holdout_fraction`, `n_points`, `n_train`, `n_holdout`, `source_zip`, `synthetic`, `form`, `created` |
+| `curves.<name>` | `form`, `params`, `x`, `y`, `quality` (train, held-out, all-points: MAPE, median, p90, max, R2) |
+| `overhead` | `step_s` and its method: near-empty step on a tiny model minus its weight-stream time |
+| `power` | `idle_w`, `loaded_idle_w` (and its source), `pj_per_flop`, `pj_per_byte`, `quality` |
+| `holdout` | the held-out points per curve and their errors |
+| `engine_check` | simulator decode-step time against the measured vLLM step (not used in the fit) |
+
+Curve names: `mem_stream` and `mem_gather` (fraction of peak bandwidth against bytes moved), `matmul_bf16` and `matmul_fp8`
+(fraction of peak FLOP/s against M and N times K), `attn_decode` (fraction of peak bandwidth against context per sequence
+and sequences), `attn_prefill` (fraction of peak FLOP/s against sequence length and batch), `host_<h2d|d2h>_<pinned|pageable>`
+(bytes per second against bytes). Forms: `saturating` e_max x / (x + x_half), `sat2` e_max x/(x + x_half) y/(y + y_half),
+`pwl` (piecewise-linear in log x). Power: P = loaded idle + pJ per FLOP x FLOP/s + pJ per byte x byte/s, non-negative least
+squares; windows at 97% or more of the board limit are left out (the clocks throttle there).
+
+**Confirmation loop.**
+
+1. Before each rental, the simulator's predictions for that session are committed (INV-06's pre-registered list, plus the
+   engine-step and energy predictions the fitted model makes for the planned runs), with the simulator commit and the fit
+   file's hash.
+2. After the session, `scripts/gpu_power/analyse.py RESULTS.zip --device-model FIT.json` reports, for every configuration,
+   the measurement beside both predictions, and `scripts/device_bench/fit.py --check FIT.json NEW.zip` reports each curve's
+   error on the new points.
+3. Two kinds of check are kept, and neither replaces the other: (a) the uncalibrated datasheet model against the measurement
+   (does the model's structure hold with no calibration), and (b) the fitted model on held-out or projected devices against
+   the measurement (does calibration transfer). The projected-device check, for example the H100 efficiencies carried to a
+   B200, is the only evidence for the projection's assumption.
+4. The fit is refitted only when a confirmation misses by more than the stated error: a curve misses when its mean error on
+   the new points exceeds 1.5 times the largest of its train MAPE, held-out MAPE and held-out 90th-percentile error
+   (`fit.py --check` exits non-zero). Each refit is recorded here with its date and reason.
+
+| Date | Fit | Reason | Result |
+|---|---|---|---|
+| (none yet) | | No real run exists. | |
+
+## Cloud FPGA (AWS F2): what it would calibrate (plan only, no code)
+
+Not started; follows the INV-06 hardware candidates, and the owner confirms the spend before any instance is booked. One
+F2 instance carries an AMD Virtex UltraScale+ HBM part (the instance type and its HBM size and bandwidth are to be read from
+AWS's page at booking). A session would measure three things that the simulator currently takes from assumptions:
+
+1. **HBM efficiency for the engine's access patterns.** Achieved bandwidth against burst size, number of outstanding
+   requests, channel interleaving and access pattern (weight streaming, paged KV-block gathers), from a small memory-test
+   kernel and then from the engine's own memory master. Output: curves in the same form as `mem_stream` and `mem_gather`,
+   labelled FPGA HBM.
+2. **Clock and power for a scaled engine.** Place and route of the engine at a realistic number of lanes on the F2 part
+   (maximum clock, resource use), and power from the post-route estimate with switching activity from simulation (the R2
+   method), plus whatever power reading the instance exposes (to be confirmed; if there is none, the figure stays an
+   estimate and is labelled so).
+3. **The cost of each hardware mechanism at realistic size.** Each mechanism (prefix reuse, park and resume, speculative
+   verify, a wider array, idle-power gating) built alone and compared with the base build: resources, maximum clock, power,
+   and cycles per task from the board where the build runs.
+
+How the results would feed the `sram-asic` and custom-accelerator setting through INV-05's node scaling: items 1 and 3 give
+relative costs and efficiencies (a mechanism's extra logic as a fraction of the base engine, HBM efficiency by pattern),
+which carry to an ASIC as ratios. Absolute energy and clock would be scaled from the F2 part's node to the target node with
+INV-05's table, and the soft-logic gap between an FPGA and an ASIC (published ratios, for example Kuon and Rose, IEEE TCAD
+2007, in the region of 35x in area and 14x in dynamic power for soft logic, to be re-read before use) would be applied
+explicitly and shown as a range.
+
+Limits. An FPGA is not an ASIC. FPGA static power is a property of the programmable fabric and says nothing about the idle
+and leakage power of an SRAM-heavy ASIC, which is the least certain input behind INV-02's finding that the SRAM chip costs
+about twice as much per task; F2 cannot calibrate it. HBM efficiency on the FPGA reflects its memory controller and the
+engine's own request generator, not a GPU's. Routing and clock results depend on the build, and a larger engine than the
+one measured is an extrapolation.

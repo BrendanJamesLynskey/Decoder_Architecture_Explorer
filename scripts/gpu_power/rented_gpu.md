@@ -151,3 +151,81 @@ server fails to start (for example a lever the installed vLLM does not support o
   write-up says so and the figures are smoothed.
 - **SM clock drops during a run** (in the power CSVs): throttling. Report it; do not lock clocks to hide it.
 - **Large spread between repeats**: a noisy neighbour is the first suspect on shared hosts; repeat on a dedicated one.
+
+## Device calibration session (INV-07, owner-run)
+
+One rented whole H100 on the owner's personal account, used to build a measured device model for the simulator: GPU
+microbenchmarks and a short vLLM run, with NVML power logged. Nothing here starts a paid resource by itself; every step is
+typed by the owner. The suite is `scripts/device_bench/bench.py`; the fit is `scripts/device_bench/fit.py` (on the PC).
+
+**Time.** The full run takes **about 60 to 75 minutes on an H100** (the plan's own estimate: `python3
+scripts/device_bench/bench.py --plan --full` prints it by step; it is not a measurement, and the Colab quick run prints its own
+wall time). With boot, install and copy-out the session is about 2 hours of GPU time.
+
+**Budget: about GBP 5 to 15**, using the rate assumption of the table above (H100 about GBP 2 to 4 per hour: 2 hours is GBP 4 to
+8, the rest is the reserve for one retry). Hard stop at 100 minutes of benchmark running time (`timeout 100m` below). If the
+rate at booking would exceed GBP 15 in the time, choose another offer.
+
+### Steps
+
+1. **Quick smoke test on Colab first (free tier or a few compute units).** In a Colab notebook with a T4 or L4 runtime:
+   ```
+   !pip install -q vllm==0.34.0 nvidia-ml-py==13.615.71 numpy
+   !git clone -q https://github.com/BrendanJamesLynskey/Decoder_Architecture_Explorer.git work && cd work
+   !python3 scripts/device_bench/bench.py --quick --out /content/bench_quick
+   ```
+   Expect a few minutes. Download `device_bench_results.zip` and `env.json` from it, and read `skipped` in `env.json`: every
+   point that failed is listed with its reason (an API difference or an unsupported dtype, for example fp8 on a T4). Run the fit
+   on the PC (step 10) to check the whole chain; a quick run's curves are coarse and are not used by the simulator. Do not book the
+   H100 until this has produced a zip that fits.
+2. **Cap the spend.** Set the prepaid balance, billing limit or budget alert to GBP 15 before booking. Note the time and the
+   hourly rate.
+3. **Book one whole GPU, not a MIG slice** (an H100 80 GB, SXM preferred), and record the tenancy: steps 2 and 3 of the sections
+   above apply unchanged (`nvidia-smi -L` must list one `GPU 0` line and no `MIG` line; `mig.mode.current` must say `Disabled`;
+   write down whether the host is dedicated or shared). The suite refuses a MIG slice unless `--allow-mig`, which a calibration
+   must not use.
+4. **Copy the scripts over.** No keys and no repository access on the rented machine:
+   ```
+   cd ~/Claude_sandbox/Decoder_Architecture_Explorer
+   ssh USER@HOST 'mkdir -p ~/work/scripts'
+   rsync -av scripts/device_bench scripts/gpu_power USER@HOST:~/work/scripts/
+   ```
+5. **Install, remote.** As step 4 above (pins from `scripts/gpu_power/common.py`; the microbenchmarks need only torch, which vLLM
+   installs). `read -rs HF_TOKEN; export HF_TOKEN` for the Llama-3.1-8B download; without a token the run uses the ungated model
+   of the same size class and records which.
+6. **Start the idle watchdog, remote.** The one in step 5 above, with its match widened so a running benchmark counts as busy:
+   change `pgrep -f harness.py` to `pgrep -f 'harness.py|bench.py'`. This is the idle auto-stop: it stops the machine after
+   20 minutes with the GPU idle. Also terminate the instance in the provider's console at the end.
+7. **Check the plan, then run the suite, remote.**
+   ```
+   cd ~/work && . .venv/bin/activate
+   python3 scripts/device_bench/bench.py --plan --full
+   nohup timeout 100m python3 scripts/device_bench/bench.py --full --out ~/out_bench > ~/bench.log 2>&1 &
+   tail -f ~/bench.log
+   ```
+   Order inside the run: microbenchmarks (memory streaming, paged KV gathers, matmul bf16 then fp8, attention, host link), then
+   the power states (idle 60 s with nothing loaded, idle with a weights-sized allocation, duty-cycled matmul, streaming and decode
+   loads), then the vLLM engine steps (two subprocesses: the 8B-class model and the tiny model for the per-step overhead, with 60 s
+   of idle power with the engine loaded). A failed point is logged and the run goes on.
+8. **Then the INV-06 prediction checks, if they are ready.** If INV-06 has committed its pre-registered predictions, run the
+   commands its hand-back lists in the same session (each a short `harness.py run` or `sweep` on the same GPU) after the suite
+   has finished, and not at the same time. If they are not ready, skip this step and stop. Commit the simulator's predictions for
+   this session before booking (docs/investigation.md, "Confirmation loop").
+9. **Copy the results out and stop the instance.**
+   ```
+   scp USER@HOST:~/out_bench/device_bench_results.zip ~/Claude_sandbox/Decoder_Architecture_Explorer/results/investigation/inv07_h100_bench.zip
+   ```
+   (and `~/out/gpu_power_results.zip` if step 8 ran). Terminate the instance in the provider's console and confirm the console
+   shows it gone. Write the final cost and duration down.
+10. **Fit and confirm, on the PC.**
+    ```
+    cd ~/Claude_sandbox/Decoder_Architecture_Explorer
+    python3 scripts/device_bench/fit.py results/investigation/inv07_h100_bench.zip --preset h100
+    python3 scripts/gpu_power/analyse.py results/investigation/inv04_h100_results.zip --device-model results/investigation/inv07_device_h100.json
+    ```
+    The fit writes `inv07_device_h100.json` and `.md` with the held-out errors; run the simulator with
+    `disagg-sim --device-model fitted:results/investigation/inv07_device_h100.json` (and `--project b200` for the projection).
+    Later sessions: `fit.py --check FIT.json NEW.zip` reports each curve's error on new data and exits non-zero when a refit is
+    due.
+
+Raw zips stay local. No keys are written to any file; the Hugging Face token lives in the shell session only.

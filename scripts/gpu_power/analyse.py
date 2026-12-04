@@ -150,8 +150,10 @@ def sim_command(sim_dir, device, model, run, flags):
     return [py if os.path.exists(py) else sys.executable, "-m", "disagg_sim"] + args
 
 
-def sim_compare(agg, runs, env, sim_dir):
-    """The R4 GPU energy model against the measurement, same model, device and levers, where a preset exists."""
+def sim_compare(agg, runs, env, sim_dir, device_model=None):
+    """The R4 GPU energy model against the measurement, same model, device and levers, where a preset exists. With
+    ``device_model`` (an INV-07 fit file) every row also carries the fitted-device prediction (``fitted_*``): the two kinds of
+    check docs/investigation.md keeps, (a) the uncalibrated datasheet model and (b) the fitted model, against the same measurement."""
     gpu = ((env or {}).get("gpu")) or runs[0]["meta"].get("gpu", {})
     device = sim_device(gpu)
     model = (runs[0]["meta"].get("model") or {}).get("sim_model")
@@ -195,11 +197,29 @@ def sim_compare(agg, runs, env, sim_dir):
             if meas and meas["mean"]:
                 row["measured_" + key] = meas["mean"]
                 row["error_pct_" + key] = 100.0 * (row["sim_" + key] - meas["mean"]) / meas["mean"]
+        if device_model:
+            try:
+                p2 = subprocess.run(cmd + ["--device-model", "fitted:" + device_model], capture_output=True, text=True, timeout=300, env=env_)
+                m2 = json.loads(p2.stdout)
+                e2 = m2["energy"]
+                row.update({"fitted_j_per_token": e2["J_per_output_token"], "fitted_j_per_task": e2["total_J"] / sessions,
+                            "fitted_ttft_p50_s": m2["latency_s"]["ttft"]["p50"], "fitted_tpot_p50_s": m2["latency_s"]["tpot"]["p50"],
+                            "fitted_avg_power_w": e2["avg_power_W"]})
+                for key in ("j_per_token", "j_per_task", "ttft_p50_s", "tpot_p50_s", "avg_power_w"):
+                    if "measured_" + key in row:
+                        row["error_pct_fitted_" + key] = 100.0 * (row["fitted_" + key] - row["measured_" + key]) / row["measured_" + key]
+            except Exception as ex:
+                row["fitted_unavailable"] = "fitted-device run failed: %s" % ex
         out["rows"].append(row)
     if out["rows"]:
         errs = [abs(r["error_pct_j_per_token"]) for r in out["rows"] if "error_pct_j_per_token" in r]
         out["summary"] = {"rows": len(out["rows"]), "median_abs_error_pct_j_per_token": statistics.median(errs) if errs else None,
                           "max_abs_error_pct_j_per_token": max(errs) if errs else None}
+        ferrs = [abs(r["error_pct_fitted_j_per_token"]) for r in out["rows"] if "error_pct_fitted_j_per_token" in r]
+        if device_model:
+            out["summary"]["fitted_device_model"] = device_model
+            out["summary"]["fitted_median_abs_error_pct_j_per_token"] = statistics.median(ferrs) if ferrs else None
+            out["summary"]["fitted_max_abs_error_pct_j_per_token"] = max(ferrs) if ferrs else None
     out["method"] = ("Simulator run colocated on one device, paged KV, sessions at the measured session rate, turns = mean "
                      "steps, think time = mean capped tool wait (the simulator draws it exponentially, the harness "
                      "lognormally), new input per turn = mean new input of later steps, system prompt of the scaled length. "
@@ -473,7 +493,7 @@ def headline(agg, dl, sim, synthetic):
     return h
 
 
-def analyse(zip_path, out_dir, sim_dir=DEFAULT_SIM, use_sim=True, allow_synthetic=False):
+def analyse(zip_path, out_dir, sim_dir=DEFAULT_SIM, use_sim=True, allow_synthetic=False, device_model=None):
     runs, env, status = load_zip(zip_path)
     if not runs:
         raise SystemExit("no runs/*.json in %s" % zip_path)
@@ -483,7 +503,7 @@ def analyse(zip_path, out_dir, sim_dir=DEFAULT_SIM, use_sim=True, allow_syntheti
     os.makedirs(out_dir, exist_ok=True)
     agg = aggregate(runs)
     dl = deltas(agg)
-    sim = sim_compare(agg, runs, env, sim_dir) if use_sim else {"reason": "--no-sim", "rows": [], "unavailable": []}
+    sim = sim_compare(agg, runs, env, sim_dir, device_model) if use_sim else {"reason": "--no-sim", "rows": [], "unavailable": []}
     cvi = [r["energy"]["counter_vs_integral"] for r in runs if r["energy"].get("counter_vs_integral")]
     res = {
         "schema": "inv04_gpu_energy_v1", "synthetic": synthetic, "source_zip": os.path.basename(zip_path),
@@ -513,8 +533,10 @@ def main(argv=None):
     ap.add_argument("--sim-dir", default=DEFAULT_SIM)
     ap.add_argument("--no-sim", action="store_true")
     ap.add_argument("--allow-synthetic", action="store_true")
+    ap.add_argument("--device-model", metavar="FIT_JSON", help="an INV-07 device fit (inv07_device_<gpu>.json): every simulator row "
+                    "also gets the fitted-device prediction, beside the uncalibrated one (the confirmation loop's two checks)")
     a = ap.parse_args(argv)
-    r = analyse(a.zip, a.out, a.sim_dir, not a.no_sim, a.allow_synthetic)
+    r = analyse(a.zip, a.out, a.sim_dir, not a.no_sim, a.allow_synthetic, a.device_model)
     print("\n".join(r["headline"]))
 
 

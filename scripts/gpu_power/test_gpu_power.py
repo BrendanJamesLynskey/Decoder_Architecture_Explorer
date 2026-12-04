@@ -295,6 +295,29 @@ def test_sim_comparison_runs_on_fixture(tmp_path):
     assert all(r["sim_j_per_token"] > 0 and "error_pct_j_per_token" in r for r in sim["rows"])
 
 
+@pytest.mark.skipif(not os.path.isdir(analyse.DEFAULT_SIM), reason="Disaggregated_Inference_Sim not checked out")
+def test_sim_comparison_with_a_fitted_device_model(tmp_path):
+    """INV-07: --device-model adds the fitted-device prediction beside the uncalibrated one, row for row. The fit is made from
+    synthetic data (device_bench/synth.py), so this tests the plumbing only."""
+    sys.path.insert(0, os.path.join(HERE, "..", "device_bench"))
+    import fit
+    import synth
+    zb = synth.make_zip(str(tmp_path / "b"), "quick", seed=2)
+    env_b, recs_b = fit.load_zip(zb)
+    fj = fit.run_fit(env_b, recs_b, env_b["peaks"], "h100", 0, 0.2, "saturating", "synthetic", None)
+    fp = str(tmp_path / "fit.json")
+    json.dump(fj, open(fp, "w"), default=float)
+    z = make_fixture_zip(str(tmp_path / "f.zip"), repeats=1)
+    runs, env, _ = analyse.load_zip(z)
+    agg = analyse.aggregate(runs)
+    sim = analyse.sim_compare(agg, runs, env, analyse.DEFAULT_SIM, fp)
+    if any("fitted_unavailable" in r for r in sim["rows"]):
+        pytest.skip("simulator without the fitted device model: " + sim["rows"][0]["fitted_unavailable"][:120])
+    assert sim["rows"] and all("error_pct_fitted_j_per_token" in r and r["fitted_j_per_token"] > 0 for r in sim["rows"])
+    assert all(r["fitted_j_per_token"] != r["sim_j_per_token"] for r in sim["rows"])        # a different model, a different number
+    assert sim["summary"]["fitted_device_model"] == fp and sim["summary"]["fitted_median_abs_error_pct_j_per_token"] is not None
+
+
 def test_sim_device_mapping():
     assert analyse.sim_device({"name": "NVIDIA B200", "memory_gb": 180}) == "b200"
     assert analyse.sim_device({"name": "NVIDIA A100-SXM4-40GB", "memory_gb": 40}) == "a100-40g"
