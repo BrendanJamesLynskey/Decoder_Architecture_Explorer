@@ -1,0 +1,784 @@
+{
+ "schema": "inv10_pipeline_overlap_v1",
+ "rung": "R4",
+ "meta": {
+  "generated": "2026-12-04",
+  "rung": "R4 (system-level simulation; nothing measured)",
+  "runs_planned_full_probes": 49,
+  "M_values": "2, 4 and pp per pipelined configuration; M = 1 is INV-08's own run",
+  "basis": "memory_hierarchy_cache.jsonl as committed by INV-08",
+  "readings": [
+   "floor (M = 1)",
+   "modelled (instance busy time)",
+   "modelled (stage busy time; bubbles assumed filled)",
+   "bound (busy / pp)"
+  ]
+ },
+ "cells": {
+  "llama3-8b|agent": [
+   {
+    "placement": "sram-only",
+    "pp": 4,
+    "floor": 0.621727557341548,
+    "modelled_instance": 0.19303571611327672,
+    "M_instance": 4,
+    "modelled_stage_at_best_M": 0.19303571611327672,
+    "M_stage": 4,
+    "bound": 0.621727557341548,
+    "share_of_gap_closed_instance": null,
+    "kv_limited": true,
+    "best_gpu": 0.018408043246035052,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.20202072471697136,
+      "usd_per_task_stage": 0.20202072471697136,
+      "stage_busy_frac": 0.40063514594013844,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "4": {
+      "usd_per_task_instance": 0.19303571611327672,
+      "usd_per_task_stage": 0.19303571611327672,
+      "stage_busy_frac": 0.6460149376890547,
+      "meets_latency_target": true,
+      "probe_n": 40
+     }
+    }
+   },
+   {
+    "placement": "sram+hbm-kv",
+    "pp": 4,
+    "floor": 0.16477718261615804,
+    "modelled_instance": 0.13180691633491873,
+    "M_instance": 4,
+    "modelled_stage_at_best_M": 0.05262924968575288,
+    "M_stage": 2,
+    "bound": 0.04126705967892917,
+    "share_of_gap_closed_instance": 0.16125048034016679,
+    "kv_limited": false,
+    "best_gpu": 0.018408043246035052,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.1386213746704739,
+      "usd_per_task_stage": 0.05262924968575288,
+      "stage_busy_frac": 0.37924395784089054,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "4": {
+      "usd_per_task_instance": 0.13180691633491873,
+      "usd_per_task_stage": 0.07481990017698065,
+      "stage_busy_frac": 0.5673203825723923,
+      "meets_latency_target": true,
+      "probe_n": 40
+     }
+    }
+   },
+   {
+    "placement": "sram+lpddr-kv",
+    "pp": 4,
+    "floor": 0.16580791769032915,
+    "modelled_instance": 0.12862056537544028,
+    "M_instance": 4,
+    "modelled_stage_at_best_M": 0.05532932928158163,
+    "M_stage": 2,
+    "bound": 0.04153154598896518,
+    "share_of_gap_closed_instance": 0.18344954606374742,
+    "kv_limited": false,
+    "best_gpu": 0.018408043246035052,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.1406444062244743,
+      "usd_per_task_stage": 0.05532932928158163,
+      "stage_busy_frac": 0.3929563307571398,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "4": {
+      "usd_per_task_instance": 0.12862056537544028,
+      "usd_per_task_stage": 0.0757584069798667,
+      "stage_busy_frac": 0.5886596105793932,
+      "meets_latency_target": true,
+      "probe_n": 40
+     }
+    }
+   }
+  ],
+  "llama3-8b|agent-measured": [
+   {
+    "placement": "sram-only",
+    "pp": 16,
+    "floor": 0.5109314701569094,
+    "modelled_instance": 0.4668126492215297,
+    "M_instance": 4,
+    "modelled_stage_at_best_M": 0.4593088819961018,
+    "M_stage": 4,
+    "bound": 0.5109314701569094,
+    "share_of_gap_closed_instance": null,
+    "kv_limited": true,
+    "best_gpu": 0.012302495908088785,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.4714560155800289,
+      "usd_per_task_stage": 0.46690301244780863,
+      "stage_busy_frac": 0.09061355049266713,
+      "meets_latency_target": true,
+      "probe_n": 16
+     },
+     "4": {
+      "usd_per_task_instance": 0.4668126492215297,
+      "usd_per_task_stage": 0.4593088819961018,
+      "stage_busy_frac": 0.12743531125460164,
+      "meets_latency_target": true,
+      "probe_n": 16
+     },
+     "16": {
+      "usd_per_task_instance": 0.4834293797683862,
+      "usd_per_task_stage": 0.4834293797683862,
+      "stage_busy_frac": 0.1422849803734454,
+      "meets_latency_target": true,
+      "probe_n": 16
+     }
+    }
+   },
+   {
+    "placement": "sram+hbm-kv",
+    "pp": 4,
+    "floor": 0.06781737516775216,
+    "modelled_instance": 0.04564692128965842,
+    "M_instance": 4,
+    "modelled_stage_at_best_M": 0.02492117844966739,
+    "M_stage": 2,
+    "bound": 0.01791489923105946,
+    "share_of_gap_closed_instance": 0.2973907154874253,
+    "kv_limited": false,
+    "best_gpu": 0.012302495908088785,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.05840083507021319,
+      "usd_per_task_stage": 0.02492117844966739,
+      "stage_busy_frac": 0.42592633557163156,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "4": {
+      "usd_per_task_instance": 0.04564692128965842,
+      "usd_per_task_stage": 0.03230795208524315,
+      "stage_busy_frac": 0.7072433758918113,
+      "meets_latency_target": true,
+      "probe_n": 60
+     }
+    }
+   },
+   {
+    "placement": "sram+lpddr-kv",
+    "pp": 4,
+    "floor": 0.08928697170206902,
+    "modelled_instance": 0.05525244012819374,
+    "M_instance": 4,
+    "modelled_stage_at_best_M": 0.03684432587576394,
+    "M_stage": 2,
+    "bound": 0.02239127991420642,
+    "share_of_gap_closed_instance": 0.3469842641572372,
+    "kv_limited": false,
+    "best_gpu": 0.012302495908088785,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.08350333035091238,
+      "usd_per_task_stage": 0.03684432587576394,
+      "stage_busy_frac": 0.4406178832885073,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "4": {
+      "usd_per_task_instance": 0.05525244012819374,
+      "usd_per_task_stage": 0.04101265755994121,
+      "stage_busy_frac": 0.741845175541055,
+      "meets_latency_target": true,
+      "probe_n": 60
+     }
+    }
+   }
+  ],
+  "llama3-70b|agent": [
+   {
+    "placement": "sram-only",
+    "pp": 80,
+    "floor": 4.205375441469458,
+    "modelled_instance": 3.987925145094052,
+    "M_instance": 4,
+    "modelled_stage_at_best_M": 3.8200896334349923,
+    "M_stage": 80,
+    "bound": 4.094492417807256,
+    "share_of_gap_closed_instance": null,
+    "kv_limited": true,
+    "best_gpu": 0.08675555133864106,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 4.088238435373455,
+      "usd_per_task_stage": 4.088238435373455,
+      "stage_busy_frac": 0.02180846330333177,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "4": {
+      "usd_per_task_instance": 3.987925145094052,
+      "usd_per_task_stage": 3.987925145094052,
+      "stage_busy_frac": 0.03621647584679142,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "80": {
+      "usd_per_task_instance": 4.130073054441187,
+      "usd_per_task_stage": 3.8200896334349923,
+      "stage_busy_frac": 0.07771986794346866,
+      "meets_latency_target": true,
+      "probe_n": 40
+     }
+    }
+   },
+   {
+    "placement": "sram+hbm-kv",
+    "pp": 40,
+    "floor": 2.9546123361069343,
+    "modelled_instance": 2.745865211820273,
+    "M_instance": 4,
+    "modelled_stage_at_best_M": 0.13231960523018885,
+    "M_stage": 2,
+    "bound": 0.11361384853849464,
+    "share_of_gap_closed_instance": 0.022487445175241143,
+    "kv_limited": false,
+    "best_gpu": 0.08675555133864106,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 3.003206425719352,
+      "usd_per_task_stage": 0.13231960523018885,
+      "stage_busy_frac": 0.04393211362109121,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "4": {
+      "usd_per_task_instance": 2.745865211820273,
+      "usd_per_task_stage": 0.2008148074514568,
+      "stage_busy_frac": 0.07298055165876063,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "40": {
+      "usd_per_task_instance": 2.7725783601466785,
+      "usd_per_task_stage": 0.36055841090000845,
+      "stage_busy_frac": 0.12986914037063552,
+      "meets_latency_target": true,
+      "probe_n": 40
+     }
+    }
+   },
+   {
+    "placement": "sram+lpddr-kv",
+    "pp": 40,
+    "floor": 2.836976910051734,
+    "modelled_instance": 2.6959264845028383,
+    "M_instance": 40,
+    "modelled_stage_at_best_M": 0.14296996235507242,
+    "M_stage": 2,
+    "bound": 0.08451598544402866,
+    "share_of_gap_closed_instance": 0.014514391519837204,
+    "kv_limited": false,
+    "best_gpu": 0.08675555133864106,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 3.2071999228376145,
+      "usd_per_task_stage": 0.14296996235507242,
+      "stage_busy_frac": 0.04445263488661528,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "4": {
+      "usd_per_task_instance": 2.70149807190927,
+      "usd_per_task_stage": 0.20083302220466398,
+      "stage_busy_frac": 0.07418084188080337,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "40": {
+      "usd_per_task_instance": 2.6959264845028383,
+      "usd_per_task_stage": 0.3435718963665746,
+      "stage_busy_frac": 0.1272526029316739,
+      "meets_latency_target": true,
+      "probe_n": 40
+     }
+    }
+   }
+  ],
+  "llama3-70b|agent-measured": [
+   {
+    "placement": "sram-only",
+    "pp": 80,
+    "floor": 1.4250994496045988,
+    "modelled_instance": 1.309643578050115,
+    "M_instance": 80,
+    "modelled_stage_at_best_M": 1.2228097618283447,
+    "M_stage": 80,
+    "bound": 1.3417222559595592,
+    "share_of_gap_closed_instance": null,
+    "kv_limited": true,
+    "best_gpu": 0.15563778730237446,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 1.639364416869972,
+      "usd_per_task_stage": 1.509029226795442,
+      "stage_busy_frac": 0.022300814615457718,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "4": {
+      "usd_per_task_instance": 1.3825795888436012,
+      "usd_per_task_stage": 1.3139394301143135,
+      "stage_busy_frac": 0.03949889038616598,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "80": {
+      "usd_per_task_instance": 1.309643578050115,
+      "usd_per_task_stage": 1.2228097618283447,
+      "stage_busy_frac": 0.10857756349420254,
+      "meets_latency_target": true,
+      "probe_n": 60
+     }
+    }
+   },
+   {
+    "placement": "sram+hbm-kv",
+    "pp": 40,
+    "floor": 1.1623330868053603,
+    "modelled_instance": 0.9122672297392279,
+    "M_instance": 40,
+    "modelled_stage_at_best_M": 0.10125534731069538,
+    "M_stage": 4,
+    "bound": 0.061178211032991675,
+    "share_of_gap_closed_instance": 0.08227554771993051,
+    "kv_limited": false,
+    "best_gpu": 0.15563778730237446,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 5.250661231320909,
+      "usd_per_task_stage": 0.22201200416572725,
+      "stage_busy_frac": 0.042204671603440144,
+      "meets_latency_target": true,
+      "probe_n": 16
+     },
+     "4": {
+      "usd_per_task_instance": 1.2552078233144421,
+      "usd_per_task_stage": 0.10125534731069538,
+      "stage_busy_frac": 0.08042144148961808,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "40": {
+      "usd_per_task_instance": 0.9122672297392279,
+      "usd_per_task_stage": 0.17765781092376273,
+      "stage_busy_frac": 0.19439456519496712,
+      "meets_latency_target": true,
+      "probe_n": 60
+     }
+    }
+   },
+   {
+    "placement": "sram+lpddr-kv",
+    "pp": 40,
+    "floor": 1.225601610685524,
+    "modelled_instance": 0.9718452724969576,
+    "M_instance": 40,
+    "modelled_stage_at_best_M": 0.1870400283874325,
+    "M_stage": 40,
+    "bound": 0.03306947250516628,
+    "share_of_gap_closed_instance": 0.06421746465005192,
+    "kv_limited": false,
+    "best_gpu": 0.15563778730237446,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 5.959144955017103,
+      "usd_per_task_stage": 0.2553625247842914,
+      "stage_busy_frac": 0.04277824647426637,
+      "meets_latency_target": true,
+      "probe_n": 16
+     },
+     "4": {
+      "usd_per_task_instance": 4.885522905275454,
+      "usd_per_task_stage": 0.31326510578420796,
+      "stage_busy_frac": 0.06402681465865062,
+      "meets_latency_target": true,
+      "probe_n": 16
+     },
+     "40": {
+      "usd_per_task_instance": 0.9718452724969576,
+      "usd_per_task_stage": 0.1870400283874325,
+      "stage_busy_frac": 0.19210910185470237,
+      "meets_latency_target": true,
+      "probe_n": 60
+     }
+    }
+   }
+  ],
+  "mixtral-8x7b|agent": [
+   {
+    "placement": "sram-only",
+    "pp": 32,
+    "floor": 0.9575544414999716,
+    "modelled_instance": 0.9254971808627263,
+    "M_instance": 32,
+    "modelled_stage_at_best_M": 0.9254971808627263,
+    "M_stage": 32,
+    "bound": 0.9575544414999716,
+    "share_of_gap_closed_instance": null,
+    "kv_limited": true,
+    "best_gpu": 0.03566449690607703,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.9338883278316737,
+      "usd_per_task_stage": 0.9338883278316737,
+      "stage_busy_frac": 0.04645716468650138,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "4": {
+      "usd_per_task_instance": 0.9287904879444516,
+      "usd_per_task_stage": 0.9287904879444516,
+      "stage_busy_frac": 0.07117056586833949,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "32": {
+      "usd_per_task_instance": 0.9254971808627263,
+      "usd_per_task_stage": 0.9254971808627263,
+      "stage_busy_frac": 0.10229950915925656,
+      "meets_latency_target": true,
+      "probe_n": 40
+     }
+    }
+   },
+   {
+    "placement": "sram+hbm-kv",
+    "pp": 16,
+    "floor": 0.7394104871440913,
+    "modelled_instance": 0.6629502401975396,
+    "M_instance": 16,
+    "modelled_stage_at_best_M": 0.06734381222791493,
+    "M_stage": 2,
+    "bound": 0.04639823669670158,
+    "share_of_gap_closed_instance": 0.039425564970882794,
+    "kv_limited": false,
+    "best_gpu": 0.03566449690607703,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.6892944207453533,
+      "usd_per_task_stage": 0.06734381222791493,
+      "stage_busy_frac": 0.09752933185917366,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "4": {
+      "usd_per_task_instance": 0.6660059642919355,
+      "usd_per_task_stage": 0.09989106186089211,
+      "stage_busy_frac": 0.14978181879789704,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "16": {
+      "usd_per_task_instance": 0.6629502401975396,
+      "usd_per_task_stage": 0.1331206041331343,
+      "stage_busy_frac": 0.20056857876519277,
+      "meets_latency_target": true,
+      "probe_n": 40
+     }
+    }
+   },
+   {
+    "placement": "sram+lpddr-kv",
+    "pp": 16,
+    "floor": 0.7127262405687185,
+    "modelled_instance": 0.634887089282307,
+    "M_instance": 16,
+    "modelled_stage_at_best_M": 0.06829665951033634,
+    "M_stage": 2,
+    "bound": 0.04473943749847183,
+    "share_of_gap_closed_instance": 0.04177749671330797,
+    "kv_limited": false,
+    "best_gpu": 0.03566449690607703,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.6889823671370139,
+      "usd_per_task_stage": 0.06829665951033634,
+      "stage_busy_frac": 0.09894315053484266,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "4": {
+      "usd_per_task_instance": 0.6484343946838087,
+      "usd_per_task_stage": 0.09816832711155012,
+      "stage_busy_frac": 0.1511709848640565,
+      "meets_latency_target": true,
+      "probe_n": 40
+     },
+     "16": {
+      "usd_per_task_instance": 0.634887089282307,
+      "usd_per_task_stage": 0.12758713856144455,
+      "stage_busy_frac": 0.20070331707047914,
+      "meets_latency_target": true,
+      "probe_n": 40
+     }
+    }
+   }
+  ],
+  "mixtral-8x7b|agent-measured": [
+   {
+    "placement": "sram-only",
+    "pp": 32,
+    "floor": 0.27680815667365616,
+    "modelled_instance": 0.24853521619352759,
+    "M_instance": 32,
+    "modelled_stage_at_best_M": 0.24853521619352759,
+    "M_stage": 32,
+    "bound": 0.27680815667365616,
+    "share_of_gap_closed_instance": null,
+    "kv_limited": true,
+    "best_gpu": 0.053923283260220896,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.25927713008721553,
+      "usd_per_task_stage": 0.25927713008721553,
+      "stage_busy_frac": 0.04889400614611408,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "4": {
+      "usd_per_task_instance": 0.25361434307548525,
+      "usd_per_task_stage": 0.25361434307548525,
+      "stage_busy_frac": 0.0793785618523502,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "32": {
+      "usd_per_task_instance": 0.24853521619352759,
+      "usd_per_task_stage": 0.24853521619352759,
+      "stage_busy_frac": 0.15439436841104298,
+      "meets_latency_target": true,
+      "probe_n": 60
+     }
+    }
+   },
+   {
+    "placement": "sram+hbm-kv",
+    "pp": 16,
+    "floor": 0.26159251978336867,
+    "modelled_instance": 0.20487768178056537,
+    "M_instance": 16,
+    "modelled_stage_at_best_M": 0.030198823070838605,
+    "M_stage": 2,
+    "bound": 0.016474542188169822,
+    "share_of_gap_closed_instance": 0.088382421892551,
+    "kv_limited": false,
+    "best_gpu": 0.053923283260220896,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.2850771231815866,
+      "usd_per_task_stage": 0.030198823070838605,
+      "stage_busy_frac": 0.10562738250207127,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "4": {
+      "usd_per_task_instance": 0.23312633666426016,
+      "usd_per_task_stage": 0.041076880239709,
+      "stage_busy_frac": 0.17582160120116402,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "16": {
+      "usd_per_task_instance": 0.20487768178056537,
+      "usd_per_task_stage": 0.06442175151333125,
+      "stage_busy_frac": 0.31398904196693106,
+      "meets_latency_target": true,
+      "probe_n": 60
+     }
+    }
+   },
+   {
+    "placement": "sram+lpddr-kv",
+    "pp": 16,
+    "floor": 0.2657560302842494,
+    "modelled_instance": 0.20533940859265604,
+    "M_instance": 16,
+    "modelled_stage_at_best_M": 0.040831574724659314,
+    "M_stage": 2,
+    "bound": 0.016744409978265318,
+    "share_of_gap_closed_instance": 0.09329467115838092,
+    "kv_limited": false,
+    "best_gpu": 0.053923283260220896,
+    "by_M": {
+     "2": {
+      "usd_per_task_instance": 0.3739136372933368,
+      "usd_per_task_stage": 0.040831574724659314,
+      "stage_busy_frac": 0.10894906385666275,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "4": {
+      "usd_per_task_instance": 0.2633196407720498,
+      "usd_per_task_stage": 0.04883305135761035,
+      "stage_busy_frac": 0.18509389602347032,
+      "meets_latency_target": true,
+      "probe_n": 60
+     },
+     "16": {
+      "usd_per_task_instance": 0.20533940859265604,
+      "usd_per_task_stage": 0.06854196377321461,
+      "stage_busy_frac": 0.3333291110019259,
+      "meets_latency_target": true,
+      "probe_n": 60
+     }
+    }
+   }
+  ]
+ },
+ "winners": {
+  "llama3-8b|agent": {
+   "floor": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.011728427112888533
+   },
+   "instance": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.011728427112888533
+   },
+   "stage_at_pp": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.011728427112888533
+   },
+   "stage": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.011728427112888533
+   },
+   "bound": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.011728427112888533
+   },
+   "best_gpu_usd_per_task": 0.018408043246035052
+  },
+  "llama3-8b|agent-measured": {
+   "floor": {
+    "winner": "b200",
+    "usd_per_task": 0.012302495908088785
+   },
+   "instance": {
+    "winner": "b200",
+    "usd_per_task": 0.012302495908088785
+   },
+   "stage_at_pp": {
+    "winner": "b200",
+    "usd_per_task": 0.012302495908088785
+   },
+   "stage": {
+    "winner": "b200",
+    "usd_per_task": 0.012302495908088785
+   },
+   "bound": {
+    "winner": "b200",
+    "usd_per_task": 0.012302495908088785
+   },
+   "best_gpu_usd_per_task": 0.012302495908088785
+  },
+  "llama3-70b|agent": {
+   "floor": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.06577386793971479
+   },
+   "instance": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.06577386793971479
+   },
+   "stage_at_pp": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.06577386793971479
+   },
+   "stage": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.06577386793971479
+   },
+   "bound": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.06577386793971479
+   },
+   "best_gpu_usd_per_task": 0.08675555133864106
+  },
+  "llama3-70b|agent-measured": {
+   "floor": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.1218870957346139
+   },
+   "instance": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.1218870957346139
+   },
+   "stage_at_pp": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.1218870957346139
+   },
+   "stage": {
+    "winner": "sram+hbm-kv",
+    "usd_per_task": 0.10125534731069538
+   },
+   "bound": {
+    "winner": "sram+lpddr-kv",
+    "usd_per_task": 0.03306947250516628
+   },
+   "best_gpu_usd_per_task": 0.15563778730237446
+  },
+  "mixtral-8x7b|agent": {
+   "floor": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.028781846633739422
+   },
+   "instance": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.028781846633739422
+   },
+   "stage_at_pp": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.028781846633739422
+   },
+   "stage": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.028781846633739422
+   },
+   "bound": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.028781846633739422
+   },
+   "best_gpu_usd_per_task": 0.03566449690607703
+  },
+  "mixtral-8x7b|agent-measured": {
+   "floor": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.04243436926521385
+   },
+   "instance": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.04243436926521385
+   },
+   "stage_at_pp": {
+    "winner": "hbm-4",
+    "usd_per_task": 0.04243436926521385
+   },
+   "stage": {
+    "winner": "sram+hbm-kv",
+    "usd_per_task": 0.030198823070838605
+   },
+   "bound": {
+    "winner": "sram+hbm-kv",
+    "usd_per_task": 0.016474542188169822
+   },
+   "best_gpu_usd_per_task": 0.053923283260220896
+  }
+ }
+}

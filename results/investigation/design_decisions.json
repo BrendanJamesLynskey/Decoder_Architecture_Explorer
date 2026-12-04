@@ -53,14 +53,16 @@
    "rungs": [
     "R4"
    ],
-   "current_answer": "Weights in DRAM at high bandwidth won on cost per successful task: a chip with four HBM3e stacks and no SRAM was cheapest in 5 of 6 cells (Llama-3-8B, `agent`: $0.0117 against $0.0184 for B200; 70B $0.0658 against $0.0868; Mixtral-8x7B $0.0288 against $0.0357; R4, INV-08). A 0.25 GiB SRAM cache in front of one HBM stack is at parity with an H100 (8B $0.0193 against $0.0198). All weights in SRAM over 24 to 560 chips cost 5 to 34 times the best GPU as modelled, yet held the latency target at 54 to 55 sessions for 70B at 65,000-token contexts where the GPUs and the four-stack chip hold 15 to 16. The simulator does not overlap successive steps across pipeline stages; an ideal-pipeline bound puts the SRAM systems at 0.21x (70B, long context) and 0.31x (Mixtral) of the best GPU's cost and at 0.97x for 70B on the shorter trace, so the SRAM result is a floor, not a verdict. The generic chip's lead rests on an assumed price rule and reverses when DRAM cost doubles.",
+   "current_answer": "Weights in DRAM at high bandwidth won on cost per successful task: a chip with four HBM3e stacks and no SRAM was cheapest in 5 of 6 cells (Llama-3-8B, `agent`: $0.0117 against $0.0184 for B200; 70B $0.0658 against $0.0868; Mixtral-8x7B $0.0288 against $0.0357; R4, INV-08). A 0.25 GiB SRAM cache in front of one HBM stack is at parity with an H100 (8B $0.0193 against $0.0198). All weights in SRAM over 24 to 560 chips cost 5 to 34 times the best GPU as modelled, yet held the latency target at 54 to 55 sessions for 70B at 65,000-token contexts where the GPUs and the four-stack chip hold 15 to 16. INV-10 then added micro-batch pipelining across stages to the simulator and re-ran the pipelined placements: the best all-SRAM placement per cell still cost 3.7 to 31 times the best GPU (9.0 to 7.0, 5.5 to 3.7, 32.7 to 31.1, 7.5 to 5.9, 20.0 to 17.8 and 4.9 to 3.8 times, floor to modelled; R4), closing 1% to 35% of the gap to an ideal-pipeline bound, and no cell's cheapest placement changed. The bound needs several times the sequences in flight (a pipeline re-reads each stage's weights per micro-batch) and the all-SRAM systems are limited by the KV that fits in SRAM. If extra sessions could fill the pipeline bubbles (assumed, an upper estimate) SRAM plus attached HBM would win two long-context cells. Before INV-10: an ideal-pipeline bound puts the SRAM systems at 0.21x (70B, long context) and 0.31x (Mixtral) of the best GPU's cost and at 0.97x for 70B on the shorter trace, so the SRAM result is a floor, not a verdict. The generic chip's lead rests on an assumed price rule and reverses when DRAM cost doubles.",
    "sources": [
     "results/investigation/inv08_memory_hierarchy.md",
     "results/investigation/inv08_memory_hierarchy.json",
-    "Disaggregated_Inference_Sim examples/memory_hierarchy.json"
+    "Disaggregated_Inference_Sim examples/memory_hierarchy.json",
+    "results/investigation/inv10_pipeline_overlap.md",
+    "results/investigation/inv10_pipeline_overlap.json"
    ],
    "confidence": "assumed",
-   "next_step": "Add cross-step pipeline overlap to the simulator (or measure a pipelined multi-chip system) before judging SRAM placements; replace the price rule with quotes; run FP8 weights (not run here).",
+   "next_step": "Measure a pipelined multi-chip system, or saturation runs with many more sessions, to settle whether the pipeline bubbles can be filled; replace the price rule with quotes; run FP8 weights (not run here).",
    "rqs": [
     "RQ-11"
    ]
@@ -173,13 +175,14 @@
    "rungs": [
     "R4"
    ],
-   "current_answer": "Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. R4, INV-08.",
+   "current_answer": "Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the re-runs. R4, INV-08 and INV-10.",
    "sources": [
     "results/investigation/inv08_memory_hierarchy.md",
-    "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)"
+    "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)",
+    "results/investigation/inv10_pipeline_overlap.md"
    ],
    "confidence": "assumed",
-   "next_step": "Vary link bandwidth and latency; report the share of step time in communication; add cross-step pipelining.",
+   "next_step": "Vary link bandwidth and latency; report the share of step time in communication (INV-10 charges one activation hop per stage boundary and per-stage busy time, but does not vary the link).",
    "rqs": []
   },
   {
@@ -219,13 +222,14 @@
    "rungs": [
     "R4"
    ],
-   "current_answer": "As modelled, a four-HBM3e-stack chip with a 350 mm2 logic allowance is 19% to 36% cheaper per successful task than the best of H100 and B200 in 5 of 6 cells and 63% dearer in the sixth (8B, 65,000-token trace); no SRAM-based placement beats the GPUs as simulated. The margin is smaller than the assumptions' range: with DRAM cost x2 the chip is 9% to 39% dearer, priced as an H100 it wins 11% for 8B and loses 6% and 13% for 70B and Mixtral, and with the logic allowance doubled its lead falls to 2% to 8% for 70B and Mixtral. Not a basis for a build decision. R4, INV-08.",
+   "current_answer": "As modelled, a four-HBM3e-stack chip with a 350 mm2 logic allowance is 19% to 36% cheaper per successful task than the best of H100 and B200 in 5 of 6 cells and 63% dearer in the sixth (8B, 65,000-token trace); no SRAM-based placement beats the GPUs as simulated, and INV-10's pipeline-overlap model did not change that (the best SRAM placement per cell is still 3.7 to 31 times the best GPU; R4; only under an assumed bubble-filling upper estimate does SRAM plus attached HBM undercut the GPUs in two long-context cells, and the four-stack chip still wins at M = pp). The margin is smaller than the assumptions' range: with DRAM cost x2 the chip is 9% to 39% dearer, priced as an H100 it wins 11% for 8B and loses 6% and 13% for 70B and Mixtral, and with the logic allowance doubled its lead falls to 2% to 8% for 70B and Mixtral. Not a basis for a build decision. R4, INV-08.",
    "sources": [
     "results/investigation/inv08_memory_hierarchy.md",
-    "results/investigation/inv08_memory_hierarchy.json"
+    "results/investigation/inv08_memory_hierarchy.json",
+    "results/investigation/inv10_pipeline_overlap.md"
    ],
    "confidence": "assumed",
-   "next_step": "Quotes or published prices for die, HBM and LPDDR; a measured cost basis; repeat after cross-step pipelining is in the simulator.",
+   "next_step": "Quotes or published prices for die, HBM and LPDDR; a measured cost basis; measure whether pipeline bubbles can be filled (sessions in flight per all-SRAM instance) before reopening SRAM placements.",
    "rqs": []
   },
   {
