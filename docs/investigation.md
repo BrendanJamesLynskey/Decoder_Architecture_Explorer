@@ -214,6 +214,10 @@ presets, no fitted device model: kind (a) of the confirmation loop above) predic
 tokens/s/GPU and energy per task on T4, L4, A100 40 GB and H100, for the harness's own scaled sessions as a closed loop. `analyse.py`
 reports predicted against measured with the error in percentage points. Owner steps are in `scripts/gpu_power/rented_gpu.md`.
 
+## First measured GPU run (INV-04b, 4 Dec 2026)
+
+Rung R1-GPU: Colab L4, Llama-3.2-1B-Instruct, vLLM 0.34.0, seven configurations at concurrency 2 and 8, one repeat, synthetic scaled workload. Write-up [`results/investigation/inv04_gpu_energy_l4.md`](../results/investigation/inv04_gpu_energy_l4.md); data and regenerated analysis in [`results/gpu_power/colab_l4_2026-12-04/`](../results/gpu_power/colab_l4_2026-12-04/); proposed decision text in [`results/investigation/design_decisions_inv04b.md`](../results/investigation/design_decisions_inv04b.md) (not merged). Prefix caching cut energy per task by 15% to 36% at an unchanged output; idle power was 45% to 73% of a task's energy; structured output halved the output tokens per task (a workload change, so its -25% energy per task is not a speed-up and the all-levers -57% to -59% includes it); n-gram speculation cut energy per task by 25% to 33% with an acceptance of 62% on prompts that repeat about twice as much as typical code, against a committed prediction of +7% to +10% (wrong sign; the prediction's drafter costs compute, an n-gram lookup does not). The doubling in `TokenSource.ids` never fired. Those two rows are marked "harness artefact suspected; re-run pending". Prompt generator version 2 (`loadgen.py`; version 1 stays behind `--prompt-generator 1`) and the `respec` preset (baseline, n-gram speculation and structured output, 3 repeats, about 18 minutes on an L4) are for the re-run; `env.json` records `prompt_generator`.
+
 ## Memory hierarchy (INV-08, 4 Dec 2026)
 
 Design decisions 3, 4, 9, 10 and 12. Rung R4 throughout; nothing here is measured on a chip or a GPU. [`results/investigation/inv08_memory_hierarchy.md`](../results/investigation/inv08_memory_hierarchy.md)

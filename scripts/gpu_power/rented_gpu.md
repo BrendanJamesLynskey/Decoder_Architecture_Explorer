@@ -243,3 +243,19 @@ the n-gram acceptance rate behind the `spec_ngram` prediction is an assumption (
 skipped on a T4 (compute capability 7.5).
 
 Raw zips stay local. No keys are written to any file; the Hugging Face token lives in the shell session only.
+
+
+## Re-run of the two suspect rows (respec, INV-04b, owner-run)
+
+The first Colab L4 run (4 Dec 2026, `results/gpu_power/colab_l4_2026-12-04/`) left two rows in doubt: n-gram speculation (prompt text that repeats about twice as much as typical code) and structured output (half the output tokens). The `respec` preset runs only baseline, `spec_ngram` and `structured`, with the version-2 prompt generator (`--prompt-generator 2`, the default; `1` reproduces the first run), at concurrency 8, 24 sessions per run, 3 repeats, 20 s idle and 10 s warm-up per run: 9 runs, about 18 minutes on an L4 by `harness.py plan`. The shorter idle means each run's idle power is a 20 s mean.
+
+In the Colab notebook set `PRESET = 'respec'` and `REPEATS = 3` in the cell that prints the plan (the sweep cell reads both); everything else is unchanged. On any machine with the repository and a GPU:
+
+```
+python3 scripts/gpu_power/harness.py plan  --preset respec --repeats 3
+python3 scripts/gpu_power/harness.py sweep --preset respec --repeats 3 --out OUT
+python3 scripts/gpu_power/analyse.py OUT/gpu_power_results.zip --out results/gpu_power/respec_<device>_<date>/analysis
+python3 scripts/gpu_power/diagnose.py OUT/gpu_power_results.zip --tokenizer-json <tokenizer.json> --json DIAG.json
+```
+
+`env.json` records `prompt_generator` (a zip without the field is version 1), the analysis shows it in its Setup table, and its "Workload check" lists any lever that moves the output tokens per task by more than 5% (structured output will; compare J per output token for it). The simulator's predictions are the `colab` rows at concurrency 8.
