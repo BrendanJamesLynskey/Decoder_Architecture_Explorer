@@ -162,6 +162,14 @@ module token_engine
   reg [8:0]  v_cnt;                        // LM-head row
   reg [6:0]  j_cnt;                        // LM-head column, 0..64
   reg signed [39:0] lm_acc;
+  // Top-k timing (LN-272): the logit that finishes a row is registered (fin_val_r, fin_id_r, fin_pend) and inserted
+  // into the top-k list in the following cycle, which is the next row's first cycle (or later), so no cycle is lost
+  // inside the LM head. S_SM waits one extra cycle (sm_settle) so the last row's insertion has landed: +1 cycle for
+  // every top-k token, whatever the mask.
+  reg signed [15:0] fin_val_r;
+  reg [8:0]  fin_id_r;
+  reg        fin_pend;
+  reg        sm_settle;
   reg signed [15:0] logit;                 // last completed logit (debug/compare)
   reg [8:0]  best_id;
   reg signed [15:0] best_val;
@@ -211,13 +219,24 @@ module token_engine
       core_start <= 0; cur_layer <= 0; lnf_start <= 0; sm_start <= 0;
       d_cnt <= 0; v_cnt <= 0; j_cnt <= 0; lm_acc <= 0; logit <= 0; best_id <= 0; best_val <= 0;
       rng <= SEED_ZERO_SUBST; r_draw <= 0; total <= 0; pick_r <= 0; tk_n <= 0; k_r <= 1; topk_r <= 0; tok_id_r <= 0;
-      prefill_r <= 0; have_best <= 0;
+      prefill_r <= 0; have_best <= 0; fin_val_r <= 0; fin_id_r <= 0; fin_pend <= 0; sm_settle <= 0;
       tok_raddr <= 0; pos_raddr <= 0;
       for (t2 = 0; t2 < TOPK_MAX; t2++) begin tk_id[t2] <= 0; tk_val[t2] <= 0; end
       for (t2 = 0; t2 < D; t2++) begin emb[t2] <= 0; l0_out[t2] <= 0; end
     end else begin
       valid <= 0; refused <= 0; core_start <= 0; lnf_start <= 0; sm_start <= 0;
       if (seed_wr) rng <= (seed_data == 0) ? SEED_ZERO_SUBST : seed_data;
+
+      // Insertion of the registered row logit into the top-k list (the case below can set fin_pend again only
+      // 65 cycles later, so the two never overlap)
+      fin_pend <= 0;
+      if (fin_pend && ins_pos_fin < k_r) begin
+        for (t2 = TOPK_MAX - 1; t2 > 0; t2--)
+          if (t2 > ins_pos_fin) begin tk_id[t2] <= tk_id[t2 - 1]; tk_val[t2] <= tk_val[t2 - 1]; end
+        tk_id[ins_pos_fin]  <= fin_id_r;
+        tk_val[ins_pos_fin] <= fin_val_r;
+        if (tk_n < k_r) tk_n <= tk_n + 1;
+      end
 
       case (state)
         S_IDLE: begin
@@ -290,13 +309,9 @@ module token_engine
                 best_val  <= lm_logit_fin;
                 have_best <= 1;
               end
-              if (ins_pos_fin < k_r) begin
-                for (t2 = TOPK_MAX - 1; t2 > 0; t2--)
-                  if (t2 > ins_pos_fin) begin tk_id[t2] <= tk_id[t2 - 1]; tk_val[t2] <= tk_val[t2 - 1]; end
-                tk_id[ins_pos_fin]  <= v_cnt;
-                tk_val[ins_pos_fin] <= lm_logit_fin;
-                if (tk_n < k_r) tk_n <= tk_n + 1;
-              end
+              fin_val_r <= lm_logit_fin;
+              fin_id_r  <= v_cnt;
+              fin_pend  <= 1;
               lm_acc <= 0;
               j_cnt  <= 0;
               if (v_cnt == VOCAB - 1) state <= topk_r ? S_SM : S_DONE;
@@ -309,9 +324,13 @@ module token_engine
         end
 
         S_SM:   begin                        // fewer than k candidates when the mask allows fewer than k tokens
-          k_r      <= tk_n;
-          sm_start <= 1;
-          state    <= S_SMW;
+          if (!sm_settle) sm_settle <= 1;    // the last row's insertion lands at the end of this cycle
+          else begin
+            sm_settle <= 0;
+            k_r       <= tk_n;
+            sm_start  <= 1;
+            state     <= S_SMW;
+          end
         end
         S_SMW:  if (sm_valid && !sm_start) begin
           rng   <= xs32(rng);
@@ -354,7 +373,7 @@ module token_engine
   always @(*) begin
     ins_pos_fin = 0;
     for (int t = 0; t < TOPK_MAX; t++)
-      if (t < tk_n && tk_val[t] >= lm_logit_fin) ins_pos_fin = t[3:0] + 1;
+      if (t < tk_n && tk_val[t] >= fin_val_r) ins_pos_fin = t[3:0] + 1;
   end
 
 endmodule

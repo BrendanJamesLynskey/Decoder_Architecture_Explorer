@@ -57,6 +57,10 @@ module tb_layer_norm;
         if (fails <= 5) $display("vector %0d: %0d mismatches (y[0] rtl %h exp %h)", v, bad, y[0], mem[v*4*N + 3*N]);
       end
       @(negedge clk);
+      if (valid) begin                 // valid is a single-clock pulse (spec: valid width 1)
+        fails = fails + 1;
+        if (fails <= 5) $display("vector %0d: valid wider than one clock", v);
+      end
     end
     $display("LN_UNIT vectors=%0d mismatches=%0d cycles=%0d", nvec, fails, total_cyc);
     $finish;
