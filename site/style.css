@@ -424,7 +424,7 @@ svg.xmap .cell.m0{fill-opacity:.2}svg.xmap .cell.m1{fill-opacity:.28}svg.xmap .c
 svg.xmap text.cellv{fill:var(--fg);font-weight:600;font-size:12px}
 svg.xmap .xline{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-dasharray:6 4}
 svg.xmap .wl{fill:var(--bg);stroke:var(--fg);stroke-width:2.5}
-svg.xmap text.wlt{fill:var(--fg);font-weight:700;font-size:11px;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+svg.xmap text.wlt{fill:var(--fg);font-weight:700;font-size:12px}
 .xleg .sw.xs{width:14px;height:14px;display:inline-block;border:1px solid var(--line)}
 .xleg .sw.xs.cap{background:var(--c-c)}.xleg .sw.xs.spd{background:var(--c-a)}.xleg .sw.xs.m3{opacity:.72}
 .xleg .sw.wlsw{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--fg);background:var(--bg);display:inline-block}

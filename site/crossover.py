@@ -141,10 +141,9 @@ def map_svg(size, metric, reading="as simulated", compact=False, show_points=Tru
             xi = interp_index(ratios, p["ratio"], log=True)
             yj = interp_index(ss, sh)
             px, py = L + cw * (xi + 0.5), T + ch * (nr - 1 - yj + 0.5)
-            dx, anchor = (10, "start") if k != "agent" else (-10, "end")
-            dy = {"agent": -8, "agent-measured": 18, "agent-public": -8}[k]
-            s.append(f'<circle class="wl" cx="{px:.1f}" cy="{py:.1f}" r="5.5" data-name="{k}" data-ratio="{p["ratio"]:.4f}" data-share="{sh:.4f}"><title>{escape(PRETTY[k])}: {p["ratio"]:.0f} to 1, tool share {sh * 100:.0f}%</title></circle>')
-            s.append(f'<text class="wlt" x="{px + dx:.1f}" y="{py + dy:.1f}" text-anchor="{anchor}">{escape(PRETTY[k])}</text>')
+            num = {"agent": 1, "agent-measured": 2, "agent-public": 3}[k]
+            s.append(f'<circle class="wl" cx="{px:.1f}" cy="{py:.1f}" r="8.5" data-name="{k}" data-ratio="{p["ratio"]:.4f}" data-share="{sh:.4f}"><title>{escape(PRETTY[k])}: {p["ratio"]:.0f} to 1, tool share {sh * 100:.0f}%</title></circle>')
+            s.append(f'<text class="wlt" x="{px:.1f}" y="{py + 4:.1f}" text-anchor="middle">{num}</text>')
     s.append("</svg>")
     return "".join(s)
 
@@ -156,7 +155,7 @@ def PRETTY_W(w):
 def map_figure(size, metric, caption, src, compact=False):
     lab = f"{caption}, scrolls sideways on a narrow screen"
     legend = ('<p class="legend xleg"><span><span class="sw xs cap m3"></span> capacity-first ahead</span><span><span class="sw xs spd m3"></span> speed-first ahead</span>'
-              f'<span>darker = further ahead ({"under 1.5x, under 10x, over" if metric != "latency" else "under 1.1x, under 1.3x, over"})</span><span><span class="sw wlsw"></span> measured workload</span></p>')
+              f'<span>darker = further ahead ({"under 1.5x, under 10x, over" if metric != "latency" else "under 1.1x, under 1.3x, over"})</span>{'<span><span class="sw wlsw"></span> measured workloads: 1 assumed trace, 2 measured trace, 3 public trace</span>' if size == "70b" else ""}</p>')
     return (f'<figure class="fig"><figcaption><b>{escape(caption)}</b></figcaption><div class="tw chartwrap" tabindex="0" role="region" aria-label="{escape(lab)}">{map_svg(size, metric, compact=compact)}</div>{legend}'
             f'<p class="src">{src}</p></figure>')
 
@@ -235,9 +234,9 @@ def limits_svg():
         for k, (v, x0, cls) in enumerate(((a, Ld, "capb"), (b, Ld + 296, "spdb"))):
             w = max(2.0, 250 * v / mx * 0.78)
             s.append(f'<rect class="lbar {cls}" x="{x0}" y="{y + 18}" width="{w:.1f}" height="22"/><text class="val" x="{x0 + w + 6:.1f}" y="{y + 34}">{n(v, nd)}</text>')
-    s.append(f'<text class="lab" x="{Ld}" y="{Hh - 22}">Limit: bandwidth per stream. {n(cp["tp"])} chips share every token.</text>')
+    s.append(f'<text class="lab" x="{Ld}" y="{Hh - 24}">Limit: bandwidth per stream.</text><text class="lab" x="{Ld}" y="{Hh - 9}">{n(cp["tp"])} chips share every token.</text>')
     lim = {"busy": "busy time", "KV": "KV that fits on chip"}.get(sp.get("capacity_limit"), sp.get("capacity_limit", ""))
-    s.append(f'<text class="lab" x="{Ld + 296}" y="{Hh - 22}">Limit: SRAM per chip. Weights and KV must fit ({n(sp["tp"])} x {n(sp["pp"])} chips).</text>')
+    s.append(f'<text class="lab" x="{Ld + 296}" y="{Hh - 24}">Limit: SRAM per chip. Weights and KV</text><text class="lab" x="{Ld + 296}" y="{Hh - 9}">must fit ({n(sp["tp"])} x {n(sp["pp"])} chips per instance).</text>')
     s.append("</svg>")
     return "".join(s), c, lim
 
@@ -272,9 +271,9 @@ def key_text():
                 f'<p class="src"><b>Method.</b> {tag("R4")} task latency p50 from a light-load run (0.1 sessions per second, 12 sessions) of each design on the same trace.</p></div>')
     h["act"] = (f'<div class="finding"><h3>What to measure about the target workload before choosing.</h3><ol>'
                 f'<li><b>Tool share of task time</b> on the serving system, not tool calls per task: it sets how much of a faster stream a user ever sees (here {pct(1 - cm[(1.0, 0.02)]["latency"]["speed_over_capacity"])} shorter tasks at a 2% share, {pct(1 - cm[(1.0, 0.9)]["latency"]["speed_over_capacity"])} at 90%).</li>'
-                f'<li><b>The per-token latency target the product must meet.</b> At a 15 ms per token target the capacity-first design meets the target at none of the tested concurrencies, so the answer moves from cost to feasibility; at 60 ms it is not close.</li>'
+                f'<li><b>The per-token latency target the product must meet.</b> For 70B at a 15 ms per token target the capacity-first design meets the target at none of the tested concurrencies, so the answer moves from cost to feasibility; at 60 ms the cost gap is wider, not narrower.</li>'
                 f'<li><b>Sessions in flight per model instance.</b> The cost gap is chips per instance: it closes only if the speed-first system keeps its pipeline full, which is the open question of INV-10.</li>'
-                f'<li><b>Model size.</b> The 8B check on the same map is on the page below: a model that needs {n(D("8b")["grid"]["cells"][0]["designs"]["speed"]["chips_per_instance"])} chips per instance, not {n(coding["designs"]["speed"]["chips_per_instance"])}, behaves differently.</li></ol></div>')
+                f'<li><b>Model size.</b> The 8B check on the same map is on the speed-first or capacity-first page: a model that needs {n(D("8b")["grid"]["cells"][0]["designs"]["speed"]["chips_per_instance"])} chips per instance, not {n(coding["designs"]["speed"]["chips_per_instance"])}, behaves differently.</li></ol></div>')
     return h
 
 
@@ -284,7 +283,7 @@ def section():
     figs = (map_figure("70b", "cost", "Cost per successful task: which design is cheaper (Llama-3-70B)", f'{tag("R4")} INV-15, rebuilt from {blob(M15)}. Cell text: how many times dearer the other design is. Dots: where the three measured workloads sit on the map.', compact=False)
             + map_figure("70b", "latency", "Task latency: which design finishes sooner (Llama-3-70B)", f'{tag("R4")} INV-15, same grid. Cell text: how much shorter the speed-first design\'s p50 task latency is.'))
     html = (f'<p class="lead">Two bets exist for agent inference: a speed-first design that puts weights and KV in on-chip SRAM for very fast streams, and a capacity-first design that uses HBM, holds many sessions per chip and is slower per user. Which wins depends on the agent. INV-15 maps it over two axes of the workload: output tokens per input token, and the share of task time spent in tools ({tag("R4")}; nothing measured on a chip).</p>'
-            f'{h["cost"]}{figs}{h["lat"]}'
+            f'{h["cost"]}{figs}{h["lat"]}{h["act"]}'
             f'<p class="src"><b>Where real agents sit.</b> The three measured workloads have {n(pre["agent"]["ratio"])}, {n(pre["agent-measured"]["ratio"])} and {n(pre["agent-public"]["ratio"])} input tokens per output token and a tool share of {pct(pre["agent"]["designs"]["capacity"]["tool_share"])}, {pct(pre["agent-measured"]["designs"]["capacity"]["tool_share"])} and {pct(pre["agent-public"]["designs"]["capacity"]["tool_share"])} on the capacity-first design: the left side of the map. The right side (a reasoning-heavy agent) is an assumed shape, not a measured one.</p>'
             f'<p>The time split, what limits each design, the sensitivity to the price of SRAM, static power and the per-token target, the 8B check and every assumption are on <a href="/levers/speed-vs-capacity">the speed-first or capacity-first page</a>.</p>')
     check_map(html)
@@ -329,7 +328,7 @@ def page():
     h = key_text()
     svg, c, lim = limits_svg()
     sp, cp = c["designs"]["speed"], c["designs"]["capacity"]
-    fig_cost = map_figure("70b", "cost", "Cost per successful task: which design is cheaper (Llama-3-70B)", f'{tag("R4")} INV-15, rebuilt from {blob(M15)}. Cell text: how many times dearer the other design is; dots: the three measured workloads. No crossover line is drawn because no cell changes winner.')
+    fig_cost = map_figure("70b", "cost", "Cost per successful task: which design is cheaper (Llama-3-70B)", f'{tag("R4")} INV-15, rebuilt from {blob(M15)}. Cell text: how many times dearer the other design is; dots: the three measured workloads. No crossover line is drawn because no cell changes winner. The tool share on the axis is the capacity-first design\'s; the speed-first design realises a larger share for the same wait (about 63% at the 50% row on the coding shape), and its realised share is in the JSON.')
     fig_fill = map_figure("70b", "cost_fill", "The same map if pipeline bubbles could be filled (upper estimate)", f'{tag("R4")} the speed-first design\'s busy time divided by its stage-fill factor, as in INV-10\'s stage-fill reading: an assumed upper estimate, not a result.')
     fig_lat = map_figure("70b", "latency", "Task latency: which design finishes sooner (Llama-3-70B)", f'{tag("R4")} task latency p50 at light load. Cell text: how much shorter the speed-first design\'s task is.')
     fig_8b = map_figure("8b", "cost", "Check: the same cost map for Llama-3-8B", f'{tag("R4")} INV-15, 8B on the same grid; the speed-first design is INV-10\'s SRAM-plus-HBM placement. The measured workloads are not placed on this map.', compact=True)
@@ -340,17 +339,18 @@ def page():
             f'The reasoning-heavy shapes are an assumption: output tokens a step run from {n(160)} to {n(4500)}, within the {n(3268)} to {n(6984)} thinking tokens an open reasoning-trained 32B model averaged on MATH500, GPQA and AIME24 in a published ablation (see the assumptions); no measurement of a reasoning agent\'s tool share exists in this repository.</p>'
             f'<p><b>Where real agents sit.</b> The measured traces have {n(pre["agent"]["ratio"])}, {n(pre["agent-measured"]["ratio"])} and {n(pre["agent-public"]["ratio"])} input tokens per output token and tool shares of {pct(pre["agent"]["designs"]["capacity"]["tool_share"])}, {pct(pre["agent-measured"]["designs"]["capacity"]["tool_share"])} and {pct(pre["agent-public"]["designs"]["capacity"]["tool_share"])}: the capacity-first design is cheaper at all three, by {times(pre["agent"]["cost"]["speed_over_capacity"], 0)}, {times(pre["agent-measured"]["cost"]["speed_over_capacity"], 0)} and {times(pre["agent-public"]["cost"]["speed_over_capacity"], 0)}.</p></div></section>'
             f'<section id="latency" class="keysec"><div class="wrap"><h2>3. Task latency</h2>{h["lat"]}{fig_lat}</div></section>'
-            f'<section id="time"><div class="wrap"><h2>4. Where does the time go?</h2><p>Task time split into prefill, decode, tool wait and queueing, for a coding shape and a reasoning-heavy shape at a 50% tool share, light load. Per-stream speed shortens the decode segment only: the speed-first design\'s decode is {pct(1 - coding["designs"]["speed"]["time_split_s"]["decode"] / coding["designs"]["capacity"]["time_split_s"]["decode"])} shorter on the coding shape and {pct(1 - reason["designs"]["speed"]["time_split_s"]["decode"] / reason["designs"]["capacity"]["time_split_s"]["decode"])} shorter on the reasoning shape, and the tool wait, which sets the rest, is the same.</p>'
+            f'<section id="measure" class="keysec"><div class="wrap"><h2>4. What to measure before choosing</h2>{h["act"]}</div></section>'
+            f'<section id="time"><div class="wrap"><h2>5. Where does the time go?</h2><p>Task time split into prefill, decode, tool wait and queueing, for a coding shape and a reasoning-heavy shape at a 50% tool share, light load. Per-stream speed shortens the decode segment only: the speed-first design\'s decode is {pct(1 - coding["designs"]["speed"]["time_split_s"]["decode"] / coding["designs"]["capacity"]["time_split_s"]["decode"])} shorter on the coding shape and {pct(1 - reason["designs"]["speed"]["time_split_s"]["decode"] / reason["designs"]["capacity"]["time_split_s"]["decode"])} shorter on the reasoning shape, and the tool wait, which sets the rest, is the same.</p>'
             f'<figure class="fig"><figcaption><b>Task time by phase, seconds (Llama-3-70B, light load)</b></figcaption>{time_bars()}<p class="src">{tag("R4")} the time split is summed along the task\'s critical path from the light-load runs of {blob(M15)}; the tool wait is the generated trace\'s, scaled so that the tool share is 50% on the capacity-first design.</p></figure></div></section>'
-            f'<section id="limits" class="keysec"><div class="wrap"><h2>5. What limits each design?</h2><p>The speed-first design is limited by how much fits on chip: weights and KV must sit in SRAM, so a 70B model spreads over {n(sp["chips_per_instance"])} chips per instance and each chip holds few sessions ({n(sp["sessions_per_chip"], 2)} per chip at the latency target). '
+            f'<section id="limits" class="keysec"><div class="wrap"><h2>6. What limits each design?</h2><p>The speed-first design is limited by how much fits on chip: weights and KV must sit in SRAM, so a 70B model spreads over {n(sp["chips_per_instance"])} chips per instance and each chip holds few sessions ({n(sp["sessions_per_chip"], 2)} per chip at the latency target). '
             f'The capacity-first design is limited by bandwidth per stream: {n(cp["chips_per_instance"])} chips with four HBM stacks each give {n(cp["tok_s_user_p50"])} tokens per second per user, and it holds {n(cp["sessions_per_chip"], 2)} sessions per chip.</p>'
             f'<figure class="fig"><figcaption><b>The two limits, in numbers (Llama-3-70B, coding shape, 50% tool share)</b></figcaption><div class="tw chartwrap" tabindex="0" role="region" aria-label="The two limits, scrolls sideways on a narrow screen">{svg}</div><p class="src">{tag("R4")} the capacity probe and light-load run of each design at that point in {blob(M15)}; sessions per chip is the utilisation-law capacity estimate of INV-08, an extrapolation from one probe. At the capacity estimate the speed-first design is limited by {escape(lim)}.</p></figure></div></section>'
-            f'<section id="sens"><div class="wrap"><h2>6. How far the result moves</h2><p>No assumption tried brings the speed-first design to parity on cost. SRAM cost per megabyte at 0.5x and 2x, and static power at 0.5x and 2x, are exact re-scorings of the same runs; the per-token target (15 ms, 60 ms, against 30 ms) re-reads the same runs against another target, using only the probes that exist.</p>'
+            f'<section id="sens"><div class="wrap"><h2>7. How far the result moves</h2><p>No assumption tried brings the speed-first design to parity on cost. SRAM cost per megabyte at 0.5x and 2x, and static power at 0.5x and 2x, are exact re-scorings of the same runs; the per-token target (15 ms, 60 ms, against 30 ms) re-reads the same runs against another target, using only the probes that exist.</p>'
             f'{sens_table()}<p>To be level on cost in the cell where the gap is smallest, the speed-first chip would have to cost {pct(s["parity_price_fraction_max"], 1)} of what the price rule gives it per hour. At a 15 ms per token target the capacity-first design meets the target at none of the tested concurrencies, so at that target the comparison is feasibility, not cost.</p></div></section>'
-            f'<section id="check" class="keysec"><div class="wrap"><h2>7. The same map for Llama-3-8B</h2>{check_table()}{fig_8b}</div></section>'
-            f'<section id="assume"><div class="wrap"><h2>8. Assumptions and what is not done</h2><p>Every input below is an assumption or a published figure, as its label says. The reasoning-heavy shapes and the tool-share axis are the weakest: they are constructed, not measured.</p>{assumptions()}'
+            f'<section id="check" class="keysec"><div class="wrap"><h2>8. The same map for Llama-3-8B</h2>{check_table()}{fig_8b}</div></section>'
+            f'<section id="assume"><div class="wrap"><h2>9. Assumptions and what is not done</h2><p>Every input below is an assumption or a published figure, as its label says. The reasoning-heavy shapes and the tool-share axis are the weakest: they are constructed, not measured.</p>{assumptions()}'
             f'<p>Not done: a second seed; a speed-first design other than INV-08\'s SRAM-plus-HBM placement; the 8B workload points; token-level reasoning traces; the pipeline bubbles filled by measurement rather than assumption. Per-token speed is not priced separately from task latency: no figure here converts seconds saved into money.</p></div></section>'
-            f'<section id="decision"><div class="wrap"><h2>9. The decisions this answers</h2><div class="dlist">{arch.decision_rows_for({1, 3, 12})}</div><p class="src">Evidence files: {blob(M15)}, {blob(MD15)}.</p></div></section>')
+            f'<section id="decision"><div class="wrap"><h2>10. The decisions this answers</h2><div class="dlist">{arch.decision_rows_for({1, 3, 12})}</div><p class="src">Evidence files: {blob(M15)}, {blob(MD15)}.</p></div></section>')
     check_map(html)
     arch.PARTS.append(("speed-vs-capacity page", html))
     return html
