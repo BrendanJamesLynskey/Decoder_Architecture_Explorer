@@ -186,6 +186,10 @@ presets, no fitted device model: kind (a) of the confirmation loop above) predic
 tokens/s/GPU and energy per task on T4, L4, A100 40 GB and H100, for the harness's own scaled sessions as a closed loop. `analyse.py`
 reports predicted against measured with the error in percentage points. Owner steps are in `scripts/gpu_power/rented_gpu.md`.
 
+## Tool calling (INV-09, 4 Dec 2026)
+
+Design decision 14: how tool calls flow through a token-in, token-out inference system. Task 1 measured tool calls in the author's own agent sessions (aggregates only: [`results/investigation/inv09_tool_call_stats.md`](../results/investigation/inv09_tool_call_stats.md)); Task 2 added opt-in tool-calling levers to the simulator (early dispatch, parallel calls, jump-forward of grammar-fixed tokens, result handling, resume priority, a per-category wait hint, a host round trip); Task 3 screened them one at a time and stacked on the INV-06 best software stack ([`results/investigation/inv09_tool_calling.md`](../results/investigation/inv09_tool_calling.md), rung R4, 752 runs). Headlines: on the best stack the tool itself is 82% of a task's time; the system-side tool levers together give about +4% task latency p50 and are not robust; shrinking tool results helps more but changes the workload and carries an accuracy risk that is not modelled. Row 14 of the decisions table is in `results/investigation/design_decisions_row14.json` (the table's own file did not exist yet when this was written; the planner merges it).
+
 ## Cloud FPGA (AWS F2): what it would calibrate (plan only, no code)
 
 Not started; follows the INV-06 hardware candidates, and the owner confirms the spend before any instance is booked. One
