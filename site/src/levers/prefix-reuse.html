@@ -17,38 +17,44 @@
   {{terms}}
 </div></section>
 
-<section id="how"><div class="wrap">
-  <h2>2. How it works</h2>
-  <p>One agent task of three calls, run three ways on the engine model. Each lane is a timeline of what the engine does: blue blocks process prompt tokens, green blocks generate output tokens, orange blocks move KV over the link, hatched grey blocks wait for a tool. The counters give each lane's engine cycles and energy so far. Change the task in <a href="#try">Try it</a> and the animation re-runs on it.</p>
-  <div class="anim" id="anim-prefix" data-anim="timeline" data-lever="prefix-reuse" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
-</div></section>
-
 <section id="why"><div class="wrap">
-  <h2>3. Why agentic workloads care</h2>
+  <h2>2. Why agentic workloads care</h2>
   {{why}}
   <p>The metric it moves is the time to first token of every call after the first, and with it the energy per task. The workload trait behind it is the share of each call's input that is a prefix: high and growing as the task goes on.</p>
 </div></section>
 
-<section id="trend"><div class="wrap">
-  <h2>4. When it stops paying</h2>
-  <p>The saving grows with the prefix only while moving it stays cheaper than computing it. Over the UART it never is in time, and in energy the snapshot saves only a few percent at any length; over a DDR-class link the saving grows with the prefix, to about a quarter of the energy per task at 80 tokens. Keeping the KV over the waits beats both here, because the baseline recomputes the whole context at every call; with keep on, the snapshot adds a little more.</p>
-  {{trend}}
+<section id="screen"><div class="wrap">
+  <h2>3. What the system simulation and GPUs say</h2>
+  {{screen}}
   {{r4trend}}
 </div></section>
 
+<section id="how"><div class="wrap">
+  <h2>4. On the test engine: how it works</h2>
+  <p class="caveat"><b>Scale limit.</b> The test engine has a two-layer, 140,544-parameter model and a context of 128 tokens, so what follows is the cost of the mechanism on a small engine, not a system-level gain; the system-level size is in section 3.</p>
+  <p>One agent task of three calls, run three ways on the engine model. Each lane is a timeline of what the engine does: blue blocks process prompt tokens, green blocks generate output tokens, orange blocks move KV over the link, hatched grey blocks wait for a tool. The counters give each lane's engine cycles and energy so far. Change the task in <a href="#try">Try it</a> and the animation re-runs on it.</p>
+  <div class="anim" id="anim-prefix" data-anim="timeline" data-lever="prefix-reuse" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
+</div></section>
+
+<section id="trend"><div class="wrap">
+  <h2>5. On the test engine: where it stops paying</h2>
+  <p>The saving grows with the prefix only while moving it stays cheaper than computing it. Over the UART it never is in time, and in energy the snapshot saves only a few percent at any length; over a DDR-class link the saving grows with the prefix, to about a quarter of the energy per task at 80 tokens. Keeping the KV over the waits beats both here, because the baseline recomputes the whole context at every call; with keep on, the snapshot adds a little more.</p>
+  {{trend}}
+</div></section>
+
 <section id="try"><div class="wrap">
-  <h2>5. Try it</h2>
+  <h2>6. On the test engine: try it</h2>
   <p>Set the shape of a task. The browser runs the same engine model as the charts, on coefficients exported from it at build time.</p>
   <div class="calc" id="calc-prefix" data-calc="prefix-reuse" data-scen="{{scen}}"><noscript><p>The calculator needs JavaScript.</p></noscript></div>
   <p class="src rungnote"><span class="mtag r3">R3 model</span> Cycles: {{heldouterr}} cycles of error against R2 on {{heldout}} held-out tokens, at the built size. Link bandwidths (UART from its baud rate; DDR assumed 200 MB/s) and idle power (0.144 W) are assumptions with no calibration error. Past 128 tokens of context the engine is not built: the figures there are structural extrapolation. <span class="mtag r4">R4 system sim</span> Median task latency and cost per successful task are modelled by the system simulator (Disaggregated_Inference_Sim, one seed); the R4 cache includes each session’s own earlier steps, so it prices the whole-context case, not R3’s shared-prefix-only snapshot. Method and limits on the <a href="/method#r4">method page</a>.</p>
 </div></section>
 
 <section id="evidence" class="keysec"><div class="wrap">
-  <h2>6. The evidence</h2>
+  <h2>7. The evidence, rung by rung</h2>
   {{evidence}}
 </div></section>
 
 <section id="reading"><div class="wrap">
-  <h2>7. Further reading</h2>
+  <h2>8. Further reading</h2>
   {{reading}}
 </div></section>

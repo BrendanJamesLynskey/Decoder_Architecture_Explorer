@@ -80,7 +80,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
     if ((await page.$$eval("#verification details", (d) => d.filter((x) => x.open).length)) !== 0) bad("Collapse all left a drawer open");
     await page.click("#theme");
     if (!(await page.evaluate(() => document.documentElement.getAttribute("data-theme")))) bad("theme toggle did nothing");
-    for (const [u, hash] of [["/instrument", "REQ-FUN-5"], ["/decisions", "DEC-06"], ["/instrument", "bug-D11"], ["/instrument", "change-record"], ["/method", "g-ttft"], ["/", "inv01-table"]]) {
+    for (const [u, hash] of [["/instrument", "REQ-FUN-5"], ["/decisions", "DEC-06"], ["/instrument", "bug-D11"], ["/instrument", "change-record"], ["/method", "g-ttft"], ["/instrument", "inv01-table"]]) {
       const p2 = await browser.newPage(); await p2.setViewport({ width: 375, height: 812 }); p2.on("pageerror", (e) => bad("deep link: " + e.message));
       await p2.goto(base + u + "#" + hash, { waitUntil: "load" }); await wait(700);
       const r = await p2.evaluate((id) => { const t = document.getElementById(id); if (!t) return null; let closed = 0; for (let n = t; n; n = n.parentElement) if (n.tagName === "DETAILS" && !n.open) closed++; return { closed }; }, hash);

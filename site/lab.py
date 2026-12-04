@@ -629,18 +629,22 @@ def inv01_method_line():
 
 
 def home(doc):
+    import screen
+    wa, wb = chart_workload()
+    inv03 = [t for t in tables(read(f"{INV}/inv03_real_traces.md")) if t[1][0] == "class"][0]
+    t3 = table_html(inv03[1], inv03[2], "Real agent workloads, INV-03", INV)
+    return {"levergrid": lever_grid(doc), "rlegend": rung_legend(), "wlcached": wa, "wlwait": wb, "inv03table": t3,
+            "findings": r4.findings(), "paretochart": r4.pareto_chart(), "r4method": r4.method_line(), **screen.home_parts()}
+
+
+def engine_results(doc):
+    """The INV-01 results on the tiny engine: the first section of the test-engine page."""
     e, w = inv01_charts()
     tc, rows = inv01_rows()
     tbl = [t for t in tables(read(f"{INV}/inv01_lever_table.md")) if t[1][0] == "Lever"][0]
     full_tbl = table_html(tbl[1], tbl[2], "INV-01 lever table", INV)
-    wa, wb = chart_workload()
-    inv03 = [t for t in tables(read(f"{INV}/inv03_real_traces.md")) if t[1][0] == "class"][0]
-    t3 = table_html(inv03[1], inv03[2], "Real agent workloads, INV-03", INV)
-    ph = phases(doc)
-    return {"ladder": ladder(doc), "levergrid": lever_grid(doc), "levertable": lever_table(doc), "rlegend": rung_legend(),
-            "inv01energy": e, "inv01wall": w, "inv01method": inv01_method_line(), "inv01table": full_tbl,
-            "chartprefix": chart_prefix(), "chartwaitwall": chart_wait("wall"), "chartwaitenergy": chart_wait("energy"), "chartconc": chart_concurrency(),
-            "wlcached": wa, "wlwait": wb, "inv03table": t3, "findings": r4.findings(), "paretochart": r4.pareto_chart(), "r4method": r4.method_line(), **ph}
+    return {"inv01energy": e, "inv01wall": w, "inv01method": inv01_method_line(), "inv01table": full_tbl,
+            "chartprefix": chart_prefix(), "chartwaitwall": chart_wait("wall"), "chartwaitenergy": chart_wait("energy"), "chartconc": chart_concurrency()}
 
 
 # ======================================================================================================================
@@ -656,7 +660,9 @@ def method(doc):
     for grp in g["groups"]:
         items = "".join(f'<dt id="g-{t["id"]}">{escape(t["term"])}</dt><dd>{inline(" ".join(t["def"].split()))}</dd>' for t in grp["terms"])
         gl.append(f'<h3>{escape(grp["name"])}</h3><dl class="gloss">{items}</dl>')
-    return {"ladder": ladder(doc), "rqtable": table_html(rq[1], rq[2], "Research questions", "docs"),
+    ph = phases(doc)
+    return {"levertable": lever_table(doc), "rlegend": rung_legend(), "screensrc": blob(f"{INV}/inv06_screening.md"), "devsrc": blob("scripts/device_bench/"), **ph,
+            "ladder": ladder(doc), "rqtable": table_html(rq[1], rq[2], "Research questions", "docs"),
             "invacc": table_html(acc[1], acc[2], "Investigation acceptance rows", "docs"),
             "glossary": "".join(gl), "calheld": D(cal["runs"]["long_w1"]["heldout"]["tokens"], "held-out tokens, inv01_model_check.json"),
             "calfit": D(cal["fit_tokens"], "fit tokens, inv01_model_check.json"), "calerr": D(cal["max_heldout_total_err_cycles"], "held-out error, inv01_model_check.json"),
@@ -676,11 +682,12 @@ def reading_html(doc, lv):
 
 
 def evidence_html(doc, lv):
+    import screen
     tc, rows = inv01_rows()
     by = {"R1": [], "R2": [], "R3": [], "R4": [], "numerics": []}
     for e in doc.get("evidence", {}).get(lv["slug"], []):
         by[e["rung"]].append((inline(e["result"]), inline(e["method"]), inline(e["error"]), blob(e["source"], "source")))
-    by["R4"] += r4.evidence(lv["slug"])
+    by["R4"] += screen.evidence_rows(lv["slug"]) + r4.evidence(lv["slug"])
     tbl = [t for t in tables(read(f"{INV}/inv01_lever_table.md")) if t[1][0] == "Lever"][0][2]
     for i in doc["inv01_rows"].get(lv["slug"], []):
         n, r = rows[i - 1]
@@ -689,7 +696,7 @@ def evidence_html(doc, lv):
                          f'{escape(row[1])}; tiny agent traces (seed 1, 40 tasks); vectorless 0.418 W active, idle 0.144 W assumed',
                          escape(row[5]), blob(f"{INV}/inv01_lever_table.md", "source")))
     out = []
-    for k in ("R1", "R2", "R3", "R4", "numerics"):
+    for k in ("R4", "R1", "R2", "R3", "numerics"):
         if k == "numerics" and not by[k]:
             continue
         if by[k]:
@@ -723,27 +730,28 @@ def lever_nav(doc, lv):
 
 
 def stub_page(doc, lv):
+    import screen
     trend = {"concurrency": chart_concurrency()}.get(lv["slug"])
     r4t = r4.trend_html(lv["slug"])
+    eng = ('<p class="caveat"><b>Scale limit.</b> The test engine has a two-layer, 140,544-parameter model and a context of 128 tokens, so what it shows is the cost of a mechanism on a small engine, not a system-level gain.</p>'
+           + (f'<figure class="fig"><figcaption><b>Interactivity against throughput, one engine, 1 to 8 sessions (R3)</b></figcaption>{trend}<p class="src">{inv01_method_line()}</p></figure>' if trend
+              else '<p class="nym">Not yet measured on the test engine; the animation and calculator for this lever arrive with phase ' + escape(str(lv["phase"])) + '.</p>'))
     sec = [f'<section id="what"><div class="wrap"><h2>1. What it is</h2><p>{escape(" ".join(lv["what"].split()))}</p>{terms_html(lv)}</div></section>',
-           f'<section id="how"><div class="wrap"><h2>2. How it works</h2><p class="nym">Not yet written: the stepped animation arrives with phase {escape(str(lv["phase"]))}, driven by the model of that phase.</p></div></section>',
-           f'<section id="why"><div class="wrap"><h2>3. Why agentic workloads care</h2>{why_html(lv)}</div></section>',
-           f'<section id="trend"><div class="wrap"><h2>4. When it stops paying</h2>'
-           + (f'<figure class="fig"><figcaption><b>Interactivity against throughput, one engine, 1 to 8 sessions (R3)</b></figcaption>{trend}<p class="src">{inv01_method_line()}</p></figure>' if trend else ('' if r4t else '<p class="nym">Not yet measured.</p>'))
-           + r4t
-           + "</div></section>",
-           '<section id="try"><div class="wrap"><h2>5. Try it</h2><p class="nym">Not yet built: the calculator arrives with the model of its phase.</p></div></section>',
-           f'<section id="evidence" class="keysec"><div class="wrap"><h2>6. The evidence</h2>{evidence_html(doc, lv)}</div></section>',
-           f'<section id="reading"><div class="wrap"><h2>7. Further reading</h2>{reading_html(doc, lv)}</div></section>']
+           f'<section id="why"><div class="wrap"><h2>2. Why agentic workloads care</h2>{why_html(lv)}</div></section>',
+           f'<section id="screen"><div class="wrap"><h2>3. What the system simulation and GPUs say</h2>{screen.lever_screen(lv["slug"])}{r4t}</div></section>',
+           f'<section id="trend"><div class="wrap"><h2>4. On the test engine</h2>{eng}</div></section>',
+           f'<section id="evidence" class="keysec"><div class="wrap"><h2>5. The evidence, rung by rung</h2>{evidence_html(doc, lv)}</div></section>',
+           f'<section id="reading"><div class="wrap"><h2>6. Further reading</h2>{reading_html(doc, lv)}</div></section>']
     return "".join(sec)
 
 
 def full_page(doc, lv, r3):
+    import screen
     tpl = read(f"site/src/levers/{lv['slug']}.html")
     trend = {"prefix-reuse": lambda: f'<figure class="fig"><figcaption><b>Energy per task against shared-prefix length</b> (3 calls per task, short structured replies)</figcaption>{chart_prefix()}<p class="src">{inv01_method_line()}</p></figure>',
              "park-resume": lambda: f'<div class="grid2"><figure class="fig"><figcaption><b>Wall time per task</b> against the tool-wait share</figcaption>{chart_wait("wall")}</figure><figure class="fig"><figcaption><b>Energy per task</b>, idle power assumed 0.144 W</figcaption>{chart_wait("energy")}</figure></div><p class="src">{inv01_method_line()}</p>',
              "token-mask": lambda: f'<figure class="fig"><figcaption><b>Cycles saved per generated token</b> against the number of allowed tokens</figcaption>{chart_mask()}<p class="src">{mtag("R2", "")} The R3 model equals the R2 cycle formula 119,701 + 304 p − 64 (512 − n) at every position and mask size checked (0 cycles of error on 117 held-out tokens, masks of 1 to 511 allowed tokens among them). Source: {blob("results/agent_features_2026-12-02.md")}.</p></figure>'}[lv["slug"]]()
-    parts = {"hero": HEROES[lv["slug"]](), "terms": terms_html(lv), "why": why_html(lv, False), "trend": trend, "evidence": evidence_html(doc, lv), "r4trend": r4.trend_html(lv["slug"]),
+    parts = {"hero": HEROES[lv["slug"]](), "terms": terms_html(lv), "why": why_html(lv, False), "trend": trend, "evidence": evidence_html(doc, lv), "r4trend": r4.trend_html(lv["slug"]), "screen": screen.lever_screen(lv["slug"]),
              "reading": reading_html(doc, lv), "scen": escape(json.dumps(SCEN[lv["slug"]]), quote=True),
              "heldout": D(r3["heldout_tokens"], "held-out tokens"), "heldouterr": D(r3["heldout_err_cycles"], "held-out error")}
     for k, v in parts.items():

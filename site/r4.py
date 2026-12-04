@@ -184,7 +184,7 @@ def findings():
          f'({num(lat_s)} s against {num(lat_g)} s): model time on the critical path falls from {num(mod_g)} s to {num(mod_s)} s and {num(wait)} s is tool waiting. It costs about {num(cost_s / cost_g, 1)}× more per task '
          f'(${num(cost_s, 3)} against ${num(cost_g, 3)}) because its static power is paid through the waits: {num(100 * static_s)}% of its energy per task is static.',
          f'{lab.mtag("R4")} Llama-3-8B, every lever on, assumed trace; the chip is 8 per instance against 1 H100. Caveat: <b>its static power (60 W per chip) is the least certain number</b>; CACTI\'s leakage spans 0.25 mW to 296 mW per MiB, '
-         f'and no sensitivity run on it was made. At {num(dev_s)} against {num(dev_g)} tokens per second per device it is also the less efficient per device. {ev("idle-power")}.'),
+         f'and the INV-06 screen moves it across a stated range (see the screen). At {num(dev_s)} against {num(dev_g)} tokens per second per device it is also the less efficient per device. {ev("idle-power")}.'),
         ("The engine model and the system simulator agree on structure, not on size.",
          f'Keeping the KV agrees: {pr(o["keep_r3"], 0)} engine time on the tiny engine (R3) against {pr(o["keep_r4"], 0)} model time at 8B on an H100 (R4). '
          f'Skipping the LM head on prompt tokens shrinks from {pr(o["head_r3"], 0)} to {pr(o["head_r4"], 0)} at a 128k vocabulary, because the head is a quarter of a token on the tiny engine and a small part of a real one.',
@@ -367,8 +367,8 @@ def evidence(slug):
         s, g = row(m8, "sram-asic", "agent", "all"), row(m8, h, "agent", "all")
         sh = lambda r: 100 * r["trace"]["energy_split_j"]["static_mean"] / (r["trace"]["energy_split_j"]["static_mean"] + r["trace"]["energy_split_j"]["dynamic_mean"])
         out.append(_ev(f'Static power shared through tool waits is {num(sh(g))}% of the energy per task on an H100 and {num(sh(s))}% on the illustrative SRAM chip (Llama-3-8B, every lever on, assumed trace), '
-                       f'which is why a faster chip costs more per task. Gating idle power would reduce exactly this share; the model does not include gating',
-                       "static power is the least certain input (60 W per chip for the SRAM chip, an assumption); no sensitivity run was made"))
+                       f'which is why a faster chip costs more per task. Gating idle power would reduce exactly this share; the INV-06 screen adds gating with an assumed saving that has no source',
+                       "static power is the least certain input (60 W per chip for the SRAM chip, an assumption); the INV-06 screen moves it across a stated range"))
     return out
 
 
@@ -511,7 +511,7 @@ def method_section():
     <li><b>The adaptive policy was adjusted twice before the recorded sweep.</b> It is a simplification of InferCept's cost model: scaled by memory scarcity, then changed to move kept contexts to host memory under pressure instead of dropping them. The first pass of the sweep used the earlier rule and its adaptive points were discarded and rerun.</li>
     <li><b>Every instance of n devices is one bigger device</b> (no tensor-parallel communication), on every system; the SRAM chip cannot be combined with parallelism.</li>
     <li><b>Per-task energy</b> shares each step's dynamic energy by its tokens and spreads static power over task latency; KV-link energy in disaggregated runs is not attributed to tasks.</li>
-    <li><b>Not in the simulator:</b> the JavaScript and Rust ports have no agent sessions, and no parity is claimed. No sensitivity run was made on the SRAM chip's static power, the host-link speed or the retry probability.</li>
+    <li><b>Not in the simulator:</b> the JavaScript and Rust ports have no agent sessions, and no parity is claimed. The INV-02 sweep made no sensitivity run on the SRAM chip's static power, the host-link speed or the retry probability; the INV-06 screen moves each across a stated range.</li>
   </ul>
   <details class="drawer" id="r4-overlap"><summary>Where R3 and R4 overlap: the same lever on the tiny engine and at system scale</summary>{overlap_table()}<p class="src">What transfers from the tiny engine is the structure (keeping KV removes most of the model time; swapping trails keeping; the LM head's cost grows with the vocabulary; verification pays only with weight reuse), never a size. Source: {src_link()}.</p></details>
   <p class="src">Full results, with every model and system pair and the model, queue and tool split: {src_link()} and the simulator's <code>examples/results.md</code> section 29. The R4 numbers are modelled, not measured on hardware.</p>

@@ -5,6 +5,18 @@
   <p>The investigation is written up as a draft section of the specification, {{invdoc}}, with research questions stated before their measurements and acceptance rows for the method itself.</p>
 </div></section>
 
+<section id="read"><div class="wrap">
+  <h2>How to read a figure</h2>
+  <p class="lead">Each figure carries a tag for its rung and a line for its method.</p>
+  <ul class="labels">
+    <li><span class="mtag r1">R1 board</span> measured on the Nexys A7-100T; none yet. Measured on a real GPU is the same kind of result, shown beside its committed prediction on the <a href="/#gpus">home page</a>; none yet</li>
+    <li><span class="mtag r2">R2 RTL simulation</span> cycles and bit-exactness from the RTL in a simulator; area, timing and power from Vivado</li>
+    <li><span class="mtag r3">R3 model</span> the engine cost model, calibrated on R2, with its held-out error; assumptions named</li>
+    <li><span class="mtag r4">R4 system sim</span> the system simulator at real model sizes (Llama-3-8B and 70B on an H100, a B200 and an illustrative SRAM chip); seed, sessions and commit stated; assumed inputs named</li>
+  </ul>
+  <p>Every result is a comparison or a trend, and every figure names the rung it came from and the error of that rung against the one below. R4 numbers are modelled, one seed per point; they agree with R3 on structure rather than size.</p>
+</div></section>
+
 <section id="metrics"><div class="wrap">
   <h2>Metrics</h2>
   <p class="lead">Every result is reported per call and per task, because the task is what a user waits for and pays for.</p>
@@ -32,6 +44,7 @@
 
 <section id="ladder"><div class="wrap">
   <h2>The ladder</h2>
+  <p class="lead">Four rungs, from real hardware at tiny scale to simulation at real scale. A trend is only as credible as the check between rungs, so every extrapolation prints its calibration error.</p>
   {{ladder}}
   <h3>Three rules</h3>
   <ol>
@@ -41,7 +54,43 @@
   </ol>
 </div></section>
 
+<section id="levers-rungs"><div class="wrap">
+  <h2>Levers by rung</h2>
+  <p class="lead">Each lever, the rungs it can reach, and its result so far at each, generated from <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/docs/levers.yaml"><code>docs/levers.yaml</code></a> and the INV-01 results. The home page's screen ranks them; the lever pages lead with the screen and GPU evidence.</p>
+  {{rlegend}}
+  <p class="src">✓ result at this rung, ◐ partly, ○ reachable but not yet measured, ? maybe reachable, – does not apply.</p>
+  {{levertable}}
+</div></section>
+
 {{r4section}}
+
+<section id="screen-method"><div class="wrap">
+  <h2>The screen (INV-06)</h2>
+  <p class="lead">A one-at-a-time and stacked sweep of every lever through the system simulator, then each lever re-run with one uncertain input moved at a time. It ranks levers and says where each is robust; it is not a factorial design.</p>
+  <ul>
+    <li><b>Cells.</b> Twelve: Llama-3-8B and Llama-3-70B on an H100, a B200 and the illustrative SRAM chip, each under the assumed agent trace (INV-01's realistic preset) and the measured one (INV-03). Two colocated instances, or one prefill and one decode instance, at 0.1 sessions per second.</li>
+    <li><b>Gain and marginal gain.</b> A gain is the change from the baseline of the same scenario (paged KV, KV freed at every tool wait, no cache), positive better, shown as the median [lowest, highest] over the cells. The marginal gain is one minus the stack's cost with the lever over its cost without it, per cell, so a saving that another lever already removes is not counted twice.</li>
+    <li><b>Robust</b> means better by more than 0.5% in every cell and in every one-at-a-time move of an uncertain input.</li>
+    <li><b>Inputs moved.</b> Static power ×0.5 and ×2; tool waits ×0.25 and ×4; shared prefix 1,000 and 32,000 tokens (the trace's is 6,000); sub-agent fan-out none and twice the trace's; offered load 0.03 and 0.3 sessions per second; host-link bandwidth ×0.5 and ×2 (levers that swap only); speculative acceptance 0.5 and 0.9; parse-failure probability 0.01 and 0.2. Two inputs moved together are not measured.</li>
+    <li><b>Assumptions with no source.</b> Idle gating's saving (50% of static power while a device is not executing a step, 25% to 75% tried) has no source; the sweep exists to show how much it matters. Wake-up latency and gating entry thresholds are not modelled. The parse-failure probability and retry cap, the speculative acceptance rate, the price per device-hour and the SRAM chip itself are assumptions too.</li>
+    <li><b>Load regime.</b> At the reference load several cells are saturated: queueing dominates task latency, so latency gains there are queueing gains. The load axis shows how far they move.</li>
+    <li><b>Where each lever is verified</b> is a judgement recorded per lever, not a sweep output: levers a serving stack implements go to a GPU, levers that need hardware no stack offers go to the test engine, and the rest stay in simulation.</li>
+  </ul>
+  <p class="src">Source: {{screensrc}}; the simulator's <code>examples/screening.py</code> in its repository. Reading and routing: {{invdoc}}.</p>
+  <h3>Device calibration (INV-07)</h3>
+  <p>A device bench measures a GPU's real cost per step and its power states, and the simulator can use the fit in place of datasheet numbers. The bench and fit are prepared and tested on synthetic data and have not been run on a GPU, so every R4 figure still rests on datasheet presets. Code: {{devsrc}}.</p>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <h2>Limits</h2>
+  <ul>
+    <li>R4 figures are modelled. Nothing has been measured on a GPU or a board yet; the GPU predictions are committed first so that the measured run can be held against them.</li>
+    <li>R3 reproduces the RTL's cycle counts at the built size only; every other size is a structural extrapolation until the RTL can be resized (phase P4).</li>
+    <li>The measured trace is one author's sessions on one provider; the assumed trace is an assumption. The SRAM chip is an invented device built from stated rules, not a product.</li>
+    <li>The screen is one-at-a-time and stacked, not factorial, and one seed per point; differences of a few points are noise.</li>
+    <li>Inputs without a source are named wherever they are used: idle gating's saving, the parse-failure probability, the speculative acceptance rate, the price per device-hour, idle power and link bandwidths on the engine.</li>
+  </ul>
+</div></section>
 
 <section id="calibration" class="keysec"><div class="wrap">
   <h2>Calibration of the engine model (R3 against R2)</h2>
@@ -59,6 +108,16 @@
   <p class="lead">Each names its lever, the rungs it can reach, and the result that would count against the expectation. Expectations were written before the measurements.</p>
   {{rqtable}}
   <details class="drawer" id="inv-acceptance"><summary>Acceptance rows for the method (REQ-INV), provisional</summary>{{invacc}}</details>
+</div></section>
+
+<section id="phases"><div class="wrap">
+  <h2>Phases and toolset</h2>
+  <p class="lead">The work runs in phases, each adding a rung or a lever. Side studies supply the reference points the system simulator needs.</p>
+  {{phases}}
+  <h3>Side studies</h3>
+  {{sidestudies}}
+  <h3>Toolset</h3>
+  {{toolset}}
 </div></section>
 
 <section id="glossary"><div class="wrap">

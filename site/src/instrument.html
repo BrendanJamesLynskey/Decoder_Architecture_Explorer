@@ -1,9 +1,9 @@
-<section class="hero" id="results"><div class="wrap">
-  <p class="kicker"><a href="/">Inference Architecture Lab</a> · the instrument</p>
-  <h1>The instrument: a decoder engine on an FPGA</h1>
-  <p class="lead">Number formats, LayerNorm designs and features for agents, tried on a two-layer decoder-only model on an Artix-7 FPGA. Each choice is measured; the ones taken are built as RTL and checked bit for bit against a Python model.</p>
-  <p>This engine is the measuring instrument of the <a href="/">investigation into agentic inference</a>: its cycle counts calibrate the engine model (R3) behind every lever result. This page is its full record.</p>
-  <nav class="subnav" aria-label="On this page"><a href="#pipeline">Pipeline</a><a href="#engine">Engine</a><a href="#agents">Agents</a><a href="#spec" class="key">Specification</a><a href="#verification" class="key">Verification</a><a href="#bugs">Bugs found</a><a href="#power">Power</a><a href="#layernorm">LayerNorm</a><a href="#formats">Number formats</a><a href="#next">Next</a><a href="/decisions" class="key">Decisions</a></nav>
+<section class="hero" id="top"><div class="wrap">
+  <p class="kicker"><a href="/">Inference Architecture Lab</a> · the test engine</p>
+  <h1>The test engine: a decoder on an FPGA</h1>
+  <p class="lead">The test engine is a two-layer, 140,544-parameter decoder on an Artix-7 FPGA, far too small to show a system-level gain, so it measures what one mechanism costs in cycles and power and leaves the size of the gain to the system simulation.</p>
+  <p>Number formats, LayerNorm designs and features for agents are tried on it. Each choice is measured; the ones taken are built as RTL and checked bit for bit against a Python model. Its cycle counts calibrate the engine model (R3) behind every result on this page, and the <a href="/">screen on the home page</a> says which mechanisms are worth measuring here. This page holds its results, its build record and its full documentation.</p>
+  <nav class="subnav" aria-label="On this page"><a href="#first-results">First results</a><a href="#pipeline">Pipeline</a><a href="#engine">Engine</a><a href="#agents">Agents</a><a href="#spec" class="key">Specification</a><a href="#verification" class="key">Verification</a><a href="#bugs">Bugs found</a><a href="#power">Power</a><a href="#layernorm">LayerNorm</a><a href="#formats">Number formats</a><a href="#next">Next</a><a href="/decisions" class="key">Decisions</a></nav>
   <p>The testbed is a complete token engine: embedding, decoder layers, KV cache, LM head and sampler all run in the fabric, token in and token out. Every decision, investigation and figure on this page links to its evidence.</p>
   <p><span class="badge">STATUS</span> The whole engine is built, bit-exact against its golden model in simulation, and meets 50 MHz in an out-of-context build. Every figure below states its method (simulation or Vivado tool run); board measurements are the next step.</p>
   <div class="stats">
@@ -23,6 +23,35 @@
     <li><b>board</b>: measured on the Nexys A7-100T; none yet</li>
   </ul>
   <p>Where a requirement is not met the page says so, in the same words as the specification, and gives the next step.</p>
+</div></section>
+
+<section id="first-results"><div class="wrap">
+  <h2>First results on the test engine</h2>
+  <p class="lead">INV-01 (R3): tiny agent tasks run through the calibrated engine model with each lever on and off. Small and synthetic, with a context of 128 tokens, so these are the cost of a mechanism and never a system-scale gain; every cycle count rests on the RTL. The lever pages cite them under "on the test engine".</p>
+  <p class="method">{{inv01method}}</p>
+  <div class="grid2">
+    <figure class="fig"><figcaption><b>Energy per task</b>, change against no levers</figcaption>{{inv01energy}}</figure>
+    <figure class="fig"><figcaption><b>Wall time per task</b>, change against no levers</figcaption>{{inv01wall}}</figure>
+  </div>
+  <div class="legend"><span><i class="sw c2"></i>R2-measured mechanism (cycles from RTL)</span><span><i class="sw c1"></i>R3 modelled</span><span><i class="sw c4"></i>Levers stacked, run together</span><span><i class="sw whk"></i>Sensitivity: link bandwidth ×0.5 to ×2</span></div>
+  <h3>What it says</h3>
+  <ul>
+    <li><b>Keeping the KV cache over a tool wait is the largest single lever here</b> (about half the energy per task), because the baseline recomputes the whole context at every step. It needs no new hardware on a one-session engine.</li>
+    <li><b>A prefix snapshot over the board's UART is slower than recomputing.</b> A token's KV is 512 bytes; at 92 kB/s that is 5.6 ms, against 2.4 ms to compute the token. Over a DDR-class link the same lever saves 17% of the energy per task. The link, not the lever, decides the sign.</li>
+    <li><b>Stacked levers do not add.</b> They were run together on the same traces: the DDR stack gives 70% less energy per task, well short of the sum of its parts.</li>
+    <li><b>The token mask saves little on these traces</b> (1%), because most outputs here are a few tokens long. Its value is in validity and in long structured outputs.</li>
+  </ul>
+  <details class="drawer" id="inv01-table"><summary>The lever table in full, with each row's error or sensitivity</summary>{{inv01table}}</details>
+  <h3>Trends: where a mechanism stops paying on the engine</h3>
+  <div class="grid2">
+    <figure class="fig"><figcaption><b>Energy per task against shared-prefix length</b></figcaption>{{chartprefix}}<p class="src">3 calls per task. Over the UART the snapshot saves only a few percent of the energy at any length (and its wall time is worse than recomputing); over a DDR-class link the saving grows with the prefix. Keeping the KV over the waits saves more than either.</p></figure>
+    <figure class="fig"><figcaption><b>Interactivity against throughput</b>, one engine, 1 to 8 sessions</figcaption>{{chartconc}}<p class="src">One engine gains no aggregate throughput once its multiply-accumulate unit is busy; more sessions only hide tool waits. Swapping KV over the UART collapses throughput at two sessions.</p></figure>
+  </div>
+  <div class="grid2">
+    <figure class="fig"><figcaption><b>Wall time per task against the tool-wait share</b>, log scale</figcaption>{{chartwaitwall}}</figure>
+    <figure class="fig"><figcaption><b>Energy per task against the tool-wait share</b>, log scale</figcaption>{{chartwaitenergy}}</figure>
+  </div>
+  <p class="src">All four trend charts: R3 model, tiny traces, the method line above. Sizes other than the built engine are not yet validated against RTL (the RTL cannot yet be resized through its package alone; phase P4).</p>
 </div></section>
 
 <section id="pipeline"><div class="wrap">

@@ -17,38 +17,44 @@
   {{terms}}
 </div></section>
 
-<section id="how"><div class="wrap">
-  <h2>2. How it works</h2>
-  <p>The LM head of one generated token, 16 vocabulary rows per step, with a mask that allows 40 of the 512 tokens. Filled squares are allowed rows the engine computes; hatched squares are masked rows it skips in one cycle. The bars compare the cycles spent so far with the cycles the same rows would cost without the mask.</p>
-  <div class="anim" id="anim-mask" data-anim="mask" data-lever="token-mask" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
-</div></section>
-
 <section id="why"><div class="wrap">
-  <h2>3. Why agentic workloads care</h2>
+  <h2>2. Why agentic workloads care</h2>
   {{why}}
   <p>The metrics it moves are the time per output token of structured outputs, the valid-output rate (to 100%) and so the retries per task. The workload trait behind it is the share of steps that end in a tool call, and the length of those calls.</p>
 </div></section>
 
-<section id="trend"><div class="wrap">
-  <h2>4. When it stops paying</h2>
-  <p>The saving per token is largest for a tight mask early in the context, and shrinks in share as the position grows. On the tiny INV-01 traces it saves only about 1% of the energy per task, because most outputs there are a few tokens long and prompt tokens dominate. In a workload of long structured outputs it would save far more. At system scale (R4) only the avoided retries are modelled, and they are worth a percent or two.</p>
-  {{trend}}
+<section id="screen"><div class="wrap">
+  <h2>3. What the system simulation and GPUs say</h2>
+  {{screen}}
   {{r4trend}}
 </div></section>
 
+<section id="how"><div class="wrap">
+  <h2>4. On the test engine: how it works</h2>
+  <p class="caveat"><b>Scale limit.</b> The test engine has a two-layer, 140,544-parameter model and a context of 128 tokens, so what follows is the cost of the mechanism on a small engine, not a system-level gain; the system-level size is in section 3.</p>
+  <p>The LM head of one generated token, 16 vocabulary rows per step, with a mask that allows 40 of the 512 tokens. Filled squares are allowed rows the engine computes; hatched squares are masked rows it skips in one cycle. The bars compare the cycles spent so far with the cycles the same rows would cost without the mask.</p>
+  <div class="anim" id="anim-mask" data-anim="mask" data-lever="token-mask" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
+</div></section>
+
+<section id="trend"><div class="wrap">
+  <h2>5. On the test engine: where it stops paying</h2>
+  <p>The saving per token is largest for a tight mask early in the context, and shrinks in share as the position grows. On the tiny INV-01 traces it saves only about 1% of the energy per task, because most outputs there are a few tokens long and prompt tokens dominate. In a workload of long structured outputs it would save far more. At system scale (R4) only the avoided retries are modelled, and they are worth a percent or two.</p>
+  {{trend}}
+</div></section>
+
 <section id="try"><div class="wrap">
-  <h2>5. Try it</h2>
+  <h2>6. On the test engine: try it</h2>
   <p>Set the number of allowed tokens and the position in the context.</p>
   <div class="calc" id="calc-mask" data-calc="token-mask" data-scen="{{scen}}"><noscript><p>The calculator needs JavaScript.</p></noscript></div>
   <p class="src rungnote"><span class="mtag r2">R2 RTL simulation</span> The cycle formula is measured in simulation, bit-exact on 80 tokens. <span class="mtag r3">R3 model</span> Equal to R2: {{heldouterr}} cycles of error on {{heldout}} held-out tokens, masks of 1 to 511 allowed tokens among them. Energy uses the vectorless estimate of 0.418 W for every cycle, a tool estimate. <span class="mtag r1">R1 board</span> <span class="mtag r4">R4 system sim</span> Only the retries a masked step avoids are modelled, at an assumed failure probability; the skipped LM-head rows are not. Method and limits on the <a href="/method#r4">method page</a>.</p>
 </div></section>
 
 <section id="evidence" class="keysec"><div class="wrap">
-  <h2>6. The evidence</h2>
+  <h2>7. The evidence, rung by rung</h2>
   {{evidence}}
 </div></section>
 
 <section id="reading"><div class="wrap">
-  <h2>7. Further reading</h2>
+  <h2>8. Further reading</h2>
   {{reading}}
 </div></section>

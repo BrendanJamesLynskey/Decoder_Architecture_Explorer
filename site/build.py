@@ -34,7 +34,7 @@ from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
 STATIC = ["style.css", "app.js", "lab.js", "favicon.svg", "vercel.json"]
-FORBIDDEN = ["added later", "post hoc", "post-hoc", "posthoc", "labelled as added"]
+FORBIDDEN = ["added later", "post hoc", "post-hoc", "posthoc", "labelled as added", "ai coding assistant"]
 # Names that must never appear are checked by hash, so this public file does not spell them out: SHA-256 (first 16 hex
 # digits) of each lower-case word sequence of one to three words. Add one with hashlib.sha256(b"name").hexdigest()[:16].
 FORBIDDEN_SHA = {"1d508b2a8c330d96", "039ddbf8683afd2c", "89815ade6d5de4c2"}
@@ -43,6 +43,10 @@ SOURCES = ["docs/*.md", "docs/decisions.yaml", "results/*.md", "results/*.json",
            "spec/layer_norm/spec.md", "spec/layer_norm/spec.yaml", "model/precision_sweep.py", "notebooks/precision_sweep_colab.ipynb", "README.md",
            ".github/workflows/regression.yml", "results/precision_sweep/*.json", "results/precision_sweep/*.md", "results/precision_sweep_3000/*.md",
            "results/investigation/*.md", "results/investigation/*.json"]
+LEAD_Q = "Which improvements make agent workloads faster and cheaper, and where does each stop paying?"   # quoted on the landing card: byte for byte
+HOME_DESC = (LEAD_Q + " Each is screened in a system simulation driven by real agent traces, checked on real GPUs against predictions committed in advance, "
+             "and, where the hardware design decides the answer, measured as a mechanism on a test engine.")
+H1 = "Making agentic inference faster and cheaper"
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 
 
@@ -107,7 +111,7 @@ def check_page(page):
     return errors
 
 
-NAV = [("levers", "Levers", False), ("results", "Results", False), ("/method", "Method", False), ("/instrument", "Instrument", False),
+NAV = [("screen", "Screen", False), ("gpus", "GPUs", False), ("/method", "Method", False), ("/instrument", "Test engine", False),
        ("/instrument#spec", "Specification", True), ("/instrument#verification", "Verification", True), ("/decisions", "Decisions", True)]
 
 
@@ -176,14 +180,13 @@ def build():
     sections.agents_consistency()
     layout = read("site/src/layout.html")
     bodies = {
-        "index.html": ("Inference Architecture Lab: optimising hardware for agentic inference",
-                       "Which levers make agentic inference faster and cheaper, and by how much? Each is measured on a ladder: an FPGA board, cycle-exact RTL simulation, a calibrated engine model and a system simulator, each rung checked against the one below.",
+        "index.html": ("Making agentic inference faster and cheaper: Inference Architecture Lab", HOME_DESC,
                        fill(read("site/src/home.html"), lab.home(doc)), False),
         "method.html": ("Method and glossary: Inference Architecture Lab", "How each figure is obtained: metrics, workload, the evidence ladder, calibration of the engine model, research questions, and a glossary of every term.",
                         fill(read("site/src/method.html"), lab.method(doc)), False),
-        "instrument.html": ("The instrument, a decoder engine on an FPGA: Inference Architecture Lab",
-                            "A two-layer decoder-only model as RTL on an Artix-7: number formats, LayerNorm designs and agent features, each measured, with the specification, verification, defects and the evidence behind each figure.",
-                            fill(read("site/src/instrument.html"), parts), False),
+        "instrument.html": ("The test engine, a decoder on an FPGA: Inference Architecture Lab",
+                            "A two-layer decoder on an Artix-7 that measures what one mechanism costs in cycles and power: first results, number formats, LayerNorm designs and agent features, with the specification, verification, defects and the evidence behind each figure.",
+                            fill(read("site/src/instrument.html"), {**parts, **lab.engine_results(doc)}), False),
         "decisions.html": ("Decisions and investigations: Inference Architecture Lab", "What was asked, which options were weighed, what was chosen and by whom, and the evidence.",
                            fill(read("site/src/decisions.html"), parts), False),
     }
@@ -218,6 +221,10 @@ def main():
     for p, c in files.items():
         if p.endswith(".html"):
             errs += [f"{p}: {e}" for e in check_page(c)]
+    idx = files["public/index.html"]
+    lead_ok = f'<p class="lead">{LEAD_Q} ' in idx and f"<h1>{H1}</h1>" in idx and f'<meta property="og:description" content="{LEAD_Q} ' in idx
+    if not lead_ok:
+        errs.append("index.html: the h1, the hero lead's first sentence or og:description differs from the text quoted on the landing card")
     for w in sections.WARNINGS:
         print("warning:", w)
     if errs:

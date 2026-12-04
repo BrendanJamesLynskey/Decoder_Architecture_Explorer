@@ -20,38 +20,44 @@
   {{terms}}
 </div></section>
 
-<section id="how"><div class="wrap">
-  <h2>2. How it works</h2>
-  <p>One agent task of four calls with tool waits between them, run four ways on the engine model. Blue blocks process prompt tokens (prefill mode), green blocks generate output, orange blocks move KV over the link, hatched grey blocks wait for a tool. Recompute's blue blocks grow call by call, because each call re-processes the whole context so far.</p>
-  <div class="anim" id="anim-park" data-anim="timeline" data-lever="park-resume" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
-</div></section>
-
 <section id="why"><div class="wrap">
-  <h2>3. Why agentic workloads care</h2>
+  <h2>2. Why agentic workloads care</h2>
   {{why}}
   <p>The metrics it moves are the time to first token after each tool call (the resume latency) and the energy per task. The workload traits behind it are the tool-wait share of a task and the context length at each wait.</p>
 </div></section>
 
-<section id="trend"><div class="wrap">
-  <h2>4. When it stops paying</h2>
-  <p>The gaps between the options are fixed costs per call (link time, or repeated engine time), so as waits take a larger share of the task they stay the same in absolute terms and shrink as a share: every option tends to the cost of waiting itself, idle power times the wait. Swap over the UART is the slowest at every share; swap over a DDR-class link is indistinguishable from keep; recompute pays its extra engine time on every call.</p>
-  {{trend}}
+<section id="screen"><div class="wrap">
+  <h2>3. What the system simulation and GPUs say</h2>
+  {{screen}}
   {{r4trend}}
 </div></section>
 
+<section id="how"><div class="wrap">
+  <h2>4. On the test engine: how it works</h2>
+  <p class="caveat"><b>Scale limit.</b> The test engine has a two-layer, 140,544-parameter model and a context of 128 tokens, so what follows is the cost of the mechanism on a small engine, not a system-level gain; the system-level size is in section 3.</p>
+  <p>One agent task of four calls with tool waits between them, run four ways on the engine model. Blue blocks process prompt tokens (prefill mode), green blocks generate output, orange blocks move KV over the link, hatched grey blocks wait for a tool. Recompute's blue blocks grow call by call, because each call re-processes the whole context so far.</p>
+  <div class="anim" id="anim-park" data-anim="timeline" data-lever="park-resume" data-scen="{{scen}}"><noscript><p>The animation needs JavaScript. The same model drives the calculator below.</p></noscript></div>
+</div></section>
+
+<section id="trend"><div class="wrap">
+  <h2>5. On the test engine: where it stops paying</h2>
+  <p>The gaps between the options are fixed costs per call (link time, or repeated engine time), so as waits take a larger share of the task they stay the same in absolute terms and shrink as a share: every option tends to the cost of waiting itself, idle power times the wait. Swap over the UART is the slowest at every share; swap over a DDR-class link is indistinguishable from keep; recompute pays its extra engine time on every call.</p>
+  {{trend}}
+</div></section>
+
 <section id="try"><div class="wrap">
-  <h2>5. Try it</h2>
+  <h2>6. On the test engine: try it</h2>
   <p>Set the task and the idle power. The cheapest option in energy and in wall time is marked.</p>
   <div class="calc" id="calc-park" data-calc="park-resume" data-scen="{{scen}}"><noscript><p>The calculator needs JavaScript.</p></noscript></div>
   <p class="src rungnote"><span class="mtag r3">R3 model</span> Cycles: {{heldouterr}} cycles of error against R2 on {{heldout}} held-out tokens, at the built size. Idle power and the DDR bandwidth (200 MB/s) are assumptions with no calibration error; the UART rate comes from its baud setting. Past 128 tokens of context the figures are structural extrapolation. <span class="mtag r4">R4 system sim</span> Task latency and cost for keep, swap and adaptive on Llama-3-8B and Llama-3-70B, assumed and measured traces (one seed, colocated mode, unlimited host memory). Method and limits on the <a href="/method#r4">method page</a>. The calculator above runs the R3 engine model only.</p>
 </div></section>
 
 <section id="evidence" class="keysec"><div class="wrap">
-  <h2>6. The evidence</h2>
+  <h2>7. The evidence, rung by rung</h2>
   {{evidence}}
 </div></section>
 
 <section id="reading"><div class="wrap">
-  <h2>7. Further reading</h2>
+  <h2>8. Further reading</h2>
   {{reading}}
 </div></section>
