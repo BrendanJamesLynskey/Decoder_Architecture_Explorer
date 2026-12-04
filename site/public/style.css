@@ -412,3 +412,24 @@ svg.cost .leader{fill:none;stroke:var(--mut);stroke-width:1.2;stroke-dasharray:2
 svg.cost .leader.p-sramonly{stroke:var(--c-warn)}svg.cost .leader.p-sramhbmkv{stroke:var(--c-a)}svg.cost .leader.p-sramlpddrkv{stroke:var(--c-d)}svg.cost .leader.p-sramcachehbm{stroke:var(--c-ok)}svg.cost .leader.p-hbm4{stroke:var(--fg)}svg.cost .leader.p-h100{stroke:var(--c-c)}svg.cost .leader.p-b200{stroke:var(--c-b)}
 .dlist,.dsum,.finding,.dbadges{overflow-wrap:anywhere}
 details.decision>*:not(summary){min-width:0;max-width:calc(100% - 28px)}
+
+/* Speed-first or capacity-first (INV-15): the crossover maps and the limits diagram */
+svg.xmap{min-width:440px;max-width:600px}
+svg.xmap text.lab{font-size:11px}
+svg.xmap text.ax{font-size:11px;fill:var(--mut)}
+svg.xmap text.ptitle{fill:var(--fg);font-weight:600;font-size:13px}
+svg.xmap .cell{stroke:var(--bg2);stroke-width:2}
+svg.xmap .cell.cap{fill:var(--c-c)}svg.xmap .cell.spd{fill:var(--c-a)}svg.xmap .cell.none{fill:var(--line)}
+svg.xmap .cell.m0{fill-opacity:.2}svg.xmap .cell.m1{fill-opacity:.28}svg.xmap .cell.m2{fill-opacity:.5}svg.xmap .cell.m3{fill-opacity:.72}
+svg.xmap text.cellv{fill:var(--fg);font-weight:600;font-size:12px}
+svg.xmap .xline{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-dasharray:6 4}
+svg.xmap .wl{fill:var(--bg);stroke:var(--fg);stroke-width:2.5}
+svg.xmap text.wlt{fill:var(--fg);font-weight:700;font-size:11px;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.xleg .sw.xs{width:14px;height:14px;display:inline-block;border:1px solid var(--line)}
+.xleg .sw.xs.cap{background:var(--c-c)}.xleg .sw.xs.spd{background:var(--c-a)}.xleg .sw.xs.m3{opacity:.72}
+.xleg .sw.wlsw{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--fg);background:var(--bg);display:inline-block}
+svg.limits{min-width:560px}
+svg.limits text.ptitle{fill:var(--fg);font-weight:600;font-size:13px}
+svg.limits text.lab{font-size:12px}
+svg.limits text.val{fill:var(--fg);font-weight:600}
+svg.limits .lbar.capb{fill:var(--c-c)}svg.limits .lbar.spdb{fill:var(--c-a)}

@@ -34,7 +34,8 @@ M8 = f"{INV}/inv08_memory_hierarchy.json"
 T9 = f"{INV}/inv09_tool_calling.json"
 S9 = f"{INV}/inv09_tool_call_stats.json"
 M9MD = f"{INV}/inv09_tool_calling.md"
-JSONS = [DD, M8, T9, S9]
+M15 = f"{INV}/inv15_speed_vs_capacity.json"
+JSONS = [DD, M8, T9, S9, M15]
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 CALC = {}          # number text -> how it is computed from the four files
 LIFTED = []        # (name, html, md source) blocks that are the write-up's own text
@@ -98,9 +99,9 @@ CONF = ["answered", "partial", "assumed", "not started"]
 CONF_CLS = {"answered": "met", "partial": "part", "assumed": "not", "not started": "pend"}
 # where each decision's evidence is shown (home sections, lever or family pages, the method page); every id must be here
 EVIDENCE = {
-    1: [("the workload section", "/#workload")],
+    1: [("the workload section", "/#workload"), ("speed-first or capacity-first", "/levers/speed-vs-capacity")],
     2: [("the method page, metrics", "/method#metrics"), ("the screen", "/#screen")],
-    3: [("the memory hierarchy page", "/levers/memory-hierarchy")],
+    3: [("the memory hierarchy page", "/levers/memory-hierarchy"), ("speed-first or capacity-first", "/levers/speed-vs-capacity")],
     4: [("the memory hierarchy page", "/levers/memory-hierarchy"), ("park and resume", "/levers/park-resume")],
     5: [("the screen", "/#screen"), ("the lever table", "/method#levers-rungs")],
     6: [("idle power", "/levers/idle-power"), ("the screen", "/#screen")],
@@ -109,7 +110,7 @@ EVIDENCE = {
     9: [("the memory hierarchy page", "/levers/memory-hierarchy")],
     10: [("the memory hierarchy page", "/levers/memory-hierarchy")],
     11: [("research questions", "/method#questions")],
-    12: [("the memory hierarchy page", "/levers/memory-hierarchy")],
+    12: [("the memory hierarchy page", "/levers/memory-hierarchy"), ("speed-first or capacity-first", "/levers/speed-vs-capacity")],
     13: [("verification on the test engine", "/instrument#verification"), ("calibration of the engine model", "/method#calibration")],
     14: [("the tool calls page", "/levers/tool-calls")],
 }
@@ -557,11 +558,12 @@ def pages(doc):
     out = {}
     fams = doc["families"]
     for i, f in enumerate(fams):
-        other = fams[1 - i]
+        other = fams[(i + 1) % len(fams)]
         head = (f'<section class="hero lhero"><div class="wrap"><p class="kicker"><a href="/#architect">What an architect needs to know</a> · Design decision{"s" if len(f["decisions"]) > 1 else ""} {", ".join(str(x_) for x_ in f["decisions"])}</p>'
                 f'<h1>{escape(f["name"])}</h1><p class="lead">{escape(f["short"])}</p>'
                 f'<nav class="lnav" aria-label="Other pages"><a href="/levers/{other["slug"]}">{escape(other["name"])} →</a><a href="/#levers">All levers</a><a href="/#architect">The 14 decisions</a></nav></div></section>')
-        body = tools_page() if f["slug"] == "tool-calls" else memory_page()
+        import crossover
+        body = tools_page() if f["slug"] == "tool-calls" else crossover.page() if f["slug"] == "speed-vs-capacity" else memory_page()
         out[f"levers/{f['slug']}.html"] = {"title": f'{f["name"]}: Inference Architecture Lab', "desc": f["short"], "body": head + body, "script": False}
     return out
 
@@ -569,7 +571,7 @@ def pages(doc):
 def family_grid(doc):
     items = "".join(f'<li class="lcard full"><a href="/levers/{f["slug"]}"><b>{escape(f["name"])}</b></a><span class="lshort">{escape(f["short"])}</span>'
                     f'<span class="lmoves">Design decision{"s" if len(f["decisions"]) > 1 else ""}: {", ".join(str(x_) for x_ in f["decisions"])}</span></li>' for f in doc["families"])
-    return f'<h3>Design-decision pages</h3><p>Two pages answer a design decision rather than one lever; each shows its evidence, assumptions and what is not done.</p><ul class="lgrid">{items}</ul>'
+    return f'<h3>Design-decision pages</h3><p>Three pages answer a design decision rather than one lever; each shows its evidence, assumptions and what is not done.</p><ul class="lgrid">{items}</ul>'
 
 
 # ======================================================================================================================
@@ -604,7 +606,8 @@ def method_parts():
 def parts(doc):
     for p in method_parts().values():
         PARTS.append(("method subsection", p))
-    return {"architect": architect_section(), "toolssection": tools_section(), "memorysection": memory_section(), "familygrid": family_grid(doc)}
+    import crossover
+    return {"architect": architect_section(), "toolssection": tools_section(), "memorysection": memory_section(), "crossoversection": crossover.section(), "familygrid": family_grid(doc)}
 
 
 # ======================================================================================================================
@@ -641,7 +644,7 @@ def trace_check(index_html):
     for name, h in PARTS:
         for t in {norm(t) for t in NUM.findall(visible(h))}:
             if t not in ok:
-                errs.append(f"{name}: number {t} traces to no figure in design_decisions.json, inv08_*.json or inv09_*.json (add it to site/arch_allow.txt with a reason if it is structural)")
+                errs.append(f"{name}: number {t} traces to no figure in design_decisions.json, inv08_*.json, inv09_*.json or inv15_*.json (add it to site/arch_allow.txt with a reason if it is structural)")
             seen.add(t)
     for name, h, md in LIFTED:
         okmd = raw_numbers([md]) | ok

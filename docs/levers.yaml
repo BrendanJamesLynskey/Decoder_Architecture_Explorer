@@ -418,3 +418,8 @@ families:
     short: Where the weights and the KV cache live, how many chips a model needs, and whether a chip built for this is worth building, from a system simulation of one generic chip family
     decisions: [3, 4, 9, 10, 12]
     source: results/investigation/inv08_memory_hierarchy.md
+  - slug: speed-vs-capacity
+    name: Speed-first or capacity-first
+    short: Where a speed-first SRAM design beats a capacity-first HBM design on cost and on latency per task, as the agent's output-to-input ratio and tool share change, from a system simulation
+    decisions: [1, 3, 12]
+    source: results/investigation/inv15_speed_vs_capacity.md
