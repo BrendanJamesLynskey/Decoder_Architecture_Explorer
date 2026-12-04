@@ -285,9 +285,10 @@ def aggregate_class(recs, rho, a0, tokens=True):
     steps = [(r["sid"], s, r) for r in recs for s in r["steps"]]
     tool_steps = [(sid, s) for sid, s, _ in steps if s["calls"]]
     ncalls = [len(s["calls"]) for _, s in tool_steps]
-    out = {"sessions": sess, "steps": len(steps), "tool_steps": len(tool_steps),
-           "date_range": [T._date(min(r["first_ts"] for r in recs if r["first_ts"])),
-                          T._date(max(r["last_ts"] for r in recs if r["last_ts"]))]}
+    out = {"sessions": sess, "steps": len(steps), "tool_steps": len(tool_steps)}
+    if any(r["first_ts"] for r in recs):     # published datasets carry no timestamps (INV-11)
+        out["date_range"] = [T._date(min(r["first_ts"] for r in recs if r["first_ts"])),
+                             T._date(max(r["last_ts"] for r in recs if r["last_ts"]))]
     out["tool_step_share"] = round(len(tool_steps) / max(1, len(steps)), 4)
     out["calls"] = sum(ncalls)
     # calls per step, per task (sub-agent / unattended / headless: a session; interactive: also per human turn)

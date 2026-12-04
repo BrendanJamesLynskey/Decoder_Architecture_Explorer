@@ -1,0 +1,3093 @@
+{
+ "classes": {
+  "agent_public": {
+   "tool_calls": {
+    "by_category_char_share": {
+     "edit": {
+      "calls": 37821,
+      "jumpable_share": 0.0328,
+      "mean_tokens_estimated": 438.75
+     },
+     "file_read": {
+      "calls": 39047,
+      "jumpable_share": 0.4247,
+      "mean_tokens_estimated": 31.6
+     },
+     "other": {
+      "calls": 9301,
+      "jumpable_share": 0.043,
+      "mean_tokens_estimated": 291.68
+     },
+     "search": {
+      "calls": 12191,
+      "jumpable_share": 0.4046,
+      "mean_tokens_estimated": 22.22
+     },
+     "shell": {
+      "calls": 67234,
+      "jumpable_share": 0.2342,
+      "mean_tokens_estimated": 38.46
+     }
+    },
+    "call_char_share": {
+     "keys": 0.0386,
+     "name": 0.022,
+     "punctuation": 0.0426,
+     "values": 0.8967
+    },
+    "call_share_of_step_output_estimated": {
+     "mean": 0.609,
+     "n": 165594,
+     "p25": 0.334,
+     "p5": 0.138,
+     "p50": 0.646,
+     "p75": 0.869,
+     "p90": 0.994,
+     "p95": 1.0,
+     "p99": 1.0
+    },
+    "call_tokens_estimated": {
+     "mean": 141.3,
+     "n": 165594,
+     "p25": 25.1,
+     "p5": 14.8,
+     "p50": 35.4,
+     "p75": 57.9,
+     "p90": 431.4,
+     "p95": 730.0,
+     "p99": 1484.5,
+     "rho_tokens_per_char": 0.2645
+    },
+    "call_tokens_fit": {
+     "mean": 105.5769,
+     "median": 51.1875,
+     "n": 165594,
+     "sigma": 1.2033
+    },
+    "call_tokens_over_step_output_tokens": 0.7229,
+    "calls": 165594,
+    "calls_per_task": {
+     "mean": 36.8,
+     "n": 4497,
+     "p25": 13.0,
+     "p5": 0.0,
+     "p50": 30.0,
+     "p75": 56.0,
+     "p90": 77.0,
+     "p95": 95.0,
+     "p99": 101.1
+    },
+    "calls_per_tool_step": {
+     "mean": 1.0,
+     "mean_of_4plus": null,
+     "share": {
+      "1": 1.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4+": 0.0
+     }
+    },
+    "duration_s_by_category": {},
+    "duration_s_by_category_note": "sub_agent durations are sub-agent run times, kept apart from tool execution",
+    "duration_s_nonagent_all": {
+     "n": 0
+    },
+    "errors": {
+     "by_category": {},
+     "error_share_of_calls": 0.0,
+     "retry_share_of_error_steps": null,
+     "steps_with_an_error": 0
+    },
+    "jumpable_share_of_call": 0.0813,
+    "jumpable_share_of_call_upper_bound": 0.0813,
+    "jumpable_tokens_over_step_output_tokens": 0.0587,
+    "jumpable_tokens_per_call_estimated": 11.48,
+    "parallel_step_share": 0.0,
+    "parallel_step_share_excluding_sub_agent_calls": 0.0,
+    "result_tokens_by_category": {
+     "edit": {
+      "fit": {
+       "mean": 482.261,
+       "median": 153.8892,
+       "n": 37559,
+       "sigma": 1.5115
+      },
+      "mean": 362.5,
+      "n": 37559,
+      "p25": 24.0,
+      "p5": 17.0,
+      "p50": 249.0,
+      "p75": 516.0,
+      "p90": 998.0,
+      "p95": 1242.0,
+      "p99": 1599.4
+     },
+     "file_read": {
+      "fit": {
+       "mean": 1001.1462,
+       "median": 553.3153,
+       "n": 38900,
+       "sigma": 1.089
+      },
+      "mean": 976.3,
+      "n": 38900,
+      "p25": 271.0,
+      "p5": 86.0,
+      "p50": 571.0,
+      "p75": 1156.0,
+      "p90": 2043.0,
+      "p95": 3888.1,
+      "p99": 6145.0
+     },
+     "other": {
+      "fit": {
+       "mean": 97.6061,
+       "median": 15.3857,
+       "n": 5979,
+       "sigma": 1.9222
+      },
+      "mean": 341.8,
+      "n": 5979,
+      "p25": 6.0,
+      "p5": 6.0,
+      "p50": 6.0,
+      "p75": 10.0,
+      "p90": 1103.6,
+      "p95": 2218.3,
+      "p99": 5361.1
+     },
+     "search": {
+      "fit": {
+       "mean": 127.6241,
+       "median": 71.2262,
+       "n": 12154,
+       "sigma": 1.08
+      },
+      "mean": 207.2,
+      "n": 12154,
+      "p25": 36.0,
+      "p5": 14.0,
+      "p50": 57.0,
+      "p75": 109.0,
+      "p90": 303.0,
+      "p95": 602.0,
+      "p99": 2250.1
+     },
+     "shell": {
+      "fit": {
+       "mean": 388.6795,
+       "median": 187.208,
+       "n": 67068,
+       "sigma": 1.2087
+      },
+      "mean": 432.9,
+      "n": 67068,
+      "p25": 71.0,
+      "p5": 33.0,
+      "p50": 184.0,
+      "p75": 410.0,
+      "p90": 905.0,
+      "p95": 1437.6,
+      "p99": 4351.3
+     }
+    },
+    "result_tokens_fit": {
+     "mean": 602.3035,
+     "median": 196.839,
+     "n": 161660,
+     "sigma": 1.4956
+    },
+    "result_tokens_histogram": [
+     {
+      "count": 4173,
+      "hi": 10,
+      "lo": 0,
+      "sessions": 1551
+     },
+     {
+      "count": 15508,
+      "hi": 30,
+      "lo": 10,
+      "sessions": 2911
+     },
+     {
+      "count": 32882,
+      "hi": 100,
+      "lo": 30,
+      "sessions": 3807
+     },
+     {
+      "count": 40474,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 3680
+     },
+     {
+      "count": 45581,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 3588
+     },
+     {
+      "count": 18845,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 3641
+     },
+     {
+      "count": 4028,
+      "hi": 10000,
+      "lo": 3000,
+      "sessions": 2014
+     },
+     {
+      "count": 154,
+      "hi": 30000,
+      "lo": 10000,
+      "sessions": 115
+     },
+     {
+      "count": 15,
+      "hi": null,
+      "lo": 30000,
+      "sessions": 12
+     }
+    ],
+    "result_tokens_per_call": {
+     "mean": 527.0,
+     "n": 161660,
+     "p25": 63.0,
+     "p5": 17.0,
+     "p50": 235.0,
+     "p75": 573.0,
+     "p90": 1212.0,
+     "p95": 1695.0,
+     "p99": 5320.0
+    },
+    "serial_over_parallel_wait_ratio_multi_call_steps": {
+     "n": 0
+    },
+    "sessions": 4497,
+    "steps": 181325,
+    "tool_step_share": 0.9132,
+    "tool_steps": 165594,
+    "window_s": {
+     "one_call": {
+      "n": 0
+     },
+     "two_or_more_calls": {
+      "n": 0
+     }
+    }
+   },
+   "trace": {
+    "agent_call_step_share": 0.0,
+    "agent_calls_in_one_step_when_spawning": {
+     "n": 0
+    },
+    "cache_miss_step_share": 0.0,
+    "cache_read_tokens_per_step": {
+     "mean": 22865.4,
+     "n": 176828,
+     "p25": 9797.8,
+     "p5": 3047.4,
+     "p50": 19603.0,
+     "p75": 31727.2,
+     "p90": 45810.0,
+     "p95": 54898.0,
+     "p99": 74465.7
+    },
+    "cached_share_hist": [
+     {
+      "count": 213,
+      "hi": 0.1,
+      "lo": 0.0,
+      "sessions": 213
+     },
+     {
+      "count": 384,
+      "hi": 0.2,
+      "lo": 0.1,
+      "sessions": 383
+     },
+     {
+      "count": 447,
+      "hi": 0.3,
+      "lo": 0.2,
+      "sessions": 427
+     },
+     {
+      "count": 399,
+      "hi": 0.4,
+      "lo": 0.3,
+      "sessions": 360
+     },
+     {
+      "count": 615,
+      "hi": 0.5,
+      "lo": 0.4,
+      "sessions": 562
+     },
+     {
+      "count": 872,
+      "hi": 0.6,
+      "lo": 0.5,
+      "sessions": 794
+     },
+     {
+      "count": 2275,
+      "hi": 0.7,
+      "lo": 0.6,
+      "sessions": 1882
+     },
+     {
+      "count": 4939,
+      "hi": 0.8,
+      "lo": 0.7,
+      "sessions": 2976
+     },
+     {
+      "count": 13357,
+      "hi": 0.9,
+      "lo": 0.8,
+      "sessions": 4059
+     },
+     {
+      "count": 153327,
+      "hi": null,
+      "lo": 0.9,
+      "sessions": 4482
+     }
+    ],
+    "cached_share_per_session_token_weighted": {
+     "mean": 0.9352,
+     "n": 4494,
+     "p25": 0.9127,
+     "p5": 0.843,
+     "p50": 0.951,
+     "p75": 0.9711,
+     "p90": 0.9783,
+     "p95": 0.9814,
+     "p99": 0.9849
+    },
+    "cached_share_per_step": {
+     "mean": 0.9457,
+     "n": 176828,
+     "p25": 0.9474,
+     "p5": 0.7786,
+     "p50": 0.9786,
+     "p75": 0.9903,
+     "p90": 0.9948,
+     "p95": 0.9963,
+     "p99": 0.9979
+    },
+    "cached_share_token_weighted": 0.969,
+    "first_step_cache_read": {
+     "mean": 1250.8,
+     "n": 4497,
+     "p25": 910.0,
+     "p5": 15.0,
+     "p50": 1119.0,
+     "p75": 2333.0,
+     "p90": 2333.0,
+     "p95": 2333.0,
+     "p99": 2333.0
+    },
+    "first_step_cache_read_nonzero_share": 1.0,
+    "first_step_total_input": {
+     "mean": 2232.5,
+     "n": 4497,
+     "p25": 1418.0,
+     "p5": 366.0,
+     "p50": 1979.0,
+     "p75": 3366.0,
+     "p90": 3670.4,
+     "p95": 3934.6,
+     "p99": 5599.1
+    },
+    "input_to_output_ratio": 117.8,
+    "label": "pooled, 1499 trajectories from each dataset (equal weight)",
+    "model_share_of_steps": {
+     "claude-3-5-sonnet-20241022": 0.037,
+     "claude-3-7-sonnet-20250219": 0.211,
+     "swe-agent-llama-405b": 0.008,
+     "swe-agent-llama-70b": 0.188,
+     "swe-agent-llama-8b": 0.024,
+     "unknown": 0.533
+    },
+    "model_time_s": {
+     "n": 0
+    },
+    "net_tool_result_tokens_per_step": {
+     "mean": 536.4,
+     "n": 176828,
+     "p25": 63.0,
+     "p5": 17.0,
+     "p50": 235.0,
+     "p75": 574.0,
+     "p90": 1220.0,
+     "p95": 1780.0,
+     "p99": 5416.0
+    },
+    "new_input_to_output_ratio": 3.76,
+    "new_input_tokens_per_step": {
+     "mean": 730.5,
+     "n": 176828,
+     "p25": 191.0,
+     "p5": 95.0,
+     "p50": 411.0,
+     "p75": 856.0,
+     "p90": 1496.0,
+     "p95": 2211.0,
+     "p99": 5520.7
+    },
+    "new_input_tokens_per_step_hist": [
+     {
+      "count": 60,
+      "hi": 30,
+      "lo": 0,
+      "sessions": 30
+     },
+     {
+      "count": 11368,
+      "hi": 100,
+      "lo": 30,
+      "sessions": 3131
+     },
+     {
+      "count": 57235,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 4441
+     },
+     {
+      "count": 71048,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 4211
+     },
+     {
+      "count": 31414,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 4276
+     },
+     {
+      "count": 5480,
+      "hi": 10000,
+      "lo": 3000,
+      "sessions": 2515
+     },
+     {
+      "count": 201,
+      "hi": 30000,
+      "lo": 10000,
+      "sessions": 153
+     },
+     {
+      "count": 22,
+      "hi": null,
+      "lo": 30000,
+      "sessions": 18
+     }
+    ],
+    "output_tokens_final_steps": {
+     "mean": 202.2,
+     "n": 15253,
+     "p25": 40.0,
+     "p5": 25.0,
+     "p50": 62.0,
+     "p75": 236.0,
+     "p90": 586.0,
+     "p95": 820.4,
+     "p99": 1512.0
+    },
+    "output_tokens_per_step": {
+     "mean": 196.5,
+     "n": 176828,
+     "p25": 47.0,
+     "p5": 29.0,
+     "p50": 69.0,
+     "p75": 183.0,
+     "p90": 533.0,
+     "p95": 849.0,
+     "p99": 1567.0
+    },
+    "output_tokens_per_step_hist": [
+     {
+      "count": 717,
+      "hi": 10,
+      "lo": 0,
+      "sessions": 716
+     },
+     {
+      "count": 8476,
+      "hi": 30,
+      "lo": 10,
+      "sessions": 2365
+     },
+     {
+      "count": 101759,
+      "hi": 100,
+      "lo": 30,
+      "sessions": 4463
+     },
+     {
+      "count": 34465,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 4396
+     },
+     {
+      "count": 25169,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 3855
+     },
+     {
+      "count": 6143,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 1988
+     },
+     {
+      "count": 99,
+      "hi": null,
+      "lo": 3000,
+      "sessions": 75
+     }
+    ],
+    "output_tokens_tool_steps": {
+     "mean": 196.0,
+     "n": 161575,
+     "p25": 47.0,
+     "p5": 30.0,
+     "p50": 70.0,
+     "p75": 179.5,
+     "p90": 526.0,
+     "p95": 852.0,
+     "p99": 1573.0
+    },
+    "rho_tokens_per_char": 0.2645,
+    "session_wall_s": {
+     "n": 0
+    },
+    "sessions": 4497,
+    "steps": 181325,
+    "steps_per_session": {
+     "mean": 40.321,
+     "n": 4497,
+     "p25": 17.0,
+     "p5": 8.0,
+     "p50": 35.0,
+     "p75": 57.0,
+     "p90": 77.0,
+     "p95": 95.0,
+     "p99": 101.08
+    },
+    "steps_per_session_hist": [
+     {
+      "count": 7,
+      "hi": 3,
+      "lo": 1,
+      "sessions": 7
+     },
+     {
+      "count": 29,
+      "hi": 5,
+      "lo": 3,
+      "sessions": 29
+     },
+     {
+      "count": 132,
+      "hi": 8,
+      "lo": 5,
+      "sessions": 132
+     },
+     {
+      "count": 481,
+      "hi": 13,
+      "lo": 8,
+      "sessions": 481
+     },
+     {
+      "count": 777,
+      "hi": 21,
+      "lo": 13,
+      "sessions": 777
+     },
+     {
+      "count": 761,
+      "hi": 34,
+      "lo": 21,
+      "sessions": 761
+     },
+     {
+      "count": 1075,
+      "hi": 55,
+      "lo": 34,
+      "sessions": 1075
+     },
+     {
+      "count": 946,
+      "hi": 89,
+      "lo": 55,
+      "sessions": 946
+     },
+     {
+      "count": 263,
+      "hi": 144,
+      "lo": 89,
+      "sessions": 263
+     },
+     {
+      "count": 19,
+      "hi": 233,
+      "lo": 144,
+      "sessions": 19
+     },
+     {
+      "count": 7,
+      "hi": null,
+      "lo": 233,
+      "sessions": 7
+     }
+    ],
+    "tool_call_step_share": 0.9132,
+    "tool_calls_per_step_on_tool_steps": {
+     "mean": 1.0,
+     "n": 165594,
+     "p25": 1.0,
+     "p5": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "p99": 1.0
+    },
+    "tool_wait_s": {
+     "n": 0
+    },
+    "tool_wait_s_by_family": {},
+    "tool_wait_s_hist": [],
+    "tool_wait_stale_dropped": 0,
+    "total_input_by_step_index": {
+     "1-1": {
+      "mean": 2233.0,
+      "n": 4497,
+      "p25": 1418.0,
+      "p5": 366.0,
+      "p50": 1979.0,
+      "p75": 3366.0,
+      "p90": 3670.0,
+      "p95": 3935.0,
+      "p99": 5599.0
+     },
+     "2-5": {
+      "mean": 4832.0,
+      "n": 17930,
+      "p25": 2674.0,
+      "p5": 1628.0,
+      "p50": 4210.0,
+      "p75": 5994.0,
+      "p90": 8238.0,
+      "p95": 10083.0,
+      "p99": 15426.0
+     },
+     "21-50": {
+      "mean": 27644.0,
+      "n": 67278,
+      "p25": 20324.0,
+      "p5": 13185.0,
+      "p50": 26237.0,
+      "p75": 33046.0,
+      "p90": 40684.0,
+      "p95": 46425.0,
+      "p99": 63533.0
+     },
+     "51-end": {
+      "mean": 44159.0,
+      "n": 34077,
+      "p25": 32179.0,
+      "p5": 17982.0,
+      "p50": 43410.0,
+      "p75": 53985.0,
+      "p90": 65639.0,
+      "p95": 73518.0,
+      "p99": 90986.0
+     },
+     "6-20": {
+      "mean": 12533.0,
+      "n": 57543,
+      "p25": 8003.0,
+      "p5": 4526.0,
+      "p50": 11354.0,
+      "p75": 15737.0,
+      "p90": 20489.0,
+      "p95": 23819.0,
+      "p99": 34488.0
+     }
+    },
+    "total_input_tokens_per_step": {
+     "mean": 23595.8,
+     "n": 176828,
+     "p25": 10532.8,
+     "p5": 3746.0,
+     "p50": 20285.0,
+     "p75": 32426.0,
+     "p90": 46587.3,
+     "p95": 55803.6,
+     "p99": 75397.7
+    }
+   }
+  },
+  "nebius_swe_agent": {
+   "tool_calls": {
+    "by_category_char_share": {
+     "edit": {
+      "calls": 12852,
+      "jumpable_share": 0.0885,
+      "mean_tokens_estimated": 101.71
+     },
+     "file_read": {
+      "calls": 6817,
+      "jumpable_share": 0.5689,
+      "mean_tokens_estimated": 15.82
+     },
+     "other": {
+      "calls": 1016,
+      "jumpable_share": 0.7391,
+      "mean_tokens_estimated": 12.18
+     },
+     "search": {
+      "calls": 8740,
+      "jumpable_share": 0.4692,
+      "mean_tokens_estimated": 19.18
+     },
+     "shell": {
+      "calls": 10300,
+      "jumpable_share": 0.449,
+      "mean_tokens_estimated": 20.04
+     }
+    },
+    "call_char_share": {
+     "keys": 0.0934,
+     "name": 0.0345,
+     "punctuation": 0.1051,
+     "values": 0.7671
+    },
+    "call_share_of_step_output_estimated": {
+     "mean": 0.256,
+     "n": 39725,
+     "p25": 0.177,
+     "p5": 0.099,
+     "p50": 0.241,
+     "p75": 0.311,
+     "p90": 0.421,
+     "p95": 0.468,
+     "p99": 0.569
+    },
+    "call_tokens_estimated": {
+     "mean": 45.3,
+     "n": 39725,
+     "p25": 15.6,
+     "p5": 12.2,
+     "p50": 18.5,
+     "p75": 31.5,
+     "p90": 99.3,
+     "p95": 171.0,
+     "p99": 440.5,
+     "rho_tokens_per_char": 0.2647
+    },
+    "call_tokens_fit": {
+     "mean": 37.0487,
+     "median": 26.0831,
+     "n": 39725,
+     "sigma": 0.8378
+    },
+    "call_tokens_over_step_output_tokens": 0.3069,
+    "calls": 39725,
+    "calls_per_task": {
+     "mean": 26.5,
+     "n": 1499,
+     "p25": 11.0,
+     "p5": 6.0,
+     "p50": 17.0,
+     "p75": 32.0,
+     "p90": 49.2,
+     "p95": 69.1,
+     "p99": 175.2
+    },
+    "calls_per_tool_step": {
+     "mean": 1.0,
+     "mean_of_4plus": null,
+     "share": {
+      "1": 1.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4+": 0.0
+     }
+    },
+    "duration_s_by_category": {},
+    "duration_s_by_category_note": "sub_agent durations are sub-agent run times, kept apart from tool execution",
+    "duration_s_nonagent_all": {
+     "n": 0
+    },
+    "errors": {
+     "by_category": {},
+     "error_share_of_calls": 0.0,
+     "retry_share_of_error_steps": null,
+     "steps_with_an_error": 0
+    },
+    "jumpable_share_of_call": 0.1985,
+    "jumpable_share_of_call_upper_bound": 0.1985,
+    "jumpable_tokens_over_step_output_tokens": 0.0609,
+    "jumpable_tokens_per_call_estimated": 9.0,
+    "parallel_step_share": 0.0,
+    "parallel_step_share_excluding_sub_agent_calls": 0.0,
+    "result_tokens_by_category": {
+     "edit": {
+      "fit": {
+       "mean": 646.8994,
+       "median": 351.569,
+       "n": 12624,
+       "sigma": 1.1043
+      },
+      "mean": 558.3,
+      "n": 12624,
+      "p25": 177.0,
+      "p5": 39.0,
+      "p50": 456.0,
+      "p75": 871.0,
+      "p90": 1252.0,
+      "p95": 1366.0,
+      "p99": 1630.0
+     },
+     "file_read": {
+      "fit": {
+       "mean": 1216.0453,
+       "median": 782.1764,
+       "n": 6689,
+       "sigma": 0.9394
+      },
+      "mean": 998.9,
+      "n": 6689,
+      "p25": 906.0,
+      "p5": 55.0,
+      "p50": 1120.0,
+      "p75": 1246.0,
+      "p90": 1385.0,
+      "p95": 1479.0,
+      "p99": 1723.7
+     },
+     "search": {
+      "fit": {
+       "mean": 88.3212,
+       "median": 64.7238,
+       "n": 8703,
+       "sigma": 0.7885
+      },
+      "mean": 115.9,
+      "n": 8703,
+      "p25": 37.0,
+      "p5": 30.0,
+      "p50": 51.0,
+      "p75": 87.0,
+      "p90": 160.0,
+      "p95": 315.7,
+      "p99": 1246.9
+     },
+     "shell": {
+      "fit": {
+       "mean": 109.3851,
+       "median": 72.327,
+       "n": 10210,
+       "sigma": 0.9096
+      },
+      "mean": 143.1,
+      "n": 10210,
+      "p25": 37.0,
+      "p5": 30.0,
+      "p50": 53.0,
+      "p75": 116.0,
+      "p90": 261.0,
+      "p95": 405.0,
+      "p99": 1352.0
+     }
+    },
+    "result_tokens_fit": {
+     "mean": 467.5508,
+     "median": 180.3174,
+     "n": 38226,
+     "sigma": 1.3804
+    },
+    "result_tokens_histogram": [
+     {
+      "count": 899,
+      "hi": 30,
+      "lo": 0,
+      "sessions": 407
+     },
+     {
+      "count": 15695,
+      "hi": 100,
+      "lo": 30,
+      "sessions": 1461
+     },
+     {
+      "count": 6612,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 1194
+     },
+     {
+      "count": 7448,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 1092
+     },
+     {
+      "count": 7508,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 1263
+     },
+     {
+      "count": 56,
+      "hi": 10000,
+      "lo": 3000,
+      "sessions": 44
+     },
+     {
+      "count": 8,
+      "hi": null,
+      "lo": 10000,
+      "sessions": 8
+     }
+    ],
+    "result_tokens_per_call": {
+     "mean": 423.8,
+     "n": 38226,
+     "p25": 45.0,
+     "p5": 32.0,
+     "p50": 144.0,
+     "p75": 702.0,
+     "p90": 1223.0,
+     "p95": 1339.0,
+     "p99": 1592.8
+    },
+    "serial_over_parallel_wait_ratio_multi_call_steps": {
+     "n": 0
+    },
+    "sessions": 1499,
+    "steps": 39725,
+    "tool_step_share": 1.0,
+    "tool_steps": 39725,
+    "window_s": {
+     "one_call": {
+      "n": 0
+     },
+     "two_or_more_calls": {
+      "n": 0
+     }
+    }
+   },
+   "trace": {
+    "agent_call_step_share": 0.0,
+    "agent_calls_in_one_step_when_spawning": {
+     "n": 0
+    },
+    "cache_miss_step_share": 0.0,
+    "cache_read_tokens_per_step": {
+     "mean": 12608.4,
+     "n": 38226,
+     "p25": 4744.0,
+     "p5": 2148.0,
+     "p50": 10359.0,
+     "p75": 19570.8,
+     "p90": 26492.5,
+     "p95": 28958.8,
+     "p99": 32186.0
+    },
+    "cached_share_hist": [
+     {
+      "count": 7,
+      "hi": 0.3,
+      "lo": 0.0,
+      "sessions": 7
+     },
+     {
+      "count": 13,
+      "hi": 0.4,
+      "lo": 0.3,
+      "sessions": 13
+     },
+     {
+      "count": 29,
+      "hi": 0.5,
+      "lo": 0.4,
+      "sessions": 27
+     },
+     {
+      "count": 53,
+      "hi": 0.6,
+      "lo": 0.5,
+      "sessions": 53
+     },
+     {
+      "count": 823,
+      "hi": 0.7,
+      "lo": 0.6,
+      "sessions": 704
+     },
+     {
+      "count": 2256,
+      "hi": 0.8,
+      "lo": 0.7,
+      "sessions": 1215
+     },
+     {
+      "count": 4495,
+      "hi": 0.9,
+      "lo": 0.8,
+      "sessions": 1279
+     },
+     {
+      "count": 30550,
+      "hi": null,
+      "lo": 0.9,
+      "sessions": 1485
+     }
+    ],
+    "cached_share_per_session_token_weighted": {
+     "mean": 0.9042,
+     "n": 1496,
+     "p25": 0.8847,
+     "p5": 0.7864,
+     "p50": 0.9142,
+     "p75": 0.9455,
+     "p90": 0.9642,
+     "p95": 0.976,
+     "p99": 0.9909
+    },
+    "cached_share_per_step": {
+     "mean": 0.9339,
+     "n": 38226,
+     "p25": 0.9193,
+     "p5": 0.7494,
+     "p50": 0.9625,
+     "p75": 0.9863,
+     "p90": 0.9935,
+     "p95": 0.9951,
+     "p99": 0.9965
+    },
+    "cached_share_token_weighted": 0.9566,
+    "first_step_cache_read": {
+     "mean": 1119.0,
+     "n": 1499,
+     "p25": 1119.0,
+     "p5": 1119.0,
+     "p50": 1119.0,
+     "p75": 1119.0,
+     "p90": 1119.0,
+     "p95": 1119.0,
+     "p99": 1119.0
+    },
+    "first_step_cache_read_nonzero_share": 1.0,
+    "first_step_total_input": {
+     "mean": 2132.4,
+     "n": 1499,
+     "p25": 1877.0,
+     "p5": 1823.0,
+     "p50": 1976.0,
+     "p75": 2190.0,
+     "p90": 2506.6,
+     "p95": 3093.0,
+     "p99": 3998.0
+    },
+    "input_to_output_ratio": 86.4,
+    "label": "SWE-agent trajectories, open-weight Llama 3 models (shell-style commands in a fenced block)",
+    "model_share_of_steps": {
+     "swe-agent-llama-405b": 0.035,
+     "swe-agent-llama-70b": 0.857,
+     "swe-agent-llama-8b": 0.108
+    },
+    "model_time_s": {
+     "n": 0
+    },
+    "net_tool_result_tokens_per_step": {
+     "mean": 423.8,
+     "n": 38226,
+     "p25": 45.0,
+     "p5": 32.0,
+     "p50": 144.0,
+     "p75": 702.0,
+     "p90": 1223.0,
+     "p95": 1339.0,
+     "p99": 1592.8
+    },
+    "new_input_to_output_ratio": 3.99,
+    "new_input_tokens_per_step": {
+     "mean": 572.4,
+     "n": 38226,
+     "p25": 140.0,
+     "p5": 96.0,
+     "p50": 275.0,
+     "p75": 968.0,
+     "p90": 1395.0,
+     "p95": 1568.0,
+     "p99": 2265.0
+    },
+    "new_input_tokens_per_step_hist": [
+     {
+      "count": 3055,
+      "hi": 100,
+      "lo": 0,
+      "sessions": 646
+     },
+     {
+      "count": 16826,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 1478
+     },
+     {
+      "count": 9037,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 1215
+     },
+     {
+      "count": 9153,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 1357
+     },
+     {
+      "count": 146,
+      "hi": 10000,
+      "lo": 3000,
+      "sessions": 81
+     },
+     {
+      "count": 9,
+      "hi": null,
+      "lo": 10000,
+      "sessions": 9
+     }
+    ],
+    "output_tokens_final_steps": {
+     "n": 0
+    },
+    "output_tokens_per_step": {
+     "mean": 150.0,
+     "n": 38226,
+     "p25": 69.0,
+     "p5": 52.0,
+     "p50": 100.0,
+     "p75": 162.0,
+     "p90": 284.0,
+     "p95": 407.0,
+     "p99": 865.0
+    },
+    "output_tokens_per_step_hist": [
+     {
+      "count": 19028,
+      "hi": 100,
+      "lo": 0,
+      "sessions": 1472
+     },
+     {
+      "count": 15733,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 1460
+     },
+     {
+      "count": 3192,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 907
+     },
+     {
+      "count": 266,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 115
+     },
+     {
+      "count": 7,
+      "hi": null,
+      "lo": 3000,
+      "sessions": 6
+     }
+    ],
+    "output_tokens_tool_steps": {
+     "mean": 150.0,
+     "n": 38226,
+     "p25": 69.0,
+     "p5": 52.0,
+     "p50": 100.0,
+     "p75": 162.0,
+     "p90": 284.0,
+     "p95": 407.0,
+     "p99": 865.0
+    },
+    "rho_tokens_per_char": 0.2647,
+    "session_wall_s": {
+     "n": 0
+    },
+    "sessions": 1499,
+    "steps": 39725,
+    "steps_per_session": {
+     "mean": 26.501,
+     "n": 1499,
+     "p25": 11.0,
+     "p5": 6.0,
+     "p50": 17.0,
+     "p75": 32.0,
+     "p90": 49.2,
+     "p95": 69.1,
+     "p99": 175.22
+    },
+    "steps_per_session_hist": [
+     {
+      "count": 7,
+      "hi": 3,
+      "lo": 1,
+      "sessions": 7
+     },
+     {
+      "count": 29,
+      "hi": 5,
+      "lo": 3,
+      "sessions": 29
+     },
+     {
+      "count": 121,
+      "hi": 8,
+      "lo": 5,
+      "sessions": 121
+     },
+     {
+      "count": 371,
+      "hi": 13,
+      "lo": 8,
+      "sessions": 371
+     },
+     {
+      "count": 348,
+      "hi": 21,
+      "lo": 13,
+      "sessions": 348
+     },
+     {
+      "count": 271,
+      "hi": 34,
+      "lo": 21,
+      "sessions": 271
+     },
+     {
+      "count": 225,
+      "hi": 55,
+      "lo": 34,
+      "sessions": 225
+     },
+     {
+      "count": 75,
+      "hi": 89,
+      "lo": 55,
+      "sessions": 75
+     },
+     {
+      "count": 27,
+      "hi": 144,
+      "lo": 89,
+      "sessions": 27
+     },
+     {
+      "count": 18,
+      "hi": 233,
+      "lo": 144,
+      "sessions": 18
+     },
+     {
+      "count": 7,
+      "hi": null,
+      "lo": 233,
+      "sessions": 7
+     }
+    ],
+    "tool_call_step_share": 1.0,
+    "tool_calls_per_step_on_tool_steps": {
+     "mean": 1.0,
+     "n": 39725,
+     "p25": 1.0,
+     "p5": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "p99": 1.0
+    },
+    "tool_wait_s": {
+     "n": 0
+    },
+    "tool_wait_s_by_family": {},
+    "tool_wait_s_hist": [],
+    "tool_wait_stale_dropped": 0,
+    "total_input_by_step_index": {
+     "1-1": {
+      "mean": 2132.0,
+      "n": 1499,
+      "p25": 1877.0,
+      "p5": 1823.0,
+      "p50": 1976.0,
+      "p75": 2190.0,
+      "p90": 2507.0,
+      "p95": 3093.0,
+      "p99": 3998.0
+     },
+     "2-5": {
+      "mean": 3143.0,
+      "n": 5938,
+      "p25": 2290.0,
+      "p5": 2012.0,
+      "p50": 2744.0,
+      "p75": 3556.0,
+      "p90": 4819.0,
+      "p95": 5458.0,
+      "p99": 7049.0
+     },
+     "21-50": {
+      "mean": 19532.0,
+      "n": 10440,
+      "p25": 13988.0,
+      "p5": 7870.0,
+      "p50": 19326.0,
+      "p75": 25051.0,
+      "p90": 29439.0,
+      "p95": 31181.0,
+      "p99": 34566.0
+     },
+     "51-end": {
+      "mean": 22574.0,
+      "n": 6670,
+      "p25": 17851.0,
+      "p5": 11282.0,
+      "p50": 23434.0,
+      "p75": 27682.0,
+      "p90": 30085.0,
+      "p95": 31290.0,
+      "p99": 34711.0
+     },
+     "6-20": {
+      "mean": 8611.0,
+      "n": 15178,
+      "p25": 5376.0,
+      "p5": 3246.0,
+      "p50": 7669.0,
+      "p75": 10856.0,
+      "p90": 14485.0,
+      "p95": 17214.0,
+      "p99": 22736.0
+     }
+    },
+    "total_input_tokens_per_step": {
+     "mean": 13180.8,
+     "n": 38226,
+     "p25": 5407.0,
+     "p5": 2395.0,
+     "p50": 10975.0,
+     "p75": 20142.8,
+     "p90": 27043.5,
+     "p95": 29520.8,
+     "p99": 32946.2
+    }
+   }
+  },
+  "openhands": {
+   "tool_calls": {
+    "by_category_char_share": {
+     "edit": {
+      "calls": 16103,
+      "jumpable_share": 0.0246,
+      "mean_tokens_estimated": 694.45
+     },
+     "file_read": {
+      "calls": 24968,
+      "jumpable_share": 0.3958,
+      "mean_tokens_estimated": 36.43
+     },
+     "other": {
+      "calls": 6663,
+      "jumpable_share": 0.0365,
+      "mean_tokens_estimated": 405.86
+     },
+     "search": {
+      "calls": 918,
+      "jumpable_share": 0.2508,
+      "mean_tokens_estimated": 36.04
+     },
+     "shell": {
+      "calls": 48043,
+      "jumpable_share": 0.1995,
+      "mean_tokens_estimated": 45.44
+     }
+    },
+    "call_char_share": {
+     "keys": 0.0329,
+     "name": 0.0214,
+     "punctuation": 0.0363,
+     "values": 0.9094
+    },
+    "call_share_of_step_output_estimated": {
+     "mean": 0.734,
+     "n": 96695,
+     "p25": 0.603,
+     "p5": 0.271,
+     "p50": 0.77,
+     "p75": 0.93,
+     "p90": 1.0,
+     "p95": 1.0,
+     "p99": 1.0
+    },
+    "call_tokens_estimated": {
+     "mean": 175.9,
+     "n": 96695,
+     "p25": 33.0,
+     "p5": 27.1,
+     "p50": 39.3,
+     "p75": 92.2,
+     "p90": 550.2,
+     "p95": 886.9,
+     "p99": 1629.1,
+     "rho_tokens_per_char": 0.2658
+    },
+    "call_tokens_fit": {
+     "mean": 135.034,
+     "median": 67.7337,
+     "n": 96695,
+     "sigma": 1.1747
+    },
+    "call_tokens_over_step_output_tokens": 0.8144,
+    "calls": 96695,
+    "calls_per_task": {
+     "mean": 64.5,
+     "n": 1500,
+     "p25": 50.0,
+     "p5": 40.0,
+     "p50": 61.0,
+     "p75": 76.0,
+     "p90": 97.0,
+     "p95": 100.0,
+     "p99": 100.0
+    },
+    "calls_per_tool_step": {
+     "mean": 1.0,
+     "mean_of_4plus": null,
+     "share": {
+      "1": 1.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4+": 0.0
+     }
+    },
+    "duration_s_by_category": {},
+    "duration_s_by_category_note": "sub_agent durations are sub-agent run times, kept apart from tool execution",
+    "duration_s_nonagent_all": {
+     "n": 0
+    },
+    "errors": {
+     "by_category": {},
+     "error_share_of_calls": 0.0,
+     "retry_share_of_error_steps": null,
+     "steps_with_an_error": 0
+    },
+    "jumpable_share_of_call": 0.0692,
+    "jumpable_share_of_call_upper_bound": 0.0692,
+    "jumpable_tokens_over_step_output_tokens": 0.0564,
+    "jumpable_tokens_per_call_estimated": 12.18,
+    "parallel_step_share": 0.0,
+    "parallel_step_share_excluding_sub_agent_calls": 0.0,
+    "result_tokens_by_category": {
+     "edit": {
+      "fit": {
+       "mean": 259.5197,
+       "median": 86.737,
+       "n": 16069,
+       "sigma": 1.4805
+      },
+      "mean": 234.0,
+      "n": 16069,
+      "p25": 22.0,
+      "p5": 20.0,
+      "p50": 27.0,
+      "p75": 349.0,
+      "p90": 610.0,
+      "p95": 834.0,
+      "p99": 1530.3
+     },
+     "file_read": {
+      "fit": {
+       "mean": 820.2647,
+       "median": 473.0722,
+       "n": 24949,
+       "sigma": 1.0492
+      },
+      "mean": 850.7,
+      "n": 24949,
+      "p25": 242.0,
+      "p5": 88.0,
+      "p50": 445.0,
+      "p75": 873.0,
+      "p90": 1865.4,
+      "p95": 3497.6,
+      "p99": 6118.5
+     },
+     "other": {
+      "fit": {
+       "mean": 10.6761,
+       "median": 8.124,
+       "n": 5293,
+       "sigma": 0.7392
+      },
+      "mean": 13.4,
+      "n": 5293,
+      "p25": 6.0,
+      "p5": 6.0,
+      "p50": 6.0,
+      "p75": 6.0,
+      "p90": 10.0,
+      "p95": 61.0,
+      "p99": 129.0
+     },
+     "search": {
+      "fit": {
+       "mean": 225.6379,
+       "median": 154.6361,
+       "n": 918,
+       "sigma": 0.8693
+      },
+      "mean": 255.9,
+      "n": 918,
+      "p25": 74.0,
+      "p5": 55.0,
+      "p50": 134.0,
+      "p75": 271.8,
+      "p90": 477.6,
+      "p95": 670.2,
+      "p99": 2089.9
+     },
+     "shell": {
+      "fit": {
+       "mean": 433.6111,
+       "median": 246.7489,
+       "n": 47967,
+       "sigma": 1.0619
+      },
+      "mean": 478.3,
+      "n": 47967,
+      "p25": 102.0,
+      "p5": 56.0,
+      "p50": 234.0,
+      "p75": 492.0,
+      "p90": 1028.0,
+      "p95": 1573.7,
+      "p99": 4463.1
+     }
+    },
+    "result_tokens_fit": {
+     "mean": 597.6596,
+     "median": 201.9806,
+     "n": 95196,
+     "sigma": 1.473
+    },
+    "result_tokens_histogram": [
+     {
+      "count": 4103,
+      "hi": 10,
+      "lo": 0,
+      "sessions": 1500
+     },
+     {
+      "count": 8998,
+      "hi": 30,
+      "lo": 10,
+      "sessions": 1495
+     },
+     {
+      "count": 14206,
+      "hi": 100,
+      "lo": 30,
+      "sessions": 1499
+     },
+     {
+      "count": 26950,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 1500
+     },
+     {
+      "count": 30036,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 1500
+     },
+     {
+      "count": 8444,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 1485
+     },
+     {
+      "count": 2413,
+      "hi": 10000,
+      "lo": 3000,
+      "sessions": 1163
+     },
+     {
+      "count": 46,
+      "hi": null,
+      "lo": 10000,
+      "sessions": 36
+     }
+    ],
+    "result_tokens_per_call": {
+     "mean": 506.7,
+     "n": 95196,
+     "p25": 78.0,
+     "p5": 10.0,
+     "p50": 248.0,
+     "p75": 537.0,
+     "p90": 1101.0,
+     "p95": 1755.0,
+     "p99": 5301.1
+    },
+    "serial_over_parallel_wait_ratio_multi_call_steps": {
+     "n": 0
+    },
+    "sessions": 1500,
+    "steps": 96699,
+    "tool_step_share": 1.0,
+    "tool_steps": 96695,
+    "window_s": {
+     "one_call": {
+      "n": 0
+     },
+     "two_or_more_calls": {
+      "n": 0
+     }
+    }
+   },
+   "trace": {
+    "agent_call_step_share": 0.0,
+    "agent_calls_in_one_step_when_spawning": {
+     "n": 0
+    },
+    "cache_miss_step_share": 0.0,
+    "cache_read_tokens_per_step": {
+     "mean": 28753.6,
+     "n": 95199,
+     "p25": 15990.0,
+     "p5": 5178.0,
+     "p50": 26771.0,
+     "p75": 38901.0,
+     "p90": 51132.2,
+     "p95": 59522.1,
+     "p99": 77438.0
+    },
+    "cached_share_hist": [
+     {
+      "count": 18,
+      "hi": 0.4,
+      "lo": 0.0,
+      "sessions": 18
+     },
+     {
+      "count": 161,
+      "hi": 0.5,
+      "lo": 0.4,
+      "sessions": 161
+     },
+     {
+      "count": 319,
+      "hi": 0.6,
+      "lo": 0.5,
+      "sessions": 305
+     },
+     {
+      "count": 754,
+      "hi": 0.7,
+      "lo": 0.6,
+      "sessions": 618
+     },
+     {
+      "count": 1645,
+      "hi": 0.8,
+      "lo": 0.7,
+      "sessions": 1041
+     },
+     {
+      "count": 5050,
+      "hi": 0.9,
+      "lo": 0.8,
+      "sessions": 1476
+     },
+     {
+      "count": 87252,
+      "hi": null,
+      "lo": 0.9,
+      "sessions": 1500
+     }
+    ],
+    "cached_share_per_session_token_weighted": {
+     "mean": 0.9728,
+     "n": 1500,
+     "p25": 0.9685,
+     "p5": 0.9605,
+     "p50": 0.9733,
+     "p75": 0.978,
+     "p90": 0.9817,
+     "p95": 0.9827,
+     "p99": 0.9842
+    },
+    "cached_share_per_step": {
+     "mean": 0.963,
+     "n": 95199,
+     "p25": 0.9641,
+     "p5": 0.857,
+     "p50": 0.9829,
+     "p75": 0.9913,
+     "p90": 0.995,
+     "p95": 0.9964,
+     "p99": 0.9978
+    },
+    "cached_share_token_weighted": 0.9757,
+    "first_step_cache_read": {
+     "mean": 2333.0,
+     "n": 1500,
+     "p25": 2333.0,
+     "p5": 2333.0,
+     "p50": 2333.0,
+     "p75": 2333.0,
+     "p90": 2333.0,
+     "p95": 2333.0,
+     "p99": 2333.0
+    },
+    "first_step_cache_read_nonzero_share": 1.0,
+    "first_step_total_input": {
+     "mean": 3707.5,
+     "n": 1500,
+     "p25": 3354.0,
+     "p5": 3292.0,
+     "p50": 3468.0,
+     "p75": 3688.0,
+     "p90": 4148.1,
+     "p95": 4683.6,
+     "p99": 7733.8
+    },
+    "input_to_output_ratio": 134.5,
+    "label": "OpenHands v0.54.0 with Qwen3-Coder-480B-A35B-Instruct (SWE-rebench issues)",
+    "model_share_of_steps": {
+     "unknown": 1.0
+    },
+    "model_time_s": {
+     "n": 0
+    },
+    "net_tool_result_tokens_per_step": {
+     "mean": 506.7,
+     "n": 95199,
+     "p25": 78.0,
+     "p5": 10.0,
+     "p50": 248.0,
+     "p75": 537.0,
+     "p90": 1101.0,
+     "p95": 1755.0,
+     "p99": 5301.0
+    },
+    "new_input_to_output_ratio": 3.36,
+    "new_input_tokens_per_step": {
+     "mean": 716.3,
+     "n": 95199,
+     "p25": 239.0,
+     "p5": 112.0,
+     "p50": 439.0,
+     "p75": 814.0,
+     "p90": 1436.0,
+     "p95": 2112.1,
+     "p99": 5402.0
+    },
+    "new_input_tokens_per_step_hist": [
+     {
+      "count": 2309,
+      "hi": 100,
+      "lo": 0,
+      "sessions": 1067
+     },
+     {
+      "count": 29453,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 1500
+     },
+     {
+      "count": 45429,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 1500
+     },
+     {
+      "count": 15204,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 1498
+     },
+     {
+      "count": 2757,
+      "hi": 10000,
+      "lo": 3000,
+      "sessions": 1217
+     },
+     {
+      "count": 47,
+      "hi": null,
+      "lo": 10000,
+      "sessions": 37
+     }
+    ],
+    "output_tokens_final_steps": {
+     "mean": 897.2,
+     "n": 4,
+     "p25": 575.0,
+     "p5": 548.6,
+     "p50": 677.5,
+     "p75": 999.8,
+     "p90": 1415.1,
+     "p95": 1553.5,
+     "p99": 1664.3
+    },
+    "output_tokens_per_step": {
+     "mean": 214.5,
+     "n": 95199,
+     "p25": 45.0,
+     "p5": 31.0,
+     "p50": 63.0,
+     "p75": 190.0,
+     "p90": 642.0,
+     "p95": 983.0,
+     "p99": 1696.0
+    },
+    "output_tokens_per_step_hist": [
+     {
+      "count": 2546,
+      "hi": 30,
+      "lo": 0,
+      "sessions": 1022
+     },
+     {
+      "count": 61415,
+      "hi": 100,
+      "lo": 30,
+      "sessions": 1500
+     },
+     {
+      "count": 12069,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 1490
+     },
+     {
+      "count": 14582,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 1500
+     },
+     {
+      "count": 4537,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 1350
+     },
+     {
+      "count": 50,
+      "hi": null,
+      "lo": 3000,
+      "sessions": 43
+     }
+    ],
+    "output_tokens_tool_steps": {
+     "mean": 214.5,
+     "n": 95195,
+     "p25": 45.0,
+     "p5": 31.0,
+     "p50": 63.0,
+     "p75": 190.0,
+     "p90": 642.0,
+     "p95": 983.0,
+     "p99": 1696.0
+    },
+    "rho_tokens_per_char": 0.2658,
+    "session_wall_s": {
+     "n": 0
+    },
+    "sessions": 1500,
+    "steps": 96699,
+    "steps_per_session": {
+     "mean": 64.466,
+     "n": 1500,
+     "p25": 50.0,
+     "p5": 40.0,
+     "p50": 61.0,
+     "p75": 76.0,
+     "p90": 97.0,
+     "p95": 100.0,
+     "p99": 100.0
+    },
+    "steps_per_session_hist": [
+     {
+      "count": 15,
+      "hi": 34,
+      "lo": 1,
+      "sessions": 15
+     },
+     {
+      "count": 513,
+      "hi": 55,
+      "lo": 34,
+      "sessions": 513
+     },
+     {
+      "count": 749,
+      "hi": 89,
+      "lo": 55,
+      "sessions": 749
+     },
+     {
+      "count": 223,
+      "hi": null,
+      "lo": 89,
+      "sessions": 223
+     }
+    ],
+    "tool_call_step_share": 1.0,
+    "tool_calls_per_step_on_tool_steps": {
+     "mean": 1.0,
+     "n": 96695,
+     "p25": 1.0,
+     "p5": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "p99": 1.0
+    },
+    "tool_wait_s": {
+     "n": 0
+    },
+    "tool_wait_s_by_family": {},
+    "tool_wait_s_hist": [],
+    "tool_wait_stale_dropped": 0,
+    "total_input_by_step_index": {
+     "1-1": {
+      "mean": 3708.0,
+      "n": 1500,
+      "p25": 3354.0,
+      "p5": 3292.0,
+      "p50": 3468.0,
+      "p75": 3688.0,
+      "p90": 4148.0,
+      "p95": 4684.0,
+      "p99": 7734.0
+     },
+     "2-5": {
+      "mean": 5690.0,
+      "n": 6000,
+      "p25": 4222.0,
+      "p5": 3688.0,
+      "p50": 4958.0,
+      "p75": 6412.0,
+      "p90": 8629.0,
+      "p95": 10280.0,
+      "p99": 13065.0
+     },
+     "21-50": {
+      "mean": 29480.0,
+      "n": 42447,
+      "p25": 22946.0,
+      "p5": 16491.0,
+      "p50": 28452.0,
+      "p75": 34726.0,
+      "p90": 41312.0,
+      "p95": 45808.0,
+      "p99": 56763.0
+     },
+     "51-end": {
+      "mean": 49385.0,
+      "n": 24252,
+      "p25": 39719.0,
+      "p5": 31285.0,
+      "p50": 47060.0,
+      "p75": 56625.0,
+      "p90": 67341.0,
+      "p95": 75472.0,
+      "p99": 92321.0
+     },
+     "6-20": {
+      "mean": 14325.0,
+      "n": 22500,
+      "p25": 9855.0,
+      "p5": 6643.0,
+      "p50": 13553.0,
+      "p75": 17922.0,
+      "p90": 21952.0,
+      "p95": 24551.0,
+      "p99": 30107.0
+     }
+    },
+    "total_input_tokens_per_step": {
+     "mean": 29469.8,
+     "n": 95199,
+     "p25": 16764.5,
+     "p5": 6066.0,
+     "p50": 27417.0,
+     "p75": 39602.5,
+     "p90": 51823.2,
+     "p95": 60316.2,
+     "p99": 78263.0
+    }
+   }
+  },
+  "smith_tool": {
+   "tool_calls": {
+    "by_category_char_share": {
+     "edit": {
+      "calls": 8872,
+      "jumpable_share": 0.0374,
+      "mean_tokens_estimated": 460.68
+     },
+     "file_read": {
+      "calls": 7277,
+      "jumpable_share": 0.4727,
+      "mean_tokens_estimated": 29.88
+     },
+     "other": {
+      "calls": 1627,
+      "jumpable_share": 0.7857,
+      "mean_tokens_estimated": 7.27
+     },
+     "search": {
+      "calls": 2533,
+      "jumpable_share": 0.323,
+      "mean_tokens_estimated": 27.31
+     },
+     "shell": {
+      "calls": 8922,
+      "jumpable_share": 0.3804,
+      "mean_tokens_estimated": 23.19
+     }
+    },
+    "call_char_share": {
+     "keys": 0.0381,
+     "name": 0.0195,
+     "punctuation": 0.0415,
+     "values": 0.9008
+    },
+    "call_share_of_step_output_estimated": {
+     "mean": 0.675,
+     "n": 29231,
+     "p25": 0.545,
+     "p5": 0.22,
+     "p50": 0.698,
+     "p75": 0.85,
+     "p90": 1.0,
+     "p95": 1.0,
+     "p99": 1.0
+    },
+    "call_tokens_estimated": {
+     "mean": 157.1,
+     "n": 29231,
+     "p25": 20.2,
+     "p5": 7.3,
+     "p50": 29.6,
+     "p75": 138.0,
+     "p90": 469.6,
+     "p95": 756.7,
+     "p99": 1560.1,
+     "rho_tokens_per_char": 0.2595
+    },
+    "call_tokens_fit": {
+     "mean": 125.6577,
+     "median": 50.6556,
+     "n": 29231,
+     "sigma": 1.348
+    },
+    "call_tokens_over_step_output_tokens": 0.8181,
+    "calls": 29231,
+    "calls_per_task": {
+     "mean": 19.5,
+     "n": 1500,
+     "p25": 0.0,
+     "p5": 0.0,
+     "p50": 16.0,
+     "p75": 29.0,
+     "p90": 45.0,
+     "p95": 61.0,
+     "p99": 79.0
+    },
+    "calls_per_tool_step": {
+     "mean": 1.0,
+     "mean_of_4plus": null,
+     "share": {
+      "1": 1.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4+": 0.0
+     }
+    },
+    "duration_s_by_category": {},
+    "duration_s_by_category_note": "sub_agent durations are sub-agent run times, kept apart from tool execution",
+    "duration_s_nonagent_all": {
+     "n": 0
+    },
+    "errors": {
+     "by_category": {},
+     "error_share_of_calls": 0.0,
+     "retry_share_of_error_steps": null,
+     "steps_with_an_error": 0
+    },
+    "jumpable_share_of_call": 0.0797,
+    "jumpable_share_of_call_upper_bound": 0.0797,
+    "jumpable_tokens_over_step_output_tokens": 0.0652,
+    "jumpable_tokens_per_call_estimated": 12.52,
+    "parallel_step_share": 0.0,
+    "parallel_step_share_excluding_sub_agent_calls": 0.0,
+    "result_tokens_by_category": {
+     "edit": {
+      "fit": {
+       "mean": 441.3871,
+       "median": 134.1229,
+       "n": 8872,
+       "sigma": 1.5435
+      },
+      "mean": 316.4,
+      "n": 8872,
+      "p25": 18.0,
+      "p5": 16.0,
+      "p50": 243.0,
+      "p75": 436.2,
+      "p90": 742.9,
+      "p95": 1002.0,
+      "p99": 1644.4
+     },
+     "file_read": {
+      "fit": {
+       "mean": 1469.0992,
+       "median": 688.0791,
+       "n": 7277,
+       "sigma": 1.2317
+      },
+      "mean": 1385.6,
+      "n": 7277,
+      "p25": 293.0,
+      "p5": 105.0,
+      "p50": 646.0,
+      "p75": 1652.0,
+      "p90": 4241.0,
+      "p95": 5497.0,
+      "p99": 6553.0
+     },
+     "other": {
+      "fit": {
+       "mean": 2936.4563,
+       "median": 2064.3921,
+       "n": 690,
+       "sigma": 0.8395
+      },
+      "mean": 2858.9,
+      "n": 690,
+      "p25": 1386.0,
+      "p5": 882.7,
+      "p50": 1969.5,
+      "p75": 3131.0,
+      "p90": 4981.6,
+      "p95": 6788.4,
+      "p99": 23608.8
+     },
+     "search": {
+      "fit": {
+       "mean": 324.46,
+       "median": 74.7265,
+       "n": 2533,
+       "sigma": 1.7137
+      },
+      "mean": 503.1,
+      "n": 2533,
+      "p25": 15.0,
+      "p5": 11.0,
+      "p50": 58.0,
+      "p75": 275.0,
+      "p90": 732.8,
+      "p95": 1322.8,
+      "p99": 10407.0
+     },
+     "shell": {
+      "fit": {
+       "mean": 414.4097,
+       "median": 126.2051,
+       "n": 8922,
+       "sigma": 1.542
+      },
+      "mean": 520.6,
+      "n": 8922,
+      "p25": 45.0,
+      "p5": 11.0,
+      "p50": 130.0,
+      "p75": 331.0,
+      "p90": 825.8,
+      "p95": 1642.0,
+      "p99": 7630.9
+     }
+    },
+    "result_tokens_fit": {
+     "mean": 864.639,
+     "median": 203.2468,
+     "n": 28294,
+     "sigma": 1.7017
+    },
+    "result_tokens_histogram": [
+     {
+      "count": 72,
+      "hi": 10,
+      "lo": 0,
+      "sessions": 52
+     },
+     {
+      "count": 5615,
+      "hi": 30,
+      "lo": 10,
+      "sessions": 1010
+     },
+     {
+      "count": 2990,
+      "hi": 100,
+      "lo": 30,
+      "sessions": 848
+     },
+     {
+      "count": 6925,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 987
+     },
+     {
+      "count": 8118,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 997
+     },
+     {
+      "count": 2900,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 894
+     },
+     {
+      "count": 1559,
+      "hi": 10000,
+      "lo": 3000,
+      "sessions": 807
+     },
+     {
+      "count": 100,
+      "hi": 30000,
+      "lo": 10000,
+      "sessions": 71
+     },
+     {
+      "count": 15,
+      "hi": null,
+      "lo": 30000,
+      "sessions": 12
+     }
+    ],
+    "result_tokens_per_call": {
+     "mean": 734.5,
+     "n": 28294,
+     "p25": 58.0,
+     "p5": 11.0,
+     "p50": 254.0,
+     "p75": 632.0,
+     "p90": 1687.7,
+     "p95": 3440.0,
+     "p99": 6357.0
+    },
+    "serial_over_parallel_wait_ratio_multi_call_steps": {
+     "n": 0
+    },
+    "sessions": 1500,
+    "steps": 45024,
+    "tool_step_share": 0.6492,
+    "tool_steps": 29231,
+    "window_s": {
+     "one_call": {
+      "n": 0
+     },
+     "two_or_more_calls": {
+      "n": 0
+     }
+    }
+   },
+   "trace": {
+    "agent_call_step_share": 0.0,
+    "agent_calls_in_one_step_when_spawning": {
+     "n": 0
+    },
+    "cache_miss_step_share": 0.0,
+    "cache_read_tokens_per_step": {
+     "mean": 19033.8,
+     "n": 43524,
+     "p25": 8649.0,
+     "p5": 1528.0,
+     "p50": 14546.5,
+     "p75": 24259.2,
+     "p90": 40441.1,
+     "p95": 52730.6,
+     "p99": 75760.0
+    },
+    "cached_share_hist": [
+     {
+      "count": 214,
+      "hi": 0.1,
+      "lo": 0.0,
+      "sessions": 214
+     },
+     {
+      "count": 384,
+      "hi": 0.2,
+      "lo": 0.1,
+      "sessions": 383
+     },
+     {
+      "count": 440,
+      "hi": 0.3,
+      "lo": 0.2,
+      "sessions": 420
+     },
+     {
+      "count": 368,
+      "hi": 0.4,
+      "lo": 0.3,
+      "sessions": 329
+     },
+     {
+      "count": 425,
+      "hi": 0.5,
+      "lo": 0.4,
+      "sessions": 374
+     },
+     {
+      "count": 500,
+      "hi": 0.6,
+      "lo": 0.5,
+      "sessions": 436
+     },
+     {
+      "count": 698,
+      "hi": 0.7,
+      "lo": 0.6,
+      "sessions": 560
+     },
+     {
+      "count": 1041,
+      "hi": 0.8,
+      "lo": 0.7,
+      "sessions": 721
+     },
+     {
+      "count": 3814,
+      "hi": 0.9,
+      "lo": 0.8,
+      "sessions": 1306
+     },
+     {
+      "count": 35640,
+      "hi": null,
+      "lo": 0.9,
+      "sessions": 1499
+     }
+    ],
+    "cached_share_per_session_token_weighted": {
+     "mean": 0.9284,
+     "n": 1500,
+     "p25": 0.9109,
+     "p5": 0.8615,
+     "p50": 0.9353,
+     "p75": 0.9544,
+     "p90": 0.9661,
+     "p95": 0.9734,
+     "p99": 0.9796
+    },
+    "cached_share_per_step": {
+     "mean": 0.9184,
+     "n": 43524,
+     "p25": 0.9298,
+     "p5": 0.5717,
+     "p50": 0.9734,
+     "p75": 0.9895,
+     "p90": 0.9953,
+     "p95": 0.997,
+     "p99": 0.9985
+    },
+    "cached_share_token_weighted": 0.9548,
+    "first_step_cache_read": {
+     "mean": 300.8,
+     "n": 1500,
+     "p25": 15.0,
+     "p5": 15.0,
+     "p50": 15.0,
+     "p75": 910.0,
+     "p90": 910.0,
+     "p95": 910.0,
+     "p99": 910.0
+    },
+    "first_step_cache_read_nonzero_share": 1.0,
+    "first_step_total_input": {
+     "mean": 857.7,
+     "n": 1500,
+     "p25": 499.8,
+     "p5": 311.9,
+     "p50": 614.0,
+     "p75": 1417.2,
+     "p90": 1512.0,
+     "p95": 1564.0,
+     "p99": 1702.0
+    },
+    "input_to_output_ratio": 99.3,
+    "label": "SWE-agent with Claude 3.5 / 3.7 Sonnet, function-calling split (SWE-smith, synthetic bugs)",
+    "model_share_of_steps": {
+     "claude-3-5-sonnet-20241022": 0.149,
+     "claude-3-7-sonnet-20250219": 0.851
+    },
+    "model_time_s": {
+     "n": 0
+    },
+    "net_tool_result_tokens_per_step": {
+     "mean": 700.7,
+     "n": 43524,
+     "p25": 54.0,
+     "p5": 11.0,
+     "p50": 250.0,
+     "p75": 615.0,
+     "p90": 1574.0,
+     "p95": 3217.7,
+     "p99": 6199.6
+    },
+    "new_input_to_output_ratio": 4.58,
+    "new_input_tokens_per_step": {
+     "mean": 900.6,
+     "n": 43524,
+     "p25": 179.0,
+     "p5": 59.0,
+     "p50": 414.0,
+     "p75": 901.0,
+     "p90": 2061.0,
+     "p95": 3494.0,
+     "p99": 6332.0
+    },
+    "new_input_tokens_per_step_hist": [
+     {
+      "count": 58,
+      "hi": 30,
+      "lo": 0,
+      "sessions": 28
+     },
+     {
+      "count": 6016,
+      "hi": 100,
+      "lo": 30,
+      "sessions": 1420
+     },
+     {
+      "count": 10992,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 1465
+     },
+     {
+      "count": 16638,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 1498
+     },
+     {
+      "count": 7073,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 1423
+     },
+     {
+      "count": 2579,
+      "hi": 10000,
+      "lo": 3000,
+      "sessions": 1218
+     },
+     {
+      "count": 145,
+      "hi": 30000,
+      "lo": 10000,
+      "sessions": 107
+     },
+     {
+      "count": 23,
+      "hi": null,
+      "lo": 30000,
+      "sessions": 19
+     }
+    ],
+    "output_tokens_final_steps": {
+     "mean": 201.8,
+     "n": 15314,
+     "p25": 40.0,
+     "p5": 25.0,
+     "p50": 62.0,
+     "p75": 235.0,
+     "p90": 583.7,
+     "p95": 818.3,
+     "p99": 1505.9
+    },
+    "output_tokens_per_step": {
+     "mean": 198.0,
+     "n": 43524,
+     "p25": 36.0,
+     "p5": 20.0,
+     "p50": 56.0,
+     "p75": 227.0,
+     "p90": 566.0,
+     "p95": 832.0,
+     "p99": 1545.6
+    },
+    "output_tokens_per_step_hist": [
+     {
+      "count": 717,
+      "hi": 10,
+      "lo": 0,
+      "sessions": 716
+     },
+     {
+      "count": 5933,
+      "hi": 30,
+      "lo": 10,
+      "sessions": 1345
+     },
+     {
+      "count": 21392,
+      "hi": 100,
+      "lo": 30,
+      "sessions": 1493
+     },
+     {
+      "count": 6686,
+      "hi": 300,
+      "lo": 100,
+      "sessions": 1448
+     },
+     {
+      "count": 7412,
+      "hi": 1000,
+      "lo": 300,
+      "sessions": 1450
+     },
+     {
+      "count": 1342,
+      "hi": 3000,
+      "lo": 1000,
+      "sessions": 525
+     },
+     {
+      "count": 42,
+      "hi": null,
+      "lo": 3000,
+      "sessions": 26
+     }
+    ],
+    "output_tokens_tool_steps": {
+     "mean": 196.0,
+     "n": 28210,
+     "p25": 34.0,
+     "p5": 20.0,
+     "p50": 52.0,
+     "p75": 223.0,
+     "p90": 556.0,
+     "p95": 840.0,
+     "p99": 1571.9
+    },
+    "rho_tokens_per_char": 0.2595,
+    "session_wall_s": {
+     "n": 0
+    },
+    "sessions": 1500,
+    "steps": 45024,
+    "steps_per_session": {
+     "mean": 30.016,
+     "n": 1500,
+     "p25": 17.0,
+     "p5": 11.0,
+     "p50": 26.0,
+     "p75": 37.0,
+     "p90": 52.1,
+     "p95": 69.0,
+     "p99": 87.0
+    },
+    "steps_per_session_hist": [
+     {
+      "count": 11,
+      "hi": 8,
+      "lo": 1,
+      "sessions": 11
+     },
+     {
+      "count": 110,
+      "hi": 13,
+      "lo": 8,
+      "sessions": 110
+     },
+     {
+      "count": 429,
+      "hi": 21,
+      "lo": 13,
+      "sessions": 429
+     },
+     {
+      "count": 475,
+      "hi": 34,
+      "lo": 21,
+      "sessions": 475
+     },
+     {
+      "count": 337,
+      "hi": 55,
+      "lo": 34,
+      "sessions": 337
+     },
+     {
+      "count": 124,
+      "hi": 89,
+      "lo": 55,
+      "sessions": 124
+     },
+     {
+      "count": 14,
+      "hi": null,
+      "lo": 89,
+      "sessions": 14
+     }
+    ],
+    "tool_call_step_share": 0.6492,
+    "tool_calls_per_step_on_tool_steps": {
+     "mean": 1.0,
+     "n": 29231,
+     "p25": 1.0,
+     "p5": 1.0,
+     "p50": 1.0,
+     "p75": 1.0,
+     "p90": 1.0,
+     "p95": 1.0,
+     "p99": 1.0
+    },
+    "tool_wait_s": {
+     "n": 0
+    },
+    "tool_wait_s_by_family": {},
+    "tool_wait_s_hist": [],
+    "tool_wait_stale_dropped": 0,
+    "total_input_by_step_index": {
+     "1-1": {
+      "mean": 858.0,
+      "n": 1500,
+      "p25": 500.0,
+      "p5": 312.0,
+      "p50": 614.0,
+      "p75": 1417.0,
+      "p90": 1512.0,
+      "p95": 1564.0,
+      "p99": 1702.0
+     },
+     "2-5": {
+      "mean": 5665.0,
+      "n": 6000,
+      "p25": 2351.0,
+      "p5": 856.0,
+      "p50": 5035.0,
+      "p75": 7477.0,
+      "p90": 9804.0,
+      "p95": 12351.0,
+      "p99": 27144.0
+     },
+     "21-50": {
+      "mean": 28153.0,
+      "n": 14451,
+      "p25": 18620.0,
+      "p5": 13206.0,
+      "p50": 24018.0,
+      "p75": 32895.0,
+      "p90": 46727.0,
+      "p95": 57778.0,
+      "p99": 86752.0
+     },
+     "51-end": {
+      "mean": 49652.0,
+      "n": 3178,
+      "p25": 37487.0,
+      "p5": 24834.0,
+      "p50": 47877.0,
+      "p75": 60226.0,
+      "p90": 71905.0,
+      "p95": 79823.0,
+      "p99": 102445.0
+     },
+     "6-20": {
+      "mean": 13521.0,
+      "n": 19895,
+      "p25": 9012.0,
+      "p5": 5643.0,
+      "p50": 11912.0,
+      "p75": 15780.0,
+      "p90": 21325.0,
+      "p95": 26715.0,
+      "p99": 43093.0
+     }
+    },
+    "total_input_tokens_per_step": {
+     "mean": 19934.4,
+     "n": 43524,
+     "p25": 9349.0,
+     "p5": 3478.0,
+     "p50": 15212.0,
+     "p75": 25033.2,
+     "p90": 41500.7,
+     "p95": 53808.9,
+     "p99": 77289.7
+    }
+   }
+  }
+ },
+ "datasets": {
+  "nebius_swe_agent": {
+   "citation": "Nebius, SWE-agent-trajectories (Hugging Face dataset, 2024); 80,036 trajectories, 12 parquet shards",
+   "file": "data/train-00000-of-00012.parquet",
+   "label": "SWE-agent trajectories, open-weight Llama 3 models (shell-style commands in a fenced block)",
+   "licence": "CC-BY-4.0",
+   "records": "message text, role, exit status, patch; no tokens, no timestamps",
+   "sample": {
+    "file_rows": 6670,
+    "models": {
+     "swe-agent-llama-405b": 38,
+     "swe-agent-llama-70b": 1349,
+     "swe-agent-llama-8b": 112
+    },
+    "resolved_share": 0.201,
+    "sampled": 1500,
+    "usable": 1499
+   },
+   "scaffold": "SWE-agent, text commands, no function calling",
+   "url": "https://huggingface.co/datasets/nebius/SWE-agent-trajectories"
+  },
+  "openhands": {
+   "citation": "Trofimova et al., OpenHands Trajectories with Qwen3-Coder-480B-A35B-Instruct (Nebius blog, 2025); 67,074 trajectories",
+   "file": "trajectories.parquet",
+   "label": "OpenHands v0.54.0 with Qwen3-Coder-480B-A35B-Instruct (SWE-rebench issues)",
+   "licence": "CC-BY-4.0",
+   "records": "OpenAI-style messages with tool_calls; no tokens, no timestamps",
+   "sample": {
+    "file_rows": 67074,
+    "models": {
+     "unknown": 1500
+    },
+    "resolved_share": 0.473,
+    "sampled": 1500,
+    "usable": 1500
+   },
+   "scaffold": "OpenHands, function calling (execute_bash, str_replace_editor, think, finish)",
+   "url": "https://huggingface.co/datasets/nebius/SWE-rebench-openhands-trajectories"
+  },
+  "smith_tool": {
+   "citation": "Yang et al., SWE-smith (arXiv 2504.21798); dataset SWE-bench/SWE-smith-trajectories, split `tool`, 24,100 trajectories",
+   "file": "data/tool-00000-of-00008.parquet",
+   "label": "SWE-agent with Claude 3.5 / 3.7 Sonnet, function-calling split (SWE-smith, synthetic bugs)",
+   "licence": "MIT",
+   "records": "OpenAI-style messages with tool_calls; no tokens, no timestamps",
+   "sample": {
+    "file_rows": 3013,
+    "models": {
+     "claude-3-5-sonnet-20241022": 296,
+     "claude-3-7-sonnet-20250219": 1204
+    },
+    "resolved_share": 0.467,
+    "sampled": 1500,
+    "usable": 1500
+   },
+   "scaffold": "SWE-agent, function calling (bash, str_replace_editor, submit)",
+   "url": "https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories"
+  }
+ },
+ "fit_params": {
+  "agent_public": {
+   "method": {
+    "fanout_prob": "share of steps that call the sub-agent tool",
+    "growth_mean": "lognormal moment fit of new input per later step minus the previous step's output (the generator adds the previous output to the context separately); sigma is from the log values, so the mean is exp(mu + sigma^2/2)",
+    "long_out_mean": "lognormal fit of output tokens on steps without a tool call",
+    "max_context": "ABSENT on purpose: the published trajectories carry no timestamps (wait keys) and no tool-schema or context-limit record; a consumer supplies its own value (a sweep, or the author's measured fit) and labels it",
+    "p_short": "share of steps that issue a tool call (structured output)",
+    "prefix_reuse_share_later_steps": "token-weighted cache read / total input on steps after the first (extra key, no generator parameter)",
+    "short_out": "10th to 90th percentile of output tokens on tool-call steps (includes thinking and any text)",
+    "steps_max": "99th percentile of the same",
+    "steps_mean": "mean steps per session",
+    "system_tokens": "median first-step cache read where nonzero = system prompt + tool definitions together (warm prefix shared across sessions); tool_def_tokens is folded into it",
+    "tool_def_tokens": "folded into system_tokens, which here is the system message only (tool schemas of the function-calling datasets are not in the text)",
+    "user_tokens": "median first-step total input minus system_tokens (first user message, memory, reminders)",
+    "wait_median_ms": "ABSENT on purpose: the published trajectories carry no timestamps (wait keys) and no tool-schema or context-limit record; a consumer supplies its own value (a sweep, or the author's measured fit) and labels it",
+    "wait_sigma": "ABSENT on purpose: the published trajectories carry no timestamps (wait keys) and no tool-schema or context-limit record; a consumer supplies its own value (a sweep, or the author's measured fit) and labels it"
+   },
+   "params": {
+    "fanout_prob": 0.0,
+    "growth_mean": 613.6,
+    "growth_sigma": 1.511,
+    "long_out_mean": 182.2,
+    "long_out_sigma": 1.164,
+    "p_short": 0.913,
+    "prefix_reuse_share_later_steps": 0.969,
+    "short_out": [
+     33,
+     517
+    ],
+    "steps_max": 101,
+    "steps_mean": 40.3,
+    "system_tokens": 1119,
+    "tool_def_tokens": 0,
+    "user_tokens": 860
+   },
+   "tool_calls": {
+    "call_char_share": {
+     "keys": 0.0386,
+     "name": 0.022,
+     "punctuation": 0.0426,
+     "values": 0.8967
+    },
+    "call_tokens": {
+     "mean": 105.5769,
+     "median": 51.1875,
+     "n": 165594,
+     "sigma": 1.2033
+    },
+    "calls_per_step": {
+     "1": 1.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4+": 0.0,
+     "mean_of_4plus": null
+    },
+    "categories": {},
+    "error_share_of_calls": null,
+    "jumpable_share": 0.0813,
+    "jumpable_share_upper_bound": 0.0813,
+    "p_tool_step": 0.9132,
+    "result_tokens": {
+     "mean": 602.3035,
+     "median": 196.839,
+     "n": 161660,
+     "sigma": 1.4956
+    }
+   }
+  },
+  "nebius_swe_agent": {
+   "method": {
+    "fanout_prob": "share of steps that call the sub-agent tool",
+    "growth_mean": "lognormal moment fit of new input per later step minus the previous step's output (the generator adds the previous output to the context separately); sigma is from the log values, so the mean is exp(mu + sigma^2/2)",
+    "p_short": "share of steps that issue a tool call (structured output)",
+    "prefix_reuse_share_later_steps": "token-weighted cache read / total input on steps after the first (extra key, no generator parameter)",
+    "short_out": "10th to 90th percentile of output tokens on tool-call steps (includes thinking and any text)",
+    "steps_max": "99th percentile of the same",
+    "steps_mean": "mean steps per session",
+    "system_tokens": "median first-step cache read where nonzero = system prompt + tool definitions together (warm prefix shared across sessions); tool_def_tokens is folded into it",
+    "user_tokens": "median first-step total input minus system_tokens (first user message, memory, reminders)"
+   },
+   "params": {
+    "fanout_prob": 0.0,
+    "growth_mean": 467.6,
+    "growth_sigma": 1.38,
+    "p_short": 1.0,
+    "prefix_reuse_share_later_steps": 0.9566,
+    "short_out": [
+     57,
+     276
+    ],
+    "steps_max": 175,
+    "steps_mean": 26.5,
+    "system_tokens": 1119,
+    "tool_def_tokens": 0,
+    "user_tokens": 857
+   },
+   "tool_calls": {
+    "call_char_share": {
+     "keys": 0.0934,
+     "name": 0.0345,
+     "punctuation": 0.1051,
+     "values": 0.7671
+    },
+    "call_tokens": {
+     "mean": 37.0487,
+     "median": 26.0831,
+     "n": 39725,
+     "sigma": 0.8378
+    },
+    "calls_per_step": {
+     "1": 1.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4+": 0.0,
+     "mean_of_4plus": null
+    },
+    "categories": {},
+    "error_share_of_calls": null,
+    "jumpable_share": 0.1985,
+    "jumpable_share_upper_bound": 0.1985,
+    "p_tool_step": 1.0,
+    "result_tokens": {
+     "mean": 467.5508,
+     "median": 180.3174,
+     "n": 38226,
+     "sigma": 1.3804
+    }
+   }
+  },
+  "openhands": {
+   "method": {
+    "fanout_prob": "share of steps that call the sub-agent tool",
+    "growth_mean": "lognormal moment fit of new input per later step minus the previous step's output (the generator adds the previous output to the context separately); sigma is from the log values, so the mean is exp(mu + sigma^2/2)",
+    "p_short": "share of steps that issue a tool call (structured output)",
+    "prefix_reuse_share_later_steps": "token-weighted cache read / total input on steps after the first (extra key, no generator parameter)",
+    "short_out": "10th to 90th percentile of output tokens on tool-call steps (includes thinking and any text)",
+    "steps_max": "99th percentile of the same",
+    "steps_mean": "mean steps per session",
+    "system_tokens": "median first-step cache read where nonzero = system prompt + tool definitions together (warm prefix shared across sessions); tool_def_tokens is folded into it",
+    "user_tokens": "median first-step total input minus system_tokens (first user message, memory, reminders)"
+   },
+   "params": {
+    "fanout_prob": 0.0,
+    "growth_mean": 597.6,
+    "growth_sigma": 1.473,
+    "p_short": 1.0,
+    "prefix_reuse_share_later_steps": 0.9757,
+    "short_out": [
+     33,
+     635
+    ],
+    "steps_max": 100,
+    "steps_mean": 64.5,
+    "system_tokens": 2333,
+    "tool_def_tokens": 0,
+    "user_tokens": 1135
+   },
+   "tool_calls": {
+    "call_char_share": {
+     "keys": 0.0329,
+     "name": 0.0214,
+     "punctuation": 0.0363,
+     "values": 0.9094
+    },
+    "call_tokens": {
+     "mean": 135.034,
+     "median": 67.7337,
+     "n": 96695,
+     "sigma": 1.1747
+    },
+    "calls_per_step": {
+     "1": 1.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4+": 0.0,
+     "mean_of_4plus": null
+    },
+    "categories": {},
+    "error_share_of_calls": null,
+    "jumpable_share": 0.0692,
+    "jumpable_share_upper_bound": 0.0692,
+    "p_tool_step": 1.0,
+    "result_tokens": {
+     "mean": 597.6596,
+     "median": 201.9806,
+     "n": 95196,
+     "sigma": 1.473
+    }
+   }
+  },
+  "smith_tool": {
+   "method": {
+    "fanout_prob": "share of steps that call the sub-agent tool",
+    "growth_mean": "lognormal moment fit of new input per later step minus the previous step's output (the generator adds the previous output to the context separately); sigma is from the log values, so the mean is exp(mu + sigma^2/2)",
+    "long_out_mean": "lognormal fit of output tokens on steps without a tool call",
+    "p_short": "share of steps that issue a tool call (structured output)",
+    "prefix_reuse_share_later_steps": "token-weighted cache read / total input on steps after the first (extra key, no generator parameter)",
+    "short_out": "10th to 90th percentile of output tokens on tool-call steps (includes thinking and any text)",
+    "steps_max": "99th percentile of the same",
+    "steps_mean": "mean steps per session",
+    "system_tokens": "median first-step cache read where nonzero = system prompt + tool definitions together (warm prefix shared across sessions); tool_def_tokens is folded into it",
+    "user_tokens": "median first-step total input minus system_tokens (first user message, memory, reminders)"
+   },
+   "params": {
+    "fanout_prob": 0.0,
+    "growth_mean": 822.2,
+    "growth_sigma": 1.691,
+    "long_out_mean": 181.7,
+    "long_out_sigma": 1.163,
+    "p_short": 0.649,
+    "prefix_reuse_share_later_steps": 0.9548,
+    "short_out": [
+     26,
+     541
+    ],
+    "steps_max": 87,
+    "steps_mean": 30.0,
+    "system_tokens": 15,
+    "tool_def_tokens": 0,
+    "user_tokens": 599
+   },
+   "tool_calls": {
+    "call_char_share": {
+     "keys": 0.0381,
+     "name": 0.0195,
+     "punctuation": 0.0415,
+     "values": 0.9008
+    },
+    "call_tokens": {
+     "mean": 125.6577,
+     "median": 50.6556,
+     "n": 29231,
+     "sigma": 1.348
+    },
+    "calls_per_step": {
+     "1": 1.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4+": 0.0,
+     "mean_of_4plus": null
+    },
+    "categories": {},
+    "error_share_of_calls": null,
+    "jumpable_share": 0.0797,
+    "jumpable_share_upper_bound": 0.0797,
+    "p_tool_step": 0.6492,
+    "result_tokens": {
+     "mean": 864.639,
+     "median": 203.2468,
+     "n": 28294,
+     "sigma": 1.7017
+    }
+   }
+  }
+ },
+ "min_sessions_per_bin": 5,
+ "pool_trajectories_per_dataset": 1499,
+ "schema": "inv11_public_traces_v1"
+}
