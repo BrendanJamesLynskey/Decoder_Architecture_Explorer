@@ -1,0 +1,617 @@
+{
+ "title": "INV-13: the main findings on three workloads",
+ "rung": "R4 (system-level simulation; nothing measured on hardware)",
+ "workloads": {
+  "agent": "INV-01's assumed trace",
+  "agent-measured": "one author's sessions on one provider (INV-03)",
+  "agent-public": "INV-11's fit of 4,497 public trajectories; tool waits BORROWED from INV-09's fitted durations (assumption)"
+ },
+ "rule": "survives = same sign (beyond 0.5%) on every named metric, and the same winner where one is named, on all three workloads",
+ "findings": [
+  {
+   "finding": "Prefix caching alone cuts task latency, energy and cost",
+   "source": "INV-06",
+   "method": "R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline",
+   "values": {
+    "agent": {
+     "latency_p50": "+38%",
+     "energy_per_task": "+60%",
+     "cost_per_success": "+63%"
+    },
+    "agent-measured": {
+     "latency_p50": "+50%",
+     "energy_per_task": "+55%",
+     "cost_per_success": "+42%"
+    },
+    "agent-public": {
+     "latency_p50": "+3%",
+     "energy_per_task": "+20%",
+     "cost_per_success": "+29%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "Speculative decoding (MTP head, assumed acceptance 0.7) cuts latency, energy and cost",
+   "source": "INV-06",
+   "method": "R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline",
+   "values": {
+    "agent": {
+     "latency_p50": "+16%",
+     "energy_per_task": "+7%",
+     "cost_per_success": "+10%"
+    },
+    "agent-measured": {
+     "latency_p50": "+30%",
+     "energy_per_task": "+10%",
+     "cost_per_success": "+21%"
+    },
+    "agent-public": {
+     "latency_p50": "+10%",
+     "energy_per_task": "+16%",
+     "cost_per_success": "+29%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "FP8 KV cuts latency, energy and cost",
+   "source": "INV-06",
+   "method": "R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline",
+   "values": {
+    "agent": {
+     "latency_p50": "+4%",
+     "energy_per_task": "+3%",
+     "cost_per_success": "+6%"
+    },
+    "agent-measured": {
+     "latency_p50": "+19%",
+     "energy_per_task": "+8%",
+     "cost_per_success": "+12%"
+    },
+    "agent-public": {
+     "latency_p50": "+1%",
+     "energy_per_task": "+1%",
+     "cost_per_success": "+4%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "Idle gating (assumed 50% of static power) cuts energy and leaves cost unchanged (never worse)",
+   "source": "INV-06",
+   "method": "R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline",
+   "values": {
+    "agent": {
+     "energy_per_task": "+3%",
+     "cost_per_success": "+0%"
+    },
+    "agent-measured": {
+     "energy_per_task": "+1%",
+     "cost_per_success": "+0%"
+    },
+    "agent-public": {
+     "energy_per_task": "+12%",
+     "cost_per_success": "+0%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "The `all` stack cuts latency, energy and cost",
+   "source": "INV-06",
+   "method": "R4, INV-06 reference cells, median gain over 6 cells (2 models x 3 systems), against each cell's own baseline",
+   "values": {
+    "agent": {
+     "latency_p50": "+51%",
+     "energy_per_task": "+72%",
+     "cost_per_success": "+79%"
+    },
+    "agent-measured": {
+     "latency_p50": "+85%",
+     "energy_per_task": "+80%",
+     "cost_per_success": "+74%"
+    },
+    "agent-public": {
+     "latency_p50": "+13%",
+     "energy_per_task": "+38%",
+     "cost_per_success": "+64%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "The same single lever has the largest cost gain (prefix, keep, swap, adaptive, spec, kv-fp8)",
+   "source": "INV-06",
+   "method": "R4, INV-06 reference cells, median over 6 cells",
+   "values": {
+    "agent": {
+     "winner": "prefix",
+     "gain": "+63%"
+    },
+    "agent-measured": {
+     "winner": "adaptive",
+     "gain": "+46%"
+    },
+    "agent-public": {
+     "winner": "keep",
+     "gain": "+36%"
+    }
+   },
+   "survives": false,
+   "reason": "winner is prefix on agent, adaptive on agent-measured, keep on agent-public; cause not tested"
+  },
+  {
+   "finding": "The same tool-wait KV policy (keep, swap, adaptive) has the largest cost gain alone",
+   "source": "INV-06",
+   "method": "R4, median over 6 cells",
+   "values": {
+    "agent": {
+     "winner": "keep",
+     "gain": "+60%"
+    },
+    "agent-measured": {
+     "winner": "adaptive",
+     "gain": "+46%"
+    },
+    "agent-public": {
+     "winner": "keep",
+     "gain": "+36%"
+    }
+   },
+   "survives": false,
+   "reason": "winner is keep on agent, adaptive on agent-measured, keep on agent-public; the three policies are within a few points of each other on `agent` and `agent-public`; cause not tested"
+  },
+  {
+   "finding": "Adaptive adds under 10% of energy per task to a prefix cache (the two are mostly one saving)",
+   "source": "INV-06 marginal value inside a stack",
+   "method": "R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells",
+   "values": {
+    "agent": {
+     "energy_per_task": "+5%"
+    },
+    "agent-measured": {
+     "energy_per_task": "+22%"
+    },
+    "agent-public": {
+     "energy_per_task": "+5%"
+    }
+   },
+   "survives": false,
+   "reason": "marginal outside +-10% on agent-measured (+22%); cause not tested"
+  },
+  {
+   "finding": "Keep adds under 10% of energy per task to a prefix cache",
+   "source": "INV-06 marginal value inside a stack",
+   "method": "R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells",
+   "values": {
+    "agent": {
+     "energy_per_task": "+6%"
+    },
+    "agent-measured": {
+     "energy_per_task": "+20%"
+    },
+    "agent-public": {
+     "energy_per_task": "+6%"
+    }
+   },
+   "survives": false,
+   "reason": "marginal outside +-10% on agent-measured (+20%); cause not tested"
+  },
+  {
+   "finding": "Swap adds under 10% of energy per task to a prefix cache",
+   "source": "INV-06 marginal value inside a stack",
+   "method": "R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells",
+   "values": {
+    "agent": {
+     "energy_per_task": "+3%"
+    },
+    "agent-measured": {
+     "energy_per_task": "+20%"
+    },
+    "agent-public": {
+     "energy_per_task": "+7%"
+    }
+   },
+   "survives": false,
+   "reason": "marginal outside +-10% on agent-measured (+20%); cause not tested"
+  },
+  {
+   "finding": "Chunked prefill adds nothing within 1% on cost over prefix + adaptive",
+   "source": "INV-06 marginal value inside a stack",
+   "method": "R4, marginal gain on cost per success = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells",
+   "values": {
+    "agent": {
+     "cost_per_success": "+2%"
+    },
+    "agent-measured": {
+     "cost_per_success": "+1%"
+    },
+    "agent-public": {
+     "cost_per_success": "+0%"
+    }
+   },
+   "survives": false,
+   "reason": "marginal outside +-1% on agent (+2%); cause not tested"
+  },
+  {
+   "finding": "Speculative decoding still adds energy on top of the other software levers",
+   "source": "INV-06 marginal value inside a stack",
+   "method": "R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells",
+   "values": {
+    "agent": {
+     "energy_per_task": "+20%"
+    },
+    "agent-measured": {
+     "energy_per_task": "+23%"
+    },
+    "agent-public": {
+     "energy_per_task": "+19%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "FP8 KV still adds energy on top of prefix + adaptive + chunked",
+   "source": "INV-06 marginal value inside a stack",
+   "method": "R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells",
+   "values": {
+    "agent": {
+     "energy_per_task": "+6%"
+    },
+    "agent-measured": {
+     "energy_per_task": "+17%"
+    },
+    "agent-public": {
+     "energy_per_task": "+1%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "Idle gating still adds energy on top of the `all` stack",
+   "source": "INV-06 marginal value inside a stack",
+   "method": "R4, marginal gain on energy per task = 1 - (1 - stack gain) / (1 - gain without the lever), median over 6 cells",
+   "values": {
+    "agent": {
+     "energy_per_task": "+13%"
+    },
+    "agent-measured": {
+     "energy_per_task": "+6%"
+    },
+    "agent-public": {
+     "energy_per_task": "+30%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "Swapping KV to the host over tool waits costs more than discarding it on the illustrative SRAM ASIC with Llama-3-70B (negative result)",
+   "source": "INV-06 (negative result kept)",
+   "method": "R4, cost per successful task gain of `swap` in the one cell",
+   "values": {
+    "agent": {
+     "cost_per_success": "-21%"
+    },
+    "agent-measured": {
+     "cost_per_success": "-4%"
+    },
+    "agent-public": {
+     "cost_per_success": "-10%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "Idle gating saves most of energy on the SRAM ASIC and least on H100 and B200",
+   "source": "INV-06",
+   "method": "R4, median energy-per-task gain over the 2 models, per system",
+   "values": {
+    "agent": {
+     "b200": "+2.4%",
+     "h100": "+1.7%",
+     "sram-asic": "+11.4%"
+    },
+    "agent-measured": {
+     "b200": "+0.8%",
+     "h100": "+0.9%",
+     "sram-asic": "+6.3%"
+    },
+    "agent-public": {
+     "b200": "+10.5%",
+     "h100": "+6.7%",
+     "sram-asic": "+35.0%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "llama3-8b: the cheapest placement per successful task is the four-HBM-stack chip",
+   "source": "INV-08",
+   "method": "R4, capacity-estimate cost per successful task, best of each placement (reference prices)",
+   "values": {
+    "agent": {
+     "winner": "hbm-4",
+     "usd_per_task": 0.0117,
+     "best_gpu": "b200",
+     "best_gpu_usd": 0.0184
+    },
+    "agent-measured": {
+     "winner": "b200",
+     "usd_per_task": 0.0123,
+     "best_gpu": "b200",
+     "best_gpu_usd": 0.0123
+    },
+    "agent-public": {
+     "winner": "hbm-4",
+     "usd_per_task": 0.0047,
+     "best_gpu": "b200",
+     "best_gpu_usd": 0.0081
+    }
+   },
+   "survives": false,
+   "reason": "on `agent-measured` the best GPU (B200) is cheapest for the 8B model ($0.0123 per task); cause not tested"
+  },
+  {
+   "finding": "llama3-8b: no all-SRAM or SRAM-cache placement beats the best GPU on cost",
+   "source": "INV-08",
+   "method": "R4, cost of the cheapest SRAM-based placement over the best GPU's",
+   "values": {
+    "agent": {
+     "best_sram": "sram-cache+hbm",
+     "ratio": 1.05
+    },
+    "agent-measured": {
+     "best_sram": "sram-cache+hbm",
+     "ratio": 2.92
+    },
+    "agent-public": {
+     "best_sram": "sram-cache+hbm",
+     "ratio": 1.14
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "llama3-8b: with DRAM cost doubled the cheapest placement is a GPU (the chip's lead rests on the price rule)",
+   "source": "INV-08",
+   "method": "R4, same runs re-scored with DRAM cost x2",
+   "values": {
+    "agent": {
+     "winner": "b200"
+    },
+    "agent-measured": {
+     "winner": "b200"
+    },
+    "agent-public": {
+     "winner": "b200"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "llama3-70b: the cheapest placement per successful task is the four-HBM-stack chip",
+   "source": "INV-08",
+   "method": "R4, capacity-estimate cost per successful task, best of each placement (reference prices)",
+   "values": {
+    "agent": {
+     "winner": "hbm-4",
+     "usd_per_task": 0.0658,
+     "best_gpu": "b200",
+     "best_gpu_usd": 0.0868
+    },
+    "agent-measured": {
+     "winner": "hbm-4",
+     "usd_per_task": 0.1219,
+     "best_gpu": "b200",
+     "best_gpu_usd": 0.1556
+    },
+    "agent-public": {
+     "winner": "hbm-4",
+     "usd_per_task": 0.0317,
+     "best_gpu": "b200",
+     "best_gpu_usd": 0.0405
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "llama3-70b: no all-SRAM or SRAM-cache placement beats the best GPU on cost",
+   "source": "INV-08",
+   "method": "R4, cost of the cheapest SRAM-based placement over the best GPU's",
+   "values": {
+    "agent": {
+     "best_sram": "sram+lpddr-kv",
+     "ratio": 32.7
+    },
+    "agent-measured": {
+     "best_sram": "sram+hbm-kv",
+     "ratio": 7.47
+    },
+    "agent-public": {
+     "best_sram": "sram+lpddr-kv",
+     "ratio": 36.88
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "llama3-70b: with DRAM cost doubled the cheapest placement is a GPU (the chip's lead rests on the price rule)",
+   "source": "INV-08",
+   "method": "R4, same runs re-scored with DRAM cost x2",
+   "values": {
+    "agent": {
+     "winner": "b200"
+    },
+    "agent-measured": {
+     "winner": "b200"
+    },
+    "agent-public": {
+     "winner": "b200"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "mixtral-8x7b: the cheapest placement per successful task is the four-HBM-stack chip",
+   "source": "INV-08",
+   "method": "R4, capacity-estimate cost per successful task, best of each placement (reference prices)",
+   "values": {
+    "agent": {
+     "winner": "hbm-4",
+     "usd_per_task": 0.0288,
+     "best_gpu": "b200",
+     "best_gpu_usd": 0.0357
+    },
+    "agent-measured": {
+     "winner": "hbm-4",
+     "usd_per_task": 0.0424,
+     "best_gpu": "b200",
+     "best_gpu_usd": 0.0539
+    },
+    "agent-public": {
+     "winner": "hbm-4",
+     "usd_per_task": 0.0118,
+     "best_gpu": "b200",
+     "best_gpu_usd": 0.015
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "mixtral-8x7b: no all-SRAM or SRAM-cache placement beats the best GPU on cost",
+   "source": "INV-08",
+   "method": "R4, cost of the cheapest SRAM-based placement over the best GPU's",
+   "values": {
+    "agent": {
+     "best_sram": "sram-cache+hbm",
+     "ratio": 1.78
+    },
+    "agent-measured": {
+     "best_sram": "sram-cache+hbm",
+     "ratio": 1.68
+    },
+    "agent-public": {
+     "best_sram": "sram-cache+hbm",
+     "ratio": 2.05
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "mixtral-8x7b: with DRAM cost doubled the cheapest placement is a GPU (the chip's lead rests on the price rule)",
+   "source": "INV-08",
+   "method": "R4, same runs re-scored with DRAM cost x2",
+   "values": {
+    "agent": {
+     "winner": "b200"
+    },
+    "agent-measured": {
+     "winner": "b200"
+    },
+    "agent-public": {
+     "winner": "b200"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "Tool execution is more than half of a task's critical-path time on the best stack",
+   "source": "INV-09",
+   "method": "R4, mean over 4 cells (2 models x H100 and SRAM ASIC) and 2 seeds, parallel calls, the INV-09 fitted tool durations on all three",
+   "values": {
+    "agent": {
+     "tool_exec_share": 0.88
+    },
+    "agent-measured": {
+     "tool_exec_share": 0.55
+    },
+    "agent-public": {
+     "tool_exec_share": 0.87
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "All system-side tool levers together move task latency by under 6% (a small gain)",
+   "source": "INV-09",
+   "method": "R4, median over 4 cells and 2 seeds, `all-tool-levers` against serial calls, on the best stack",
+   "values": {
+    "agent": {
+     "latency_p50": "+2.2%"
+    },
+    "agent-measured": {
+     "latency_p50": "+5.3%"
+    },
+    "agent-public": {
+     "latency_p50": "+1.9%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "A host that decides at every step with a 200 \u00b5s scheduler base exposes under 5% of device busy time",
+   "source": "INV-12",
+   "method": "R4, `host` mode, 10 \u00b5s round trip, 200 \u00b5s base + 1 \u00b5s per sequence, share of busy time, 12 cells (3 chips x 2 models x 0.1 and 1.0 sessions/s)",
+   "values": {
+    "agent": {
+     "median": "+2.0%",
+     "max": "+3.4%"
+    },
+    "agent-measured": {
+     "median": "+1.7%",
+     "max": "+3.3%"
+    },
+    "agent-public": {
+     "median": "+2.5%",
+     "max": "+4.3%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  },
+  {
+   "finding": "A host that decides one step ahead (`overlapped`) or an on-chip decision of 200 cycles exposes under 0.05% of busy time",
+   "source": "INV-12",
+   "method": "R4, same cells, largest share",
+   "values": {
+    "agent": {
+     "overlapped_max": "+0.009%",
+     "onchip_max": "+0.003%"
+    },
+    "agent-measured": {
+     "overlapped_max": "+0.001%",
+     "onchip_max": "+0.004%"
+    },
+    "agent-public": {
+     "overlapped_max": "+0.016%",
+     "onchip_max": "+0.004%"
+    }
+   },
+   "survives": true,
+   "reason": ""
+  }
+ ],
+ "survive": 22,
+ "total": 29
+}

@@ -47,11 +47,14 @@ ROWS = [
                         "whole input to output is 118 to 1 (86 to 135) against 340 to 411 to 1, the first call carries a median 2,000 tokens against 15,000 to 65,000, "
                         "and the median input at step 51 or later is 43,000 against 173,000 to 327,000: benchmark tasks run in a context 5 to 10 times smaller. "
                         "These scaffolds issue one call per step (0% parallel) and spawn no sub-agents, so they say nothing on fan-out. "
-                        "None of the datasets has timestamps, so the tool-time share is still single-source.",
+                        "None of the datasets has timestamps, so the tool-time share is still single-source. "
+                        "Three workloads (INV-13, R4, the decisive cells of INV-06, INV-08, INV-09 and INV-12 on the assumed trace, the measured one and the public-trace preset, whose tool waits are borrowed from the measured author): 22 of 29 findings keep their sign and winner on all three "
+                        "(prefix caching, speculation, FP8 KV, idle gating and the `all` stack gain on every workload; swap loses on the SRAM chip with 70B on every workload; the four-HBM-stack chip is cheapest for 70B and Mixtral and no SRAM placement beats the best GPU on any; tool execution is 88%, 55% and 87% of task time on the best stack; the host-scheduling exposed share at a 200 µs base stays under 5%). "
+                        "What changes with the workload: the size of the prefix-caching gain (cost per successful task -63%, -42%, -29%), which tool-wait KV policy is best alone (keep, adaptive, keep), the extra energy the policy adds on a prefix cache (5%, 22%, 5%) and the cheapest 8B placement (B200 on the measured workload).",
          sources=["results/investigation/inv03_real_traces.md", "results/investigation/inv03_trace_stats.json", "model/agent_traces.py (INV-01)",
                   "results/investigation/inv11_public_traces.md", "results/investigation/inv11_public_traces.json (preset fit_params.agent_public)"],
          confidence="partial", next_step="A source with tool timings (published statistics, or another author's sessions): the tool-time share and fan-out are still one author; the unattended class has 8 sessions. "
-                   "Run the simulator on the `agent_public` preset next to the measured one (the preset has no wait: state one).",
+                   "The public preset ran in INV-13 on borrowed waits (0.25x to 4x moves no sign); a second source of timings is what would replace the borrowing.",
          rqs=["RQ-5"]),
     dict(id=2, decision="The metric: cost and energy per successful task",
          answers_with="Per-task metrics of the system simulator (`agent_metrics.py`): latency split into model, queue and tool time; energy per task with static power shared by latency; "
@@ -70,7 +73,9 @@ ROWS = [
          current_answer="Weights in DRAM at high bandwidth won on cost per successful task: a chip with four HBM3e stacks and no SRAM was cheapest in 5 of 6 cells (Llama-3-8B, `agent`: $0.0117 against $0.0184 for B200; 70B $0.0658 against $0.0868; Mixtral-8x7B $0.0288 against $0.0357; R4, INV-08). "
                         "A 0.25 GiB SRAM cache in front of one HBM stack is at parity with an H100 (8B $0.0193 against $0.0198). All weights in SRAM over 24 to 560 chips cost 5 to 34 times the best GPU as modelled, yet held the latency target at 54 to 55 sessions for 70B at 65,000-token contexts where the GPUs and the four-stack chip hold 15 to 16. "
                         "INV-10 then added micro-batch pipelining across stages to the simulator and re-ran the pipelined placements: the best all-SRAM placement per cell still cost 3.7 to 31 times the best GPU (9.0 to 7.0, 5.5 to 3.7, 32.7 to 31.1, 7.5 to 5.9, 20.0 to 17.8 and 4.9 to 3.8 times, floor to modelled; R4), closing 1% to 35% of the gap to an ideal-pipeline bound, and no cell's cheapest placement changed. The bound needs several times the sequences in flight (a pipeline re-reads each stage's weights per micro-batch) and the all-SRAM systems are limited by the KV that fits in SRAM. If extra sessions could fill the pipeline bubbles (assumed, an upper estimate) SRAM plus attached HBM would win two long-context cells. Before INV-10: an ideal-pipeline bound puts the SRAM systems at 0.21x (70B, long context) and 0.31x (Mixtral) of the best GPU's cost and at 0.97x for 70B on the shorter trace, so the SRAM result is a floor, not a verdict. "
-                        "The generic chip's lead rests on an assumed price rule and reverses when DRAM cost doubles.",
+                        "The generic chip's lead rests on an assumed price rule and reverses when DRAM cost doubles. "
+                        "INV-13 (R4) re-ran the screen on a third workload, the public-trace preset: the four-stack chip is cheapest in all three models (8B $0.0047 against $0.0081 for B200, 70B $0.0317 against $0.0405), the best SRAM placement costs 1.1 to 37 times the best GPU, and the lead reverses at DRAM cost x2 as before; "
+                        "on the measured workload the 8B winner is B200, so the 8B answer depends on the workload while 70B and Mixtral do not.",
          sources=["results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json"],
          confidence="assumed", next_step="Measure a pipelined multi-chip system, or saturation runs with many more sessions, to settle whether the pipeline bubbles can be filled; replace the price rule with quotes; run FP8 weights (not run here).",
          rqs=["RQ-11"]),
@@ -89,7 +94,8 @@ ROWS = [
          current_answer="Software levers (verify on a GPU): prefix caching, chunked prefill, speculative decoding, FP8 KV, structured output. Silicon candidates, in order: idle power "
                         "through tool waits, KV park and resume, the token-mask datapath. Method: one-at-a-time and stacked sweep, 2,124 runs, 12 cells, median over cells (R4, INV-06). "
                         "Prefix caching alone: -46% cost per successful task (range -16% to -73%); the tool-wait KV policy adds a median 6% of energy per task on top of a prefix cache; "
-                        "the token-mask datapath is worth 1% to 4% of energy per task at system level and rests on the assumed parse-failure probability; the LM-head skip about 1%.",
+                        "the token-mask datapath is worth 1% to 4% of energy per task at system level and rests on the assumed parse-failure probability; the LM-head skip about 1%. "
+                        "INV-13 (R4, 6 cells per workload) re-ran eight levers (prefix, keep, swap, adaptive, speculation, FP8 KV, idle gating, the `all` stack) on a third workload: each keeps its sign, prefix caching's cost gain is -63%, -42% and -29% on the assumed, measured and public-trace workloads, and the best single tool-wait policy is keep, adaptive and keep, so the choice between policies is not settled by this screen.",
          sources=["results/investigation/inv06_screening.md", "results/investigation/inv06_screening.json", "results/investigation/inv06_gpu_predictions.json"],
          confidence="partial", next_step="Run the GPU verification set (owner: Colab T4 or L4, notebooks/gpu_power_colab.ipynb); measure the idle-gating mechanism on the engine.",
          rqs=["RQ-3", "RQ-4"]),
@@ -98,7 +104,8 @@ ROWS = [
          rungs=["R4"],
          current_answer="Idle power dominates a chip that waits: 89% of the energy of the illustrative SRAM chip's task is static (R4, INV-02). Clock enables and power gating through waits are "
                         "never worse and save 1% of energy per task on H100 and B200 but 5% to 12% on the SRAM chip and up to 31% with tool waits x4 (R4, INV-06). The saving rests on an assumed "
-                        "50% of static power while idle (range 25% to 75%, no source); wake latency is not modelled.",
+                        "50% of static power while idle (range 25% to 75%, no source); wake latency is not modelled. "
+                        "On the public-trace workload (INV-13, R4, tool waits borrowed from the measured author) the saving is larger: 12% of energy per task in the median cell, 35% on the SRAM chip, 7% on H100 and 11% on B200, because tool waits are a larger share of the task there.",
          sources=["results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md"],
          confidence="assumed", next_step="Measure the engine's idle power with and without clock and block-RAM enables on the board (R1), including the wake cost; sweep static power in INV-08's cost chart.",
          rqs=["RQ-9"]),
@@ -142,6 +149,7 @@ ROWS = [
                         "(task latency p50 about +11%, cost per successful task about +13%) when every step waits; a host that decides one step ahead hides all but 0.04%, and an on-chip decision of 200 cycles adds under 0.005% (R4, INV-12, 480 runs, 24 cells, one seed). "
                         "Break-even: host scheduling costs more than 5% of decode time when the step is shorter than 20 times the decision time (0.5 to 1.4 ms for a 20 to 70 µs decision, 4 to 5 ms for 200 to 250 µs, 40 ms for 2 ms), without overlap. "
                         "The prefix-cache hit check and the KV-policy choice fit inside a tool wait (at most about 2 ms against a 0.04 to 0.9 s median wait, trace INV-03) and can stay on the host; the per-step sampled-token and stop handling, and batch formation if steps fall below that rule, belong on the chip. "
+                        "INV-13 (R4) repeated the 200 µs host-base cells on the public-trace workload: the exposed share is 1.1% to 4.3% (median 2.5%) against 1.0% to 3.4% and 0.8% to 3.3% on the other two, still under 5%; one step ahead and on-chip stay under 0.02%. "
                         "Caveat: step times are the simulator's cost model, host scheduler times and the linear decision-time form are assumptions, one seed, nothing measured on hardware; a decode step under 1 ms moves the answer to on-chip or overlapped.",
          sources=["results/investigation/inv12_who_schedules.md", "results/investigation/inv12_who_schedules.json", "results/investigation/inv12_sched_placement_raw.json",
                   "results/investigation/inv02_system_levers.md", "results/investigation/inv03_real_traces.md"],
