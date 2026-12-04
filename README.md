@@ -1,16 +1,41 @@
-# Decoder Architecture Explorer
+# Inference Architecture Lab
 
-An exploration of autoregressive LLM transformer decoder architectures in hardware. The popular options are each
-implemented as RTL: attention variants, position schemes, normalisation, FFN types, softmax methods, number formats
-and decoding. Each is verified against a bit-exact model and tested on an FPGA board, and their performance, power
-and area build a trade-off space.
+**Optimising hardware for agentic inference.** Which levers make agentic inference faster and cheaper, and by how much?
+Each is measured on a ladder: an FPGA board, cycle-exact RTL simulation, a calibrated engine model and a system
+simulator, each rung checked against the one below.
 
-**The backbone is the LLM Token Engine:** a small decoder-only language model running entirely in FPGA fabric.
+Site: https://inference-architecture-lab.vercel.app (explains each lever with a model-driven animation, a calculator
+and its evidence by rung). Investigation write-up: [docs/investigation.md](docs/investigation.md); first results:
+[results/investigation/README.md](results/investigation/README.md).
+
+An agent runs a chain of model calls separated by tool waits. Most of each call's input is a prefix already seen, much
+of a session's life is spent waiting, and most outputs are structured tool calls. Each trait points at a lever: prefix
+reuse, keeping or swapping the KV cache over a wait, constrained decoding, idle power, and more (the lever list is
+[docs/levers.yaml](docs/levers.yaml)). Results are comparisons and trends, reported per call and per task, and every
+extrapolation prints its calibration error.
+
+## The evidence ladder
+
+| Rung | What | Checked against | State (4 Dec 2026) |
+|---|---|---|---|
+| R1 Board | The engine on the Nexys A7-100T, driven by a scripted agent loop | The golden model; R2 cycles, which must match exactly | Not yet run |
+| R2 RTL simulation | The same RTL in simulation; area, timing and power from Vivado | The golden model; R1 | Cycles per stage measured; energy from a vectorless estimate only |
+| R3 Engine model | `model/engine_cost_model.py`, an analytical model fitted to R2 | R2 on held-out tokens | Reproduces every R2 cycle formula exactly; 0 cycles of error on 117 held-out tokens at the built size |
+| R4 System simulation | Disaggregated_Inference_Sim with agent sessions, at real model sizes | R3 at overlapping points; published serving numbers | In progress (phase P2) |
+
+## The instrument: the LLM Token Engine
+
+The engine is the measuring instrument, not the subject: a small decoder-only language model running entirely in FPGA
+fabric.
 - Token ID in, token ID out: embedding, decoder layers with KV cache, LM head and sampler all run on the chip.
-- A soft RISC-V core sequences it.
-- A host-side OpenAI-style API lets an agent call it.
+- A token mask for constrained decoding and a prefill mode that skips the LM head on prompt tokens.
+- A soft RISC-V core sequences it; a host-side OpenAI-style API lets an agent call it.
 
-Target boards: Nexys A7-100T (Artix-7 XC7A100T); AWS F2 for larger blocks.
+Its origin is an exploration of autoregressive LLM decoder architectures in hardware (attention variants, position
+schemes, normalisation, FFN types, softmax methods, number formats and decoding), each implemented as RTL, verified
+against a bit-exact model and tested on an FPGA board. That catalogue continues as the instrument's own roadmap.
+
+Target boards: Nexys A7-100T (Artix-7 XC7A100T); AWS F2 for larger models.
 
 > **Status: work in progress.** The specification and verification plan are approved. The whole token engine is
 > built, bit-exact against the golden model in simulation and meets 50 MHz out of context. No board results yet.
@@ -70,10 +95,11 @@ soak against the golden model, and accuracy of the Q8.8 model against floating p
 | `scripts/engine_vs_rtl.py`, `tb/decoder/tb_engine_compare.sv` | Engine RTL vs golden engine, bit for bit: every intermediate, all 512 logits, top-k candidates and draw; `--agent` adds token masks and prefill tokens (short runs in CI) |
 | `model/qat.py` | Quantisation-aware fine-tuning by distillation from the float model, emulating the hardware arithmetic |
 | `results/` | Reports and logs |
-| `tools/deploy_site.sh` | Owner-run production deploy of `site/public` to https://decoder-explorer.vercel.app (checks the site first) |
-| `docs/landing_entry.md` | Card text for the portfolio on brendanlynskey.com (title, lead, short line, links, conditions) |
+| `tools/deploy_site.sh` | Owner-run production deploy of `site/public` to https://inference-architecture-lab.vercel.app (checks the site first) |
+| [`docs/landing_entry.md`](docs/landing_entry.md) | Card text for the portfolio on brendanlynskey.com (title, lead, short line, links, conditions) |
 | `docs/specification.md` | Requirements, acceptance criteria, verification methods and rationale (approved 1 Dec 2026) |
-| `site/` | Showcase website: `site/build.py` builds `site/public/` from the documents and results; `python3 site/build.py --check` fails on stale output, a figure not in the sources or a missing evidence path; see [site/README.md](site/README.md) |
+| `site/` | The Inference Architecture Lab website (home, method and glossary, one page per lever, the instrument, decisions): `site/build.py` builds `site/public/` from the documents, results and the R3 model; `python3 site/build.py --check` fails on stale output, a figure not in the sources, a broken link or a missing evidence path; `site/check.js` tests every page in a browser and checks the animations and calculators against the Python model; see [site/README.md](site/README.md) |
+| [`docs/levers.yaml`](docs/levers.yaml) | The levers of the investigation: status per rung, phases, toolset, evidence and reading; the site's lever table and lever pages are generated from it |
 | [`spec/layer_norm/`](spec/layer_norm/) | Sub-specification pack v2.2 for the agent-built LayerNorm (spec, YAML, bit-exact reference, vectors at both EPS_SHIFT values); v1 archived in `spec/layer_norm/v1/` |
 | `scripts/ln_power/` | LayerNorm alone: out-of-context build, switching activity from the routed netlist (xsim; `fix_saif.py` rewrites doubly escaped net names so every net is annotated), power reports; `LN_FILES`/`LN_OUT` build a candidate, `LN_GENERICS` sets parameters (e.g. `EPS_SHIFT=30`) |
 | [`results/ln_power/README.md`](results/ln_power/README.md) | Fallback LayerNorm and candidate A3 alone: area, timing, latency, active/idle/vectorless power (fallback corrected 3 Dec 2026: every net annotated) |
