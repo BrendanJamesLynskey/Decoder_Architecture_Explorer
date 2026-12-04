@@ -9,7 +9,7 @@
  "d_model": 64,
  "full0": 119701,
  "heldout_err_cycles": 0,
- "heldout_tokens": 129,
+ "heldout_tokens": 117,
  "idle_w": 0.144,
  "kv_bytes_per_token": 512,
  "lm_row_allowed": 65,

@@ -92,7 +92,7 @@ def export():
         "lm_row_allowed": row_allowed, "lm_row_masked": row_masked,
         "kv_bytes_per_token": m.kv_bytes(1), "active_w": m.power.active_w, "idle_w": m.power.idle_w,
         "power_source": m.power.source, "bandwidth": {k: v for k, v in ecm.BANDWIDTH.items() if k in ("uart", "ddr")},
-        "heldout_tokens": chk["heldout_tokens"], "heldout_err_cycles": chk["max_heldout_total_err_cycles"],
+        "heldout_tokens": chk["runs"]["long_w1"]["heldout"]["tokens"], "heldout_err_cycles": chk["max_heldout_total_err_cycles"],
         "r4": None,
     }
 
@@ -264,7 +264,7 @@ def ladder_svg(doc, narrow=False):
     rungs = {r["id"]: r for r in doc["rungs"]}
     chk = jload(f"{INV}/inv01_model_check.json")
     links = {("R1", "R2"): "must match cycle for cycle: not yet run",
-             ("R2", "R3"): f"{chk['max_heldout_total_err_cycles']} cycles of error on {chk['heldout_tokens']} held-out tokens",
+             ("R2", "R3"): f"{chk['max_heldout_total_err_cycles']} cycles of error on {chk['runs']['long_w1']['heldout']['tokens']} held-out tokens",
              ("R3", "R4"): "agree at overlapping points: not yet run"}
     W = 360 if narrow else 760
     cardx = 64 if narrow else 150
@@ -596,8 +596,11 @@ def lever_table(doc):
             + "".join(trs) + "</tbody></table></div>")
 
 
+SYM = {"done": "\u2713", "partly": "\u25d0", "planned": "\u25cb", "maybe": "?", "none": "\u2013"}
+
+
 def _one(v, k):
-    return f'<span class="rc rc-{v}" title="{k}: {RUNG_WORD[v]}"><span class="sr">{RUNG_WORD[v]}</span><span aria-hidden="true">{ {"done": "✓", "partly": "◐", "planned": "○", "maybe": "?", "none": "–"}[v]}</span></span>'
+    return f'<span class="rc rc-{v}" title="{k}: {RUNG_WORD[v]}"><span class="sr">{RUNG_WORD[v]}</span><span aria-hidden="true">{SYM[v]}</span></span>'
 
 
 def phases(doc):
@@ -650,7 +653,7 @@ def method(doc):
         gl.append(f'<h3>{escape(grp["name"])}</h3><dl class="gloss">{items}</dl>')
     return {"ladder": ladder(doc), "rqtable": table_html(rq[1], rq[2], "Research questions", "docs"),
             "invacc": table_html(acc[1], acc[2], "Investigation acceptance rows", "docs"),
-            "glossary": "".join(gl), "calheld": D(cal["heldout_tokens"], "held-out tokens, inv01_model_check.json"),
+            "glossary": "".join(gl), "calheld": D(cal["runs"]["long_w1"]["heldout"]["tokens"], "held-out tokens, inv01_model_check.json"),
             "calfit": D(cal["fit_tokens"], "fit tokens, inv01_model_check.json"), "calerr": D(cal["max_heldout_total_err_cycles"], "held-out error, inv01_model_check.json"),
             "calsrc": blob(f"{INV}/README.md"), "invdoc": blob("docs/investigation.md")}
 
