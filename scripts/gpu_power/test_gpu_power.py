@@ -492,3 +492,20 @@ def test_analyse_refuses_runs_without_requests(tmp_path):
         z.writestr("runs/baseline_c2_r0.json", _json.dumps(run))
     with _pytest.raises(SystemExit, match="no run"):
         analyse.analyse(str(zp), str(tmp_path / "out"), use_sim=False)
+
+
+def test_get_tokenizer_returns_a_token_source():
+    """Regression (Colab L4 smoke, 4 Dec 2026): the harness passed the raw tokenizer to run_session, which calls
+    tok.ids(), and every request failed with "Qwen2Tokenizer has no attribute ids"."""
+    class FakeTok:
+        def encode(self, text, add_special_tokens=False):
+            return [ord(c) % 997 + 3 for c in text]
+    tok = harness.get_tokenizer("any/model", loader=lambda m: FakeTok())
+    assert isinstance(tok, loadgen.TokenSource)
+    ids = tok.ids("system", 50)
+    assert len(ids) == 50 and ids == tok.ids("system", 50)
+
+    def broken(m):
+        raise OSError("no network")
+    fallback = harness.get_tokenizer("any/model", loader=broken)
+    assert isinstance(fallback, loadgen.TokenSource) and len(fallback.ids("k", 10)) == 10

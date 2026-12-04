@@ -198,13 +198,17 @@ def tail(path, n=40):
         return ""
 
 
-def get_tokenizer(model):
+def get_tokenizer(model, loader=None):
+    """The load generator's token source: the model's tokenizer wrapped in loadgen.TokenSource (which supplies .ids),
+    or seeded random ids when the tokenizer cannot be loaded. Never the raw tokenizer: run_session calls tok.ids()."""
     try:
-        from transformers import AutoTokenizer
-        return AutoTokenizer.from_pretrained(model)
+        if loader is None:
+            from transformers import AutoTokenizer
+            loader = AutoTokenizer.from_pretrained
+        return loadgen.TokenSource(loader(model))
     except Exception as e:
         print("tokenizer unavailable (%s): random token ids, n-gram speculation will see no repetition" % e)
-        return None
+        return loadgen.TokenSource(None)
 
 
 def build_plan(args, choice):
