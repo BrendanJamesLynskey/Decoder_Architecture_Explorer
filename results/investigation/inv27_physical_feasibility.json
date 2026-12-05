@@ -1,0 +1,1174 @@
+{
+ "schema": "inv27/1",
+ "rung": "judgement on R4 inputs (no simulation run)",
+ "title": "INV-27 physical feasibility",
+ "sources": {
+  "S1": "Micron LPDDR5X datasheet (MT62F2G64D8EK-023, 16 GB x64, 441-ball TFBGA 14.0 x 14.0 mm, 1.1 mm; 561-ball CZ package 8.0 x 12.4 mm): https://www.mouser.com/datasheet/2/671/Micron_05092023_441b_y42m_qdp_8dp_auto_lpddr5x-3175561.pdf",
+  "S2": "Micron GDDR7 product brief (266-ball FBGA, 12.0 x 14.0 x 1.1 mm; GDDR6 180 balls): https://my.micron.com/content/dam/micron/global/public/products/product-flyer/gddr7-product-brief.pdf",
+  "S3": "Micron DDR5 SDRAM 16Gb die-revision addenda (x16: 102-ball FBGA 9.0 x 14.0 mm, die rev A and G; 7.5 x 14 mm, rev D; x4/x8: 82-ball 9.0 x 11.0 mm): https://www.farnell.com/datasheets/3916625.pdf",
+  "S4": "Innodisk CAMM2 / LPCAMM2 flyer (LPDDR5X, 128-bit, 8533 MT/s, 3.3 x 7.8 cm): https://www.innodisk.com/upload/file/innodisk_camm2_lpcamm2_flyer.pdf; Micron LPCAMM2 launch coverage (16 GB to 64 GB modules): https://www.servethehome.com/micron-lpcamm2-lpddr5x-replacing-sodimms-up-to-64gb/",
+  "S5": "SOCAMM: Micron module 14 x 90 mm, up to 128 GB (secondary report, bus width and bandwidth not verified): https://www.eetasia.com/micron-bringing-lpddr5x-to-pcs-data-centers/ ; JEDEC SOCAMM2 standardisation report: https://www.tomshardware.com/pc-components/ram/nvidias-homegrown-memory-design-is-nearly-complete-and-standardized-jedec-says-socamm2-will-replace-the-bespoke-socamm1-standard-that-nvidia-created",
+  "S6": "Infineon TDA21472 datasheet (70 A smart power stage, 5 x 6 mm PQFN): https://www.infineon.com/dgdl/Infineon-TDA21472-DataSheet-v01_00-EN.pdf",
+  "S7": "Vicor, 48 V factorized power: current multiplier at 5 A/mm2, 417 A at the load, ChiP-set 650 A continuous (1,200 A peak): https://www.vicorpower.com/resource-library/articles/high-performance-computing/powering-ai-processors-using-a-48v-fpa and https://www.eenewseurope.com/en/current-multiplier-chipset-enables-48v-ai-accelerator-cards/",
+  "S8": "AMD Versal PCB design guide UG863, LPDDR5/5x routing (2000 mil limit for CA/CK and data): https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Physical-Design-Rules-for-LPDDR5/5x-Signals",
+  "S9": "NVIDIA GB10 whitepaper (128 GB LPDDR5x external to the SoC): https://www.nvidia.com/content/dam/en-zz/Solutions/dgx-spark/nvidia-gb10-superchip-whitepaper.pdf ; The Register on GB10 (LPDDR5x 9400 MT/s on a 256-bit bus, 273 to 301 GB/s): https://www.theregister.com/2025/08/27/nvidia_blackwell_gb10/",
+  "S10": "Apple Mac Studio technical specifications (M4 Max 546 GB/s up to 128 GB; M3 Ultra 819 GB/s up to 512 GB): https://www.apple.com/am/mac-studio/specs ; the bus widths (512 and 1,024 bit) are derived here as bandwidth over transfer rate, not stated by the source",
+  "S11": "OCP white paper, Thermal Boundaries in AI Infrastructure, v0.98 public review, Oct 2026 (chassis airflow limit taken at 1,000 W per device; air rack ceiling 45 kW; announced liquid rack 250 kW; die-level flux 50 to 90 W/cm2 through 2024; Table 6: Hopper 700 W, 814 mm2, 86 W/cm2; Blackwell 1,000 W standalone, 1,600 mm2): https://www.opencompute.org/wp-content/uploads/2026/10/Thermal-Boundaries-in-AI-Infrastructure.pdf",
+  "S12": "TrendForce, CoWoS wafer average selling price near 7 nm levels, about $10,000 per wafer (Apr 2026): https://www.trendforce.com/news/2026/04/28/news-tsmc-cowos-wafer-asp-reportedly-nears-7nm-levels-advanced-packaging-poised-to-become-a-key-profit-driver/ ; further 10% to 20% rise reported, unconfirmed: https://trendforce.com/news/2026/10/27/news-tsmc-reportedly-eyes-20-cowos-price-hike-skips-equipment-price-renegotiations-amid-ai-demand-surge",
+  "S13": "CoWoS capacity and concentration (reported 106,000 wafers a month in 2026 on one bank's projection; four large buyers over 90% of CoWoS and HBM by value in 2025, via Epoch AI): https://xenospectrum.com/en/cowos-packaging-bottleneck-nvidia/",
+  "S14": "HBM supply: SK hynix reported sold out for 2026 (https://www.notebookcheck.net/SK-hynix-sells-out-its-DRAM-NAND-and-HBM-chip-supply-to-Nvidia-through-2026-as-AI-demand-outpaces-Samsung-and-Microns-capacity.1151402.0.html); Micron priced most 2026 HBM3E (https://www.theregister.com/2025/09/24/micron_q4_2025/); spot about $2,100 against $300 to $400 long-term for a 36 GB HBM3E module (one secondary source, Sep 2026): https://intuitionlabs.ai/pdfs/hbm-dram-ai-memory-demand.pdf",
+  "S15": "Data-centre construction cost: about $11.3 M per MW shell and core, above $20 M per MW for AI-optimised liquid-cooled (JLL, secondary summary); about $7.7 M to $10.7 M per MW (CBRE, secondary); liquid-cooling premium 7% to 10% (Turner & Townsend): https://www.turnerandtownsend.com/en-us/news/ai-data-center-rush-raises-alarm-over-construction-supply-chain/ and https://build.inc/insights/data-center-construction-costs-2025",
+  "S16": "Graphics card with 16 GDDR7 devices on a 512-bit bus (32 GB, 1,792 GB/s at 28 Gb/s): https://rog.asus.com/graphics-cards/graphics-cards/rog-astral/rog-astral-rtx5090-32g-gaming/spec/",
+  "S17": "Hardware System Design Explorer (author's tool, read-only): `DRAM_LINES` catalogue (shore mm and signal pins per unit, capacity, energy) and the pad model in `index.html` lines 1339 to 1341: shoreNeed = units x shore; pad-limited die = (shoreNeed / (4 x 0.8))^2; edge available = 4 x sqrt(die) x 0.8",
+  "S18": "INV-26 (`inv26_memory_without_hbm.json`, `inv26_raw.json`): chip presets (board limit `tdp_w`, static power, area), cost per task, energy per task, devices, sessions in flight; INV-25 (`inv25_raw.json`): recorded B200 and H100 board power"
+ },
+ "assumptions": [
+  {
+   "id": "A1",
+   "text": "Memory packages are x64 LPDDR5X BGAs of 14.0 x 14.0 mm (441-ball, 16 GB, four x16 channels); the 8.0 x 12.4 mm 561-ball outline is used only for the on-package case",
+   "basis": "S1",
+   "if_wrong": "If the real part is larger, ring-1 counts fall by one per side at 45 mm"
+  },
+  {
+   "id": "A2",
+   "text": "Board-level LPDDR5X runs at 8,533 MT/s (68.3 GB/s per package); INV-26 simulated 9,600 MT/s (76.8 GB/s) which is kept for on-package parts",
+   "basis": "judgement",
+   "if_wrong": "If 9,600 is routable on the board, board bandwidth rises 12.5%"
+  },
+  {
+   "id": "A3",
+   "text": "LPDDR5X board route budget 40 mm from the SoC ball to the memory ball for 8,533 MT/s (one vendor LPDDR5 guide gives 2000 mil, about 50 mm, at lower rates; no published LPDDR5X-8533 limit found); 25 mm if 9,600 is wanted",
+   "basis": "S8, judgement",
+   "if_wrong": "Decides whether a second ring is possible at all"
+  },
+  {
+   "id": "A4",
+   "text": "Ring 1 keep-out between the SoC package edge and a memory package: 3 mm (decoupling, via fields, rework clearance); gap between memory packages: 1 mm",
+   "basis": "judgement",
+   "if_wrong": "Each extra mm of gap removes about one package per 55 mm side at 8 mm gap"
+  },
+  {
+   "id": "A5",
+   "text": "Escape and length-matching add 30% to the Manhattan route; 3 mm of the route lies inside the SoC's outer ball rows",
+   "basis": "judgement",
+   "if_wrong": "Shifts ring 1 and ring 2 route estimates by a few mm"
+  },
+  {
+   "id": "A6",
+   "text": "Usable edge per side is the package side minus 10 mm (heat-sink retention hardware and corner routing)",
+   "basis": "judgement",
+   "if_wrong": "At 45 mm this is the difference between 2 and 3 packages a side"
+  },
+  {
+   "id": "A7",
+   "text": "Routing density 0.2 mm pitch (4/4 mil) on every signal layer, 5 traces per mm per layer; ring-2 signals must cross the ring-1 gaps",
+   "basis": "judgement",
+   "if_wrong": "Sets the layer count for ring 2"
+  },
+  {
+   "id": "A8",
+   "text": "SoC BGA ball pitch 0.8 mm, 85% of the area usable for balls; signal to ground and power balls 1 to 1 for memory signals (the explorer notes 'roughly double with power and ground'); 1,000 balls for the scale-up link, host link and control",
+   "basis": "S17, judgement",
+   "if_wrong": "Decides the minimum package size for 16 LPDDR5X packages"
+  },
+  {
+   "id": "A9",
+   "text": "Core rail 0.75 V; core current is the board limit minus the memory interface power at full bandwidth (memory has its own rails); the B200 core share is taken as 85% of its 1,000 W",
+   "basis": "judgement",
+   "if_wrong": "Current scales with 1 over the rail voltage"
+  },
+  {
+   "id": "A10",
+   "text": "VRM phase: 70 A power stage (5 x 6 mm) derated to 70% (49 A continuous) at board temperatures; phase footprint with inductor and capacitors 200 mm2 (power stage 30 mm2 plus 170 mm2); conversion efficiency 90% at full load from 12 V; 48 V vertical delivery counted from the 650 A continuous ChiP-set",
+   "basis": "S6, S7, judgement",
+   "if_wrong": "The owner knows these figures better than any of the sources; phase area is the least certain"
+  },
+  {
+   "id": "A11",
+   "text": "Memory rails (about 3.5 W per LPDDR5X package: 76.8 GB/s x 5 pJ/bit plus background) need about 150 mm2 of converters in all and sit in ring 2; they do not compete for ring 1",
+   "basis": "S17, judgement",
+   "if_wrong": "Negligible against the core rail"
+  },
+  {
+   "id": "A12",
+   "text": "DDR5 as memory-down: one 64-bit channel is four x16 components (9.0 x 14.0 mm, 102-ball) in a 2 x 2 block of 19 x 29 mm, 16 GB (32 Gb dies, one rank), 51.2 GB/s at 6,400 MT/s, 120 signal pins; route budget 60 mm",
+   "basis": "S3, S17, judgement",
+   "if_wrong": "The explorer's 64 GB per channel assumes a DIMM; memory-down is 16 GB to 32 GB"
+  },
+  {
+   "id": "A13",
+   "text": "GDDR7 device 12 x 14 mm, 3 GB, 128 GB/s at 32 Gb/s, 72 signal pins, route budget 40 mm",
+   "basis": "S2, S17, judgement",
+   "if_wrong": "A published card places 16 devices around one package"
+  },
+  {
+   "id": "A14",
+   "text": "LPCAMM2 module 33 x 78 mm, 128-bit LPDDR5X at 8,533 MT/s (136.5 GB/s), 64 GB; route from SoC to connector 20 mm plus in-module route 25 mm; one module per package side, because the 78 mm length exceeds the edge",
+   "basis": "S4, judgement",
+   "if_wrong": "Module count follows the board outline, not the package"
+  },
+  {
+   "id": "A15",
+   "text": "SOCAMM taken as a 14 x 90 mm module of 128-bit LPDDR5X at 8,533 MT/s and 128 GB; the bus width and bandwidth are not verified in public sources found",
+   "basis": "S5",
+   "if_wrong": "Marked 'not verified'; treat its bandwidth as unknown"
+  },
+  {
+   "id": "A16",
+   "text": "On-package case: memory packages sit on the substrate beside the die; the die edge available for memory is 0.8 x the perimeter less 15 mm for the scale-up and host links; one x64 package needs 4 mm of die edge (4 x16 channels at 1.0 mm); substrate routing under 20 mm",
+   "basis": "S17, judgement",
+   "if_wrong": "Decides whether one die can carry 8 or 16 packages"
+  },
+  {
+   "id": "A17",
+   "text": "Cooling class thresholds: plain air heat sink up to about 350 W, high-end air (vapour chamber, heat pipes) up to the 1,000 W chassis airflow limit, a cold plate above that, and a cold plate or a vapour chamber with a held limit above 90 W/cm2 at the die (the top of the shipped band); air rack ceiling 45 kW, liquid rack 250 kW; host, network and fan overhead 1.3 over the package power",
+   "basis": "S11, judgement",
+   "if_wrong": "Class boundaries are published as trends, not hard limits"
+  },
+  {
+   "id": "A18",
+   "text": "B200 die area taken as 1,600 mm2 (two reticle-limited dies) from the OCP table; H100 814 mm2; the INV-26 chip areas are the simulator's (350 mm2 logic allowance; 387.6 mm2 with the extra memory PHY; 813.9 mm2 with 1 GiB SRAM)",
+   "basis": "S11, S18",
+   "if_wrong": "Heat flux is power over the area listed"
+  },
+  {
+   "id": "A19",
+   "text": "Facility capital $8,000, $11,300 and $20,000 per kW of provisioned IT power (low, middle, high); capital recovery over 15 years at 6% (0.103 a year), the facility 80% used; liquid adds 10% to the facility capital; the provisioned power per device is its board limit",
+   "basis": "S15, S11",
+   "if_wrong": "Replace with the owner's real cost per kW"
+  },
+  {
+   "id": "A20",
+   "text": "CoWoS: $10,000 a wafer and about 50 sites of 1,000 mm2 per 300 mm wafer after edge loss gives about $200 a package for the interposer step; HBM3E at $300 to $400 (long-term, 36 GB) to $2,100 (spot) per 36 GB module, scaled by capacity to a 24 GB stack",
+   "basis": "S12, S14",
+   "if_wrong": "One secondary source for HBM prices; a new entrant gets neither the long-term price nor the slots by default"
+  },
+  {
+   "id": "A21",
+   "text": "A new entrant at small volume reaches an HBM design only through a packaging partner or a buyer that holds the allocation; public statements say supply is committed to large buyers (judgement from S13 and S14)",
+   "basis": "S13, S14, judgement",
+   "if_wrong": "No source says a small buyer cannot buy; none says it can"
+  },
+  {
+   "id": "A22",
+   "text": "Average power at capacity is the INV-26 energy per task over the cluster time per task from the same row; it overstates INV-25's recorded B200 board power by about 29% for the one cell where both exist, so averages are quoted as a range with the board limit as the design point",
+   "basis": "S18",
+   "if_wrong": "Heat and rack figures use the board limit, so this only affects the average"
+  }
+ ],
+ "constants": {
+  "lpddr5x": {
+   "w": 14.0,
+   "d": 14.0,
+   "gb": 16.0,
+   "bw_8533": 68.264,
+   "bw_9600": 76.8,
+   "sig": 144,
+   "pj": 5.0,
+   "rate": 8533
+  },
+  "gddr7": {
+   "w": 12.0,
+   "d": 14.0,
+   "gb": 3.0,
+   "bw": 128.0,
+   "sig": 72
+  },
+  "ddr5": {
+   "w": 19.0,
+   "d": 29.0,
+   "gb": 16.0,
+   "bw": 51.2,
+   "sig": 120
+  },
+  "lpcamm2": {
+   "w": 33.0,
+   "d": 78.0,
+   "gb": 64.0,
+   "bw": 136.5
+  },
+  "socamm": {
+   "w": 14.0,
+   "d": 90.0,
+   "gb": 128.0,
+   "bw": 136.5
+  },
+  "soc_sides": [
+   45,
+   55,
+   70
+  ],
+  "gap": 1.0,
+  "keep": 3.0,
+  "end_mm": 10.0,
+  "ball_pitch": 0.8,
+  "core_v": 0.75,
+  "stage_a": 70.0,
+  "derate": 0.7,
+  "phase_mm2": 200.0,
+  "vrm_eff": 0.9,
+  "rack_air_kw": 45.0,
+  "rack_liquid_kw": 250.0,
+  "overhead": 1.3,
+  "facility_usd_per_kw": {
+   "low": 8000.0,
+   "mid": 11300.0,
+   "high": 20000.0
+  },
+  "crf": 0.103,
+  "facility_use": 0.8,
+  "liquid_premium": 0.1
+ },
+ "designs": [
+  {
+   "key": "hbm-4",
+   "name": "HBM capacity-first (4 HBM3e stacks)",
+   "board_limit_w": 481.0,
+   "die_mm2": 350.0,
+   "flux_w_cm2": 137.0,
+   "core_rail_w": 320.0,
+   "core_current_a": 426.0,
+   "vrm_phases": 9,
+   "vrm_area_mm2": 1800.0,
+   "vrm_slot_equivalents": 8.0,
+   "vrm_loss_w": 36.0,
+   "vicor_pairs": 1,
+   "cooling": "above the shipped air band at the limit: cold plate, or a vapour chamber if the limit is not held",
+   "devices_per_air_rack": 71,
+   "devices_per_liquid_rack": 399,
+   "rack_kw_air": 44.4,
+   "rack_kw_liquid": 249.5,
+   "price_per_hour": 2.132701421800948,
+   "avg": {
+    "8b": {
+     "avg_w": 325.0,
+     "device_hours_per_task": 0.0036099815288281305,
+     "sessions_per_device": 21.677262409952096,
+     "usd_per_task": 0.007821161897282105,
+     "usd_capital": 0.007699012739206914,
+     "usd_energy": 0.00012214915807518947
+    },
+    "70b": {
+     "avg_w": 264.0,
+     "device_hours_per_task": 0.03360999676961415,
+     "sessions_per_device": 3.19144885636643,
+     "usd_per_task": 0.07260240267476276,
+     "usd_capital": 0.07168008789728138,
+     "usd_energy": 0.000922314777481383
+    }
+   },
+   "note": "INV-26 preset board limit",
+   "flux_avg_w_cm2": {
+    "8b": 93.0,
+    "70b": 75.0
+   }
+  },
+  {
+   "key": "lp4",
+   "name": "LPDDR5X, 4 channels (32 x16 units)",
+   "board_limit_w": 342.0,
+   "die_mm2": 350.0,
+   "flux_w_cm2": 98.0,
+   "core_rail_w": 317.0,
+   "core_current_a": 423.0,
+   "vrm_phases": 9,
+   "vrm_area_mm2": 1800.0,
+   "vrm_slot_equivalents": 8.0,
+   "vrm_loss_w": 35.0,
+   "vicor_pairs": 1,
+   "cooling": "above the shipped air band at the limit: cold plate, or a vapour chamber if the limit is not held",
+   "devices_per_air_rack": 101,
+   "devices_per_liquid_rack": 562,
+   "rack_kw_air": 44.8,
+   "rack_kw_liquid": 249.6,
+   "price_per_hour": 1.098664368806549,
+   "avg": {
+    "8b": {
+     "avg_w": 62.0,
+     "device_hours_per_task": 0.026590105983627776,
+     "sessions_per_device": 2.459236630032574,
+     "usd_per_task": 0.029384741738899562,
+     "usd_capital": 0.02921360200700165,
+     "usd_energy": 0.00017113973189790977
+    }
+   },
+   "note": "INV-26 preset board limit",
+   "flux_avg_w_cm2": {
+    "8b": 18.0
+   }
+  },
+  {
+   "key": "lp8",
+   "name": "LPDDR5X, 8 channels (64 x16 units)",
+   "board_limit_w": 363.0,
+   "die_mm2": 387.6,
+   "flux_w_cm2": 94.0,
+   "core_rail_w": 314.0,
+   "core_current_a": 419.0,
+   "vrm_phases": 9,
+   "vrm_area_mm2": 1800.0,
+   "vrm_slot_equivalents": 8.0,
+   "vrm_loss_w": 35.0,
+   "vicor_pairs": 1,
+   "cooling": "above the shipped air band at the limit: cold plate, or a vapour chamber if the limit is not held",
+   "devices_per_air_rack": 95,
+   "devices_per_liquid_rack": 529,
+   "rack_kw_air": 44.9,
+   "rack_kw_liquid": 249.7,
+   "price_per_hour": 1.6642826367944852,
+   "avg": {
+    "8b": {
+     "avg_w": 114.0,
+     "device_hours_per_task": 0.012474625409860957,
+     "sessions_per_device": 5.266697232556219,
+     "usd_per_task": 0.02090881486892134,
+     "usd_capital": 0.02076130247014688,
+     "usd_energy": 0.00014751239877445964
+    }
+   },
+   "note": "INV-26 preset board limit",
+   "flux_avg_w_cm2": {
+    "8b": 29.0
+   }
+  },
+  {
+   "key": "speed",
+   "name": "speed-first (1 GiB SRAM + 1 HBM3e stack)",
+   "board_limit_w": 458.0,
+   "die_mm2": 813.9,
+   "flux_w_cm2": 56.0,
+   "core_rail_w": 418.0,
+   "core_current_a": 557.0,
+   "vrm_phases": 12,
+   "vrm_area_mm2": 2400.0,
+   "vrm_slot_equivalents": 10.7,
+   "vrm_loss_w": 46.0,
+   "vicor_pairs": 1,
+   "cooling": "air, high-end heat sink with vapour chamber or heat pipes",
+   "devices_per_air_rack": 75,
+   "devices_per_liquid_rack": 419,
+   "rack_kw_air": 44.7,
+   "rack_kw_liquid": 249.6,
+   "price_per_hour": 1.568965706119776,
+   "avg": {
+    "8b": {
+     "avg_w": 121.0,
+     "device_hours_per_task": 0.010606708119566908,
+     "sessions_per_device": 6.1709059679048766,
+     "usd_per_task": 0.016775472079692825,
+     "usd_capital": 0.016641561294422652,
+     "usd_energy": 0.0001339107852701737
+    }
+   },
+   "note": "board limit by INV-08's rule: static 53 W + 300 W + HBM at full bandwidth 40 W + SRAM term 65 W (the lp4-sram preset's)",
+   "flux_avg_w_cm2": {
+    "8b": 15.0
+   }
+  },
+  {
+   "key": "b200",
+   "name": "B200 (reference GPU)",
+   "board_limit_w": 1000.0,
+   "die_mm2": 1600.0,
+   "flux_w_cm2": 62.0,
+   "core_rail_w": 850.0,
+   "core_current_a": 1133.0,
+   "vrm_phases": 24,
+   "vrm_area_mm2": 4800.0,
+   "vrm_slot_equivalents": 21.3,
+   "vrm_loss_w": 94.0,
+   "vicor_pairs": 2,
+   "cooling": "air, high-end heat sink with vapour chamber or heat pipes",
+   "devices_per_air_rack": 34,
+   "devices_per_liquid_rack": 192,
+   "rack_kw_air": 44.2,
+   "rack_kw_liquid": 249.6,
+   "price_per_hour": 5.0,
+   "avg": {
+    "8b": {
+     "avg_w": 881.0,
+     "device_hours_per_task": 0.0017959629775283646,
+     "sessions_per_device": 40.0430286270823,
+     "usd_per_task": 0.009144286181764076,
+     "usd_capital": 0.008979814887641822,
+     "usd_energy": 0.00016447129412225364
+    },
+    "70b": {
+     "avg_w": 852.0,
+     "device_hours_per_task": 0.011281721617307328,
+     "sessions_per_device": 8.373724465872495,
+     "usd_per_task": 0.05740864374888788,
+     "usd_capital": 0.05640860808653664,
+     "usd_energy": 0.0010000356623512427
+    }
+   },
+   "note": "board limit 1,000 W and 1,600 mm2 from the OCP table; HBM share taken as 150 W (A9)",
+   "flux_avg_w_cm2": {
+    "8b": 55.0,
+    "70b": 53.0
+   }
+  },
+  {
+   "key": "h100",
+   "name": "H100 (reference GPU)",
+   "board_limit_w": 700.0,
+   "die_mm2": 814.0,
+   "flux_w_cm2": 86.0,
+   "core_rail_w": 595.0,
+   "core_current_a": 793.0,
+   "vrm_phases": 17,
+   "vrm_area_mm2": 3400.0,
+   "vrm_slot_equivalents": 15.1,
+   "vrm_loss_w": 66.0,
+   "vicor_pairs": 2,
+   "cooling": "air, high-end heat sink with vapour chamber or heat pipes",
+   "devices_per_air_rack": 49,
+   "devices_per_liquid_rack": 274,
+   "rack_kw_air": 44.6,
+   "rack_kw_liquid": 249.3,
+   "price_per_hour": 3.0,
+   "avg": {
+    "8b": {
+     "avg_w": 457.0,
+     "device_hours_per_task": 0.007455384368794522,
+     "sessions_per_device": 10.800210880276216,
+     "usd_per_task": 0.022720437256114334,
+     "usd_capital": 0.022366153106383565,
+     "usd_energy": 0.0003542841497307697
+    },
+    "70b": {
+     "avg_w": 368.0,
+     "device_hours_per_task": 0.06842521958804393,
+     "sessions_per_device": 1.5920446509872395,
+     "usd_per_task": 0.20789234067812676,
+     "usd_capital": 0.2052756587641318,
+     "usd_energy": 0.0026166819139949392
+    }
+   },
+   "note": "700 W, 814 mm2 (OCP table)",
+   "flux_avg_w_cm2": {
+    "8b": 56.0,
+    "70b": 45.0
+   }
+  }
+ ],
+ "packages": [
+  {
+   "soc_mm": 45,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages",
+   "variant": "power stages share one side of ring 1, memory on 3 sides",
+   "slots": 6,
+   "ball_cap": 5,
+   "packages": 5,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 341.0,
+   "cap_gb": 80.0,
+   "signal_pins": 720,
+   "balls_needed": 1440,
+   "binding": "binds: balls; SoC balls allow 5 (2,689 balls at 0.8 mm pitch); edge slots 6"
+  },
+  {
+   "soc_mm": 45,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages",
+   "variant": "vertical power on the back, memory on 4 sides",
+   "slots": 8,
+   "ball_cap": 5,
+   "packages": 5,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 341.0,
+   "cap_gb": 80.0,
+   "signal_pins": 720,
+   "balls_needed": 1440,
+   "binding": "binds: balls; SoC balls allow 5 (2,689 balls at 0.8 mm pitch); edge slots 8"
+  },
+  {
+   "soc_mm": 45,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages",
+   "variant": "memory on both faces of the board, 4 sides",
+   "slots": 16,
+   "ball_cap": 5,
+   "packages": 5,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 341.0,
+   "cap_gb": 80.0,
+   "signal_pins": 720,
+   "balls_needed": 1440,
+   "binding": "binds: balls; SoC balls allow 5 (2,689 balls at 0.8 mm pitch); edge slots 16; two faces double the escape layers"
+  },
+  {
+   "soc_mm": 45,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages, second ring",
+   "variant": "ring 2 of the 4-side layout",
+   "slots": 8,
+   "ball_cap": 5,
+   "packages": 0,
+   "ring": 2,
+   "route_mm": 36.4,
+   "bw_gbs": null,
+   "cap_gb": null,
+   "signal_pins": null,
+   "balls_needed": null,
+   "binding": "route 36.4 mm: passes a 40 mm budget, fails a 25 mm budget; 144 signals per package through a 3 mm gap need about 10 layers"
+  },
+  {
+   "soc_mm": 45,
+   "route": "board",
+   "iface": "GDDR7 x32 devices",
+   "variant": "memory on 3 sides",
+   "slots": 6,
+   "ball_cap": 11,
+   "packages": 6,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 768.0,
+   "cap_gb": 18.0,
+   "signal_pins": 432,
+   "balls_needed": 864,
+   "binding": "binds: edge slots; SoC balls allow 11; edge slots 6; a published card places 16 round one package (S16)"
+  },
+  {
+   "soc_mm": 45,
+   "route": "board",
+   "iface": "GDDR7 x32 devices",
+   "variant": "memory on 4 sides",
+   "slots": 8,
+   "ball_cap": 11,
+   "packages": 8,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 1024.0,
+   "cap_gb": 24.0,
+   "signal_pins": 576,
+   "balls_needed": 1152,
+   "binding": "binds: edge slots; SoC balls allow 11; edge slots 8; a published card places 16 round one package (S16)"
+  },
+  {
+   "soc_mm": 45,
+   "route": "board",
+   "iface": "DDR5 64-bit channels, memory-down",
+   "variant": "4 sides, 2 x 2 component block (19 x 29 mm) per channel",
+   "slots": 4,
+   "ball_cap": 7,
+   "packages": 4,
+   "ring": 1,
+   "route_mm": 26.7,
+   "bw_gbs": 205.0,
+   "cap_gb": 64.0,
+   "signal_pins": 480,
+   "balls_needed": 960,
+   "binding": "binds: edge slots; SoC balls allow 7; edge slots 4"
+  },
+  {
+   "soc_mm": 45,
+   "route": "module",
+   "iface": "LPCAMM2 modules, 128-bit",
+   "variant": "one per side (78 mm length exceeds the edge)",
+   "slots": 4,
+   "ball_cap": null,
+   "packages": 4,
+   "ring": 0,
+   "route_mm": 45.0,
+   "bw_gbs": 546.0,
+   "cap_gb": 256.0,
+   "signal_pins": null,
+   "balls_needed": null,
+   "binding": "8,533 MT/s is the listed top rate"
+  },
+  {
+   "soc_mm": 45,
+   "route": "module",
+   "iface": "SOCAMM modules (bandwidth not verified)",
+   "variant": "3 sides, 14 mm wide, 90 mm deep",
+   "slots": 6,
+   "ball_cap": null,
+   "packages": 6,
+   "ring": 1,
+   "route_mm": null,
+   "bw_gbs": null,
+   "cap_gb": 768.0,
+   "signal_pins": null,
+   "balls_needed": null,
+   "binding": "bandwidth not verified in public sources"
+  },
+  {
+   "soc_mm": 55,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages",
+   "variant": "power stages share one side of ring 1, memory on 3 sides",
+   "slots": 9,
+   "ball_cap": 10,
+   "packages": 9,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 614.0,
+   "cap_gb": 144.0,
+   "signal_pins": 1296,
+   "balls_needed": 2592,
+   "binding": "binds: edge slots; SoC balls allow 10; edge slots 9"
+  },
+  {
+   "soc_mm": 55,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages",
+   "variant": "vertical power on the back, memory on 4 sides",
+   "slots": 12,
+   "ball_cap": 10,
+   "packages": 10,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 683.0,
+   "cap_gb": 160.0,
+   "signal_pins": 1440,
+   "balls_needed": 2880,
+   "binding": "binds: balls; SoC balls allow 10 (4,017 balls at 0.8 mm pitch); edge slots 12"
+  },
+  {
+   "soc_mm": 55,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages",
+   "variant": "memory on both faces of the board, 4 sides",
+   "slots": 24,
+   "ball_cap": 10,
+   "packages": 10,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 683.0,
+   "cap_gb": 160.0,
+   "signal_pins": 1440,
+   "balls_needed": 2880,
+   "binding": "binds: balls; SoC balls allow 10 (4,017 balls at 0.8 mm pitch); edge slots 24; two faces double the escape layers"
+  },
+  {
+   "soc_mm": 55,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages, second ring",
+   "variant": "ring 2 of the 4-side layout",
+   "slots": 12,
+   "ball_cap": 10,
+   "packages": 0,
+   "ring": 2,
+   "route_mm": 36.4,
+   "bw_gbs": null,
+   "cap_gb": null,
+   "signal_pins": null,
+   "balls_needed": null,
+   "binding": "route 36.4 mm: passes a 40 mm budget, fails a 25 mm budget; 144 signals per package through a 3 mm gap need about 10 layers"
+  },
+  {
+   "soc_mm": 55,
+   "route": "board",
+   "iface": "GDDR7 x32 devices",
+   "variant": "memory on 3 sides",
+   "slots": 9,
+   "ball_cap": 20,
+   "packages": 9,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 1152.0,
+   "cap_gb": 27.0,
+   "signal_pins": 648,
+   "balls_needed": 1296,
+   "binding": "binds: edge slots; SoC balls allow 20; edge slots 9; a published card places 16 round one package (S16)"
+  },
+  {
+   "soc_mm": 55,
+   "route": "board",
+   "iface": "GDDR7 x32 devices",
+   "variant": "memory on 4 sides",
+   "slots": 12,
+   "ball_cap": 20,
+   "packages": 12,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 1536.0,
+   "cap_gb": 36.0,
+   "signal_pins": 864,
+   "balls_needed": 1728,
+   "binding": "binds: edge slots; SoC balls allow 20; edge slots 12; a published card places 16 round one package (S16)"
+  },
+  {
+   "soc_mm": 55,
+   "route": "board",
+   "iface": "DDR5 64-bit channels, memory-down",
+   "variant": "4 sides, 2 x 2 component block (19 x 29 mm) per channel",
+   "slots": 8,
+   "ball_cap": 12,
+   "packages": 8,
+   "ring": 1,
+   "route_mm": 26.7,
+   "bw_gbs": 410.0,
+   "cap_gb": 128.0,
+   "signal_pins": 960,
+   "balls_needed": 1920,
+   "binding": "binds: edge slots; SoC balls allow 12; edge slots 8"
+  },
+  {
+   "soc_mm": 55,
+   "route": "module",
+   "iface": "LPCAMM2 modules, 128-bit",
+   "variant": "one per side (78 mm length exceeds the edge)",
+   "slots": 4,
+   "ball_cap": null,
+   "packages": 4,
+   "ring": 0,
+   "route_mm": 45.0,
+   "bw_gbs": 546.0,
+   "cap_gb": 256.0,
+   "signal_pins": null,
+   "balls_needed": null,
+   "binding": "8,533 MT/s is the listed top rate"
+  },
+  {
+   "soc_mm": 55,
+   "route": "module",
+   "iface": "SOCAMM modules (bandwidth not verified)",
+   "variant": "3 sides, 14 mm wide, 90 mm deep",
+   "slots": 9,
+   "ball_cap": null,
+   "packages": 9,
+   "ring": 1,
+   "route_mm": null,
+   "bw_gbs": null,
+   "cap_gb": 1152.0,
+   "signal_pins": null,
+   "balls_needed": null,
+   "binding": "bandwidth not verified in public sources"
+  },
+  {
+   "soc_mm": 70,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages",
+   "variant": "power stages share one side of ring 1, memory on 3 sides",
+   "slots": 12,
+   "ball_cap": 19,
+   "packages": 12,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 819.0,
+   "cap_gb": 192.0,
+   "signal_pins": 1728,
+   "balls_needed": 3456,
+   "binding": "binds: edge slots; SoC balls allow 19; edge slots 12"
+  },
+  {
+   "soc_mm": 70,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages",
+   "variant": "vertical power on the back, memory on 4 sides",
+   "slots": 16,
+   "ball_cap": 19,
+   "packages": 16,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 1092.0,
+   "cap_gb": 256.0,
+   "signal_pins": 2304,
+   "balls_needed": 4608,
+   "binding": "binds: edge slots; SoC balls allow 19; edge slots 16"
+  },
+  {
+   "soc_mm": 70,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages",
+   "variant": "memory on both faces of the board, 4 sides",
+   "slots": 32,
+   "ball_cap": 19,
+   "packages": 19,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 1297.0,
+   "cap_gb": 304.0,
+   "signal_pins": 2736,
+   "balls_needed": 5472,
+   "binding": "binds: balls; SoC balls allow 19 (6,507 balls at 0.8 mm pitch); edge slots 32; two faces double the escape layers"
+  },
+  {
+   "soc_mm": 70,
+   "route": "board",
+   "iface": "LPDDR5X x64 packages, second ring",
+   "variant": "ring 2 of the 4-side layout",
+   "slots": 16,
+   "ball_cap": 19,
+   "packages": 0,
+   "ring": 2,
+   "route_mm": 36.4,
+   "bw_gbs": null,
+   "cap_gb": null,
+   "signal_pins": null,
+   "balls_needed": null,
+   "binding": "route 36.4 mm: passes a 40 mm budget, fails a 25 mm budget; 144 signals per package through a 3 mm gap need about 10 layers"
+  },
+  {
+   "soc_mm": 70,
+   "route": "board",
+   "iface": "GDDR7 x32 devices",
+   "variant": "memory on 3 sides",
+   "slots": 12,
+   "ball_cap": 38,
+   "packages": 12,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 1536.0,
+   "cap_gb": 36.0,
+   "signal_pins": 864,
+   "balls_needed": 1728,
+   "binding": "binds: edge slots; SoC balls allow 38; edge slots 12; a published card places 16 round one package (S16)"
+  },
+  {
+   "soc_mm": 70,
+   "route": "board",
+   "iface": "GDDR7 x32 devices",
+   "variant": "memory on 4 sides",
+   "slots": 16,
+   "ball_cap": 38,
+   "packages": 16,
+   "ring": 1,
+   "route_mm": 16.9,
+   "bw_gbs": 2048.0,
+   "cap_gb": 48.0,
+   "signal_pins": 1152,
+   "balls_needed": 2304,
+   "binding": "binds: edge slots; SoC balls allow 38; edge slots 16; a published card places 16 round one package (S16)"
+  },
+  {
+   "soc_mm": 70,
+   "route": "board",
+   "iface": "DDR5 64-bit channels, memory-down",
+   "variant": "4 sides, 2 x 2 component block (19 x 29 mm) per channel",
+   "slots": 12,
+   "ball_cap": 22,
+   "packages": 12,
+   "ring": 1,
+   "route_mm": 26.7,
+   "bw_gbs": 614.0,
+   "cap_gb": 192.0,
+   "signal_pins": 1440,
+   "balls_needed": 2880,
+   "binding": "binds: edge slots; SoC balls allow 22; edge slots 12"
+  },
+  {
+   "soc_mm": 70,
+   "route": "module",
+   "iface": "LPCAMM2 modules, 128-bit",
+   "variant": "one per side (78 mm length exceeds the edge)",
+   "slots": 4,
+   "ball_cap": null,
+   "packages": 4,
+   "ring": 0,
+   "route_mm": 45.0,
+   "bw_gbs": 546.0,
+   "cap_gb": 256.0,
+   "signal_pins": null,
+   "balls_needed": null,
+   "binding": "8,533 MT/s is the listed top rate"
+  },
+  {
+   "soc_mm": 70,
+   "route": "module",
+   "iface": "SOCAMM modules (bandwidth not verified)",
+   "variant": "3 sides, 14 mm wide, 90 mm deep",
+   "slots": 12,
+   "ball_cap": null,
+   "packages": 12,
+   "ring": 1,
+   "route_mm": null,
+   "bw_gbs": null,
+   "cap_gb": 1536.0,
+   "signal_pins": null,
+   "balls_needed": null,
+   "binding": "bandwidth not verified in public sources"
+  }
+ ],
+ "on_package": [
+  {
+   "design": "350 mm2 logic die (4-channel LPDDR5X chip)",
+   "die_mm2": 350.0,
+   "die_side_mm": 18.7,
+   "edge_for_memory_mm": 44.9,
+   "packages_by_edge": 11,
+   "packages_adjacent": 8,
+   "packages_one_die": 8
+  },
+  {
+   "design": "387.6 mm2 (INV-26 8-channel chip)",
+   "die_mm2": 387.6,
+   "die_side_mm": 19.7,
+   "edge_for_memory_mm": 48.0,
+   "packages_by_edge": 12,
+   "packages_adjacent": 8,
+   "packages_one_die": 8
+  },
+  {
+   "design": "610 mm2 (pad-limited: 16 packages and the links, assumption)",
+   "die_mm2": 610.0,
+   "die_side_mm": 24.7,
+   "edge_for_memory_mm": 64.0,
+   "packages_by_edge": 16,
+   "packages_adjacent": 8,
+   "packages_one_die": 8
+  }
+ ],
+ "sensitivity": [
+  {
+   "size": "8b",
+   "workload": "interactive",
+   "case": "none",
+   "usd": {
+    "hbm": 0.007821161897282105,
+    "speed": 0.016775472079692825,
+    "b200": 0.009144286181764076,
+    "h100": 0.022720437256114334,
+    "lp8": 0.02090881486892134,
+    "lp4": 0.029384741738899562
+   },
+   "lp8_over_hbm": 2.673364283149191,
+   "lp8_over_gpu": 2.286544236839239,
+   "lp4_over_gpu": 3.2134538612209953,
+   "speed_over_hbm": 2.144882346128443,
+   "hbm_over_gpu": 0.8553058972366152,
+   "facility_share_hbm": 0.0
+  },
+  {
+   "size": "8b",
+   "workload": "interactive",
+   "case": "low",
+   "usd": {
+    "hbm": 0.008025327781851433,
+    "speed": 0.01734666026329151,
+    "b200": 0.009355455344646976,
+    "h100": 0.023334059645372423,
+    "lp8": 0.02144125067879496,
+    "lp4": 0.030453991822665855
+   },
+   "lp8_over_hbm": 2.671697812428602,
+   "lp8_over_gpu": 2.2918446926330804,
+   "lp4_over_gpu": 3.2552121410200607,
+   "speed_over_hbm": 2.1614893166755684,
+   "hbm_over_gpu": 0.857823321923436,
+   "facility_share_hbm": 0.025440192615064458
+  },
+  {
+   "size": "8b",
+   "workload": "interactive",
+   "case": "mid",
+   "usd": {
+    "hbm": 0.008109546209236282,
+    "speed": 0.01758227538902597,
+    "b200": 0.009442562624336175,
+    "h100": 0.023587178880941383,
+    "lp8": 0.021660880450367827,
+    "lp4": 0.03089505748221945
+   },
+   "lp8_over_hbm": 2.6710348386322034,
+   "lp8_over_gpu": 2.2939620643385052,
+   "lp4_over_gpu": 3.2718933102539434,
+   "speed_over_hbm": 2.1680960852039814,
+   "hbm_over_gpu": 0.858828956912149,
+   "facility_share_hbm": 0.035561091152760765
+  },
+  {
+   "size": "8b",
+   "workload": "interactive",
+   "case": "high",
+   "usd": {
+    "hbm": 0.008331576608705427,
+    "speed": 0.01820344253868954,
+    "b200": 0.00967220908897133,
+    "h100": 0.024254493229259554,
+    "lp8": 0.02223990439360539,
+    "lp4": 0.03205786694831529
+   },
+   "lp8_over_hbm": 2.6693512450413706,
+   "lp8_over_gpu": 2.2993614167175407,
+   "lp4_over_gpu": 3.3144307214025237,
+   "speed_over_hbm": 2.1848736912134115,
+   "hbm_over_gpu": 0.8613933520322105,
+   "facility_share_hbm": 0.06126267996983959
+  },
+  {
+   "size": "8b",
+   "workload": "interactive",
+   "case": "mid+liquid-for-b200",
+   "usd": {
+    "hbm": 0.008109546209236282,
+    "speed": 0.01758227538902597,
+    "b200": 0.009472390268593384,
+    "h100": 0.023587178880941383,
+    "lp8": 0.021660880450367827,
+    "lp4": 0.03089505748221945
+   },
+   "lp8_over_hbm": 2.6710348386322034,
+   "lp8_over_gpu": 2.286738598829331,
+   "lp4_over_gpu": 3.261590433478545,
+   "speed_over_hbm": 2.1680960852039814,
+   "hbm_over_gpu": 0.8561245872780662,
+   "facility_share_hbm": 0.035561091152760765
+  },
+  {
+   "size": "8b",
+   "workload": "interactive",
+   "case": "lp4 best variant",
+   "name": "lp4-tp8",
+   "usd": 0.029384741738899562
+  },
+  {
+   "size": "8b",
+   "workload": "public",
+   "case": "none",
+   "usd": {
+    "hbm": 0.0019417382349279728,
+    "speed": 0.004443410562882525,
+    "b200": 0.002450219338818579,
+    "h100": 0.0036429306801173604,
+    "lp8": 0.0035873783045469267,
+    "lp4": 0.005419283240000462
+   },
+   "lp8_over_hbm": 1.8475087115334048,
+   "lp8_over_gpu": 1.4641049671400648,
+   "lp4_over_gpu": 2.211754333231846,
+   "speed_over_hbm": 2.2883674446712177,
+   "hbm_over_gpu": 0.7924752711584668,
+   "facility_share_hbm": 0.0
+  },
+  {
+   "size": "8b",
+   "workload": "public",
+   "case": "low",
+   "usd": {
+    "hbm": 0.0019921834444342357,
+    "speed": 0.004594735974059274,
+    "b200": 0.002506839894692119,
+    "h100": 0.003740884282541343,
+    "lp8": 0.0036785701015018806,
+    "lp4": 0.005616259546884399
+   },
+   "lp8_over_hbm": 1.8465016922909754,
+   "lp8_over_gpu": 1.467413259734192,
+   "lp4_over_gpu": 2.2403742491796304,
+   "speed_over_hbm": 2.3063819684357143,
+   "hbm_over_gpu": 0.7946991144717316,
+   "facility_share_hbm": 0.02532156847663642
+  },
+  {
+   "size": "8b",
+   "workload": "public",
+   "case": "mid",
+   "usd": {
+    "hbm": 0.0020129920933555693,
+    "speed": 0.004657157706169683,
+    "b200": 0.002530195873989954,
+    "h100": 0.003781290143541236,
+    "lp8": 0.0037161867177457992,
+    "lp4": 0.005697512273474023
+   },
+   "lp8_over_hbm": 1.84610100060109,
+   "lp8_over_gpu": 1.4687347947831466,
+   "lp4_over_gpu": 2.251806799640937,
+   "speed_over_hbm": 2.313549924782072,
+   "hbm_over_gpu": 0.795587453939371,
+   "facility_share_hbm": 0.035396988722801885
+  },
+  {
+   "size": "8b",
+   "workload": "public",
+   "case": "high",
+   "usd": {
+    "hbm": 0.00206785125869363,
+    "speed": 0.004821724090824397,
+    "b200": 0.0025917707285024287,
+    "h100": 0.003887814686177317,
+    "lp8": 0.0038153577969343116,
+    "lp4": 0.005911724007210305
+   },
+   "lp8_over_hbm": 1.8450832867663183,
+   "lp8_over_gpu": 1.4721046715188784,
+   "lp4_over_gpu": 2.2809594777028,
+   "speed_over_hbm": 2.331755763647397,
+   "hbm_over_gpu": 0.7978526942807443,
+   "facility_share_hbm": 0.06098747346331359
+  },
+  {
+   "size": "8b",
+   "workload": "public",
+   "case": "mid+liquid-for-b200",
+   "usd": {
+    "hbm": 0.0020129920933555693,
+    "speed": 0.004657157706169683,
+    "b200": 0.0025381935275070916,
+    "h100": 0.003781290143541236,
+    "lp8": 0.0037161867177457992,
+    "lp4": 0.005697512273474023
+   },
+   "lp8_over_hbm": 1.84610100060109,
+   "lp8_over_gpu": 1.4641069238702549,
+   "lp4_over_gpu": 2.2447115287816066,
+   "speed_over_hbm": 2.313549924782072,
+   "hbm_over_gpu": 0.793080618770881,
+   "facility_share_hbm": 0.035396988722801885
+  },
+  {
+   "size": "8b",
+   "workload": "public",
+   "case": "lp4 best variant",
+   "name": "lp4-tp8",
+   "usd": 0.005419283240000462
+  }
+ ],
+ "four_vs_eight": [
+  {
+   "size": "8b",
+   "workload": "interactive",
+   "chips_per_instance": 2,
+   "lp4": 0.07681974263722006,
+   "lp8": 0.032816597820975964,
+   "ratio": 2.3408807657726736
+  },
+  {
+   "size": "8b",
+   "workload": "interactive",
+   "chips_per_instance": 4,
+   "lp4": 0.06681569524681921,
+   "lp8": 0.02090881486892134,
+   "ratio": 3.1955754386698128
+  },
+  {
+   "size": "8b",
+   "workload": "interactive",
+   "chips_per_instance": 8,
+   "lp4": 0.029384741738899562,
+   "lp8": 0.02119212372167355,
+   "ratio": 1.386587872212509
+  },
+  {
+   "size": "8b",
+   "workload": "public",
+   "chips_per_instance": 2,
+   "lp4": 0.009779289547047666,
+   "lp8": 0.004412167738302042,
+   "ratio": 2.2164364836254125
+  },
+  {
+   "size": "8b",
+   "workload": "public",
+   "chips_per_instance": 4,
+   "lp4": 0.005953622688693376,
+   "lp8": 0.0035873783045469267,
+   "ratio": 1.659602691232002
+  },
+  {
+   "size": "8b",
+   "workload": "public",
+   "chips_per_instance": 8,
+   "lp4": 0.005419283240000462,
+   "lp8": 0.004125525121576678,
+   "ratio": 1.3135984099714657
+  }
+ ]
+}
