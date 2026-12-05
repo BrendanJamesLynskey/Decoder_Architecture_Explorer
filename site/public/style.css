@@ -610,3 +610,4 @@ ol.tcards{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))}
 
 .hero-intro{max-width:46rem;margin:.2rem 0 1rem}
 code.brk{overflow-wrap:anywhere;word-break:break-all}
+.viewpoint{max-width:68ch;margin:.7rem 0 0;padding:.5rem .8rem;border-left:3px solid var(--c-a);background:var(--card,transparent);font-size:clamp(15px,1.9vw,17px)}

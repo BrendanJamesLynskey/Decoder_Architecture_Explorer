@@ -4,6 +4,8 @@
 Each is measured on a ladder: an FPGA board, cycle-exact RTL simulation, a calibrated engine model and a system
 simulator, each rung checked against the one below.
 
+**Viewpoint.** The investigation is written from the position of a new entrant to the agentic inference market (a start-up) choosing the architecture of its first chip before tape-out. The simulated chip designs (speed-first, capacity-first, the generic chip family, the illustrative SRAM chip) are that entrant's options, in simulation and not products; the GPUs (H100, B200, L4) are the incumbent it has to beat.
+
 Site: https://inference-architecture-lab.vercel.app (explains each lever with a model-driven animation, a calculator
 and its evidence by rung). Investigation write-up: [docs/investigation.md](docs/investigation.md); first results:
 [results/investigation/README.md](results/investigation/README.md).

@@ -12,7 +12,7 @@
     <li><span class="mtag r1">R1 board</span> measured on the Nexys A7-100T; none yet. Measured on a real GPU is the same kind of result, set against its committed prediction (first run: the <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv04_gpu_energy_l4.md">INV-04 write-up</a>)</li>
     <li><span class="mtag r2">R2 RTL simulation</span> cycles and bit-exactness from the RTL in a simulator; area, timing and power from Vivado</li>
     <li><span class="mtag r3">R3 model</span> the engine cost model, calibrated on R2, with its held-out error; assumptions named</li>
-    <li><span class="mtag r4">R4 system sim</span> the system simulator at real model sizes (Llama-3-8B and 70B on an H100, a B200 and an illustrative SRAM chip); seed, sessions and commit stated; assumed inputs named</li>
+    <li><span class="mtag r4">R4 system sim</span> the system simulator at real model sizes (Llama-3-8B and 70B on an H100, a B200 and a simulated new-entrant SRAM chip design, illustrative and not a product); seed, sessions and commit stated; assumed inputs named</li>
   </ul>
   <p>Every result is a comparison or a trend, and every figure names the rung it came from and the error of that rung against the one below. R4 numbers are modelled, one seed per point; they agree with R3 on structure rather than size.</p>
 </div></section>
@@ -68,7 +68,7 @@
   <h2>The screen (INV-06)</h2>
   <p class="lead">A one-at-a-time and stacked sweep of every lever through the system simulator, then each lever re-run with one uncertain input moved at a time. It ranks levers and says where each is robust; it is not a factorial design.</p>
   <ul>
-    <li><b>Cells.</b> Twelve: Llama-3-8B and Llama-3-70B on an H100, a B200 and the illustrative SRAM chip, each under the assumed agent trace (INV-01's realistic preset) and the measured one (INV-03). Two colocated instances, or one prefill and one decode instance, at 0.1 sessions per second.</li>
+    <li><b>Cells.</b> Twelve: Llama-3-8B and Llama-3-70B on an H100, a B200 and the new entrant's illustrative SRAM chip design (simulated, not a product), each under the assumed agent trace (INV-01's realistic preset) and the measured one (INV-03). Two colocated instances, or one prefill and one decode instance, at 0.1 sessions per second.</li>
     <li><b>Gain and marginal gain.</b> A gain is the change from the baseline of the same scenario (paged KV, KV freed at every tool wait, no cache), positive better, shown as the median [lowest, highest] over the cells. The marginal gain is one minus the stack's cost with the lever over its cost without it, per cell, so a saving that another lever already removes is not counted twice.</li>
     <li><b>Robust</b> means better by more than 0.5% in every cell and in every one-at-a-time move of an uncertain input.</li>
     <li><b>Inputs moved.</b> Static power ×0.5 and ×2; tool waits ×0.25 and ×4; shared prefix 1,000 and 32,000 tokens (the trace's is 6,000); sub-agent fan-out none and twice the trace's; offered load 0.03 and 0.3 sessions per second; host-link bandwidth ×0.5 and ×2 (levers that swap only); speculative acceptance 0.5 and 0.9; parse-failure probability 0.01 and 0.2. Two inputs moved together are not measured.</li>
@@ -111,7 +111,7 @@
 </div></section>
 
 <section id="questions"><div class="wrap">
-  <h2>Research questions</h2>
+  <h2>Questions a new entrant needs answered before tape-out</h2>
   <p class="lead">Each names its lever, the rungs it can reach, and the result that would count against the expectation. Expectations were written before the measurements.</p>
   {{rqtable}}
   <details class="drawer" id="inv-acceptance"><summary>Acceptance rows for the method (REQ-INV), provisional</summary>{{invacc}}</details>

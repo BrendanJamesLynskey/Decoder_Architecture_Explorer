@@ -3,6 +3,8 @@
 > **Draft.** Every REQ-INV row is *(SHOULD, provisional)* and waits for the owner's confirmation. The requirements in
 > `docs/specification.md` stay as written; they are the platform these questions run on. Decision record: DEC-14.
 
+**Viewpoint.** This investigation is written from the position of a new entrant to the agentic inference market (a start-up) choosing the architecture of its first chip before tape-out. The simulated chip designs (speed-first, capacity-first, the generic chip family, the illustrative SRAM chip) are that entrant's options, in simulation and not products; the GPUs (H100, B200, L4) are the incumbent it has to beat.
+
 ## Aim
 
 Find out how much each known lever improves inference for **agentic workloads**, and how those gains change with scale.
@@ -71,7 +73,7 @@ confidence (answered, partial, assumed or not started) and the next step. Row 14
 | 14 | How tool calls flow through a token-in, token-out inference system | INV-09 tool-call statistics from real agent sessions, and the tool-calling levers of the system simulator: serial tool execution (baseline); parallel calls; early dispatch; jump-forward of grammar-fixed tokens; result cap or compression (workload change); resume priority; per-category wait hint for the KV policy; host round trip as a stated overhead (rung: R4, trace) | On the best software stack the tool itself is 82% of task time; the model-side tool levers together give +4% task latency p50 (range +2% to +14% over 8 cells), +2% energy, +3% cost; shrinking results helps more but is a workload change with an unmodelled accuracy risk. Recommendation: Run tool calls in parallel where the harness allows; do not spend device area on jump-forward on these traces (grammar-fixed tokens are 3.7-6.1% of a call by characters, 2-4% of step output tokens); keep the host round trip per call under 5 ms (20 ms costs about 1%); the tool path is the lever to attack. Assumptions: call tokens estimated from characters; partial_frac 0.5; result cap 2000 and ratio 0.5; host round trip 1/5/20 ms; durations of the interactive class for both workloads. | partial | Verify on a GPU: parallel tool calls and structured output on vLLM (parallel calls unsupported for Llama 3 in the vLLM parser; use a model that supports them); on the engine: stop-sequence detection, jump-forward and mask datapath, host round trip; simulation only for now: early dispatch of partial calls, result compression, tool-aware scheduling. | none |
 <!-- design-decisions:end -->
 
-## Research questions
+## Questions a new entrant needs answered before tape-out
 
 Each question names its lever, the rungs it can reach and the result that would count against the expectation.
 Expectations are written before the measurement and are kept if they turn out wrong.

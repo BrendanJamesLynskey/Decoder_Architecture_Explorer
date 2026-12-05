@@ -306,7 +306,7 @@ def classes():
     cl.append(dict(
         n=1, name="SRAM-first or wafer-scale", status="R4", head="modelled as many small SRAM chips; a wafer is not",
         opt="Speed for one user: every weight (and the KV) sits in on-chip SRAM, so a decoded token never waits for DRAM.",
-        place=(f'On the lab\'s illustrative SRAM chip (Llama-3-8B, assumed trace, every lever on) a user decodes at {n(r_sram["tok_s_user_p50"], 0, I2)} tokens a second against {n(r_h100["tok_s_user_p50"], 0, I2)} on an H100 '
+        place=(f'On the new entrant\'s illustrative SRAM chip design (simulated) (Llama-3-8B, assumed trace, every lever on) a user decodes at {n(r_sram["tok_s_user_p50"], 0, I2)} tokens a second against {n(r_h100["tok_s_user_p50"], 0, I2)} on an H100 '
                f'({times(r_sram["tok_s_user_p50"] / r_h100["tok_s_user_p50"], 1, I2)}), yet a task costs {usd(r_sram["trace"]["usd_per_successful_task"], 3, I2)} against {usd(r_h100["trace"]["usd_per_successful_task"], 3, I2)} because '
                f'{n(r_sram["trace"]["tool_s"]["p50"], 0, I2)} s of its {n(r_sram["trace"]["latency_s"]["p50"], 0, I2)} s are tool waiting ({tag("R4")}, INV-02, {blob(I2)}). '
                f'At 70B with all weights and KV in SRAM over {n(sram_only["devices"], 0, M8)} chips the task cost {usd(sram_only["usd_per_task"], 2, M8)} against {usd(hbm4["usd_per_task"], 2, M8)} for the four-stack chip, {n(sram_only["latency_p50_s"], 0, M8)} s against {n(hbm4["latency_p50_s"], 0, M8)} s ({tag("R4")}, INV-08, older capacity probe; the write-up calls the SRAM result a floor, because the simulator does not overlap pipeline stages).'),
