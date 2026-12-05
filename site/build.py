@@ -37,6 +37,7 @@ import denylist  # noqa: E402
 import approaches  # noqa: E402
 import techniques  # noqa: E402
 import cards  # noqa: E402
+import entrant  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -122,7 +123,7 @@ def check_page(page):
     return errors
 
 
-NAV = [("answers", "Key results", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPUs", False), ("/approaches", "Approaches", False), ("/method", "Method", False), ("/techniques", "Techniques", False), ("/instrument", "Test engine", False),
+NAV = [("answers", "Key results", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPUs", False), ("/approaches", "Approaches", False), ("/method", "Method", False), ("/techniques", "Techniques", False), ("/questions", "Questions", False), ("/instrument", "Test engine", False),
        ("/instrument#spec", "Specification", True), ("/instrument#verification", "Verification", True), ("/decisions", "Decisions", True)]
 SUMMARY_PAGES = ["what-pays.html", "gpu-check.html", "hardware.html", "architect.html"]
 
@@ -132,7 +133,7 @@ def nav(page):
     for href, lab_, key in NAV:
         if not href.startswith("/"):
             href = ("#" if page == "index.html" else "/#") + href
-        cur = {"method.html": "/method", "instrument.html": "/instrument", "decisions.html": "/decisions", "approaches.html": "/approaches", "techniques.html": "/techniques", "what-pays.html": "/what-pays", "gpu-check.html": "/gpu-check"}.get(page)
+        cur = {"method.html": "/method", "instrument.html": "/instrument", "decisions.html": "/decisions", "approaches.html": "/approaches", "techniques.html": "/techniques", "questions.html": "/questions", "what-pays.html": "/what-pays", "gpu-check.html": "/gpu-check"}.get(page)
         if page.startswith("levers/") and lab_ == "Levers":
             cur = href
         a = ' aria-current="page"' if href == cur else ""
@@ -215,7 +216,8 @@ def build():
     }
     bodies["approaches.html"] = approaches.entry()
     bodies["techniques.html"] = techniques.entry()
-    sp = {"screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line()}
+    bodies["questions.html"] = entrant.questions_entry()
+    sp = {"bottlenecks": entrant.bottlenecks_html(), "timedtrait": entrant.timed_trait(), "timeddrawers": entrant.timed_drawers(), "screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line()}
     for name, title, desc in (("what-pays", "The simulation study: what each improvement adds, and whether it holds: Inference Architecture Lab", "Twelve levers run alone and stacked in a system simulation driven by agent traces: what each adds, which gains hold in every cell, and the workload that drives it."),
                               ("gpu-check", "The GPU check: predictions against measurements: Inference Architecture Lab", "Predictions committed before the first GPU run, set beside what was measured, with whether the sign agreed, the method and the caveats."),
                               ("hardware", "Where the hardware design matters: Inference Architecture Lab", "Three candidates where the answer depends on the hardware design, what the simulation says about each and what the test engine can measure."),

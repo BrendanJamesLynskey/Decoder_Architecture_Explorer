@@ -16,6 +16,7 @@ import re
 from html import escape
 
 import arch
+import entrant
 from arch import J, M15, blob, calc, tag
 from mdlite import table_html
 
@@ -279,9 +280,10 @@ def code(t):
     return escape(t).replace("`agent-measured`", "<code>agent-measured</code>").replace("`agent-public`", "<code>agent-public</code>").replace("`agent`", "<code>agent</code>")
 
 
-def head_html(i, extra=""):
+def head_html(i, extra="", pre=""):
     h = J(M20)["headlines"][i]
-    return (f'<div class="finding"><h3>{code(h["headline"])}</h3><p>{code(h["detail"])}</p>{extra}'
+    hd = (pre + h["headline"][0].lower() + h["headline"][1:]) if pre else h["headline"]
+    return (f'<div class="finding"><h3>{code(hd)}</h3><p>{code(h["detail"])}</p>{extra}'
             f'<p class="src"><b>Method.</b> {tag("R4")} {code(h["method"])}</p><p class="caveat"><b>Caveat.</b> {code(h["caveat"])}</p></div>')
 
 
@@ -304,7 +306,7 @@ def correction_note():
 
 def key_text():
     d, s = headline_facts()
-    h = {"cost": head_html(0), "cross": head_html(1), "value": head_html(2)}
+    h = {"cost": head_html(0, pre="On the map of workloads (INV-20), "), "exc": '<a id="exception"></a>' + entrant.exception_html(), "cross": head_html(1), "value": head_html(2)}
     cm = cell_map("70b")
     h["lat"] = (f'<div class="finding"><h3>The speed-first design finishes a task sooner everywhere, by {pct(1 - s["latency_ratio_max"])} to {pct(1 - s["latency_ratio_min"])}, and the lead shrinks as tool time takes over.</h3>'
                 f'<p>At light load the speed-first design gives {n(cm[(0.0, 0.5)]["tok_s_user_speed"])} tokens per second per user against {n(cm[(0.0, 0.5)]["tok_s_user_capacity"])}. On the coding shape at a 2% tool share that makes a task {pct(1 - cm[(0.0, 0.02)]["latency_ratio"])} shorter; at a 90% tool share only {pct(1 - cm[(0.0, 0.9)]["latency_ratio"])}, because the tool wait is the same on both. '
@@ -326,7 +328,7 @@ def section():
     figs = (map_figure("70b", "cost", "Cost per successful task: which design is cheaper (Llama-3-70B)", f'{tag("R4")} INV-20, rebuilt from {blob(M20)}. Cell text: how many times dearer the other design is (mean of two seeds). Dots: where the three measured workloads sit on the map.')
             + map_figure("70b", "latency", "Task latency: which design finishes sooner (Llama-3-70B)", f'{tag("R4")} INV-15 latencies, same grid. Cell text: how much shorter the speed-first design\'s p50 task latency is.'))
     html = (f'<p class="lead">Two options a new entrant could build for agent inference, both simulated: a speed-first design that puts weights and KV in on-chip SRAM for very fast streams, and a capacity-first design that uses HBM, holds many sessions per chip and is slower per user. The map tests whether the winner changes with the agent, across two axes of the workload: output tokens per input token, and the share of task time spent in tools ({tag("R4")}; nothing measured on a chip).</p>'
-            f'{correction_note()}{h["cost"]}{figs}{h["cross"]}{h["value"]}{h["lat"]}{h["act"]}'
+            f'{correction_note()}{h["cost"]}{figs}{h["exc"]}{h["cross"]}{h["value"]}{h["lat"]}{h["act"]}'
             f'<p class="src"><b>Where real agents sit.</b> The three measured workloads have {n(pre["agent"]["ratio"])}, {n(pre["agent-measured"]["ratio"])} and {n(pre["agent-public"]["ratio"])} input tokens per output token and a tool share of {pct(pre["agent"]["tool_share_capacity"])}, {pct(pre["agent-measured"]["tool_share_capacity"])} and {pct(pre["agent-public"]["tool_share_capacity"])} on the capacity-first design: the left side of the map. The right side (a reasoning-heavy agent) is an assumed shape, not a measured one.</p>'
             f'<p>The time split, what limits each design, the seed spread, the 8B check, the measured workloads and every assumption are on <a href="/levers/speed-vs-capacity">the speed-first or capacity-first page</a>.</p>')
     check_map(html)
@@ -402,7 +404,7 @@ def page():
     pre = D("70b")["presets"]
     h = key_text()
     svg, c = limits_svg()
-    fig_cost = map_figure("70b", "cost", "Cost per successful task: which design is cheaper (Llama-3-70B)", f'{tag("R4")} INV-20, rebuilt from {blob(M20)}. Cell text: how many times dearer the other design is (mean of two seeds); dots: the three measured workloads. No crossover line is drawn because no cell changes winner. The tool share on the axis is the capacity-first design\'s; the speed-first design realises a larger share for the same wait.')
+    fig_cost = map_figure("70b", "cost", "Cost per successful task: which design is cheaper (Llama-3-70B)", f'{tag("R4")} INV-20, rebuilt from {blob(M20)}. Cell text: how many times dearer the other design is (mean of two seeds); dots: the three measured workloads. No crossover line is drawn because no cell of this map changes winner; the exception below lies off its axes. The tool share on the axis is the capacity-first design\'s; the speed-first design realises a larger share for the same wait.')
     fig_lat = map_figure("70b", "latency", "Task latency: which design finishes sooner (Llama-3-70B)", f'{tag("R4")} task latency p50 at light load. Cell text: how much shorter the speed-first design\'s task is.')
     fig_8b = map_figure("8b", "cost", "Check: the same cost map for Llama-3-8B (3 x 3 cells, one seed)", f'{tag("R4")} INV-20, 8B on a 3 x 3 sub-grid of the same axes; the speed-first design is INV-10\'s SRAM-plus-HBM placement. The measured workloads are not placed on this map.', compact=False)
     sp, cp = coding["tool_share_speed"], coding["tool_share_capacity"]
@@ -410,7 +412,7 @@ def page():
             f'<section id="what"><div class="wrap"><h2>1. What the question is</h2><p>An agent produces many output tokens for each task, or few. A new entrant\'s speed-first option (simulated here as a speed-first SRAM design: weights and KV on chip, a very fast stream per user) pays for speed with many chips per model; a capacity-first design (a capacity-first HBM design: a few chips with high-bandwidth memory) holds many sessions per chip and is slower per user. '
             f'The map asks where each wins, on cost per successful task and on task latency, over two workload axes: the whole-task input-to-output token ratio (a coding agent reads far more than it writes; a reasoning-heavy agent may write about as much as it reads) and the share of task time spent waiting for tools. It covers design decisions 1, 3, 4 and 12. Nothing was measured on a chip; every figure is {tag("R4")}.</p>'
             f'<p>How cost per task is found: each design is run at a rising number of simultaneous sessions until it stops meeting the 30 ms per-token target for 90% of calls; the cost is charged at the most sessions that met it, found by bisection with a measured run on each side. An earlier version of this page used a probe that tried 40 sessions and then 16, 8 and 4, and scaled by a utilisation law; that probe is the source of the correction above.</p></div></section>'
-            f'<section id="findings"><div class="wrap"><h2>2. The crossover map</h2>{h["cost"]}{fig_cost}{h["cross"]}<p>The map has {n(s["cells"])} points: six shapes between a coding-agent shape and a reasoning-heavy one, by six tool shares, each run on two seeds. The three measured workloads are run through the same pipeline and placed at their own ratio and tool share. '
+            f'<section id="findings"><div class="wrap"><h2>2. The crossover map</h2><p class="lead">{entrant.exception_lead()}</p>{h["cost"]}{fig_cost}{h["exc"]}{h["cross"]}<p>The map has {n(s["cells"])} points: six shapes between a coding-agent shape and a reasoning-heavy one, by six tool shares, each run on two seeds. The three measured workloads are run through the same pipeline and placed at their own ratio and tool share. '
             f'The reasoning-heavy shapes are an assumption: output tokens a step run from {n(160)} to {n(4500)}, within the {n(3268)} to {n(6984)} thinking tokens an open reasoning-trained 32B model averaged on MATH500, GPQA and AIME24 in a published ablation (see the assumptions); no measurement of a reasoning agent\'s tool share exists in this repository.</p>'
             f'<p><b>Where real agents sit.</b> The measured traces have {n(pre["agent"]["ratio"])}, {n(pre["agent-measured"]["ratio"])} and {n(pre["agent-public"]["ratio"])} input tokens per output token and tool shares of {pct(pre["agent"]["tool_share_capacity"])}, {pct(pre["agent-measured"]["tool_share_capacity"])} and {pct(pre["agent-public"]["tool_share_capacity"])}: the capacity-first design is cheaper at all three, by {times(pre["agent"]["cost_ratio"])}, {times(pre["agent-measured"]["cost_ratio"])} and {times(pre["agent-public"]["cost_ratio"])}.</p>{preset_table()}</div></section>'
             f'<section id="latency" class="keysec"><div class="wrap"><h2>3. Task latency</h2>{h["lat"]}{fig_lat}</div></section>'

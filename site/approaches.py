@@ -19,6 +19,7 @@ from html import escape
 
 import arch
 import crossover
+import entrant
 from arch import J, blob, calc, tag
 from mdlite import read
 
@@ -310,7 +311,7 @@ def classes():
                f'({times(r_sram["tok_s_user_p50"] / r_h100["tok_s_user_p50"], 1, I2)}), yet a task costs {usd(r_sram["trace"]["usd_per_successful_task"], 3, I2)} against {usd(r_h100["trace"]["usd_per_successful_task"], 3, I2)} because '
                f'{n(r_sram["trace"]["tool_s"]["p50"], 0, I2)} s of its {n(r_sram["trace"]["latency_s"]["p50"], 0, I2)} s are tool waiting ({tag("R4")}, INV-02, {blob(I2)}). '
                f'At 70B with all weights and KV in SRAM over {n(sram_only["devices"], 0, M8)} chips the task cost {usd(sram_only["usd_per_task"], 2, M8)} against {usd(hbm4["usd_per_task"], 2, M8)} for the four-stack chip, {n(sram_only["latency_p50_s"], 0, M8)} s against {n(hbm4["latency_p50_s"], 0, M8)} s ({tag("R4")}, INV-08, older capacity probe; the write-up calls the SRAM result a floor, because the simulator does not overlap pipeline stages).'),
-        need=(f'In the lab\'s map the faster design is dearer in every cell, so it wins only where someone is waiting: the break-even value of time is {crossover.dol(s20["v_star_min"])} to {crossover.dol(s20["v_star_max"])} an hour at 70B (INV-20). '
+        need=(f'In the lab\'s map the faster design is dearer in every cell, and for short interactive turns of a 70B model, where a person waits for the first token, it is cheaper ({entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} the cost, INV-24, an assumed 10 s for a first call); so it wins where someone is waiting: the break-even value of time is {crossover.dol(s20["v_star_min"])} to {crossover.dol(s20["v_star_max"])} an hour at 70B (INV-20). '
               f'It needs its cluster kept full ({n(s20["in_progress_speed_min"], 0)} to {n(s20["in_progress_speed_max"], 0)} sessions in progress, against {n(s20["in_progress_capacity_min"], 0)} to {n(s20["in_progress_capacity_max"], 0)} for the capacity-first chip) and low static power through waits: idle gating saves '
               f'{pct(g_idle["sram-asic"])} of a task\'s energy on the SRAM chip and {pct(g_idle["h100"])} on an H100 (INV-06); the one GPU measured, an L4, idled at {quote(MD4, "28.8 to 32.9 W")} with the model loaded (INV-04b). {JT}'),
         no=("A wafer-scale part: the lab's family is many 1 GiB chips on a chip-to-chip link, so the on-wafer fabric, defect handling and power delivery are not modelled. Pipeline overlap is only partly tested (INV-10, INV-18). "
@@ -343,7 +344,7 @@ def classes():
         opt="Cost per task: weights and KV in HBM, many sessions per chip, the GPU as the baseline.",
         place=(f'In the lab\'s map the four-stack capacity-first design is the cheaper one in all {n(s20["cost_capacity_wins"])} of {n(s20["cells"])} 70B cells and all {n(s20_8["cost_capacity_wins"])} 8B cells re-run, by {times(s20["cost_ratio_min"], 1)} to {times(s20["cost_ratio_max"], 0)} (INV-20, {tag("R4")}). '
                f'On the measured trace it costs {usd(p["usd_capacity"])} a task with {n(p["in_progress_capacity"], 0)} sessions in progress. Against an H100 and a B200 it was {usd(row08("hbm-4")["usd_per_task"], 3, M8)} against {usd(row08("h100")["usd_per_task"], 3, M8)} and {usd(row08("b200")["usd_per_task"], 3, M8)} '
-               f'under INV-08\'s older probe; on the dense `agent` preset the corrected probe gives the four-stack chip {quote(MD19, "$0.0554")} and the B200 {quote(MD19, "$0.0613")} a task, within seed noise (INV-19).'),
+               f'under INV-08\'s older probe; on the dense `agent` preset the corrected probe gives the four-stack chip {quote(MD19, "$0.0554")} and the B200 {quote(MD19, "$0.0613")} a task, within seed noise (INV-19). The lead does not hold for short interactive turns of a 70B model, where capacity-first cannot meet a 2 s first token and speed-first costs {entrant.fx(entrant.facts24()["f10"]["cost_ratio"])} (INV-24, {tag("R4")}).'),
         need=(f'The cost lead rests on an assumed price rule and reverses when DRAM cost doubles ({quote(MD8, "it reverses when DRAM cost doubles")}, INV-08); to hold it, a design needs the most sessions per chip that meet the latency target, '
               f'which is set by HBM capacity for KV. {JT}'),
         no="Real HBM prices and supply; a GPU baseline measured at agent scale (the lab has one small GPU, an L4, for mechanisms only, INV-04b); the price per hour is a rule, not a quote.",

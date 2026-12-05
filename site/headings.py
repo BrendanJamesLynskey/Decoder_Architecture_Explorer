@@ -128,7 +128,7 @@ def summary_map(slug):
         h = crossover.key_text()
         v = h3_of(h["value"])
         v = v.split(": ", 1)[1] if ": " in v else v
-        return {"What the question is": "Whether the cost winner changes with the agent's shape", "The crossover map": h3_of(h["cross"]).split(":")[0],
+        return {"What the question is": "Whether the cost winner changes with the agent's shape", "The crossover map": "Capacity wins on cost across the map, except where a person waits for a large model",
                 "Task latency": h3_of(h["lat"]), "What a faster task is worth": v[0].upper() + v[1:],
                 "What to measure before choosing": "Four things decide the choice: tool share, the value of waiting time, sessions in flight and model size",
                 "Where does the time go?": "Decode and tool wait make up almost all of a task's time; the speed-first design shortens decode",

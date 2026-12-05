@@ -30,12 +30,14 @@ MD19 = f"{INV}/inv19_probe_audit.md"
 MD20 = f"{INV}/inv20_corrected_crossover.md"
 MD22 = f"{INV}/inv22_ngram_drafter.md"
 MD22B = f"{INV}/inv22b_respec_score.md"
+MD22C = f"{INV}/inv22c_lookup_real_text.md"
+MD24 = f"{INV}/inv24_usage_mix.md"
 J22B = f"{INV}/inv22b_respec_score.json"
 CAL = f"{INV}/inv01_model_check.json"
 DOC = "docs/investigation.md"
 
 INV_FILES = {"INV-02": MD2, "INV-03": MD3, "INV-04": MD4, "INV-06": MD6, "INV-11": MD11, "INV-13": MD13, "INV-17": MD17,
-             "INV-19": MD19, "INV-20": MD20, "INV-22": MD22, "INV-22b": MD22B, "INV-23": MD23}
+             "INV-19": MD19, "INV-20": MD20, "INV-22": MD22, "INV-22b": MD22B, "INV-22c": MD22C, "INV-23": MD23, "INV-24": MD24}
 
 
 def quote(path, text):
@@ -238,11 +240,12 @@ def cards():
              short="A preset is the trace statistics of one class of session, fitted once and replayed from a seed, so the same preset gives the same sessions every time.",
              how=["<code>fit_params</code> turns each class's aggregates into one preset block.",
                   quote(MD23, "each a `fit_params` block in the INV-03 schema with measured wait keys") + ".",
-                  "The simulator draws sessions from a preset: the same seed and parameters give byte-identical traces."],
+                  "The simulator draws sessions from a preset: the same seed and parameters give byte-identical traces.",
+                  "INV-24 interleaves two presets in a stated ratio to make usage-mix scenarios, from 80% interactive to 80% unattended sessions, and runs each in the simulator."],
              inputs="The aggregates of the previous technique, and a seed.",
              limits=[quote(MD13, "the tool waits of `agent-public` are BORROWED (assumption)") + ", because the public data has no timestamps.",
                      "A preset replays what was recorded. A workload nobody recorded is an assumption, and is labelled one."],
-             used_inv=("INV-03", "INV-13", "INV-23"),
+             used_inv=("INV-03", "INV-13", "INV-23", "INV-24"),
              src=["model/trace_stats.py", "model/agent_traces.py", "model/tracelab_stats.py"]),
         dict(slug="r4", title="Running whole systems in a simulator", rung=tag("R4"),
              what="A discrete-event simulator plays agent sessions through a model of serving hardware and reports time, energy and cost per successful task.",
@@ -302,11 +305,12 @@ def cards():
              short="Three of the four results of the respec run fall outside the predicted band, and the page that scores it says so. The first run's miss had a cause, a different drafter, which was found and written down.",
              how=[quote(MD4, "the J/task sign agrees in 7 of 9 comparable rows") + " (INV-06's predictions against INV-04's first run).",
                   quote(MD22, "The committed prediction missed because it modelled a different drafter.") + " INV-22 re-modelled it and named its own result a consistency check.",
-                  "INV-22b: a prediction file " + quote(MD22B, "committed before the run and not edited") + ", scored per repeat and as a mean."],
+                  "INV-22b: a prediction file " + quote(MD22B, "committed before the run and not edited") + ", scored per repeat and as a mean.",
+                  "INV-22c then replayed the same drafter on recorded agent text: " + quote(MD22C, "the mean acceptance length on drafting steps is 2.79") + ", " + quote(MD22C, "against the L4's 3.80 per verify step on synthetic text") + "; the L4's looping 1B model, not agent text, produced the higher figure."],
              inputs="A prediction file (committed first), the run's raw data, and the scoring script.",
              limits=[quote(MD22B, "The prompts do not explain the acceptance.") + " The acceptance curve stays unconfirmed; it is not re-fitted on two points.",
                      "A range between two curves is not a confidence interval."],
-             used_inv=("INV-04", "INV-22", "INV-22b"),
+             used_inv=("INV-04", "INV-22", "INV-22b", "INV-22c"),
              src=["scripts/inv22_ngram_drafter.py", "scripts/inv22b_respec_score.py", "scripts/gpu_power/vs_prediction.py"],
              mini="respec"),
         dict(slug="gpu", title="Measuring energy on a real GPU", rung=tag("GPU"),
@@ -459,7 +463,7 @@ def body():
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/method">Method</a> · techniques</p>'
             '<h1>Techniques: how each answer is obtained</h1>'
             f'<p class="lead">{len(cs)} techniques produce every answer on this site. Each card says what the technique is, what it can and cannot show, and where it is used. Open a card for how it works and its limits.</p>'
-            '<nav class="lnav" aria-label="On this page"><a href="#cards">The techniques</a><a href="#fit">How they fit together →</a><a href="/method">← Method and glossary</a></nav></div></section>')
+            '<nav class="lnav" aria-label="On this page"><a href="#cards">The techniques</a><a href="#fit">How they fit together →</a><a href="/questions">Questions a new entrant asks →</a><a href="/method">← Method and glossary</a></nav></div></section>')
     sec_cards = ('<section id="cards"><div class="wrap"><h2>1. The techniques, one card each</h2>'
                  '<p>The rung tag on a card tells how far to trust it: measured on a GPU, simulated in RTL, a fitted model, a system simulation, or counted from traces.</p>'
                  f'<ul class="lgrid tqgrid">{"".join(card_html(c) for c in cs)}</ul></div></section>')

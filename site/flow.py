@@ -45,7 +45,7 @@ def head_of(block):
 
 def skip_in_count(name, attrs):
     return (name in ("details", "svg", "figure", "table", "script", "style", "nav", "header", "footer", "canvas", "h1", "h2")
-            or re.search(r'class="[^"]*\b(anim|calc|tw|fig|only-wide|only-narrow|whatgrid|rchips|sr|lgrid|jump|tcards)\b', attrs) is not None
+            or re.search(r'class="[^"]*\b(anim|calc|tw|fig|only-wide|only-narrow|whatgrid|rchips|sr|lgrid|jump|tcards|bnlists)\b', attrs) is not None
             or re.search(r'id="(anim|calc)-', attrs) is not None)
 
 
@@ -555,12 +555,13 @@ NUM_RE = re.compile(r"(\d[\d,.]*\s?(?:%|percent|times|x|×)|\b\d+ of \d+\b)")
 
 
 def cards(rows):
-    """rows: (name, text, tagclass, tagtext, href). A card with the key number large, one line of label, the rung tag and a link."""
+    """rows: (name, text, tagclass, tagtext, href[, key number]). A card with the key number large, one line of label, the rung tag and a link."""
     out = []
-    for n, t, c, g, h in rows:
+    for row in rows:
+        n, t, c, g, h = row[:5]
         plain_t = re.sub(r"<[^>]+>", "", t)
         m = NUM_RE.search(plain_t)
-        big = f'<span class="kn">{html.escape(m.group(1).strip())}</span>' if m else ""
+        big = f'<span class="kn">{html.escape(row[5] if len(row) > 5 else m.group(1).strip())}</span>' if (m or len(row) > 5) else ""
         out.append(f'<li class="card"><span class="an">{n}</span>{big}<span class="at">{t}</span><span class="mtag {c}">{g}</span><a href="{h}">Detail</a></li>')
     return "".join(out)
 

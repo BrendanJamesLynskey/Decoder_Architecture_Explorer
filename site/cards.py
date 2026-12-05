@@ -95,7 +95,7 @@ def spark_speed():
         x, y = ss.index(c["share"]) * (cw + 2), ts.index(c["t"]) * 7.4
         k = (math.log(c["cost_ratio"]) - math.log(lo)) / ((math.log(hi) - math.log(lo)) or 1)
         out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw}" height="6.4" rx="1" class="hc" style="opacity:{0.25 + 0.75 * k:.2f}"/>')
-    return svg("The 36 cells of the 70B map; every cell is cheaper on the capacity-first design, darker where the gap is larger", "".join(out)[: 10 ** 6])
+    return svg("The 36 cells of the 70B map; every cell is cheaper on the capacity-first design, darker where the gap is larger; short interactive turns lie off the map", "".join(out)[: 10 ** 6])
 
 
 def spark_gpu():
@@ -150,7 +150,7 @@ def topic_cards(approaches):
         card("pays", esc(screen_title), en_big, "less energy per task from prefix caching alone, median of twelve cells", lab.mtag("R4"), spark_screen(), "/what-pays#screen", "The simulation study"),
         card("tools", esc(h_tools), f'{round(tn["tool_share"] * 100, 1)}%', "of a task's time is the tool running, on the best software stack", lab.mtag("R4"), spark_tools(), "/levers/tool-calls", "Tool calls"),
         card("memory", esc(h_mem), "5 of 6", "cells where the four-stack HBM chip is the cheapest, on an assumed price rule", lab.mtag("R4"), spark_memory(), "/levers/memory-hierarchy", "Memory hierarchy"),
-        card("speed", "Capacity wins on cost, speed on latency", "36 of 36", "cells of the 70B map where the capacity-first design is cheaper per successful task", lab.mtag("R4"), spark_speed(), "/levers/speed-vs-capacity", "Speed-first or capacity-first"),
+        card("speed", "Capacity wins on cost, except where a person waits for a large model", "36 of 36", "map cells where capacity-first is cheaper; not short interactive turns of a 70B model", lab.mtag("R4"), spark_speed(), "/levers/speed-vs-capacity", "Speed-first or capacity-first"),
         card("gpu", f'On the first GPU run, the predicted direction was right in {s["sign_agrees"]} of {s["sign_compared"]} comparable rows', f'{s["sign_agrees"]} of {s["sign_compared"]}',
              "rows where the sign of the change in energy per task matched the prediction (a 1B model, one L4)", tg("r1","R1 GPU measured") + " " + lab.mtag("R4"), spark_gpu(), "/gpu-check", "The GPU check"),
         card("hardware", "On the test engine, a mask of 5 allowed tokens cuts a generated token's cycles by 27%", "27%", "fewer cycles per generated token, bit-exact in RTL simulation", lab.mtag("R2"), spark_hw(), "/hardware", "Where the hardware design matters"),

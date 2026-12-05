@@ -673,3 +673,34 @@ svg.tqfit .arrowhead{fill:var(--mut)}
 .xleg .sw.nr1,.xleg .sw.nr2,.xleg .sw.nr3,.xleg .sw.nr4,.xleg .sw.nrn{width:14px;height:14px;display:inline-block;border-radius:2px}
 .xleg .sw.nr1{background:var(--c-ok)}.xleg .sw.nr2{background:var(--c-c)}.xleg .sw.nr3{background:var(--c-a)}.xleg .sw.nr4{background:var(--c-d)}.xleg .sw.nrn{background:var(--mut)}
 .tqcard a{display:inline;min-height:0}
+
+/* site-13c: questions page, bottleneck section */
+.qcard .qid{margin:0;font:600 12px/1 var(--mono);color:var(--mut);letter-spacing:.06em}
+.qcard .qkey{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
+.qcard .qkey .kn{font:600 clamp(28px,4vw,38px)/1.1 var(--mono);color:var(--fg)}
+.qcard .qkey .kl{font-size:13.5px;color:var(--mut);line-height:1.4;flex:1 1 180px}
+.qcard .qstat{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center}
+.qcard .qans{font-size:15px}
+.qcard dl.rec dd p{margin:0 0 6px}
+.qsum{font-size:15px;max-width:none}
+svg.bnsvg{min-width:560px;max-width:760px}
+svg.bnsvg text.ptitle,svg.lmsvg text.ptitle{font-weight:650;fill:var(--fg);font-size:13px}
+svg.bnsvg text.lab,svg.lmsvg text.lab{fill:var(--mut);font-size:12px}
+svg.bnsvg text.segv.dec{fill:#fff}
+svg.lmsvg{min-width:560px;max-width:760px;display:block;margin:0 auto;height:auto}
+svg.lmsvg .lm{stroke:var(--line);stroke-width:1}
+svg.lmsvg .lm.bw{fill:var(--c-c)}svg.lmsvg .lm.kv{fill:var(--c-a)}svg.lmsvg .lm.fl{fill:var(--c-d)}
+svg.lmsvg text{font:12px var(--sans)}
+svg.lmsvg text.lmt{font-weight:650;font-size:13px;fill:#0c0c0d}
+svg.lmsvg text.lms{font-size:11px;fill:#0c0c0d}
+svg.lmsvg text.onbw{fill:#fff}
+.bnlists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0}
+.bnl{border:1px solid var(--line);border-top:4px solid var(--c-c);border-radius:10px;padding:10px 14px 4px;background:var(--bg2);font-size:14.5px}
+.bnl.soft{border-top-color:var(--c-ok)}.bnl.nochip{border-top-color:var(--mut)}
+.bnl h3{font-size:16px;margin:0 0 6px}
+.bnl ul{padding-left:18px;margin:0 0 8px}
+@media (max-width:900px){.bnlists{grid-template-columns:minmax(0,1fr)}}
+.qcard .qstat .st{white-space:normal;max-width:100%;line-height:1.3}
+
+.qcard dl.rec{grid-template-columns:minmax(0,1fr);gap:2px 0}
+.qcard dl.rec dt{margin-top:10px}

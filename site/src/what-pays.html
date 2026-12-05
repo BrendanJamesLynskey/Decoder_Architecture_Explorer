@@ -4,13 +4,15 @@
   <nav class="lnav" aria-label="Other pages"><a href="/gpu-check">The GPU check →</a><a href="/">Home</a></nav></div></section>
 <section id="workload" data-name="the measured workload"><div class="wrap">
   <h2>Tool waits outlast the model, and most input is a reused prefix</h2>
-  <p class="lead">The shape of real agent sessions sets what each improvement can save. INV-03 measured it from the author's own coding and hardware-design agents, from token counts and timestamps only.</p>
+  <p class="lead">The shape of real agent sessions sets what each improvement can save, and an independent timed corpus agrees on the shape but not on the tool share. INV-03 measured it from the author's own coding and hardware-design agents, from token counts and timestamps only.</p>
   <div class="traits">
     <div class="trait"><b>Most input is reused prefix</b><span>About 97 to 98 percent of a call's input is a prefix the model has already seen, in the sessions measured (INV-03).</span></div>
     <div class="trait"><b>Tool waits outlast the model</b><span>Tool waits add up to 1.1 to 7 times the model's own time, with a heavy tail of builds and polls (INV-03).</span></div>
     <div class="trait"><b>Sub-agents start with a fresh context</b><span>A sub-agent's first step carries about 51k tokens of fresh context (19k of it a warm shared prefix), not the parent's history (INV-03).</span></div>
     <div class="trait"><b>Replies are structured</b><span>80 to 98 percent of steps end in a tool call that must parse (INV-03).</span></div>
+    {{timedtrait}}
   </div>
+  {{timeddrawers}}
   <details class="drawer" id="wl-charts"><summary>Charts: cached share of input and tool wait against model time</summary><div class="grid2">
     <figure class="fig"><figcaption><b>Share of each step's input served from the prefix cache</b> (token-weighted)</figcaption>{{wlcached}}<p class="src">Measured from the provider's cache accounting: a lower bound on the reuse a serving stack with its own KV management could get.</p></figure>
     <figure class="fig"><figcaption><b>Total tool wait over total model time</b></figcaption>{{wlwait}}<p class="src">Model time includes the provider's queueing and is measured at the client. Long builds launched in the background do not appear as tool wait in the hardware-design agent.</p></figure>

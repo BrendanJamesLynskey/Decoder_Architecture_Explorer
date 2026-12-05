@@ -156,6 +156,11 @@ def decision_row(r):
             f'<p class="dev"><b>Evidence:</b> {ev}. Sources: {escape("; ".join(r["sources"]))}.</p></details>')
 
 
+def speed_note():
+    import entrant
+    return entrant.exception_note()
+
+
 def architect_section():
     d = decisions()
     badges = "".join(f'<dt><span class="st {CONF_CLS[k]}">{escape(k.capitalize())}</span></dt><dd>{escape(v)}</dd>' for k, v in d["confidence"].items())
@@ -163,7 +168,7 @@ def architect_section():
     html = (f'<p class="lead">The decisions an architect of a token-in, token-out inference system for agent workloads takes before tape-out, and what this project\'s evidence currently says about each. '
             f'A decision is answered only where a result at the rung that can settle it exists; most rest on a simulation or on an input nobody has measured, and the badge says which.</p>'
             f'<p class="dsum" id="dsum"><b>{summary_line()}.</b> Counted from {blob(DD)}.</p>'
-            f'<div class="dlist">{rows}</div>'
+            f'{speed_note()}<div class="dlist">{rows}</div>'
             f'<details class="drawer" id="d-badges"><summary>What the badges mean</summary><dl class="dbadges">{badges}</dl></details>')
     PARTS.append(("architect section", html))
     return html
@@ -544,7 +549,7 @@ def memory_page():
             f'<section id="robust"><div class="wrap"><h2>4. How robust the winner is</h2><p>Each cell is the cheapest generic-chip configuration over the cheapest of H100 and B200 (below 1 the generic chip design, a simulated option and not a product, is cheaper), with its placement. All cases but the tool waits are exact re-scorings of the same runs.</p>{robustness_table()}'
             f'<p class="src">The full set of {len({s["case"] for s in m["sensitivity"]})} cases is in {blob(M8)}.</p></div></section>'
             f'<section id="assume" class="keysec"><div class="wrap"><h2>5. Assumptions</h2><p>Every input below is an assumption, an illustrative preset or a published figure, as its label says. The price rule is the weakest: it has no source.</p>{assum_t}<h3>Area and cost proxy (assumed rule)</h3>{at}</div></section>'
-            f'<section id="decision"><div class="wrap"><h2>6. The decisions this answers</h2><div class="dlist">{decision_rows_for({3, 4, 9, 10, 12})}</div>'
+            f'<section id="decision"><div class="wrap"><h2>6. The decisions this answers</h2>{speed_note()}<div class="dlist">{decision_rows_for({3, 4, 9, 10, 12})}</div>'
             f'<p class="src">Evidence files: {blob(M8)}, {blob(INV + "/inv08_memory_hierarchy.md")}.</p></div></section>')
     PARTS.append(("memory page (authored parts)", h1 + h2 + h3 + cost_chart() + memory_table() + robustness_table() + assum_t + at))
     return html

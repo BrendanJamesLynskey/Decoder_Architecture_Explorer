@@ -100,11 +100,12 @@ def answers(approaches=False):
     import screen
     import cards
     import flow
+    import entrant
     reads = re.findall(r'<li class="find"><b>(.*?)</b>', screen.readings(), re.S)
     rows = [("Biggest win", reads[1], "r4", "R4 system sim", "/what-pays#screen"),
             ("Tool calls", cards.title_of(arch.tools_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/tool-calls"),
             ("Memory hierarchy", cards.title_of(arch.memory_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/memory-hierarchy"),
-            ("Speed-first or capacity-first", cards.title_of(crossover.key_text()["cost"]).split(";")[0] + ".", "r4", "R4 system sim", "/levers/speed-vs-capacity"),
+            ("Speed-first or capacity-first", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", entrant.fx(entrant.facts24()["f10"]["cost_ratio"])),
             ("GPU check", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "/gpu-check"),
             ("Hardware test engine", "The test engine measures one mechanism's cycle and power cost, in RTL simulation; it is too small to show a system gain and no board result exists yet.", "r2", "R2 RTL simulation", "/hardware")]
     return f'<section class="answers" id="answers"><div class="wrap"><h2 class="h-sm">The answers in brief</h2><ol class="anslist cards">{flow.cards(rows)}</ol></div></section>'
