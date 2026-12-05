@@ -374,6 +374,107 @@ def gpu_vs_caveats_html():
             '<li>Negative results are kept: both n-gram speculation rows differ in sign, and the structured prediction of no change missed the change of workload.</li></ul>')
 
 
+# ======================================================================================================================
+# INV-22: the n-gram (prompt-lookup) drafter, calibrated on the first GPU run
+# ======================================================================================================================
+NG = f"{INV}/inv22_ngram_drafter.json"
+NG_MD = f"{INV}/inv22_ngram_drafter.md"
+NG_PRED = f"{INV}/inv22_respec_prediction_2026-12-05.json"
+NG_WHY = "INV-22 prompt-lookup drafter (inv22_ngram_drafter.json), rounded"
+TAG_CAL = '<span class="mtag r4">R4 calibrated on the run</span>'
+
+
+def ng():
+    return json.load(open(f"{ROOT}/{NG}"))
+
+
+def _ng(v, nd=1):
+    return lab.pct(v, nd, NG_WHY)
+
+
+def _ngn(v, nd=1):
+    return lab.fnum(v, nd, NG_WHY)
+
+
+def ngram_lead():
+    """The home GPU section's paragraph on the two n-gram rows: why they missed, in the run's own words."""
+    l4 = ng()["l4_check"]
+    c2, c8 = l4
+    return (f'<p>{TAG_CAL} Why the n-gram rows differed: the prediction modelled a draft head that costs compute, at an assumed acceptance of 0.5; vLLM\'s n-gram method runs no model, it looks '
+            f'for the last few tokens earlier in the same request and proposes what followed. A simulator drafter of that kind, with its acceptance taken from the run\'s own server log, gives '
+            f'{_ng(c2["variants"]["lookup"]["j_per_task_pct"])} and {_ng(c8["variants"]["lookup"]["j_per_task_pct"])} in energy per task against the measured {_ng(c2["measured"]["j_per_task_pct"])} and {_ng(c8["measured"]["j_per_task_pct"])}. '
+            f'That is a consistency check on the same run, not a prediction; the committed prediction stands unchanged. Speed is overstated, most at 8 concurrent sessions. '
+            f'<a href="/levers/speculative#ngram">The speculative decoding page</a> has the comparison of both drafters on the screen\'s cells.</p>')
+
+
+def ngram_block():
+    """Speculative lever page: why the first GPU run missed, the two drafters at scale, the next run's prediction."""
+    o = ng()
+    l4, sc = o["l4_check"], o["scale"]
+    cen = "%g" % sc["central_share"]
+    cells = sc["cells"]
+    t = ['<div class="tw" tabindex="0" role="region" aria-label="N-gram speculation on the first L4 run: committed prediction, calibrated simulator drafter, measured, scrolls sideways"><table class="screen pred"><thead><tr>'
+         '<th scope="col">Quantity</th><th scope="col">Concurrent sessions</th><th scope="col">Committed prediction, draft head</th><th scope="col">Simulator, prompt lookup, calibrated on this run</th>'
+         '<th scope="col">Measured</th><th scope="col">Lookup minus measured, points</th></tr></thead><tbody>']
+    for r in l4:
+        v, m = r["variants"], r["measured"]
+        for lab_, k in (("Energy per task", "j_per_task_pct"), ("Tokens per second per user", "tokens_per_s_per_user_pct"), ("Task latency, median", "task_latency_p50_pct")):
+            e = {"j_per_task_pct": r["error_pp"]["j_per_task"], "tokens_per_s_per_user_pct": r["error_pp"]["tokens_per_s_per_user"],
+                 "task_latency_p50_pct": r["error_pp"]["task_latency_p50"]}[k]
+            t.append(f'<tr><th scope="row">{lab_}</th><td>{r["concurrency"]}</td><td>{_ng(v["head_alpha_0.5"][k])}</td><td>{_ng(v["lookup"][k])}</td><td>{_ng(m[k])}</td><td>{("+" if e >= 0 else "−") + _ngn(abs(e))}</td></tr>')
+    t.append("</tbody></table></div>")
+    gap = f'The energy gap that the committed prediction showed closes to {_ngn(abs(l4[0]["error_pp"]["j_per_task"]))} and {_ngn(abs(l4[1]["error_pp"]["j_per_task"]))} percentage points.'
+    lookup_beats = sum(1 for c in cells if c["lookup"]["power"][cen]["energy_j_p50"] < c["head"]["energy_j_p50"])
+    en = lambda cv: [c["lookup"][cv][cen]["energy_j_p50"] for c in cells]
+    rg = lambda xs: f"{_ng(min(xs))} to {_ng(max(xs))}"
+    x10 = {cv: sum(1 for c in cells if c["lookup_cost"][cv]["x10"]["energy_j_p50"] > 0) for cv in sc["curves"]}
+    top = (f'<h3 id="ngram">Two drafters: why the first GPU run missed, and where each pays</h3>'
+           f'<p>{TAG_CAL} The committed prediction modelled n-gram speculation as a one-layer draft head that costs compute, at an assumed acceptance of 0.5 per drafted token. '
+           f'vLLM\'s n-gram method runs no model: it searches the request\'s own earlier tokens for the last few and proposes the tokens that followed. '
+           f'The simulator now has a drafter of that kind (no draft compute, a small CPU search, acceptance a function of how much of the context repeats), calibrated on the first run\'s server log and the repeated text of its prompts. {gap}</p>'
+           f'{"".join(t)}'
+           f'<p>This is a consistency check, not a prediction: the acceptance comes from the same run. Speed is overstated, most at 8 concurrent sessions; the energy agreement does not carry over to speed.</p>'
+           f'<p>{TAG_CAL} At scale, on the screen\'s twelve cells, one seed: at a repeated-4-gram share of {cen} the prompt-lookup drafter changes energy per task by {rg(en("power"))} (calibrated curve) or {rg(en("linear"))} (proportional curve), '
+           f'the draft head by {rg([c["head"]["energy_j_p50"] for c in cells])}; the lookup is ahead of the head in {lookup_beats} of {len(cells)} cells on the calibrated curve. With nothing repeating it costs energy in every cell. '
+           f'The share was not measured on any agent trace, so it is an axis. The assumed CPU search cost decides the outcome on the fastest chip: at ten times it the lookup costs energy in {x10["power"]} of {len(cells)} cells.</p>')
+    mrows = [("Mechanism", "vLLM\'s n-gram method: the last 2 to 4 tokens are searched for earlier in the same request, the tokens that followed are the draft, the target verifies them in one pass. CPU only, no draft model (vLLM speculative decoding documentation; prompt lookup decoding, Saxena 2023; LLMA, Yang et al., arXiv:2304.04487)."),
+             ("Simulator option", "<code>Speculative(drafter=\"lookup\")</code> in Disaggregated_Inference_Sim; the draft head stays the default and every earlier number is bit-identical (golden digests)."),
+             ("Acceptance", f'The chance that at least j drafted tokens are accepted, as a power of the share of 4-token windows that repeat an earlier window, one exponent per position, fitted to one run (position rates {", ".join(_ngn(q, 3) for q in o["calibration"]["pooled"]["rates"])}; share {_ngn(o["calibration"]["share"]["share_output_token_weighted"], 3)}). A second curve, proportional to the share, brackets it below that share.'),
+             ("Cost of the lookup", f'A CPU search of {o["assumptions"]["lookup_cost_s_per_token"]:.0e} seconds per context token per row per step, an assumption; ten times and a tenth are run.'),
+             ("Check", f'Energy per task on the datasheet L4 preset, the harness\'s sessions, 4 drafted tokens; the baseline equals the committed prediction\'s baseline.'),
+             ("Source", f'<a href="{blob_url(NG_MD)}"><code>{NG_MD}</code></a>, generated by <code>scripts/inv22_ngram_drafter.py</code>.')]
+    meth = ('<div class="tw" tabindex="0" role="region" aria-label="Method of the prompt-lookup drafter, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Item</th><th scope="col">How</th></tr></thead><tbody>'
+            + "".join(f'<tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in mrows) + '</tbody></table></div>')
+    big = ['<div class="tw" tabindex="0" role="region" aria-label="Draft head against prompt lookup on the twelve cells of the screen, scrolls sideways"><table class="screen"><thead><tr>'
+           f'<th scope="col">Model</th><th scope="col">System</th><th scope="col">Trace</th><th scope="col">Draft head, energy</th><th scope="col">Lookup, calibrated curve, energy</th><th scope="col">Lookup, proportional curve, energy</th>'
+           '<th scope="col">Draft head, latency</th><th scope="col">Lookup, calibrated, latency</th><th scope="col">Lookup, calibrated, cost</th></tr></thead><tbody>']
+    for c in cells:
+        h, k, li = c["head"], c["lookup"]["power"][cen], c["lookup"]["linear"][cen]
+        big.append(f'<tr><th scope="row">{escape(c["model"])}</th><td>{escape(c["system"])}</td><td>{escape(c["preset"])}</td><td>{_ng(h["energy_j_p50"])}</td><td>{_ng(k["energy_j_p50"])}</td><td>{_ng(li["energy_j_p50"])}</td>'
+                   f'<td>{_ng(h["latency_s_p50"])}</td><td>{_ng(k["latency_s_p50"])}</td><td>{_ng(k["usd_per_successful_task"])}</td></tr>')
+    big.append("</tbody></table></div>")
+    big_p = (f'<p class="src">{TAG_CAL} Change from the same cell\'s baseline (no speculation, no other lever), median per task, one seed, share {cen}; the draft head is the screen\'s lever (gamma 3, acceptance 0.7). '
+             f'The rows of the full write-up add the share axis (0 to 0.63), the CPU cost at a tenth and ten times, and each drafter on top of the four other levers.</p>')
+    pr = o["respec_prediction"]
+    pt = ['<div class="tw" tabindex="0" role="region" aria-label="Prediction for the next GPU run, scrolls sideways"><table class="screen pred"><thead><tr>'
+          '<th scope="col">GPU</th><th scope="col">Energy per task, from the proportional to the calibrated curve</th><th scope="col">Mean acceptance length</th></tr></thead><tbody>']
+    for g, v in pr.items():
+        m = v["mean"]
+        pt.append(f'<tr><th scope="row">{escape(g)}</th><td>{_ng(m["linear"]["j_per_task_pct"])} to {_ng(m["lookup"]["j_per_task_pct"])}</td>'
+                  f'<td>{_ngn(m["linear"]["mean_acceptance_length"], 2)} to {_ngn(m["lookup"]["mean_acceptance_length"], 2)}</td></tr>')
+    pt.append("</tbody></table></div>")
+    pred_p = (f'<p class="src">{TAG_PRED} Committed before the next run (<code>{NG_PRED}</code>, <a href="{blob_url(NG_PRED)}">file</a>): concurrency 8, 3 repeats, the version-2 prompts, whose repeated-4-gram share is about '
+              f'{_ngn(sum(r["share"] for r in pr["l4"]["repeats"].values()) / len(pr["l4"]["repeats"]), 2)}. The range is the two acceptance curves; the truth may lie outside it. '
+              f'The earlier predictions are untouched.</p>')
+    lim = ('<ul><li>One run, one repeat, a 1B model on an L4 fixes the acceptance at one share; neither curve is tested at another.</li>'
+           '<li>The share of the run\'s prompts leaves out the model\'s own output, which a lookup also matches against, and the output length was forced.</li>'
+           '<li>No repeated-n-gram share was measured on real agent context: the traces carry token counts, not text.</li>'
+           '<li>The CPU search cost has no measurement behind it; a lookup that overlaps the GPU step removes its effect.</li>'
+           '<li>Speed (tokens per second per user, task latency) is overstated at 8 concurrent sessions.</li></ul>')
+    return (top + drawer_("Method, as labelled rows", meth) + drawer_("Draft head against prompt lookup on the twelve cells", "".join(big) + big_p)
+            + drawer_("Prediction for the next GPU run", "".join(pt) + pred_p) + drawer_("Limits of this comparison", lim))
+
+
 def gpu_vs_block(configs):
     """Lever page: the measured value beside the prediction for the configurations of this lever, then the full prediction table in a drawer."""
     d = vs()
@@ -554,6 +655,8 @@ def lever_screen(slug):
     cfgs = LEVER_GPU.get(slug)
     if cfgs:
         out.append(gpu_vs_block(cfgs))
+        if slug == "speculative":
+            out.append(ngram_block())
     elif slug == "concurrency":
         out.append('<h3>On real GPUs</h3><p>Concurrency is an axis of the GPU harness: the first run measured 2 and 8 concurrent sessions on one L4, and every row in the <a href="/#gpus">GPU section</a> is for one of them. '
                    'The predictions also cover 1 and 32; those points were not run. Tokens per second per GPU against latency is the first thing a real GPU shows.</p>')
@@ -607,5 +710,5 @@ def home_parts():
             "predwhen": f'{PRED_WHEN} (commit <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/commit/{PRED_COMMIT}"><code>{PRED_COMMIT}</code></a>)',
             "predwhendate": PRED_WHEN,
             "gputable": gpu_table(), "gpumethod": gpu_method_html(), "gpuassume": gpu_assumptions_html(),
-            "gpuvslead": gpu_vs_lead(), "gpuvstable": gpu_vs_table(), "gpuvsread": gpu_vs_read(), "gpuvsmethod": gpu_vs_method_html(), "gpuvsidle": gpu_vs_idle_html(), "gpuvscaveats": gpu_vs_caveats_html(),
+            "gpuvslead": gpu_vs_lead(), "gpuvsngram": ngram_lead(), "gpuvstable": gpu_vs_table(), "gpuvsread": gpu_vs_read(), "gpuvsmethod": gpu_vs_method_html(), "gpuvsidle": gpu_vs_idle_html(), "gpuvscaveats": gpu_vs_caveats_html(),
             "screenmethodshort": f'INV-06, {lab.mtag("R4")} median [lowest, highest] over twelve cells, simulator commit <code>{m["simulator_commit"]}</code>, sweep of 4 December 2026. Source: {src}.', **hw_cells()}

@@ -1,0 +1,716 @@
+{
+ "committed_before_any_respec_run": true,
+ "date": "2026-12-05",
+ "earlier_predictions_untouched": [
+  "inv06_gpu_predictions.json (committed 4 Dec 2026, simulator e963e96)"
+ ],
+ "gpus": {
+  "a100-40g": {
+   "model": "meta-llama/Llama-3.1-8B-Instruct",
+   "sim_model": "llama3-8b"
+  },
+  "h100": {
+   "model": "meta-llama/Llama-3.1-8B-Instruct",
+   "sim_model": "llama3-8b"
+  },
+  "l4": {
+   "model": "meta-llama/Llama-3.2-1B-Instruct",
+   "sim_model": "llama3.2-1b"
+  },
+  "t4": {
+   "model": "meta-llama/Llama-3.2-1B-Instruct",
+   "sim_model": "llama3.2-1b"
+  }
+ },
+ "mean_over_repeats": {
+  "a100-40g": {
+   "linear": {
+    "j_per_task_pct": -3.180692793679385,
+    "mean_acceptance_length": 1.7362074846465045,
+    "task_latency_p50_pct": -5.291425213602426,
+    "tokens_per_s_per_user_pct": 46.91789567706344
+   },
+   "lookup": {
+    "j_per_task_pct": -5.0005898237090936,
+    "mean_acceptance_length": 2.448296379797857,
+    "task_latency_p50_pct": -12.64740113208294,
+    "tokens_per_s_per_user_pct": 116.89793564270262
+   },
+   "lookup_cost_x10": {
+    "j_per_task_pct": -4.796210632034084,
+    "mean_acceptance_length": 2.448296379797857,
+    "task_latency_p50_pct": -10.735204865881105,
+    "tokens_per_s_per_user_pct": 74.23787271973978
+   },
+   "share_x0.5": {
+    "j_per_task_pct": -4.4547066173206495,
+    "mean_acceptance_length": 2.0932756152640972,
+    "task_latency_p50_pct": -8.467982024204161,
+    "tokens_per_s_per_user_pct": 68.68249896181696
+   },
+   "share_x2": {
+    "j_per_task_pct": -6.426104300934436,
+    "mean_acceptance_length": 2.9528588787547294,
+    "task_latency_p50_pct": -11.547990042323763,
+    "tokens_per_s_per_user_pct": 136.53329204002304
+   }
+  },
+  "h100": {
+   "linear": {
+    "j_per_task_pct": -4.70991035306416,
+    "mean_acceptance_length": 1.7362074846465045,
+    "task_latency_p50_pct": -5.679627115767007,
+    "tokens_per_s_per_user_pct": 50.98605989231836
+   },
+   "lookup": {
+    "j_per_task_pct": -7.5811580148822175,
+    "mean_acceptance_length": 2.448296379797857,
+    "task_latency_p50_pct": -12.771185073124778,
+    "tokens_per_s_per_user_pct": 104.45916528766163
+   },
+   "lookup_cost_x10": {
+    "j_per_task_pct": -6.311603373754199,
+    "mean_acceptance_length": 2.448296379797857,
+    "task_latency_p50_pct": -11.04508657106888,
+    "tokens_per_s_per_user_pct": 59.35881431156299
+   },
+   "share_x0.5": {
+    "j_per_task_pct": -6.271658815988705,
+    "mean_acceptance_length": 2.0932756152640972,
+    "task_latency_p50_pct": -11.588976157387844,
+    "tokens_per_s_per_user_pct": 83.17534706647967
+   },
+   "share_x2": {
+    "j_per_task_pct": -8.817456469252136,
+    "mean_acceptance_length": 2.9528588787547294,
+    "task_latency_p50_pct": -17.39129059883828,
+    "tokens_per_s_per_user_pct": 147.50150506155111
+   }
+  },
+  "l4": {
+   "linear": {
+    "j_per_task_pct": -13.691275182610383,
+    "mean_acceptance_length": 1.7362074846465045,
+    "task_latency_p50_pct": -16.77113993332734,
+    "tokens_per_s_per_user_pct": 57.62945788839212
+   },
+   "lookup": {
+    "j_per_task_pct": -19.918015692432185,
+    "mean_acceptance_length": 2.448296379797857,
+    "task_latency_p50_pct": -25.960858442131727,
+    "tokens_per_s_per_user_pct": 112.87423000424695
+   },
+   "lookup_cost_x10": {
+    "j_per_task_pct": -19.489816459153065,
+    "mean_acceptance_length": 2.448296379797857,
+    "task_latency_p50_pct": -21.850156577964757,
+    "tokens_per_s_per_user_pct": 92.93916347479623
+   },
+   "share_x0.5": {
+    "j_per_task_pct": -17.37188136625043,
+    "mean_acceptance_length": 2.0932756152640972,
+    "task_latency_p50_pct": -20.076565679188164,
+    "tokens_per_s_per_user_pct": 89.8460126238079
+   },
+   "share_x2": {
+    "j_per_task_pct": -22.708677390201686,
+    "mean_acceptance_length": 2.9528588787547294,
+    "task_latency_p50_pct": -29.72148572815183,
+    "tokens_per_s_per_user_pct": 159.13709405233308
+   }
+  },
+  "t4": {
+   "linear": {
+    "j_per_task_pct": -8.044309879193774,
+    "mean_acceptance_length": 1.7362074846465045,
+    "task_latency_p50_pct": -11.28342949628367,
+    "tokens_per_s_per_user_pct": 59.4812622521853
+   },
+   "lookup": {
+    "j_per_task_pct": -13.627380390926888,
+    "mean_acceptance_length": 2.448296379797857,
+    "task_latency_p50_pct": -13.835033370288578,
+    "tokens_per_s_per_user_pct": 103.41677408920896
+   },
+   "lookup_cost_x10": {
+    "j_per_task_pct": -12.742390262085818,
+    "mean_acceptance_length": 2.448296379797857,
+    "task_latency_p50_pct": -14.529007294476532,
+    "tokens_per_s_per_user_pct": 83.40991956084108
+   },
+   "share_x0.5": {
+    "j_per_task_pct": -10.984557694930135,
+    "mean_acceptance_length": 2.0932756152640972,
+    "task_latency_p50_pct": -11.143179199340242,
+    "tokens_per_s_per_user_pct": 82.46383285409017
+   },
+   "share_x2": {
+    "j_per_task_pct": -15.251499853423185,
+    "mean_acceptance_length": 2.9528588787547294,
+    "task_latency_p50_pct": -19.67419746329961,
+    "tokens_per_s_per_user_pct": 127.86641850018957
+   }
+  }
+ },
+ "model": "Speculative(drafter=\"lookup\", gamma 4, share = repeated-4-gram share of each repeat's version-2 prompts); acceptance q_j(s) = s ** theta_j fitted to the 4 Dec 2026 L4 run (inv22_ngram_drafter.json, calibration); CPU search 1e-8 s per context token per row (assumption)",
+ "not_predicted": "the effect of the forced output length (ignore_eos) on acceptance; structured output; any other lever",
+ "range": "between the linear (lower) and power (upper) acceptance curves at each repeat's measured share; not a confidence interval, and the truth may lie outside it",
+ "rows": [
+  {
+   "baseline_j_per_task_pred": 2088.600647603032,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "a100-40g",
+   "pred_cost_x10_delta_j_per_task_pct": -5.52876926207217,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -3.8167131206380893,
+    "task_latency_p50_pct": -5.947930162856357,
+    "tokens_per_s_per_user_pct": 53.8981932482679
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -5.783481303237338,
+    "task_latency_p50_pct": -15.601700440673623,
+    "tokens_per_s_per_user_pct": 109.47455525066444
+   },
+   "pred_mean_acceptance_length_range": [
+    1.7367297251654445,
+    2.448726389065996
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.24147733071017125,
+    0.1836899249926321,
+    0.1611838795840451,
+    0.15037858987859615
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6270229653615367,
+    0.3433055518526651,
+    0.2574395400711588,
+    0.22095833178063576
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -5.129829861246674,
+    -6.85360311141747
+   ],
+   "pred_range_j_per_task_pct": [
+    -3.8167131206380893,
+    -5.783481303237338
+   ],
+   "prompt_share_repeated_4gram": 0.10918715398489573,
+   "repeat": 0,
+   "seed": 8,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 1515.5392172944973,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "a100-40g",
+   "pred_cost_x10_delta_j_per_task_pct": -4.6537437886268584,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -3.165226009726126,
+    "task_latency_p50_pct": 0.8619328002424222,
+    "tokens_per_s_per_user_pct": 28.60924246788873
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -4.7318988749019555,
+    "task_latency_p50_pct": -8.543654070611131,
+    "tokens_per_s_per_user_pct": 131.1656141584076
+   },
+   "pred_mean_acceptance_length_range": [
+    1.736847701345329,
+    2.4488234667741215
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.24151599967116566,
+    0.18371934017013022,
+    0.16120969075702035,
+    0.1504026707470127
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6270441262419387,
+    0.3433320898395253,
+    0.25746479842136194,
+    0.22098245227129565
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -4.3877464976977665,
+    -7.075084630285207
+   ],
+   "pred_range_j_per_task_pct": [
+    -3.165226009726126,
+    -4.7318988749019555
+   ],
+   "prompt_share_repeated_4gram": 0.10920463866466304,
+   "repeat": 1,
+   "seed": 1008,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 2500.6405284799293,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "a100-40g",
+   "pred_cost_x10_delta_j_per_task_pct": -4.206118845403223,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -2.560139250673939,
+    "task_latency_p50_pct": -10.788278278193342,
+    "tokens_per_s_per_user_pct": 58.24625131503369
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -4.486389292987988,
+    "task_latency_p50_pct": -13.796848884964069,
+    "tokens_per_s_per_user_pct": 110.05363751903583
+   },
+   "pred_mean_acceptance_length_range": [
+    1.7350450274287403,
+    2.4473392835534544
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.240925138639434,
+    0.18326987678455828,
+    0.16081529649603749,
+    0.15003471550871053
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6267204962037787,
+    0.3429263497911284,
+    0.25707868020784164,
+    0.2206137573507056
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -3.8465434930175078,
+    -5.349625161100631
+   ],
+   "pred_range_j_per_task_pct": [
+    -2.560139250673939,
+    -4.486389292987988
+   ],
+   "prompt_share_repeated_4gram": 0.10893747307083429,
+   "repeat": 2,
+   "seed": 2008,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 1407.4866383427845,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "h100",
+   "pred_cost_x10_delta_j_per_task_pct": -7.633503541584555,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -5.973845061392315,
+    "task_latency_p50_pct": -3.044227954107935,
+    "tokens_per_s_per_user_pct": 46.98677234773976
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -9.328546198016037,
+    "task_latency_p50_pct": -9.653033774134341,
+    "tokens_per_s_per_user_pct": 110.60194535653858
+   },
+   "pred_mean_acceptance_length_range": [
+    1.7367297251654445,
+    2.448726389065996
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.24147733071017125,
+    0.1836899249926321,
+    0.1611838795840451,
+    0.15037858987859615
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6270229653615367,
+    0.3433055518526651,
+    0.2574395400711588,
+    0.22095833178063576
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -7.702657426867443,
+    -10.61212207681648
+   ],
+   "pred_range_j_per_task_pct": [
+    -5.973845061392315,
+    -9.328546198016037
+   ],
+   "prompt_share_repeated_4gram": 0.10918715398489573,
+   "repeat": 0,
+   "seed": 8,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 1003.5742430531558,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "h100",
+   "pred_cost_x10_delta_j_per_task_pct": -6.244052538451151,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -4.177399090439431,
+    "task_latency_p50_pct": -7.222770309997346,
+    "tokens_per_s_per_user_pct": 48.393130267678025
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -7.533036323477589,
+    "task_latency_p50_pct": -15.544791855565592,
+    "tokens_per_s_per_user_pct": 107.39082715048137
+   },
+   "pred_mean_acceptance_length_range": [
+    1.736847701345329,
+    2.4488234667741215
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.24151599967116566,
+    0.18371934017013022,
+    0.16120969075702035,
+    0.1504026707470127
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6270441262419387,
+    0.3433320898395253,
+    0.25746479842136194,
+    0.22098245227129565
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -6.081299002762233,
+    -8.83142613825738
+   ],
+   "pred_range_j_per_task_pct": [
+    -4.177399090439431,
+    -7.533036323477589
+   ],
+   "prompt_share_repeated_4gram": 0.10920463866466304,
+   "repeat": 1,
+   "seed": 1008,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 1647.8588324639595,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "h100",
+   "pred_cost_x10_delta_j_per_task_pct": -5.05725404122689,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -3.9784869073607343,
+    "task_latency_p50_pct": -6.771883083195739,
+    "tokens_per_s_per_user_pct": 57.57827706153729
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -5.881891523153026,
+    "task_latency_p50_pct": -13.115729589674403,
+    "tokens_per_s_per_user_pct": 95.38472335596497
+   },
+   "pred_mean_acceptance_length_range": [
+    1.7350450274287403,
+    2.4473392835534544
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.240925138639434,
+    0.18326987678455828,
+    0.16081529649603749,
+    0.15003471550871053
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6267204962037787,
+    0.3429263497911284,
+    0.25707868020784164,
+    0.2206137573507056
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -5.031020018336439,
+    -7.008821192682546
+   ],
+   "pred_range_j_per_task_pct": [
+    -3.9784869073607343,
+    -5.881891523153026
+   ],
+   "prompt_share_repeated_4gram": 0.10893747307083429,
+   "repeat": 2,
+   "seed": 2008,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 93.9271269293036,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "l4",
+   "pred_cost_x10_delta_j_per_task_pct": -18.804334345294922,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -12.659804517448894,
+    "task_latency_p50_pct": -19.16567253428617,
+    "tokens_per_s_per_user_pct": 68.30903145187119
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -19.608751613211957,
+    "task_latency_p50_pct": -33.608920921506886,
+    "tokens_per_s_per_user_pct": 128.94592875118718
+   },
+   "pred_mean_acceptance_length_range": [
+    1.7367297251654445,
+    2.448726389065996
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.24147733071017125,
+    0.1836899249926321,
+    0.1611838795840451,
+    0.15037858987859615
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6270229653615367,
+    0.3433055518526651,
+    0.2574395400711588,
+    0.22095833178063576
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -16.24186951205495,
+    -21.85626807418616
+   ],
+   "pred_range_j_per_task_pct": [
+    -12.659804517448894,
+    -19.608751613211957
+   ],
+   "prompt_share_repeated_4gram": 0.10918715398489573,
+   "repeat": 0,
+   "seed": 8,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 99.7728943659245,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "l4",
+   "pred_cost_x10_delta_j_per_task_pct": -21.30348743686458,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -14.466216094324514,
+    "task_latency_p50_pct": -14.148988066055692,
+    "tokens_per_s_per_user_pct": 56.65190322260146
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -20.701061815781973,
+    "task_latency_p50_pct": -18.420612790003315,
+    "tokens_per_s_per_user_pct": 113.82298204991439
+   },
+   "pred_mean_acceptance_length_range": [
+    1.736847701345329,
+    2.4488234667741215
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.24151599967116566,
+    0.18371934017013022,
+    0.16120969075702035,
+    0.1504026707470127
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6270441262419387,
+    0.3433320898395253,
+    0.25746479842136194,
+    0.22098245227129565
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -17.693230594120756,
+    -23.28337552008612
+   ],
+   "pred_range_j_per_task_pct": [
+    -14.466216094324514,
+    -20.701061815781973
+   ],
+   "prompt_share_repeated_4gram": 0.10920463866466304,
+   "repeat": 1,
+   "seed": 1008,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 92.29001074247746,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "l4",
+   "pred_cost_x10_delta_j_per_task_pct": -18.36162759529969,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -13.947804936057743,
+    "task_latency_p50_pct": -16.998759199640155,
+    "tokens_per_s_per_user_pct": 47.927438990703706
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -19.444233648302625,
+    "task_latency_p50_pct": -25.853041614884976,
+    "tokens_per_s_per_user_pct": 95.85377921163929
+   },
+   "pred_mean_acceptance_length_range": [
+    1.7350450274287403,
+    2.4473392835534544
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.240925138639434,
+    0.18326987678455828,
+    0.16081529649603749,
+    0.15003471550871053
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6267204962037787,
+    0.3429263497911284,
+    0.25707868020784164,
+    0.2206137573507056
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -18.180543992575586,
+    -22.98638857633277
+   ],
+   "pred_range_j_per_task_pct": [
+    -13.947804936057743,
+    -19.444233648302625
+   ],
+   "prompt_share_repeated_4gram": 0.10893747307083429,
+   "repeat": 2,
+   "seed": 2008,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 103.57629517248505,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "t4",
+   "pred_cost_x10_delta_j_per_task_pct": -11.988197466141083,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -6.1199161918998675,
+    "task_latency_p50_pct": -12.790823902796872,
+    "tokens_per_s_per_user_pct": 70.97657870360656
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -12.507406637676512,
+    "task_latency_p50_pct": -14.067073320644607,
+    "tokens_per_s_per_user_pct": 109.00932489797496
+   },
+   "pred_mean_acceptance_length_range": [
+    1.7367297251654445,
+    2.448726389065996
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.24147733071017125,
+    0.1836899249926321,
+    0.1611838795840451,
+    0.15037858987859615
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6270229653615367,
+    0.3433055518526651,
+    0.2574395400711588,
+    0.22095833178063576
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -10.176197600200888,
+    -13.486152109051474
+   ],
+   "pred_range_j_per_task_pct": [
+    -6.1199161918998675,
+    -12.507406637676512
+   ],
+   "prompt_share_repeated_4gram": 0.10918715398489573,
+   "repeat": 0,
+   "seed": 8,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 119.80283422483943,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "t4",
+   "pred_cost_x10_delta_j_per_task_pct": -13.865091127347553,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -8.821770873454717,
+    "task_latency_p50_pct": -4.155624730482672,
+    "tokens_per_s_per_user_pct": 61.41756864422407
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -14.237262786186651,
+    "task_latency_p50_pct": -4.816660446944991,
+    "tokens_per_s_per_user_pct": 127.23557404893776
+   },
+   "pred_mean_acceptance_length_range": [
+    1.736847701345329,
+    2.4488234667741215
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.24151599967116566,
+    0.18371934017013022,
+    0.16120969075702035,
+    0.1504026707470127
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6270441262419387,
+    0.3433320898395253,
+    0.25746479842136194,
+    0.22098245227129565
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -11.811804301212966,
+    -16.24160910149344
+   ],
+   "pred_range_j_per_task_pct": [
+    -8.821770873454717,
+    -14.237262786186651
+   ],
+   "prompt_share_repeated_4gram": 0.10920463866466304,
+   "repeat": 1,
+   "seed": 1008,
+   "sweep_preset": "respec"
+  },
+  {
+   "baseline_j_per_task_pred": 111.77433799474848,
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "gpu": "t4",
+   "pred_cost_x10_delta_j_per_task_pct": -12.373882192768818,
+   "pred_delta_pct_linear_curve": {
+    "j_per_task_pct": -9.191242572226736,
+    "task_latency_p50_pct": -16.903839855571466,
+    "tokens_per_s_per_user_pct": 46.04963940872528
+   },
+   "pred_delta_pct_power_curve": {
+    "j_per_task_pct": -14.1374717489175,
+    "task_latency_p50_pct": -22.621366343276136,
+    "tokens_per_s_per_user_pct": 74.00542332071413
+   },
+   "pred_mean_acceptance_length_range": [
+    1.7350450274287403,
+    2.4473392835534544
+   ],
+   "pred_position_acceptance_rates_linear_curve": [
+    0.240925138639434,
+    0.18326987678455828,
+    0.16081529649603749,
+    0.15003471550871053
+   ],
+   "pred_position_acceptance_rates_power_curve": [
+    0.6267204962037787,
+    0.3429263497911284,
+    0.25707868020784164,
+    0.2206137573507056
+   ],
+   "pred_power_curve_share_x0.5_to_x2_j_per_task_pct": [
+    -10.96567118337655,
+    -16.02673834972464
+   ],
+   "pred_range_j_per_task_pct": [
+    -9.191242572226736,
+    -14.1374717489175
+   ],
+   "prompt_share_repeated_4gram": 0.10893747307083429,
+   "repeat": 2,
+   "seed": 2008,
+   "sweep_preset": "respec"
+  }
+ ],
+ "rung": "R4 (simulator, prompt-lookup drafter calibrated on the first L4 run at one share); no data of the respec run was used",
+ "schema": "inv22_respec_prediction_v1",
+ "simulator_commit": "5d49cb4",
+ "what_to_compare": [
+  "delta of J per task of spec_ngram against baseline, same repeat, concurrency 8",
+  "mean acceptance length and per-position acceptance rates in the spec_ngram server log (`SpecDecoding` lines)",
+  "tokens/s/user and task latency p50 change"
+ ],
+ "workload": {
+  "prompt_generator": 2,
+  "repeats": 3,
+  "seed": "1000 * repeat + 8",
+  "sessions_per_run": 24,
+  "tool_wait_cap_s": 5.0,
+  "trace_class": "interactive"
+ }
+}

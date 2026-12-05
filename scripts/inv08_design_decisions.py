@@ -106,6 +106,32 @@ def _inv20():
 K = _inv20()
 
 
+def _inv22():
+    """Figures of INV-22 (the prompt-lookup drafter) for row 8, formatted from `inv22_ngram_drafter.json`, so the row text cannot drift from
+    the data. Empty when the file is not there."""
+    path = os.path.join(ROOT, "results", "investigation", "inv22_ngram_drafter.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    c2, c8 = o["l4_check"]
+    sc = o["scale"]
+    cen = "%g" % sc["central_share"]
+    cells = sc["cells"]
+    sg = lambda v: f"{v:+.1f}%"                                                                    # noqa: E731
+    rg = lambda xs: f"{sg(min(xs))} to {sg(max(xs))}"                                              # noqa: E731
+    lk = lambda cv: [c["lookup"][cv][cen]["energy_j_p50"] for c in cells]                         # noqa: E731
+    return {"l4": f"{sg(c2['variants']['lookup']['j_per_task_pct'])} and {sg(c8['variants']['lookup']['j_per_task_pct'])}",
+            "meas": f"{sg(c2['measured']['j_per_task_pct'])} and {sg(c8['measured']['j_per_task_pct'])}",
+            "err": f"{abs(c2['error_pp']['j_per_task']):.1f} and {abs(c8['error_pp']['j_per_task']):.1f}",
+            "tok8": f"{c8['variants']['lookup']['tokens_per_s_per_user_pct']:+.0f}% against the measured {c8['measured']['tokens_per_s_per_user_pct']:+.0f}%",
+            "cen": cen, "power": rg(lk("power")), "linear": rg(lk("linear")), "head": rg([c["head"]["energy_j_p50"] for c in cells]),
+            "beats": sum(1 for c in cells if c["lookup"]["power"][cen]["energy_j_p50"] < c["head"]["energy_j_p50"]), "n": len(cells),
+            "zero": rg([c["lookup"]["power"]["0"]["energy_j_p50"] for c in cells])}
+
+
+K22 = _inv22()
+
+
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
          answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source)",
@@ -204,9 +230,11 @@ ROWS = [
          current_answer="Disaggregation without a prefix cache loses on agent workloads (median task latency 14% worse, energy 8% worse, cost 9% worse; R4, INV-06, not robust); chunked prefill gains 7% "
                         "latency and 5% cost; speculative decoding with an MTP head gains 18% latency and 19% cost at an assumed acceptance of 0.7 (energy gain 8%, sign not robust); "
                         "offered load x3 raises tokens/s/device by 16% and cuts tokens/s/user by 7%. Speculation needs weight reuse that the built engine (one multiply-accumulate unit) does not give (R3)."
-                        " INV-04b (R1-GPU): First GPU measurement (R1-GPU, L4, 1B model, one repeat): chunked prefill changed energy per task by +2.6% (concurrency 2) and -4.7% (concurrency 8) and fp8 KV cache by +0.1% and -7.8%, within what one repeat cannot separate; prefix caching cut it by 15% to 36%. N-gram speculation accepted 62% of drafted tokens (mean acceptance length 3.5 of at most 5, from the server log) and cut energy per task by 25% to 33% with tokens/s/user +127% to +207% on synthetic prompts that repeat about twice as much as typical source code: the simulator's committed prediction (+7% to +10% energy per task, tokens/s/user -3% to -6%, from a draft head that costs compute at an assumed acceptance of 0.5) has the wrong sign, and even at its acceptance of 0.7 it gives -1% to -6% and +37% to +39%. The prediction's drafter model is the larger part of the miss (an n-gram lookup costs no compute); whether the measured acceptance holds on real tool results is not known, a re-run with a non-repeating prompt generator is pending. Speculation by draft head and by n-gram lookup are different mechanisms for the engine: the lookup needs no weight reuse, only a match against the context and a verify step.",
-         sources=["results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md"],
-         confidence="partial", next_step="GPU check of speculative decoding and chunked prefill; INV-08 compares compute-rich and bandwidth-rich chips on the same stack. Next: re-run n-gram speculation with the version-2 prompt generator and 3 repeats (the `respec` preset), and add an n-gram drafter (no draft compute, measured acceptance profile) to the simulator.",
+                        " INV-04b (R1-GPU): First GPU measurement (R1-GPU, L4, 1B model, one repeat): chunked prefill changed energy per task by +2.6% (concurrency 2) and -4.7% (concurrency 8) and fp8 KV cache by +0.1% and -7.8%, within what one repeat cannot separate; prefix caching cut it by 15% to 36%. N-gram speculation accepted 62% of drafted tokens (mean acceptance length 3.5 of at most 5, from the server log) and cut energy per task by 25% to 33% with tokens/s/user +127% to +207% on synthetic prompts that repeat about twice as much as typical source code: the simulator's committed prediction (+7% to +10% energy per task, tokens/s/user -3% to -6%, from a draft head that costs compute at an assumed acceptance of 0.5) has the wrong sign, and even at its acceptance of 0.7 it gives -1% to -6% and +37% to +39%. The prediction's drafter model is the larger part of the miss (an n-gram lookup costs no compute); whether the measured acceptance holds on real tool results is not known, a re-run with a non-repeating prompt generator is pending. Speculation by draft head and by n-gram lookup are different mechanisms for the engine: the lookup needs no weight reuse, only a match against the context and a verify step."
+                        + (f" INV-22 (R4, calibrated on that one run): a simulator drafter of the n-gram kind (no draft compute, a CPU search of the context, acceptance a function of the repeated-4-gram share of the context, fitted to the run's server log) gives {K22['l4']} energy per task against the measured {K22['meas']}, errors of {K22['err']} points; it is a consistency check on the same run, not a prediction, and it overstates speed at concurrency 8 (tokens/s/user {K22['tok8']}). "
+                           f"On the twelve screen cells at a share of {K22['cen']} (no share was measured on any agent trace) the lookup changes energy per task by {K22['power']} on the calibrated curve and {K22['linear']} on a proportional one, the draft head by {K22['head']}; the lookup is ahead of the head in {K22['beats']} of {K22['n']} cells on the calibrated curve and costs energy in every cell when nothing repeats ({K22['zero']}); its assumed CPU search cost decides the result on the fastest chip." if K22 else ""),
+         sources=["results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv22_ngram_drafter.md"],
+         confidence="partial", next_step="GPU check of speculative decoding and chunked prefill; INV-08 compares compute-rich and bandwidth-rich chips on the same stack. Next: re-run n-gram speculation with the version-2 prompt generator and 3 repeats (the `respec` preset) against the prediction committed before it (`inv22_respec_prediction_2026-12-05.json`), which also tells which acceptance curve the share follows; measure the repeated-n-gram share of real agent context.",
          rqs=["RQ-7", "RQ-8", "RQ-10", "RQ-12"]),
     dict(id=9, decision="Scale-out: chips per model, links, host link",
          answers_with="INV-08 capacity rule (smallest tensor x pipeline split whose heaviest stage fits 65% of its chips' weight memory) and the simulator's scale-up link model (all-reduce, stage hops, all-to-all)",
