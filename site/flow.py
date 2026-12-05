@@ -280,6 +280,9 @@ def sectionise(body, level, ids_taken):
         h = re.search(r"<h2[^>]*>(.*?)</h2>", inner, re.S)
         title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h.group(1)))).strip() if h else "this section"
         title = re.sub(r"^\d+\.\s*", "", title)
+        nm = re.search(r'data-name="([^"]+)"', attrs)
+        if nm:
+            title = nm.group(1)
         new = fold_section(inner, title if not hero else "how to read this page", level, hero)
         # a drawer id must stay unique on the page
         new = re.sub(r'id="(more-[^"]+)"', lambda mm: f'id="{mm.group(1)}{(sid.group(1) if sid else "")}"', new, count=1)

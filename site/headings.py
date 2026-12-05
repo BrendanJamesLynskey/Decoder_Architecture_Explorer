@@ -151,4 +151,13 @@ def retitle(body, path):
         old = plain(mm.group(3))
         new = mp.get(old)
         return f"<h2{mm.group(1)}>{mm.group(2)}{html.escape(new, quote=False)}</h2>" if new else mm.group(0)
-    return re.sub(r"<h2([^>]*)>(\d+\. )(.*?)</h2>", one, body, flags=re.S)
+    body = re.sub(r"<h2([^>]*)>(\d+\. )(.*?)</h2>", one, body, flags=re.S)
+
+    def dedupe(mm):   # the paragraph's first sentence is the heading now: it is not repeated under it
+        import flow
+        sents = flow.split_sentences(mm.group(3))
+        if sents and plain(sents[0]).rstrip(".") == plain(mm.group(2)).rstrip("."):
+            rest = " ".join(x.strip() for x in sents[1:])
+            return mm.group(1) + (f"<p>{rest}</p>" if rest else "")
+        return mm.group(0)
+    return re.sub(r"(<h2[^>]*>\d+\. (.*?)</h2>)\s*<p>(.*?)</p>", dedupe, body, flags=re.S)

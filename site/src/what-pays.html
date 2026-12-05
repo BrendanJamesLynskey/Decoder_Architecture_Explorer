@@ -2,7 +2,7 @@
   <h1>{{screenh1}}</h1>
   <p class="lead">Twelve levers, run alone and stacked in a system simulation driven by agent traces: what each adds, and whether its gain holds. The traces it runs on come first.</p>
   <nav class="lnav" aria-label="Other pages"><a href="/gpu-check">The GPU check →</a><a href="/">Home</a></nav></div></section>
-<section id="workload"><div class="wrap">
+<section id="workload" data-name="the measured workload"><div class="wrap">
   <h2>Tool waits outlast the model, and most input is a reused prefix</h2>
   <p class="lead">The shape of real agent sessions sets what each improvement can save. INV-03 measured it from the author's own coding and hardware-design agents, from token counts and timestamps only.</p>
   <div class="traits">
@@ -18,7 +18,7 @@
   <details class="drawer" id="inv03-table"><summary>INV-03 by kind of agent: sessions, steps, tokens per step, cached share, tool wait</summary>{{inv03table}}<p class="src">One author's sessions, one provider, 24 October to 3 December 2026: one real workload, not a general one. Source: <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv03_real_traces.md"><code>results/investigation/inv03_real_traces.md</code></a>.</p></details>
   <p class="src">The screen below runs both this measured trace and an assumed one (INV-01's realistic preset, whose lengths, waits and fan-out are assumptions); each result says which.</p>
 </div></section>
-<section id="screen" class="keysec"><div class="wrap">
+<section id="screen" class="keysec" data-name="the simulation study tables"><div class="wrap">
   <h2>{{screenh2}}</h2>
   <p class="lead">INV-06 ran every lever, alone and stacked, through the system simulator in twelve model, device and workload cells, then moved each uncertain input across a stated range. Two tables: what a lever adds once others are in place, and what it gives against the bare baseline.</p>
   {{screencaveat}}

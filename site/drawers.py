@@ -199,7 +199,7 @@ def _row_of(sent):
     sent = re.sub(r"^(\s*<[^>]+>)*\s*Source:\s*", "", sent) if False else sent
     if re.match(r"\s*(<[^>]+>\s*)*(Source|Sources|Rebuilt from|Write-up)\b", sent) or ("<a " in sent and re.search(r"(?i)\b(source|write-up|rebuilt|commit)\b|results/", sent) and len(sent) < 400):
         return "Source"
-    if re.search(r"(?i)\bseeds?\b|repeats?\b|one run per|one run\b|matched pairs", sent) and not re.search(r"(?i)commit|\bsweep\b", sent):
+    if re.search(r"(?i)\bseeds?\b|repeats?\b|one run per|one run\b|matched pairs", sent) and not re.search(r"(?i)commit|\bsweep\b", sent) and len(re.sub(r"<[^>]+>", "", sent)) < 150:
         return "Seeds and repeats"
     if re.search(r"(?i)commit|\bsweep\b|\bcells\b|instances|simulated runs|\bruns?\b|\bprobe", sent) and not re.search(r"(?i)assum|datasheet|illustrat", sent):
         return "What was run"

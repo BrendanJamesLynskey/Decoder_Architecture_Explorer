@@ -596,3 +596,5 @@ ul.caveats{margin:0 0 12px}
 table.assume th[scope=row]{font-weight:600;text-align:left}
 @media (max-width:760px){dl.mrows{grid-template-columns:1fr;gap:2px}dl.mrows dd{margin-bottom:8px}}
 .lcard.tile{min-width:0}.lcard.tile .st{white-space:normal;max-width:100%}
+ol.tcards{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))}
+@media (max-width:760px){ol.tcards{grid-template-columns:1fr}}

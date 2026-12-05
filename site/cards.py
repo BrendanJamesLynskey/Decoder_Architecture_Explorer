@@ -157,7 +157,7 @@ def topic_cards(approaches):
         card("method", "Every figure names its rung and its method", "4 rungs", "of evidence, from a real GPU to a system simulation", "", spark_method(), "/method#read", "How to read a figure"),
     ]
     if approaches:
-        cs.append(card("approaches", "How published designs approach agent inference", "", "", "", "", "/approaches", "Approaches in the field"))
+        cs.append(card("approaches", "Six classes of design bet for agentic inference, placed on the lab's own results", "6 classes", "of design, not companies; where the lab has no model, the page says so", "", "", "/approaches", "Approaches in the field"))
     else:
         cs.append('<li class="tcard slot" id="card-approaches"><h3>Approaches in the field</h3><p class="tt">In preparation: how published designs treat these levers.</p></li>')
     return ('<section id="topics"><div class="wrap"><h2>What was found, topic by topic</h2>'
