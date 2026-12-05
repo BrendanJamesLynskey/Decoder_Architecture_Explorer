@@ -374,58 +374,78 @@ def _model_name(key):
     return f"Claude {m.group(1).capitalize()} {m.group(2)}.{m.group(3)}" if m else key
 
 
-def _segments(r):
-    """The share-of-task segments of one class: (class, name, seconds, share, tip). Median calls x median model time; tool = ratio x model total; the person's median gap."""
+INV23 = "results/investigation/inv23_timed_public_traces.json"
+HERO_BARS = (("Author's sessions (INV-03)", "author"), ("Public traces, 52 users (TraceLab, INV-23)", "public"))
+
+
+def hero_source(mode, who):
+    """One bar's inputs, from INV-23's JSON (the author's classes there are INV-03's, recomputed): median calls per task, median model time per
+    call, the ratio of total tool wait to total model time and the median gap before the person replies. The same method for every bar."""
+    d = json.loads(read(INV23))
+    if who == "author":
+        c = d["author"]["classes"]["interactive" if mode == "interactive" else "unattended"]
+    else:
+        c = d["classes"]["claude_interactive" if mode == "interactive" else "claude_unattended_long"]
+    tw = c["tool_wait_vs_model_time"]
+    r = {"steps": c["steps_per_human_turn" if mode == "interactive" else "steps_per_session"]["p50"], "model_s": c["model_time_s"]["p50"],
+         "ratio": tw["total_wait_over_total_model"], "wait_p50": c["tool_wait_s"]["p50"], "wait_p90": c["tool_wait_s"]["p90"],
+         "person_s": c["human_gap_s"]["p50"] if mode == "interactive" else 0.0, "tool_share_json": tw["tool_share_of_task_time"], "sessions": c["sessions"]}
+    return r
+
+
+def hero_segments(mode, r):
+    """Shares of the task: model = median calls x median model time; tool = ratio x model; person = median gap (interactive only). Returns [(class, name, share, tip)]."""
     model = r["steps"] * r["model_s"]
     tool = model * r["ratio"]
     total = model + tool + r["person_s"]
     segs = [("hm", "model", model, "Model time: every model call of the task, prefill then decode"),
             ("hw", "tool wait", tool, "Tool wait: the model is idle, its KV is kept or parked")]
     if r["person_s"]:
-        segs.append(("hp", "waiting for the person", r["person_s"], "Waiting for the person to read and reply (median gap)"))
-    return total, [(c, n, s, s / total, tip) for c, n, s, tip in segs]
+        segs.append(("hp", "waiting for the person", r["person_s"], "Waiting for the person to read and reply (median gap, indicative)"))
+    # the tool-only share must equal INV-23's table (tool / (tool + model))
+    tool_only = tool / (tool + model)
+    row = next(l for l in read("results/investigation/inv23_timed_public_traces.md").splitlines() if l.startswith("| tool share of task time"))
+    if abs(tool_only - r["tool_share_json"]) > 0.006 or f"{tool_only * 100:.0f}%" not in row:
+        raise SystemExit(f"flow.py: hero tool share {tool_only:.3f} does not match INV-23's {r['tool_share_json']}")
+    return [(c, n, s / total, tip) for c, n, s, tip in segs]
 
 
-def hero_svg(narrow):
+def hero_svg(mode, narrow):
     W = 360 if narrow else 720
     pad = 16
-    rows = trace_rows()
     fs = 13
-    bh = 30
-    did = "n" if narrow else "w"
-    titles = {0: "one interactive turn", 1: "one unattended brief"}
-    built = []
-    for idx, r in enumerate(rows):
-        total, segs = _segments(r)
-        built.append((idx, r, total, segs))
-    out = []
+    bh = 26
+    did = f"{mode[0]}{'n' if narrow else 'w'}"
     usable = W - 2 * pad
     y = 12
     n = 0
     body = []
     grid_top = y
-    for idx, r, total, segs in built:
-        body.append(f'<text x="{pad}" y="{y + 12}" font-size="{fs}" font-weight="650" fill="currentColor">{titles[idx].capitalize()}, about {_mins(total)}</text>')
+    built = []
+    for label, who in HERO_BARS:
+        segs = hero_segments(mode, hero_source(mode, who))
+        built.append((label, segs))
+        body.append(f'<text x="{pad}" y="{y + 12}" font-size="{fs}" font-weight="650" fill="currentColor">{label}</text>')
         yb = y + 22
         x = pad
         outside = []
-        for c, name, sec, share, tip in segs:
+        for c, name, share, tip in segs:
             w = usable * share
-            label = f"{share * 100:.0f}% \u00b7 {_dur(sec)}"
-            body.append(f'<g class="hseg" style="--i:{n}"><rect x="{x:.1f}" y="{yb}" width="{w:.1f}" height="{bh}" rx="2" class="{c}"><title>{tip}: {label}</title></rect></g>')
+            lab = f"{share * 100:.0f}%"
+            body.append(f'<g class="hseg" style="--i:{n}"><rect x="{x:.1f}" y="{yb}" width="{w:.1f}" height="{bh}" rx="2" class="{c}"><title>{tip}: {lab}</title></rect></g>')
             n += 1
-            need = len(label) * 7.2 + 12
+            need = len(lab) * 7.2 + 12
             if w >= need:
-                body.append(f'<text x="{x + w / 2:.1f}" y="{yb + 20}" text-anchor="middle" class="seglab {"onblue" if c == "hm" else ""} hlab" style="--i:{n}">{label}</text>')
+                body.append(f'<text x="{x + w / 2:.1f}" y="{yb + 18}" text-anchor="middle" class="seglab {"onblue" if c == "hm" else ""} hlab" style="--i:{n}">{lab}</text>')
             else:
-                outside.append((x + w / 2, label, len(label) * 6.6))
+                outside.append((x + w / 2, lab, len(lab) * 6.6))
             x += w
-        for j, (cx, label, tw) in enumerate(outside):
+        for j, (cx, lab, tw) in enumerate(outside):
             ly = yb + bh + (22 if j % 2 == 0 else 40)
             tx = min(max(cx, pad + tw / 2), W - pad - tw / 2)
             body.append(f'<line x1="{cx:.1f}" y1="{yb + bh}" x2="{cx:.1f}" y2="{ly - 12}" class="leader hlab" style="--i:{n}"/>')
-            body.append(f'<text x="{tx:.1f}" y="{ly}" text-anchor="middle" class="outlab hlab" style="--i:{n}">{label}</text>')
-        y += 22 + bh + (48 if outside else 14) + 8
+            body.append(f'<text x="{tx:.1f}" y="{ly}" text-anchor="middle" class="outlab hlab" style="--i:{n}">{lab}</text>')
+        y += 22 + bh + ({0: 10, 1: 28}.get(len(outside), 46)) + 4
     ax = y
     grid = []
     for t in (0, 25, 50, 75, 100):
@@ -433,26 +453,19 @@ def hero_svg(narrow):
         anchor = "start" if t == 0 else ("end" if t == 100 else "middle")
         grid.append(f'<line x1="{gx:.1f}" y1="{grid_top}" x2="{gx:.1f}" y2="{ax}" class="grid"/>')
         grid.append(f'<text x="{gx:.1f}" y="{ax + 14}" text-anchor="{anchor}" class="mut axl">{t}%</text>')
-    grid.append(f'<text x="{W / 2:.0f}" y="{ax + 30}" text-anchor="middle" class="mut axl">share of the task\'s time, both bars on one scale</text>')
-    ly = ax + 44
-    items = [("hm", "model"), ("hw", "tool wait"), ("hp", "waiting for the person")]
+    ly = ax + 26
+    items = [("hm", "model"), ("hw", "tool wait")] + ([("hp", "waiting for the person")] if mode == "interactive" else [])
     lx, leg = pad, []
     for cls, label in items:
         wlab = 16 + 6.4 * len(label) + 14
         leg.append(f'<rect x="{lx:.0f}" y="{ly}" width="12" height="10" class="{cls}"/><text x="{lx + 16:.0f}" y="{ly + 9}">{label}</text>')
         lx += wlab
     H = ly + 18
-    i, u = rows
-    desc = (f'<desc id="hg-d{did}">Two bars on one 0 to 100 percent scale. One interactive turn, about {_mins(built[0][2])}: '
-            + ", ".join(f'{name} {share * 100:.0f}% ({_dur(sec)})' for c, name, sec, share, tip in built[0][3])
-            + f'. One unattended brief, about {_mins(built[1][2])}: '
-            + ", ".join(f'{name} {share * 100:.0f}% ({_dur(sec)})' for c, name, sec, share, tip in built[1][3]) + ' (INV-03).</desc>')
-    out.append(f'<svg class="herochart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="hg-t hg-d{did}"><title id="hg-t">Where the time of one agent task goes</title>' + desc)
-    out.append("".join(grid))
-    out.append("".join(body))
-    out.append(f'<g font-size="{fs - 1}" fill="currentColor">{"".join(leg)}</g>')
-    out.append("</svg>")
-    return "".join(out)
+    head = "Interactive use" if mode == "interactive" else "Unattended use"
+    desc = (f'<desc id="hg-d{did}">{head}, shares of the task\'s time on a 0 to 100 percent scale. '
+            + ". ".join(f'{lab}: ' + ", ".join(f'{name} {share * 100:.0f}%' for c, name, share, tip in segs) for lab, segs in built) + '.</desc>')
+    return (f'<svg class="herochart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="hg-t{did} hg-d{did}"><title id="hg-t{did}">{head}: where the time of one agent task goes</title>' + desc
+            + "".join(grid) + "".join(body) + f'<g font-size="{fs - 1}" fill="currentColor">{"".join(leg)}</g></svg>')
 
 
 def inv03_models():
@@ -477,55 +490,65 @@ def hero_graphic(doc):
     acts = "".join(
         f'<div class="acts"><h3 class="sub">{t}</h3><p class="src">{d}</p><ul class="chips">'
         + "".join(f'<li><a href="/levers/{s}">{html.escape(re.sub(r" [(].*$", "", names[s]))}</a></li>' for s in sl if s in names) + "</ul></div>" for t, d, sl in ACTS)
-    rows = trace_rows()
-    i, u = rows
     cl = _stats()
     ms = {k: cl[k]["model_share_of_steps"] for k in ("interactive", "unattended", "subagent")}
+    d23 = json.loads(read(INV23))
+    src = {(m, w): hero_source(m, w) for m in ("interactive", "unattended") for w in ("author", "public")}
 
     def share(d, key):
         return f"{d[key] * 100:.0f}%"
 
-    def med(k, f):
-        return int(cl[k][f]["p50"] + 0.5) if isinstance(cl[k][f], dict) else int(cl[k][f] + 0.5)
     sub_other = (1 - ms["subagent"]["claude-sonnet-5-5"] - ms["subagent"]["claude-opus-5-5"]) * 100
     pub = re.search(r"([\d.]+)% of the input of later steps", read("results/investigation/inv11_public_traces.md"))
     if not pub:
         raise SystemExit("flow.py: the INV-11 prefix share was not found in results/investigation/inv11_public_traces.md")
-    ti, tu = _segments(i)[0], _segments(u)[0]
-    intro = ('<p class="hero-intro">Agents are used in two ways: interactively, with a person reading and replying between turns, '
-             'or unattended, working through one brief alone. One task of each, from the author\'s own sessions, as shares of the task\'s time:</p>')
-    reading = ('<details class="drawer" id="hero-reading"><summary>How to read the chart</summary>'
-               '<p class="inshort"><b>In short:</b> both bars are the whole task on one 0 to 100 percent scale, split into model time, tool wait and waiting for the person.</p><ul>'
-               f'<li><b>A task.</b> Interactive: one human turn, a median {i["steps"]} model calls, about {_mins(ti)}. Unattended: the whole brief, a median {u["steps"]} calls, about {_mins(tu)}. '
-               'The absolute time is printed on each segment, so the two bars share a scale of share, not of seconds.</li>'
-               f'<li><b>How each segment is computed.</b> Model time is the median calls times the median model time per call ({i["model_s"]} s interactive, {u["model_s"]} s unattended). '
-               f'Tool wait is the ratio of total tool wait to total model time ({i["ratio"]} interactive, {u["ratio"]} unattended) times that model time. '
-               'The person\'s wait is the median gap before a reply. Each share is the segment over the three added together.</li>'
-               f'<li><b>The person.</b> After the last call of an interactive turn the session waits for the person: a median {i["person_s"]:.0f} s (mean {i["person_mean_s"]:,.0f} s). '
-               'It is counted apart from the tool wait. For the hardware it is the longest idle period of all: the session\'s KV must be kept, parked or rebuilt.</li>'
-               f'<li><b>Why the tool share differs so much.</b> The typical wait is short in both (median {i["wait_p50"]} s interactive, {u["wait_p50"]} s unattended); '
-               f'the difference is the long tail (90th percentile {i["wait_p90"]} s against {u["wait_p90"]} s). '
-               'Unattended agents run builds and tests themselves and sleep while polling long jobs, so a few long waits dominate. A reading: in interactive work the person tends to start long jobs and reply later, '
-               'and that time is the person\'s wait, not a tool wait.</li>'
+    sh = {k: v["ratio"] / (1 + v["ratio"]) * 100 for k, v in src.items()}
+    intro = ('<p class="hero-intro">Two separate figures, each as shares of one task\'s time.</p>')
+    method = ('Method: calls × model time per call; tool wait = measured ratio × model time; person = median gap (indicative).')
+
+    def cell(m, w, f):
+        return f(src[(m, w)])
+
+    def row(label, f):
+        return f'<tr><th scope="row">{label}</th>' + "".join(f"<td>{cell(m, w, f)}</td>" for m, w in (("interactive", "author"), ("interactive", "public"), ("unattended", "author"), ("unattended", "public"))) + "</tr>"
+    tbl = ('<div class="tw" tabindex="0" role="region" aria-label="The inputs behind each bar, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Input to the bar</th>'
+           '<th scope="col">Interactive, author</th><th scope="col">Interactive, public</th><th scope="col">Unattended, author</th><th scope="col">Unattended, public</th></tr></thead><tbody>'
+           + row("Calls per task, median", lambda r: f'{r["steps"]:g}')
+           + row("Model time per call, median (s)", lambda r: f'{r["model_s"]:g}')
+           + row("Tool wait, median / 90th percentile (s)", lambda r: f'{r["wait_p50"]:g} / {r["wait_p90"]:g}')
+           + row("Total tool wait over total model time", lambda r: f'{r["ratio"]:g}')
+           + row("Person\'s median gap (s)", lambda r: f'{r["person_s"]:g}' if r["person_s"] else "none")
+           + '</tbody></table></div>')
+    gap_a, gap_p = src[("interactive", "author")]["person_s"], src[("interactive", "public")]["person_s"]
+    reading = ('<details class="drawer" id="hero-reading"><summary>How to read the figures</summary>'
+               '<p class="inshort"><b>In short:</b> each figure is one use of an agent, split into model time, tool wait and (interactive only) waiting for the person. Read the shares within a figure; the two figures are not on a common time scale and are not meant to be compared with each other.</p>'
+               f'<ul><li><b>Method and inputs.</b> The author\'s bars are INV-03\'s sessions, recomputed in INV-23; the public bars are 52 users\' sessions in the TraceLab dataset (INV-23): the Claude Code interactive class (per human turn) and the Claude unattended class of 50 or more steps (per session), as INV-23 recommends. Method, the same for every bar: model time is the median calls per task times the median model time per call; tool wait is that model time times the measured ratio of total tool wait to total model time; the person\'s wait is the median gap between turns (indicative). Each share is the segment over the sum. The absolute figures behind the shares:</li></ul>'
+               + tbl + '<ul>'
+               f'<li><b>The person.</b> After the last call of an interactive turn the session waits for the person: a median {gap_a:g} s in the author\'s sessions and {gap_p:g} s in the public traces. '
+               'The median gap is used for both sources and is indicative: the mean is far higher (the gap has a long tail, with overnight breaks). It is counted apart from the tool wait.</li>'
+               '<li><b>Why the length of one wait matters, not the task total.</b> For the chip, a single idle period decides what is done with the session\'s KV: kept in fast memory, parked in a cheaper tier, or rebuilt, and whether power gating can wake in time for the next call. '
+               'A task total says how much time is idle; the length of each wait says what can be done in it.</li>'
+               f'<li><b>Why the tool share differs.</b> The typical wait is short in every bar; the difference is the long tail. Tool wait is {sh[("interactive", "author")]:.0f}% of tool plus model time in the author\'s interactive sessions and {sh[("interactive", "public")]:.0f}% in the public ones, '
+               f'{sh[("unattended", "author")]:.0f}% in the author\'s unattended sessions (8 sessions) and {sh[("unattended", "public")]:.0f}% in the public unattended ones (INV-23).</li>'
                f'<li><b>Which model.</b> Interactive sessions ran {_model_name("claude-opus-5-5")} ({share(ms["interactive"], "claude-opus-5-5")} of steps); '
                f'unattended sessions ran {_model_name("claude-sonnet-5-5")} ({share(ms["unattended"], "claude-sonnet-5-5")}). '
                f'Sub-agents ran mostly {_model_name("claude-sonnet-5-5")} ({share(ms["subagent"], "claude-sonnet-5-5")}) and {_model_name("claude-opus-5-5")} ({share(ms["subagent"], "claude-opus-5-5")}), others under {max(1, round(sub_other + 0.49))}%. '
                'Counted from the model field of each step.</li>'
-               f'<li><b>Call length.</b> {u["model_s"]} s against {i["model_s"]} s per call. The unattended sessions ran the smaller model, which is expected to answer faster, so the gap is not evidence of simpler tasks. '
-               f'Per step, unattended calls write a little less ({med("unattended", "output_tokens_per_step")} against {med("interactive", "output_tokens_per_step")} output tokens, medians), '
-               f'take in more new input ({med("unattended", "new_input_tokens_per_step"):,} against {med("interactive", "new_input_tokens_per_step"):,}) '
-               f'and run on shorter contexts ({round(med("unattended", "total_input_tokens_per_step") / 1000)}k against {round(med("interactive", "total_input_tokens_per_step") / 1000)}k total input). '
-               'The two classes differ in model and in task, so these sessions cannot separate the two effects; a model-matched comparison is under way (research question RQ-16).</li>'
-               f'<li><b>Cached input.</b> {i["cached"]}% of the interactive input and {u["cached"]}% of the unattended input was already cached (token-weighted, the provider\'s cache accounting).</li>'
+               '<li><b>Call length.</b> In the author\'s traces the shorter unattended calls are the model, not simpler tasks: matched on the model, the unattended calls are within +1% to +4% on model time (INV-23, RQ-16). '
+               'In the public traces the same model does differ between modes for Opus only, not for Sonnet or Codex. The call length is therefore not read as task complexity.</li>'
+               f'<li><b>Cached input.</b> {cl["interactive"]["cached_share_token_weighted"] * 100:.1f}% of the author\'s interactive input and {cl["unattended"]["cached_share_token_weighted"] * 100:.1f}% of the unattended input was already cached (token-weighted, the provider\'s cache accounting).</li>'
                f'<li><b>What is general.</b> The input-heavy shape, with nearly all of each step\'s input a prefix already seen, also appears in public coding-agent trajectories '
                f'({pub.group(1)}% of later-step input, an upper bound; <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv11_public_traces.md">INV-11</a>). '
-               'The absolute times are specific to one provider\'s models and one author\'s work.</li>'
-               '<li><b>Source.</b> INV-03 (<code class="brk">results/investigation/inv03_real_traces.md</code>, <a href="/what-pays#workload">workload detail</a>); one author\'s sessions, one provider.</li></ul></details>')
-    return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">An agent task over time, and where each lever acts</h2>' + intro +
-            '<figure class="fig hero-fig"><div class="only-wide">' + hero_svg(False) + '</div><div class="only-narrow">' + hero_svg(True) + "</div>"
-            '<figcaption>Measured on the author\'s own agent sessions (INV-03). Both bars are shares of the task\'s own time, with the absolute time on each segment. Method: median calls times median model time per call; tool wait is the measured ratio of tool wait to model time times that; the person\'s wait is the median gap (INV-03).</figcaption></figure>'
+               'INV-23 (RQ-14): the long tail of tool wait holds in the public Claude traces, while the tool share is 42% to 48% there against 53% to 88% for the author. The absolute times are specific to the provider\'s models and the users\' work.</li>'
+               '<li><b>Source.</b> INV-03 (<code class="brk">results/investigation/inv03_real_traces.md</code>, <a href="/what-pays#workload">workload detail</a>) and INV-23 (<code class="brk">results/investigation/inv23_timed_public_traces.json</code>).</li></ul></details>')
+    figs = ""
+    for mode, title in (("interactive", "Interactive use (a person reads and replies between turns)"), ("unattended", "Unattended use (one brief, no person)")):
+        cap = ("One human turn, Claude Code class. " if mode == "interactive" else
+               "One session, Claude class, 50+ steps. ") + method
+        figs += (f'<figure class="fig hero-fig"><h3 class="sub">{title}</h3><div class="only-wide">' + hero_svg(mode, False) + '</div><div class="only-narrow">' + hero_svg(mode, True) + f'</div><figcaption>{cap}</figcaption></figure>')
+    return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">An agent task over time, and where each lever acts</h2>' + intro + '<div class="hero-pair">' + figs + '</div>'
             + reading +
-            f'<details class="drawer" id="where-levers"><summary>Which levers act on the model call, and which on the tool wait</summary><div class="actrow">{acts}</div></details></div></section>')
+            f'<details class="drawer" id="where-levers"><summary>Which levers act on the model call or the tool wait</summary><div class="actrow">{acts}</div></details></div></section>')
 
 
 NUM_RE = re.compile(r"(\d[\d,.]*\s?(?:%|percent|times|x|×)|\b\d+ of \d+\b)")

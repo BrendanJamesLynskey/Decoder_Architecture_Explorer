@@ -610,4 +610,12 @@ ol.tcards{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))}
 
 .hero-intro{max-width:46rem;margin:.2rem 0 1rem}
 code.brk{overflow-wrap:anywhere;word-break:break-all}
-.viewpoint{max-width:68ch;margin:.7rem 0 0;padding:.5rem .8rem;border-left:3px solid var(--c-a);background:var(--card,transparent);font-size:clamp(15px,1.9vw,17px)}
+.viewpoint{max-width:68ch;margin:.6rem 0 0;padding:.4rem .7rem;border-left:3px solid var(--c-a);background:var(--card,transparent);font-size:clamp(15px,1.9vw,17px)}
+.hero-pair{display:grid;gap:8px}
+#hero-graphic .hero-intro{margin:.1rem 0 .5rem}
+.hero-pair .hero-fig{margin:0;min-width:0}
+.hero-pair .hero-fig .sub{margin:.3rem 0 .2rem}
+@media (min-width:1000px){.hero-pair{grid-template-columns:1fr 1fr}.hero-pair .only-wide{display:none}.hero-pair .only-narrow{display:block}}
+.hero-pair figcaption{font-size:13px;margin-top:.3rem}
+.hero-pair .fig{padding:10px 12px}
+.hero-pair .fig .sub{font-size:16px;line-height:1.3}

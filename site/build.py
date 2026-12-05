@@ -55,7 +55,7 @@ HOME_DESC = (LEAD_Q + " Each is screened in a system simulation driven by real a
 H1 = "Optimising for agentic inference"
 # The viewpoint the whole investigation is written from, stated once per page from this one constant (task site-13a).
 VIEWPOINT = ("a new entrant to the agentic inference market, choosing the architecture of its first chip before tape-out; "
-             "the chip designs compared here are its options, simulated, and the GPUs are the incumbent it has to beat.")
+             "the chip designs here are its simulated options, and the GPUs are the incumbent it has to beat.")
 VIEWPOINT_P = f'<p class="viewpoint"><b>Viewpoint:</b> {VIEWPOINT}</p>'
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 
