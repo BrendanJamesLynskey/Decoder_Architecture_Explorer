@@ -35,7 +35,8 @@ T9 = f"{INV}/inv09_tool_calling.json"
 S9 = f"{INV}/inv09_tool_call_stats.json"
 M9MD = f"{INV}/inv09_tool_calling.md"
 M15 = f"{INV}/inv15_speed_vs_capacity.json"
-JSONS = [DD, M8, T9, S9, M15]
+M20 = f"{INV}/inv20_corrected_crossover.json"
+JSONS = [DD, M8, T9, S9, M15, M20]
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 CALC = {}          # number text -> how it is computed from the four files
 LIFTED = []        # (name, html, md source) blocks that are the write-up's own text
@@ -102,7 +103,7 @@ EVIDENCE = {
     1: [("the workload section", "/#workload"), ("speed-first or capacity-first", "/levers/speed-vs-capacity")],
     2: [("the method page, metrics", "/method#metrics"), ("the screen", "/#screen")],
     3: [("the memory hierarchy page", "/levers/memory-hierarchy"), ("speed-first or capacity-first", "/levers/speed-vs-capacity")],
-    4: [("the memory hierarchy page", "/levers/memory-hierarchy"), ("park and resume", "/levers/park-resume")],
+    4: [("the memory hierarchy page", "/levers/memory-hierarchy"), ("park and resume", "/levers/park-resume"), ("speed-first or capacity-first", "/levers/speed-vs-capacity")],
     5: [("the screen", "/#screen"), ("the lever table", "/method#levers-rungs")],
     6: [("idle power", "/levers/idle-power"), ("the screen", "/#screen")],
     7: [("number formats", "/levers/precision"), ("the screen", "/#screen")],
@@ -644,7 +645,7 @@ def trace_check(index_html):
     for name, h in PARTS:
         for t in {norm(t) for t in NUM.findall(visible(h))}:
             if t not in ok:
-                errs.append(f"{name}: number {t} traces to no figure in design_decisions.json, inv08_*.json, inv09_*.json or inv15_*.json (add it to site/arch_allow.txt with a reason if it is structural)")
+                errs.append(f"{name}: number {t} traces to no figure in design_decisions.json, inv08_*.json, inv09_*.json, inv15_*.json or inv20_*.json (add it to site/arch_allow.txt with a reason if it is structural)")
             seen.add(t)
     for name, h, md in LIFTED:
         okmd = raw_numbers([md]) | ok

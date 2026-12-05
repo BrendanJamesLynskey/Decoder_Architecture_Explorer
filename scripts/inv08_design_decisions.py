@@ -32,6 +32,80 @@ SCHEMA = {
                    "not started": "nothing has been run for this decision"},
 }
 
+def _inv20():
+    """Figures of INV-20 (the corrected crossover map) for the rows it changes, formatted from `inv20_corrected_crossover.json` and the
+    earlier JSONs it corrects, so the row text cannot drift from the data. Empty strings when the file is not there yet."""
+    d = os.path.join(ROOT, "results", "investigation")
+    path = os.path.join(d, "inv20_corrected_crossover.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    i15 = json.load(open(os.path.join(d, "inv15_speed_vs_capacity.json")))
+    i16 = json.load(open(os.path.join(d, "inv16_model_churn.json")))
+    x = lambda v: f"{v:.1f}x" if v < 10 else f"{v:.0f}x"                                          # noqa: E731
+    p = lambda v: f"{v * 100:.0f}%"                                                               # noqa: E731
+    dl = lambda v: f"${v:.2f}" if v < 10 else f"${v:,.0f}"                                       # noqa: E731
+    b70, b8 = o["sizes"]["70b"], o["sizes"]["8b"]
+    s70, s8 = b70["summary"], b8["summary"]
+    o70, o8 = i15["sizes"]["70b"]["summary"], i15["sizes"]["8b"]["summary"]
+    pre = b70["presets"]
+    dev = o["meta"]["scenarios"][1]["values"]
+    wins = [v["speed_wins"] for v in b70["scenarios"]["b"]]
+    npts = b70["scenarios"]["b"][0]["cells"]
+    cod = [c for c in b70["grid"]["cells"] if c["t"] == 0.0]
+    rea = [c for c in b70["grid"]["cells"] if c["t"] == 1.0]
+    cx = f"{x(min(c['cost_ratio'] for c in cod))} to {x(max(c['cost_ratio'] for c in cod))}"
+    rx = f"{x(min(c['cost_ratio'] for c in rea))} to {x(max(c['cost_ratio'] for c in rea))}"
+    dated = o["meta"]["corrected"]
+    ip = f"{s70['in_progress_speed_min']:,.0f} to {s70['in_progress_speed_max']:,.0f}"
+    why = ("(INV-19 found that the capacity probe of INV-08, INV-15, INV-16 and INV-17 steps from 40 sessions to 16, 8 and 4, which understated the capacity-first chip, "
+           "and holds the arrival rate at 3 sessions a second, which caps the sessions in progress at about 300 and so could not measure the speed-first design)")
+    nc = i15["sizes"]["70b"]["summary"]["cells"] + i15["sizes"]["8b"]["summary"]["cells"]
+    ev = o["earlier"]["inv17"]
+    stg = ""
+    for st in o["stages"]:
+        c = next(c for c in b70["grid"]["cells"] if c["t"] == (0.0 if "coding" in st["cell"] else 1.0) and c["share"] == 0.1)
+        r1 = next(r for r in c["seeds"] if r["seed"] == 1)
+        stg += f"{st['cell'].split(',')[0]}: {x(st['usd_per_task'] / r1['cost_capacity'])} the capacity-first cost with {st['sessions_in_progress']:,.0f} sessions in progress and the busiest stage {p(st['stage_busy_frac_bottleneck'])} busy; "
+    lad = o["ladder"]["rows"]
+    K = {}
+    K["r1"] = (f"INV-15 (R4, Llama-3-70B and 8B) mapped a generation-heavy agent over the input-to-output ratio (about 309 to 2 to 1 in six shapes; the measured traces are 178, 108 and 86 to 1) and the tool share of task time (2% to 90%); "
+               f"INV-20 (corrected {dated}) re-ran the map with a measured capacity (INV-19's bracketing probe; 70B two seeds, 8B one seed): the measured coding traces and every shape sit on the capacity-first side, and the speed-first SRAM design is faster per task "
+               f"(70B {p(1 - s70['latency_ratio_max'])} to {p(1 - s70['latency_ratio_min'])} shorter) but not cheaper ({x(s70['cost_ratio_min'])} to {x(s70['cost_ratio_max'])} dearer per successful task at 70B; INV-15 had {x(o70['cost_ratio_min'])} to {x(o70['cost_ratio_max'])} "
+               f"with a probe that understated the capacity-first chip and could not measure the speed-first design); the reasoning-heavy shapes are an assumption, and no tool share for a reasoning agent is measured.")
+    K["r3"] = (f"INV-15 (R4) put the two designs side by side over a map of workloads, and INV-20 (R4, corrected {dated}) re-ran it with a measured capacity {why}: "
+               f"the capacity-first HBM design is cheaper per successful task in {s70['cost_capacity_wins']} of {s70['cells']} cells at 70B (the speed-first SRAM design is {x(s70['cost_ratio_min'])} to {x(s70['cost_ratio_max'])} dearer; {cx} in the coding corner, {rx} in the reasoning corner; two seeds, "
+               f"no seed of any cell favours the speed-first design) and in {s8['cost_capacity_wins']} of {s8['cells']} cells at 8B ({x(s8['cost_ratio_min'])} to {x(s8['cost_ratio_max'])}; one seed), while the speed-first design finishes tasks sooner everywhere "
+               f"(70B {p(1 - s70['latency_ratio_max'])} to {p(1 - s70['latency_ratio_min'])} shorter, the lead falling as tool share rises). It needs its cluster kept at {ip} sessions in progress to be charged that cost. "
+               f"INV-15 had {x(o70['cost_ratio_min'])} to {x(o70['cost_ratio_max'])} (70B) and {x(o8['cost_ratio_min'])} to {x(o8['cost_ratio_max'])} (8B) and a bubble-filling upper estimate of {x(o70['cost_ratio_stage_fill_min'])} to {x(o70['cost_ratio_stage_fill_max'])}; "
+               f"those ranges are superseded. Not re-run: INV-15's sensitivity cases (SRAM cost, static power, per-token target) and INV-16's shape maps (latent attention, hybrid, Mixtral-8x22B; speed-first 24.5x to 81.6x dearer with the old probe), so no range is quoted for them. "
+               f"INV-18 (R4) replaced INV-10's assumed bubble filling with a simulated pipeline (every stage a server): the pipeline fills well past INV-10's reading, to more than 900 sessions in progress at the 30 ms per-token target at 70B. "
+               f"Bracketed as the map is, the per-stage model gives (one seed): {stg.rstrip('; ')}. INV-18's own ratios (3.2x to 3.8x at 70B; speed-first cheaper in two of three 8B cells) used the old capacity-first side and are superseded.")
+    K["r4"] = (f"INV-16 (R4): KV per token is a model property that is changing. At BF16, per token: dense GQA 327,680 B, latent attention 92,160 B (0.28x), a 5:1 sliding-window hybrid about 62,000 B (0.19x, an assumed average over the `agent` trace), Mixtral-8x22B 229,376 B. "
+               + (f"INV-20 (R4, {dated}) re-ran INV-16's ladder cell (coding shape, 90% tool share, dense 70B) with a measured capacity: the speed-first design is {x(lad[0]['ratio'])} dearer at full KV and at most {x(max(r['ratio'] for r in lad))} at any step down to 1/16 of dense KV per token (the speed-first brackets below full KV did not close, so those ratios are upper bounds; its cost does not fall with KV, as it is busy-limited) "
+                  f"(INV-16 had {x(min(o['earlier']['inv16']['ladder_ratios']))} to {x(max(o['earlier']['inv16']['ladder_ratios']))}); "
+                  + ("the capacity-first cost falls with KV while the speed-first cost is taken to stay near its full-KV value (INV-16 found it busy-limited; not re-measured, its brackets are open), so the ratio rises and no crossover is found down to 1/16 of dense KV at this cell. ")
+                  + "INV-16's sessions-per-chip figures (capacity-first KV-limited at dense, busy-limited at a quarter) came from the old probe and are not repeated. " if lad else "The KV ladder was not re-run with a measured capacity, so INV-16's sessions-per-chip figures and its 'no crossover' reading are not repeated. "))
+    K["r9"] = (f"INV-18 (R4) simulated the stage fill that INV-10 assumed. At 70B (40 stages) the busiest stage stays 34% to 38% busy up to 900 sessions in progress and the per-token p95 reaches 31 ms, so the number of stages (a token must cross all 40) sets the latency, not the stage busy time; "
+               f"at 8B (4 stages) the KV capacity binds (92% to 99% used) with the busiest stage 81% to 93% busy. INV-20 (R4) bracketed the per-stage model at two 70B anchors (one seed): {stg.rstrip('; ')}. The stage link (NVLink 5 preset, illustrative) was not varied; link busy time was recorded in every run and is in the JSON. ")
+    K["r10"] = ("INV-16 (R4) added Mixtral-8x22B (141B parameters, 39B active, config.json; no open model of about 70B active was found): on INV-15's 3 x 3 map the speed-first design was 24.5x to 79.5x dearer per task with the old capacity probe "
+                "(not re-run with a measured capacity; INV-20 re-ran only the dense shape, where the same probe had given 25.6x to 52.6x and the measured capacity gives " + (f"{x(s70['cost_ratio_min'])} to {x(s70['cost_ratio_max'])}" if s70 else "") + "), so that range is superseded and the MoE ordering is untested; "
+                "6 chips per instance for the four-stack chip and 392 for the speed-first design; a DeepSeek-V3 shape (256 experts, latent attention) did not resolve (the speed-first design needs over 640 chips; the four-stack chip's 61-stage pipeline misses the latency target without overlap).")
+    K["r12a"] = (f"INV-15 (R4), corrected by INV-20 ({dated}): over a map of agent workloads from coding to reasoning-heavy shapes, none of {s70['cells']} points (70B, two seeds) or {s8['cells']} (8B, one seed) makes the speed-first SRAM design cheaper than the capacity-first four-stack chip "
+                 f"with a measured capacity ({x(s70['cost_ratio_min'])} to {x(s70['cost_ratio_max'])} dearer at 70B, {cx} in the coding corner; INV-15 had {x(o70['cost_ratio_min'])} to {x(o70['cost_ratio_max'])}), so a build case for a speed-first design rests on latency and on the value of time, not on cost per task. ")
+    K["r12b"] = (f"INV-17 (R4, post-processed) prices the latency, recomputed in INV-20 from the bracketed costs: the speed-first design wins on total cost per task (device cost plus the value of the time someone waits) above a break-even value of time of {dl(s70['v_star_min'])} to {dl(s70['v_star_max'])} an hour for Llama-3-70B "
+                 f"and {dl(s8['v_star_min'])} to {dl(s8['v_star_max'])} for 8B (p50 task latency; INV-17 had {dl(ev['v_star_range_70b'][0])} to {dl(ev['v_star_range_70b'][1])} and {dl(ev['v_star_range_8b'][0])} to {dl(ev['v_star_range_8b'][1])} with the old probe). "
+                 f"An unattended agent makes it win nowhere; a waiting developer, loaded at {dl(dev[0])} to {dl(dev[2])} an hour (BLS May 2025 software-developer wages over the June 2026 wage share of compensation), makes it the cheaper total in {wins[0]} to {wins[2]} of {npts} points at 70B (the map and the three measured workloads). "
+                 f"On the three measured workloads at 70B the break-even is {dl(pre['agent-measured']['v_star'])}, {dl(pre['agent']['v_star'])} and {dl(pre['agent-public']['v_star'])} an hour. Tool time is shared by both designs, so the break-even rises with tool share "
+                 f"({dl(b70['tool_share'][0]['v_star_min'])} to {dl(b70['tool_share'][0]['v_star_max'])} at 2% to {dl(b70['tool_share'][-1]['v_star_min'])} to {dl(b70['tool_share'][-1]['v_star_max'])} at 90%): the case for a speed-first design is interactive, human-waiting work, and it holds only while the cluster is kept at {ip} sessions in progress. "
+                 "INV-10's bubble-filling upper estimate no longer applies: the bracketed capacity already measures the full pipeline.")
+    K["ip"] = ip
+    return K
+
+
+K = _inv20()
+
+
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
          answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source)",
@@ -51,7 +125,7 @@ ROWS = [
                         "Three workloads (INV-13, R4, the decisive cells of INV-06, INV-08, INV-09 and INV-12 on the assumed trace, the measured one and the public-trace preset, whose tool waits are borrowed from the measured author): 22 of 29 findings keep their sign and winner on all three "
                         "(prefix caching, speculation, FP8 KV, idle gating and the `all` stack gain on every workload; swap loses on the SRAM chip with 70B on every workload; the four-HBM-stack chip is cheapest for 70B and Mixtral and no SRAM placement beats the best GPU on any; tool execution is 88%, 55% and 87% of task time on the best stack; the host-scheduling exposed share at a 200 µs base stays under 5%). "
                         "What changes with the workload: the size of the prefix-caching gain (cost per successful task -63%, -42%, -29%), which tool-wait KV policy is best alone (keep, adaptive, keep), the extra energy the policy adds on a prefix cache (5%, 22%, 5%) and the cheapest 8B placement (B200 on the measured workload)."
-                        "INV-15 (R4, Llama-3-70B and 8B, one seed) mapped a generation-heavy agent over the input-to-output ratio (about 309 to 2 to 1 in six shapes; the measured traces are 178, 108 and 86 to 1) and the tool share of task time (2% to 90%): the measured coding traces and every shape sit on the capacity-first side, and the speed-first SRAM design is faster per task (70B 3% to 41% shorter) but never cheaper (70B 19.9x to 55.9x dearer per successful task); the reasoning-heavy shapes are an assumption, and no tool share for a reasoning agent is measured.",
+                        + " " + K["r1"],
          sources=["results/investigation/inv03_real_traces.md", "results/investigation/inv03_trace_stats.json", "model/agent_traces.py (INV-01)",
                   "results/investigation/inv11_public_traces.md", "results/investigation/inv11_public_traces.json (preset fit_params.agent_public)",
                   "results/investigation/inv15_speed_vs_capacity.md"],
@@ -79,8 +153,7 @@ ROWS = [
                         "The generic chip's lead rests on an assumed price rule and reverses when DRAM cost doubles. "
                         "INV-13 (R4) re-ran the screen on a third workload, the public-trace preset: the four-stack chip is cheapest in all three models (8B $0.0047 against $0.0081 for B200, 70B $0.0317 against $0.0405), the best SRAM placement costs 1.1 to 37 times the best GPU, and the lead reverses at DRAM cost x2 as before; "
                         "on the measured workload the 8B winner is B200, so the 8B answer depends on the workload while 70B and Mixtral do not."
-                        "INV-15 (R4) put the two designs side by side over a map of workloads: the capacity-first HBM design is cheaper per successful task in 36 of 36 points for 70B (the speed-first SRAM design is 19.9x to 55.9x dearer; 2.0x to 9.2x under the assumed bubble-filling upper estimate) and in 36 of 36 for 8B (8.3x to 47.5x), while the speed-first design finishes tasks sooner everywhere (70B 3% to 41% shorter, the lead falling as tool share rises). No assumption tried (SRAM cost x0.5 to x2, static power x0.5 to x2, per-token target 60 ms) changes a winner; at a 15 ms per token target the capacity-first design meets no tested concurrency for 70B, so the comparison there is feasibility. "
-                        "INV-16 (R4) re-ran INV-15's map at 3 x 3 for four model shapes (dense GQA, latent-attention KV, sliding-window hybrid KV, Mixtral-8x22B): the capacity-first chip stays cheaper in 36 of 36 cells, speed-first 24.5x to 81.6x dearer, and a second seed of INV-15's 70B map changes no winner (but one cell's cost ratio moved 69%, so ratios within a factor of two are not a ranking). On the dense `agent` cell B200, not the four-stack chip, is cheapest under INV-15's probe protocol.",
+                        + " " + K["r3"],
          sources=["results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv16_model_churn.md"],
          confidence="assumed", next_step="Measure a pipelined multi-chip system, or saturation runs with many more sessions, to settle whether the pipeline bubbles can be filled; replace the price rule with quotes; run FP8 weights (not run here).",
@@ -91,7 +164,7 @@ ROWS = [
          current_answer="KV per token at FP8 is 65.5 kB (Llama-3-8B, Mixtral-8x7B) and 164 kB (Llama-3-70B): a 65,000-token context is 4.3 GB and 10.7 GB. Sessions per chip at the latency target (capacity estimate, R4, INV-08): Llama-3-8B 14.8 per H100 on the assumed trace and 6.3 on the 65,000-token trace; 70B 1.4 per H100 (4 H100 per instance) and 7.1 per B200 (2 B200 per instance) on the assumed trace. "
                         "Where KV is parked during a tool wait barely changes cost: host DRAM over PCIe Gen5 +3% (median) and a local LPDDR5X pool +0.5% against keeping it in device memory (41 matched pairs; range -64% to +18%). "
                         "KV in SRAM limits the all-SRAM placements: Llama-3-8B costs $0.62 per task with KV in SRAM against $0.165 with KV in attached HBM. Host memory for parking is assumed unlimited and each chip has its own link. "
-                        "INV-16 (R4): KV per token is a model property that is changing. At BF16, per token: dense GQA 327,680 B, latent attention 92,160 B (0.28x), a 5:1 sliding-window hybrid about 62,000 B (0.19x, an assumed average over the `agent` trace), Mixtral-8x22B 229,376 B. The capacity-first chip is KV-limited at dense GQA (5.5 sessions per chip) and busy-limited at a quarter of dense or less (11.3); the speed-first chip is busy-limited throughout (0.15 sessions per chip, KV 4% full), so a smaller KV helps the capacity-first design and leaves the speed-first design where it was; no crossover down to 1/16 of dense KV.",
+                        + K["r4"],
          sources=["results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv06_screening.md", "results/investigation/inv16_model_churn.md"],
          confidence="partial", next_step="Saturation runs with more than 60 sessions in place of the utilisation-law extrapolation; a finite parking tier with eviction.",
          rqs=["RQ-2", "RQ-5", "RQ-6"]),
@@ -139,7 +212,8 @@ ROWS = [
          answers_with="INV-08 capacity rule (smallest tensor x pipeline split whose heaviest stage fits 65% of its chips' weight memory) and the simulator's scale-up link model (all-reduce, stage hops, all-to-all)",
          rungs=["R4"],
          current_answer="Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. "
-                        "The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the re-runs. R4, INV-08 and INV-10.",
+                        "The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the re-runs. R4, INV-08 and INV-10. "
+                        + K["r9"],
          sources=["results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
          confidence="assumed", next_step="Vary link bandwidth and latency; report the share of step time in communication (INV-10 charges one activation hop per stage boundary and per-stage busy time, but does not vary the link).",
          rqs=[]),
@@ -148,7 +222,7 @@ ROWS = [
          rungs=["R4"],
          current_answer="Mixtral-8x7B cost 0.44x of the dense 70B per task on the four-stack chip ($0.0288 against $0.0658, `agent`) and 0.41x on B200, and needed 0.4x the SRAM chips (112 against 280). By the simulator's expert-touch rule a batch of 16 or more touches 7.9 of 8 experts per layer, so decode reads nearly all 46.7B weights: the saving is in compute and KV, not weight traffic. "
                         "Expert imbalance 1.2 (busiest chip over the mean) is an assumption, range 1.0 to 1.6, not varied. R4, INV-08; one MoE model. "
-                        "INV-16 (R4) added Mixtral-8x22B (141B parameters, 39B active, config.json; no open model of about 70B active was found): on INV-15's 3 x 3 map the speed-first design is still 24.5x to 79.5x dearer per task, with 6 chips per instance for the four-stack chip and 392 for the speed-first design; a DeepSeek-V3 shape (256 experts, latent attention) did not resolve (the speed-first design needs over 640 chips; the four-stack chip's 61-stage pipeline misses the latency target without overlap).",
+                        + " " + K["r10"],
          sources=["results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv16_model_churn.md"],
          confidence="partial", next_step="Vary the imbalance; add a finer-grained MoE (many small experts); measure the router on a GPU.",
          rqs=[]),
@@ -170,11 +244,11 @@ ROWS = [
          rungs=["R4"],
          current_answer="As modelled, a four-HBM3e-stack chip with a 350 mm2 logic allowance is 19% to 36% cheaper per successful task than the best of H100 and B200 in 5 of 6 cells and 63% dearer in the sixth (8B, 65,000-token trace); no SRAM-based placement beats the GPUs as simulated, and INV-10's pipeline-overlap model did not change that (the best SRAM placement per cell is still 3.7 to 31 times the best GPU; R4; only under an assumed bubble-filling upper estimate does SRAM plus attached HBM undercut the GPUs in two long-context cells, and the four-stack chip still wins at M = pp). "
                         "The margin is smaller than the assumptions' range: with DRAM cost x2 the chip is 9% to 39% dearer, priced as an H100 it wins 11% for 8B and loses 6% and 13% for 70B and Mixtral, and with the logic allowance doubled its lead falls to 2% to 8% for 70B and Mixtral. Not a basis for a build decision. R4, INV-08. "
-                        "INV-15 (R4): over a map of agent workloads from coding to reasoning-heavy shapes, none of 36 points (70B) or 36 (8B) makes the speed-first SRAM design cheaper than the capacity-first four-stack chip; a build case for a speed-first design therefore rests on latency, not cost per task. "
-                        "INV-17 (R4, post-processed) prices the latency: the speed-first design wins on total cost per task (device cost plus the value of the time someone waits) only above a break-even value of time of $83 to $912 an hour for Llama-3-70B and $20 to $212 for 8B (p50 task latency, 36 points each). An unattended agent makes it win nowhere; a waiting developer, loaded at $57 to $147 an hour (BLS May 2025 software-developer wages over the June 2026 wage share of compensation), makes it the cheaper total in 0 to 11 of 36 points at 70B and 13 to 31 at 8B. On the three measured workloads at 70B the break-even is $36, $91 and $229 an hour. Under INV-10's assumed stage-fill upper estimate it falls to $5.94 to $52 an hour at 70B, so the verdict rests on whether pipeline bubbles can be filled. Tool time is shared by both designs, so the break-even rises with tool share: the case for a speed-first design is interactive, human-waiting, low-tool-share agent work.",
+                        + K["r12a"]
+                        + K["r12b"],
          sources=["results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md",
-                  "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv17_value_of_latency.md"],
-         confidence="assumed", next_step="Quotes or published prices for die, HBM and LPDDR; a measured cost basis; a measured value of an agent-hour (INV-17 brackets it at $5 to $200 an hour, assumed); measure whether pipeline bubbles can be filled (sessions in flight per all-SRAM instance) before reopening SRAM placements.",
+                  "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv17_value_of_latency.md", "results/investigation/inv20_corrected_crossover.md"],
+         confidence="assumed", next_step="Quotes or published prices for die, HBM and LPDDR; a measured cost basis; a measured value of an agent-hour (INV-17 brackets it at $5 to $200 an hour, assumed); measure the sessions in progress a speed-first cluster holds at the latency target (the cost per task assumes it is kept that full) before reopening SRAM placements.",
          rqs=[]),
     dict(id=13, decision="Verification and bring-up",
          answers_with="Bit-exact engine against the golden model (R2); cycles per stage in simulation (R2); the engine on the board (R1); the confirmation loop and device calibration (INV-07)",
