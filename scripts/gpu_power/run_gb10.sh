@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # INV-26: the GPU energy harness on a DGX Spark (GB10, aarch64, 128 GB unified LPDDR5x), in NVIDIA's public vLLM container.
 #
-#   HF_TOKEN=hf_xxx ./scripts/gpu_power/run_gb10.sh              # the run: Llama-3.1-8B in BF16 and FP8, then (WITH_70B=1) the 70B FP8 cell
+#   git clone https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab && cd Inference_Architecture_Lab
+#   HF_TOKEN=hf_xxx bash scripts/gpu_power/run_gb10.sh              # the run: Llama-3.1-8B in BF16 and FP8, then (WITH_70B=1) the 70B FP8 cell
 #   ./scripts/gpu_power/run_gb10.sh --dry-run                    # prints the plan and every command, starts nothing (no GPU, no Docker needed)
 #
 # What it does. Checks that this is an aarch64 machine with a power reading (it stops with a clear message if nvidia-smi gives none),
 # pulls nvcr.io/nvidia/vllm:26.11-py3 (NVIDIA's NGC catalogue, tag read 5 Dec 2026), then runs harness.py sweep inside it, once per
-# stage, with --sampler smi (nvidia-smi power at 10 Hz; no NVML energy counter on this part, so the harness integrates power and records
-# the method). vLLM listens on 127.0.0.1 inside the container and no port is published: nothing is served to the outside.
+# stage, with --sampler smi (nvidia-smi power.draw at 1 Hz: the GB10 reports GPU-domain power only, about 4 W idle, updated about once a second, and has no energy
+# counter, so the harness integrates power and records the method; energy is a GPU-domain lower bound, never box energy). vLLM listens on 127.0.0.1 inside the container and no port is published: nothing is served to the outside.
 # One results zip is written: $OUT/gb10_results_<date>.zip (every stage's runs/, env.json, logs/, sweep_status.json, run_manifest.json).
 #
 # Stages (the cells of results/investigation/inv26_gb10_prediction_2026-12-05.json):
@@ -61,7 +62,7 @@ fi
 
 say "plan: image $IMAGE; stages: $STAGES; repeats $REPEATS; output $OUT"
 for s in $STAGES; do
-  echo "  stage $s: harness.py sweep --preset gb10 --sampler smi --hz 10 --repeats $REPEATS $(stage_args "$s")"
+  echo "  stage $s: harness.py sweep --preset gb10 --sampler smi --hz 1 --repeats $REPEATS $(stage_args "$s")"
 done
 
 if [ "$DRY" = 1 ]; then
@@ -78,12 +79,12 @@ for s in $STAGES; do
   run docker run --rm --gpus all --ipc=host \
       -e HF_TOKEN="${HF_TOKEN:-unset}" -e HF_HOME=/hf \
       -v "$REPO":/work:ro -v "$OUT":/out -v "${HF_CACHE:-$HOME/.cache/huggingface}":/hf \
-      "$IMAGE" bash -c "pip install --quiet nvidia-ml-py 2>/dev/null || true; cd /work && python3 scripts/gpu_power/harness.py sweep --preset gb10 --sampler smi --hz 10 --repeats $REPEATS --vllm-arg=--host=127.0.0.1 --vllm-arg=--gpu-memory-utilization=0.8 $(stage_args "$s") --out /out/$s"
+      "$IMAGE" bash -c "pip install --quiet nvidia-ml-py 2>/dev/null || true; cd /work && python3 scripts/gpu_power/harness.py sweep --preset gb10 --sampler smi --hz 1 --repeats $REPEATS --vllm-arg=--host=127.0.0.1 --vllm-arg=--gpu-memory-utilization=0.8 $(stage_args "$s") --out /out/$s"
 done
 
 say "pack one results zip"
 if [ "$DRY" = 1 ]; then
-  echo "[dry-run] write $OUT/run_manifest.json (image digest, repo commit, date) and zip $OUT/*/ as gb10_results_$DATE.zip"
+  echo "[dry-run] print gb10_summary.txt, write $OUT/run_manifest.json (image digest, repo commit, date) and zip $OUT/*/ as gb10_results_$DATE.zip"
 else
   COMMIT="$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)"
   DIGEST="$(docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}' 2>/dev/null || echo unknown)"
@@ -100,5 +101,6 @@ with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
                 z.write(full, os.path.relpath(full, out))
 print(zp)
 PY
-  say "done: copy $OUT/gb10_results_$DATE.zip back, then release the rental"
+  python3 "$REPO/scripts/gpu_power/gb10_summary.py" "$OUT" | tee "$OUT/gb10_summary.txt" || true
+  say "done: copy $OUT/gb10_results_$DATE.zip back with scp (or paste the table above, also in $OUT/gb10_summary.txt), then release the rental"
 fi

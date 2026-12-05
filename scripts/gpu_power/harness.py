@@ -194,7 +194,7 @@ def wait_healthy(client, proc, timeout):
 def make_sampler(args):
     """NVML through pynvml (default) or, with --sampler smi (INV-26: the DGX Spark's unified memory), nvidia-smi at 10 Hz."""
     if getattr(args, "sampler", "nvml") == "smi":
-        return power.SmiSampler(args.gpu)
+        return power.SmiSampler(args.gpu, period_ms=max(100, int(1000 / args.hz)))
     return power.NvmlSampler(args.gpu)
 
 

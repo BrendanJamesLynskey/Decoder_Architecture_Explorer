@@ -806,7 +806,7 @@ def test_harness_sampler_flag_defaults_to_nvml_and_accepts_smi():
     assert harness.make_sampler.__name__ == "make_sampler"
     with pytest.raises(SystemExit):
         harness.main(["plan", "--sampler", "bogus"])
-    ns = argparse.Namespace(sampler="smi", gpu=0)
+    ns = argparse.Namespace(sampler="smi", gpu=0, hz=1.0)
     with pytest.raises(RuntimeError):                     # no nvidia-smi here: the sampler refuses, which is the point
         import shutil
         if shutil.which("nvidia-smi"):
@@ -820,7 +820,7 @@ def test_run_gb10_script_dry_run_starts_nothing_and_names_the_container():
                        env=dict(os.environ, OUT="/nonexistent_inv26_out"))
     assert r.returncode == 0, r.stderr
     assert "nvcr.io/nvidia/vllm:26.11-py3" in r.stdout and "--sampler smi" in r.stdout and "--host=127.0.0.1" in r.stdout
-    assert "[dry-run] docker pull" in r.stdout and not os.path.exists("/nonexistent_inv26_out")
+    assert "--hz 1" in r.stdout and "[dry-run] docker pull" in r.stdout and not os.path.exists("/nonexistent_inv26_out")
     assert subprocess.run(["bash", "-n", os.path.join(HERE, "run_gb10.sh")]).returncode == 0
 
 
@@ -830,3 +830,15 @@ def test_run_gb10_script_stops_without_a_token_or_on_a_different_architecture():
     r = subprocess.run(["bash", os.path.join(HERE, "run_gb10.sh")], capture_output=True, text=True, timeout=60, env=dict(os.environ, HF_TOKEN=""))
     assert r.returncode != 0
     assert ("not aarch64" in r.stderr) if platform.machine() != "aarch64" else ("HF_TOKEN" in r.stderr)
+
+
+def test_gb10_summary_prints_one_line_per_run(tmp_path):
+    import subprocess
+    d = tmp_path / "8b-bf16" / "runs"
+    d.mkdir(parents=True)
+    run = {"schema": "gpu_power_run_v1", "config": "baseline", "concurrency": 4, "repeat": 0, "idle": {"power_w": 3.9},
+           "latency": {"session_latency_s": {"p50": 30.0}}, "throughput": {"tokens_per_s_per_user": 9.5, "tokens_per_s_per_gpu": 21.0},
+           "energy": {"j_per_task": 250.0, "mean_power_w": 15.0}}
+    (d / "baseline_c4_r0.json").write_text(json.dumps(run))
+    r = subprocess.run([sys.executable, os.path.join(HERE, "gb10_summary.py"), str(tmp_path)], capture_output=True, text=True)
+    assert r.returncode == 0 and "8b-bf16 | baseline | 4 | 0 | 9.5 | 21.0 | 30.0 | 250 | 15.0 | 3.9" in r.stdout and "lower bound" in r.stdout

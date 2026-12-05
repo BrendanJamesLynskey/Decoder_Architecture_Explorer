@@ -63,7 +63,7 @@ class NvmlSampler:
         return row
 
 
-SMI_FIELDS = "power.draw,clocks.sm,clocks.mem,utilization.gpu,temperature.gpu"
+SMI_FIELDS = "power.draw"        # GB10 (smoke check 5 Dec 2026): GPU-domain power only, updates about once a second; other fields are N/A or may be rejected
 
 
 def parse_smi_line(line):
@@ -82,14 +82,14 @@ def parse_smi_line(line):
 class SmiSampler:
     """INV-26: board power from `nvidia-smi` for a GPU that NVML's Python binding cannot read in full (the DGX Spark's GB10 has unified
     memory, so the memory-info calls are not supported there). One long-running `nvidia-smi -lms 100` process is read by a thread, and a
-    call returns the latest reading (10 Hz). No energy counter: the harness integrates power (trapezoid), and says so in every run record.
+    call returns the latest reading (1 Hz on the GB10). No energy counter: the harness integrates power (trapezoid), and says so in every run record.
     Fails at construction with a clear message when `nvidia-smi` gives no power reading, so a run never starts without one.
     Memory used is the system's (MemTotal minus MemAvailable): on a unified-memory machine the GPU and the CPU share the pool."""
 
     unified = True
     has_counter = False
 
-    def __init__(self, index=0, period_ms=100, runner=None, popen=None):
+    def __init__(self, index=0, period_ms=1000, runner=None, popen=None):
         import subprocess
         self.index, self.period_ms = index, period_ms
         self._run = runner or (lambda cmd: subprocess.run(cmd, capture_output=True, text=True, timeout=30))
@@ -128,9 +128,9 @@ class SmiSampler:
         self._thread.start()
 
     def info(self):
-        r = self._run(self._q("name,driver_version,compute_cap,power.limit"))
+        r = self._run(self._q("name,driver_version,compute_cap"))
         parts = [x.strip() for x in (r.stdout.splitlines() or [""])[0].split(",")]
-        parts += [""] * (4 - len(parts))
+        parts += [""] * (4 - len(parts))      # power.limit is N/A on the GB10: not asked for
 
         def num(v):
             try:
