@@ -65,10 +65,15 @@ All in simulation or out-of-context Vivado builds so far; no board results yet.
 
 Each figure names its start and end events, what lies on the path and how it was measured.
 
-## Specification and verification
+## Specification, verification and validation
 
-To be written before the build: requirements with an evidence table, a bit-exact golden model, a randomised token
-soak against the golden model, and accuracy of the Q8.8 model against floating point.
+The human work is specification, verification and validation. People write and approve the requirements and the
+verification plan (`docs/specification.md`, `docs/verification_plan.md`) and review the evidence against each
+requirement: verification asks whether the work meets its specification. Validation asks whether the specification
+and the checks serve the goals: requirements an agent drafts are checked against the goals before the build, and a
+passing test, proof or measurement counts only if it covers what the engine is for. Agents write RTL, benches and
+scripts under those requirements. The evidence: a requirement-to-evidence table, a bit-exact golden model, a
+randomised token soak against it, and accuracy of the Q8.8 model against floating point.
 
 ## Layout
 
