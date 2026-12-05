@@ -438,7 +438,7 @@ def body():
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/#architect">Design decisions</a> 3, 4, 6, 8, 12</p>'
             '<h1>Approaches in the field</h1>'
             '<p class="lead">Six classes of design bet for agentic inference, placed on this lab\'s own simulated results. Classes, not companies; where the lab has no model, the page says so.</p>'
-            '<nav class="lnav" aria-label="Other pages"><a href="/levers/speed-vs-capacity">Speed-first or capacity-first →</a></nav></div></section>')
+            '<nav class="lnav" aria-label="Other pages"><a href="/levers/speed-vs-capacity">Speed-first or capacity-first →</a><a href="/proposals">Systems to build →</a></nav></div></section>')
     sec_map = (f'<section id="map"><div class="wrap"><h2>1. The field on one map</h2>'
                f'<p>Each class sits where the lab\'s simulations put it. {n(sum(1 for c in cls if c["status"] and "partly" not in c["head"] and "in part" not in c["head"]), 0, "count of classes with a model, from the class list")} have a model, '
                f'{n(sum(1 for c in cls if c["status"] and ("partly" in c["head"] or "in part" in c["head"])), 0, "count of classes with a partial model, from the class list")} have part of one, and one has none.</p>{fig_map}</div></section>')

@@ -45,7 +45,7 @@ def head_of(block):
 
 def skip_in_count(name, attrs):
     return (name in ("details", "svg", "figure", "table", "script", "style", "nav", "header", "footer", "canvas", "h1", "h2")
-            or re.search(r'class="[^"]*\b(anim|calc|tw|fig|only-wide|only-narrow|whatgrid|rchips|sr|lgrid|jump|tcards|bnlists|reflist|gaplist)\b', attrs) is not None
+            or re.search(r'class="[^"]*\b(anim|calc|tw|fig|only-wide|only-narrow|whatgrid|rchips|sr|lgrid|jump|tcards|bnlists|reflist|gaplist|termspanel)\b', attrs) is not None
             or re.search(r'id="(anim|calc)-', attrs) is not None)
 
 

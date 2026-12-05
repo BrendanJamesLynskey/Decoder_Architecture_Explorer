@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
 });
 const LEVERS = fs.readdirSync(path.join(PUB, "levers")).map((f) => "/levers/" + f.replace(/\.html$/, ""));
 const FULL = ["/levers/prefix-reuse", "/levers/park-resume", "/levers/token-mask"];
-const MAIN = ["/", "/method", "/instrument", "/decisions", "/what-pays", "/gpu-check", "/hardware", "/architect", "/approaches", "/techniques", "/questions", "/references"].concat(FULL);
+const MAIN = ["/", "/method", "/instrument", "/decisions", "/what-pays", "/gpu-check", "/hardware", "/architect", "/approaches", "/proposals", "/techniques", "/questions", "/references"].concat(FULL);
 let fails = 0;
 const bad = (m) => { fails++; console.log("FAIL", m); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -139,6 +139,36 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
       n++; await page.close();
     }
     console.log(`  /approaches: ${n} reveal and sweep runs`);
+  }
+  // ---- /proposals: each diagram starts when scrolled to, replays, and with reduced motion shows one still state and no Replay button ------
+  {
+    let n = 0;
+    for (const reduced of [false, true]) for (const scheme of ["light", "dark"]) for (const w of [1280, 390]) {
+      const tag = `proposals-${reduced ? "reduced-" : ""}${scheme}-${w}`;
+      const page = await browser.newPage(); await page.setViewport({ width: w, height: 900 });
+      await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }, { name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }]);
+      await hook(page, tag);
+      await page.goto(base + "/proposals", { waitUntil: "load" });
+      const ids = await page.$$eval(".pdiag", (a) => a.map((e) => e.id));
+      if (ids.length !== 4) bad(`${tag}: ${ids.length} diagrams, expected 4`);
+      for (const id of ids) {
+        await page.$eval("#" + id, (e) => e.scrollIntoView({ block: "center" })); await wait(900);
+        const st = await page.$eval("#" + id, (e) => ({ run: e.classList.contains("pa-run"), btn: !e.querySelector(".preplay").hidden && getComputedStyle(e.querySelector(".preplay")).display !== "none", anim: e.getAnimations({ subtree: true }).length }));
+        if (reduced) {
+          if (st.run || st.btn || st.anim) bad(`${tag}: ${id}: reduced motion: animations ${st.anim}, run ${st.run}, Replay shown ${st.btn}`);
+        } else {
+          if (!st.run || !st.anim) bad(`${tag}: ${id}: did not start when scrolled to (run ${st.run}, animations ${st.anim})`);
+          await page.click("#" + id + " .preplay"); await wait(200);
+          const again = await page.$eval("#" + id, (e) => e.getAnimations({ subtree: true }).filter((x) => x.playState === "running").length);
+          if (!again) bad(`${tag}: ${id}: Replay did not start an animation`);
+          const w2 = await page.$eval("#" + id + " .preplay", (b) => b.getBoundingClientRect().height);
+          if (w2 < 43.5) bad(`${tag}: ${id}: the Replay button is ${w2}px tall`);
+        }
+        n++;
+      }
+      await page.close();
+    }
+    console.log(`  /proposals: ${n} diagram runs`);
   }
   for (const [u, lever, aid, cid] of [["/levers/prefix-reuse", "prefix-reuse", "anim-prefix", "calc-prefix"], ["/levers/park-resume", "park-resume", "anim-park", "calc-park"], ["/levers/token-mask", "token-mask", "anim-mask", "calc-mask"]]) {
     for (const scheme of ["light", "dark"]) for (const w of [1280, 390]) {

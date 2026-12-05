@@ -85,6 +85,9 @@ groups:
           The key and value vectors of every token processed so far, kept so that each new token attends to them
           without recomputing them. On this engine a token's KV is 512 bytes (2 layers, keys and values, 64 words of
           2 bytes).
+        short: >-
+          The key and value vectors of every token processed so far, kept so that each new token attends to them
+          without recomputing them. It grows with the context and is held for every live session.
       - id: prefill
         term: Prefill and decode
         def: >-
@@ -196,3 +199,54 @@ groups:
         term: Out of context (OOC)
         def: >-
           A Vivado build of a block on its own, without the rest of the chip or its pins, for area, timing and power.
+  - name: Terms of the system proposals
+    terms:
+      - id: capacity-first
+        term: Capacity-first
+        def: >-
+          A design optimised to hold many concurrent sessions and their KV per unit cost, accepting lower per-user
+          speed: a large memory and few chips per model instance.
+      - id: speed-first
+        term: Speed-first
+        def: >-
+          A design optimised for tokens per second per user, often with weights in on-chip SRAM across many chips.
+      - id: session
+        term: Session
+        def: >-
+          One running conversation between a person or an agent and the model: its prompt history and the KV built
+          from it, kept from the first call to the last across many calls and tool waits.
+      - id: prefix-reuse
+        term: Prefix reuse
+        def: >-
+          Reading the KV of a call's repeated prefix from storage instead of computing it again. The hit rate is the
+          share of input tokens found stored.
+      - id: parked-kv
+        term: Parked KV
+        def: >-
+          A waiting session's KV moved out of the accelerator's fast memory to a cheaper tier, such as host DRAM, for
+          the length of a tool wait, and copied back on resume.
+      - id: sessions-in-flight
+        term: Sessions in flight
+        def: >-
+          Sessions with a task under way at one moment, counting those waiting for a tool. The most a design holds
+          while 90% of calls meet their latency targets is its capacity.
+      - id: cost-per-task
+        term: Cost per successful task
+        def: >-
+          The cluster's capital and electricity over the tasks that finish within their latency targets, per task.
+          The price of a device-hour is an assumed rule, so compare designs, not dollars.
+      - id: hbm
+        term: HBM (high-bandwidth memory)
+        def: >-
+          DRAM dies stacked and placed beside the processor on a silicon interposer: the most bandwidth per package
+          and the costliest per byte.
+      - id: lpddr
+        term: LPDDR
+        def: >-
+          Low-power DRAM in ordinary packages on the board or the processor's package: less bandwidth per package
+          than HBM, more capacity per unit cost and no interposer.
+      - id: v-star
+        term: Value of waiting time (v*)
+        def: >-
+          The break-even value, in dollars an hour, of the time one task spends waiting: above it the faster design has
+          the lower total cost, below it the cheaper design does.

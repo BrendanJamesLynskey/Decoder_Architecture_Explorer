@@ -26,6 +26,9 @@ MD22C = f"{INV}/inv22c_lookup_real_text.md"
 J25 = f"{INV}/inv25_reference_bottlenecks.json"
 MD25 = f"{INV}/inv25_reference_bottlenecks.md"
 MD26 = f"{INV}/inv26_memory_without_hbm.md"
+MD27 = f"{INV}/inv27_physical_feasibility.md"
+MD27B = f"{INV}/inv27b_routing_and_power.md"
+JT = '<span class="jt">judgement</span>'
 J26 = f"{INV}/inv26_memory_without_hbm.json"
 PLAN26 = f"{INV}/inv26_gb10_run_plan.md"
 PRED26 = f"{INV}/inv26_gb10_prediction_2026-12-05.json"
@@ -268,14 +271,14 @@ def cards():
         dict(rq=20, q="How much of the edge do GPUs and software close by 2028?", status="pend", status_t="Open: planned",
              exp=None, exp_t="Not yet tested",
              big="open", big_l="no result yet", rung=tag("R4") + " " + tag("judgement"),
-             ans="Open: planned. INV-27 will run a projected 2028 GPU and serving stack (KV tiering, disaggregation, lookup speculation, newer GPUs) against the capacity-first chip on the measured workloads.",
+             ans="Open: planned. A later investigation will run a projected 2028 GPU and serving stack (KV tiering, disaggregation, lookup speculation, newer GPUs) against the capacity-first chip on the measured workloads.",
              short="Idle power through tool waits and sessions held per watt are expected to remain the durable edge; the run tests that.",
              ran=["Nothing yet."], limits=["A projection of products that do not exist yet: part simulation, part judgement."],
              dec=(12, 5), mdfile=None, inv=None),
         dict(rq=21, q="What does a first chip on an older process node deliver, at a real price?", status="pend", status_t="Open: planned",
              exp=None, exp_t="Not yet tested",
              big="open", big_l="no result yet", rung=tag("R3") + " " + tag("R4"),
-             ans="Open: planned. INV-28 will replace the assumed price rule with a cost model of an older node and a stated price.",
+             ans="Open: planned. A later investigation will replace the assumed price rule with a cost model of an older node and a stated price.",
              short="Tool waits and memory set most of the cost per task, so the node may matter less than the memory choice; the run tests that.",
              ran=["Nothing yet."], limits=["Wafer and design costs are public estimates, not quotes."],
              dec=(12,), mdfile=None, inv=None),
@@ -286,6 +289,34 @@ def cards():
              short="Cost per successful task at a stated session count, power during a tool wait and the resume cost of a parked session are expected to matter more than peak tokens per second.",
              ran=["Nothing yet."], limits=["What a buyer accepts is a judgement."],
              dec=(13, 12), mdfile=None, inv=None),
+        dict(rq=23, q="How many memory packages fit round a large SoC?", status="met", status_t="Answered: first estimate, pending board review",
+             exp="part", exp_t="Held in part",
+             big="5 to 16", big_l="practical LPDDR5X x64 packages in one ring, at a 45 mm to 70 mm SoC package; the 4-channel chip (8 packages, 0.61 TB/s) builds on one die, the 8-channel chip does not",
+             rung=tag("R4") + " " + JT,
+             ans="The expectation of about 8 packages holds at a 55 mm package. Five fit at 45 mm and 16 at 70 mm with vertical power; a second ring misses a 25 mm route budget.",
+             short="The count is set by the SoC package's balls at 45 mm and 55 mm and by its edge at 70 mm. The 8-channel chip of INV-26 needs two dies, a pad-limited die of about 610 mm2, or a 70 mm board package at a lower rate.",
+             ran=[quote(MD27, "A reasoned first estimate for the owner's board review, not a measurement and not a simulation") + ": datasheet values and numbered assumptions, with INV-26's chips as the designs.",
+                  f'INV-27b ({blob(MD27B)}): {quote(MD27B, "The memory-ring signals need 5 stripline layers for 16 LPDDR5X packages at 70 mm")}.'],
+             limits=[quote(MD27, "No published board with more than 16 LPDDR5X packages round one SoC was found, so the contradiction condition is not shown (absence of a find, not a proof)."), "Judgement on R4 inputs, to be checked at the owner's board review."],
+             dec=(3, 9, 12), mdfile=MD27, inv="INV-27"),
+        dict(rq=24, q="What cooling does each design need?", status="met", status_t="Answered: first estimate, pending board review",
+             exp="part", exp_t="Held in part",
+             big="94 and 98", big_l="W/cm2 at the board limit of the two LPDDR5X chips, against 50 to 90 for shipped accelerators; both are below 400 W",
+             rung=tag("R4") + " " + JT,
+             ans="Both LPDDR5X chips are below 400 W, but their heat flux needs a cold plate, or a vapour chamber if the limit is not held. The HBM-needs-liquid half was contradicted: the simulated HBM chip's limit is under the chassis airflow limit.",
+             short="The die area allowed for the compute, more than the memory type, sets the cooling class. A 45 kW air rack holds 71 four-stack or 95 8-channel LPDDR5X chips at 1.3 times the board limit.",
+             ran=[quote(MD27, "A reasoned first estimate for the owner's board review, not a measurement and not a simulation") + ": heat flux from each chip's limit and die area against published thresholds."],
+             limits=["The thresholds are published values for shipped accelerators; no thermal simulation was run.", "Facility cost of $8,000 to $20,000 per kW changes the cost ratios by under 5%."],
+             dec=(3, 9, 12), mdfile=MD27, inv="INV-27"),
+        dict(rq=25, q="What packaging does each design need, and can a new entrant get it?", status="met", status_t="Answered: first estimate, pending board review",
+             exp="part", exp_t="Held in part",
+             big="no interposer", big_l="needed for an organic-substrate chip with LPDDR5X; interposer capacity and HBM supply are the gating items for an HBM design",
+             rung=tag("R4") + " " + JT,
+             ans="An LPDDR5X chip on an organic package needs no interposer or HBM allocation. Public statements say interposer and HBM supply are committed to a few large buyers; none says a small buyer is refused or served.",
+             short="The speed-first chip adds a risk of its own: its 814 mm2 die is close to the reticle limit used by the explorer.",
+             ran=[quote(MD27, "A reasoned first estimate for the owner's board review, not a measurement and not a simulation") + ": public statements and prices, one packaging route per design."],
+             limits=["No public per-unit substrate price was found for the LPDDR5X routes.", "Access for a small buyer rests on public statements only; the contradiction condition is not shown."],
+             dec=(3, 9, 12), mdfile=MD27, inv="INV-27"),
     ]
 
 
@@ -295,6 +326,8 @@ def card_html(c):
     ev = (blob(c["mdfile"], f'<code>{escape(c["mdfile"].split("/")[-1])}</code>') + f" ({c['inv']})") if c["mdfile"] else "none yet"
     exp, res, cells = rq_parts(c["rq"])
     res_row = f'<dt>The result</dt><dd><p>{escape(res)}</p></dd>' if res else '<dt>The result</dt><dd><p>None yet.</p></dd>'
+    pw_rows = refs.panel_rows("rq" + str(c["rq"]))
+    pw_row = f'<dt>Published work</dt><dd>{pw_rows}<p class="src">A literature search of 5 Dec 2026; <a href="/references">references</a>.</p></dd>' if pw_rows else ""
     ran = "".join(f"<li>{x}</li>" for x in c["ran"])
     lim = "".join(f"<li>{x}</li>" for x in c["limits"])
     drawer = (f'<details class="drawer" id="rq{c["rq"]}"><summary>In short, what was run, the result and its limits</summary>'
@@ -304,7 +337,7 @@ def card_html(c):
               f'<dt>The expectation as written</dt><dd><p>{escape(exp)}</p></dd>'
               f'{res_row}'
               f'<dt>Limits</dt><dd><ul>{lim}</ul></dd>'
-              f'<dt>Published work</dt><dd>{refs.panel_rows("rq" + str(c["rq"]))}<p class="src">A literature search of 5 Dec 2026; <a href="/references">references</a>.</p></dd>'
+              f'{pw_row}'
               f'<dt>Decisions it changed</dt><dd>{dec_links(c["dec"])} of <a href="/architect">the 14</a>; the log is <a href="/decisions">Decisions</a>.</dd>'
               f'<dt>Evidence</dt><dd>{ev}; <a href="{blob_link(DOC)}"><code>docs/investigation.md</code></a>, RQ-{c["rq"]}.</dd></dl></details>')
     return (f'<li class="lcard tqcard qcard" id="q-rq{c["rq"]}"><p class="qid">RQ-{c["rq"]}</p><h3>{escape(c["q"])}</h3>'
@@ -329,7 +362,7 @@ def questions_body():
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/">Home</a> · questions</p>'
             '<h1>What a new entrant needs to know before tape-out</h1>'
             f'<p class="lead">These are questions raised while steering the investigation. Each had an expectation written before anything was measured, and a contradicted expectation stays visible.</p>'
-            '<nav class="lnav" aria-label="On this page"><a href="#questions">The questions</a><a href="/decisions">Decisions →</a><a href="/architect">The 14 decisions →</a></nav></div></section>')
+            '<nav class="lnav" aria-label="On this page"><a href="#questions">The questions</a><a href="/decisions">Decisions →</a><a href="/architect">The 14 decisions →</a><a href="/proposals">Systems to build →</a></nav></div></section>')
     strip = (f'<p class="qsum"><b>{len(cs)} questions:</b> {n_ans} answered, {n_part} partly answered, {n_open} open. '
              f'Of the {n_ans + n_part} with a result, the expectation held for {held}, held in part for {partly} and was contradicted for {contr}.</p>')
     sec = ('<section id="questions"><div class="wrap"><h2>Each question, its answer and whether the expectation held</h2>'
