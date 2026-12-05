@@ -340,6 +340,28 @@ def _inv27():
 K27 = _inv27()
 
 
+def _inv27b():
+    """Figures of INV-27b (routing layers and core power delivery with load steps) for rows 3 and 6, read from `inv27b_routing_and_power.json`. Empty when the file is not there.
+    Each block is a first estimate and stays at 70 words or fewer."""
+    path = os.path.join(ROOT, "results", "investigation", "inv27b_routing_and_power.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    lp16 = [r for r in o["routing"] if r["name"] == "LPDDR5X, 16 packages at 70 mm"][0]
+    lat, vert = lp16["stack"]["3/3 lateral 12 V"], lp16["stack"]["3/3 vertical 48 V"]
+    g = [x for x in o["gating"] if x["key"] == "lp8"][0]
+    base = "INV-27b (first estimate, pending the owner's board review): "
+    K = {}
+    K["r3"] = (" " + base + f"routing does not cap the package counts outside a CEM card: 16 LPDDR5X packages need {lp16['escape']['3/3']['memory_layers']} memory layers, "
+               f"a board of {lat['total']} layers and {lat['thickness_mm']} mm with 12 V delivery or {vert['total']} layers and {vert['thickness_mm']} mm with vertical 48 V.")
+    K["r6"] = (" " + base + f"waking all tiles from a parked state is a {g['dI_a']} A step on the 8-channel chip. A 12 V regulator falls 15 times slower than it rises, "
+               f"so wake and release must be staged: {g['staged_wake_us']:.0f} µs and {g['staged_release_us']:.0f} µs, {g['cost_pct_of_token']}% of a 30 ms token.")
+    return K
+
+
+K27B = _inv27b()
+
+
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
          answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source); INV-23 statistics of TraceLab, a timed public corpus (third source)",
@@ -398,8 +420,8 @@ ROWS = [
                         "The generic chip's lead rests on an assumed price rule and reverses when DRAM cost doubles. "
                         "INV-13 (R4) re-ran the screen on a third workload, the public-trace preset: the four-stack chip is cheapest in all three models (8B $0.0047 against $0.0081 for B200, 70B $0.0317 against $0.0405), the best SRAM placement costs 1.1 to 37 times the best GPU, and the lead reverses at DRAM cost x2 as before; "
                         "on the measured workload the 8B winner is B200, so the 8B answer depends on the workload while 70B and Mixtral do not."
-                        + " " + K["r3"] + K24.get("r3", "") + K26.get("r3", "") + K27.get("r3", ""),
-         sources=["results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json",
+                        + " " + K["r3"] + K24.get("r3", "") + K26.get("r3", "") + K27.get("r3", "") + K27B.get("r3", ""),
+         sources=["results/investigation/inv27b_routing_and_power.md", "results/investigation/inv27_physical_feasibility.md", "results/investigation/inv26_memory_without_hbm.md", "results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv16_model_churn.md"],
          confidence="assumed", next_step="Measure a pipelined multi-chip system, or saturation runs with many more sessions, to settle whether the pipeline bubbles can be filled; replace the price rule with quotes; run FP8 weights (not run here).",
          rqs=["RQ-11", "RQ-15", "RQ-19"]),
@@ -432,8 +454,8 @@ ROWS = [
                         "50% of static power while idle (range 25% to 75%, no source); wake latency is not modelled. "
                         "On the public-trace workload (INV-13, R4, tool waits borrowed from the measured author) the saving is larger: 12% of energy per task in the median cell, 35% on the SRAM chip, 7% on H100 and 11% on B200, because tool waits are a larger share of the task there."
                         " INV-04b (R1-GPU): First measurement (R1-GPU, L4, one repeat, tool waits capped at 5 s): the GPU idles at 28.8 to 32.9 W with the model loaded (40% to 46% of its 72 W limit, 60 s with no request in flight), and idle power is 45% to 73% of the energy of a task (energy of the window minus active energy, active meaning the measured idle power subtracted over the window): 45% to 51% for the baseline at concurrency 8 and 2, 65% to 73% with all levers on. The pool that gating could draw on is large on a real GPU too, as the simulator found for the SRAM chip (89%). The 50% saving of that pool when gated is still an assumption: no gating was applied, and idle power was not measured between the steps of a busy session."
-                        + K24.get("r6", ""),
-         sources=["results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv24_usage_mix.md"],
+                        + K24.get("r6", "") + K27B.get("r6", ""),
+         sources=["results/investigation/inv27b_routing_and_power.md", "results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv24_usage_mix.md"],
          confidence="assumed", next_step="Measure the engine's idle power with and without clock and block-RAM enables on the board (R1), including the wake cost; sweep static power in INV-08's cost chart. Next: measure idle power in the gaps between a session's steps while other sessions run (the 20 Hz power log against request timestamps).",
          rqs=["RQ-9", "RQ-15"]),
     dict(id=7, decision="Number formats and accuracy",

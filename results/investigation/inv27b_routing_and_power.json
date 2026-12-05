@@ -1,0 +1,2184 @@
+{
+ "schema": "inv27b/1",
+ "rung": "judgement on top of R4 inputs",
+ "title": "INV-27b: routing layers and core power delivery",
+ "sources": {
+  "T1": "JEDEC JESD209-5 (LPDDR5 and LPDDR5X) and the Micron LPDDR5X datasheet (S1 in INV-27): per x16 channel DQ[15:0], DMI[1:0], WCK_t/c, RDQS_t/c, CK_t/c, CS, CA[6:0]; four channels in a x64 package. The datasheet fetch timed out in this session, so the per-channel pin names are from the standard as known to the author and the package total of 144 signal balls is INV-27's explorer figure (S17); check against the pin list",
+  "T2": "JEDEC GDDR7 (JESD239), as reported: four independent 8-bit channels per x32 device, PAM3 signalling at 32 Gb/s on the data pins (https://anandtech.com/show/21287 and https://www.techspot.com/news/102150-jedec-finalizes-new-gddr7-graphics-memory-standard-promises.html). The pin-by-pin split of the 72 signal balls (A13) was not found in public text",
+  "T3": "JEDEC DDR5 (JESD79-5), per 64-bit channel as two 32-bit sub-channels each with its own CA[13:0], CS and CK; x16 components have two DQS pairs (S3 is the Micron addenda for the component package)",
+  "T4": "AI baseboard stack-up (NextPCB, general statement for HGX and OCP UBB baseboards): 24 to 30 layers, up to 40 for next-generation; thickness often 3.0 to 4.0 mm; back-drilling mandatory; HDI for connector escape; Df below 0.002: https://www.nextpcb.com/blog/ocp-oam-vs-nvidia-sxm-ai-gpu-pcb-design . The OCP OAM design specification v1.5 (module 102 x 165 mm) was located (https://opencompute.org/documents/ocp-accelerator-module-design-specification-v1p5-final-20220223-docx-1-pdf) but its stack-up text could not be read here, so no OAM module layer count or thickness is quoted",
+  "T5": "PCI Express CEM card thickness: 1.57 mm (0.062 in) nominal board, taken as the brief's limit; no layer count is stated in the specification, the 12 to 16 layers are the brief's figure",
+  "T6": "Vicor, 48 V factorized power for AI processors (S7 and https://vicorpower.com/documents/articles/PSD_Vicor_May_2024.pdf): idle-to-full-load steps up to about 2,000 A per microsecond; load transient response under 100 ns (vendor claim, not independent); 417 A at the load after the current multiplier; 200 micro-ohm path assumed, 35 W",
+  "T7": "Intel voltage-regulator design guidance (VRD 11.0 power delivery guide, https://www.intel.com/content/dam/doc/design-guide/voltage-regulator-down-11-0-processor-power-delivery-guide.pdf): decoupling impedance kept below the load-line target up to a break frequency (2 MHz in that guide); load-line (adaptive voltage positioning) is the standard way to spend the tolerance band. The VR13 numbers were not found in public text",
+  "T8": "TI application note on output-capacitance selection (https://ti.com/lit/SLVAF22) and Infineon load-line note (https://www.infineon.com/assets/row/public/documents/24/42/infineon-dcdc-fpga-load-line-applicationnotes-en.pdf): a load step slower than the inductor current slew leaves the output nearly undisturbed; the load-line reduces output deviation on a step"
+ },
+ "assumptions": [
+  {
+   "id": "B1",
+   "text": "BGA breakout under the SoC: 0.8 mm pitch, 0.4 mm via land with 0.2 mm drill, so a 0.4 mm channel between lands; 3/3 mil (0.076 mm) fits 2 traces per channel, 4/4 mil fits 1 (computed from the channel width)",
+   "basis": "geometry, judgement",
+   "if_wrong": "At 4/4 mil the SoC breakout needs about twice the layers; with via-in-pad microvias about 4 traces per channel"
+  },
+  {
+   "id": "B2",
+   "text": "Stripline routing outside the BGA: 4 mil trace, 4 mil to the nearest plane (h); edge-to-edge spacing 2 x h for LPDDR5X (8.5 to 9.6 Gb/s) and DDR5 (6.4 Gb/s), 3 x h for GDDR7 (32 Gb/s PAM3); average pitch 0.305 mm and 0.406 mm",
+   "basis": "judgement; vendor guides (S8) give numeric rules the owner will know better",
+   "if_wrong": "Tighter spacing (1.5 x h) cuts memory-side layers by a quarter; wider (3 x h) adds about one layer"
+  },
+  {
+   "id": "B3",
+   "text": "Each package or module is reached by the signal width of its footprint plus the 1 mm gap (15 mm for a 14 mm LPDDR5X package); all of its signals arrive from the SoC side",
+   "basis": "geometry, judgement",
+   "if_wrong": "Signals entering from the package sides through the gaps would remove up to one layer"
+  },
+  {
+   "id": "B4",
+   "text": "Margin of 20% on every escape count for spare tracks, layer changes, vias and test points",
+   "basis": "judgement",
+   "if_wrong": "Zero margin removes one layer at 55 and 70 mm"
+  },
+  {
+   "id": "B5",
+   "text": "Signals per x64 LPDDR5X package: 128 from the pin list (DQ 64, DMI 8, WCK 8, RDQS 8, CK 8, CA 28, CS 4) plus 16 control and spare balls = 144 (INV-27 explorer figure); GDDR7 72 per device with DQ 32; DDR5 120 per 64-bit channel (DQ 64, DQS 16, CA 28, CS 2, CK 4, control 6); LPCAMM2 256 per 128-bit module (8 channels of 32)",
+   "basis": "T1, T2, T3, S17",
+   "if_wrong": "The control balls are 11% of the LPDDR5X count; the GDDR7 split is not verified"
+  },
+  {
+   "id": "B6",
+   "text": "Ground balls and vias 1 to 1 with memory signals (INV-27 A8); one ground stitching via within 1 mm of every 4 signal vias at layer changes",
+   "basis": "A8, judgement",
+   "if_wrong": "Fewer ground balls make the SoC package smaller but raise crosstalk and via inductance"
+  },
+  {
+   "id": "B7",
+   "text": "Escape layers are shared by all four sides, so the layer count is the worst side's, not the sum",
+   "basis": "geometry",
+   "if_wrong": "If two sides share a corner field the count rises by one"
+  },
+  {
+   "id": "B8",
+   "text": "Layer arrangement: signal layers in pairs between ground planes (orthogonal routing, GND-S-S-GND); ground planes = signal layers / 2 + 1 (rounded up); one split plane for the memory rails (VDD2H, VDD2L, VDDQ); other IO (host and scale-up links, about 1,000 balls) takes 4 signal layers kept separate from the memory layers",
+   "basis": "judgement",
+   "if_wrong": "Sharing layers between memory and the 4 other-IO layers saves up to 4 signal and 2 ground layers"
+  },
+  {
+   "id": "B9",
+   "text": "Layer build-up (finished thickness): signal layer 0.5 oz copper plus 0.100 mm dielectric = 0.118 mm; ground plane 1 oz plus 0.100 mm = 0.135 mm; power plane 2 oz plus 0.100 mm = 0.170 mm; outer finish 0.05 mm",
+   "basis": "judgement; the owner's fabricator will know the real numbers",
+   "if_wrong": "Thinner dielectrics (0.075 mm) cut the thickness by about 15% but the 4 mil stripline height in B2 would change"
+  },
+  {
+   "id": "B10",
+   "text": "Plated through-via drill 0.2 mm: standard fabrication up to 12:1 aspect ratio, advanced up to 16:1; above that, sequential lamination (sub-composites with blind and buried vias) is needed",
+   "basis": "judgement",
+   "if_wrong": "A 0.25 mm drill buys 25% more thickness but removes a trace from each BGA channel"
+  },
+  {
+   "id": "B11",
+   "text": "Core-rail planes: 2 oz copper, 85 C resistivity 2.16e-8 \u03a9 m (sheet resistance 0.31 m\u03a9 per square per layer), 0.5 squares from the VRM to the package for a lateral design, 0.05 squares for vertical delivery; DC drop budget 10 mV (1.3% of 0.75 V) at the board limit",
+   "basis": "physics; squares and budget judgement",
+   "if_wrong": "1 oz copper doubles the lateral layers; a VRM moved nearer the package (0.3 squares) cuts them by 40%"
+  },
+  {
+   "id": "B12",
+   "text": "Vertical 48 V delivery needs 2 core-rail layers (current multiplier under the package) and 1 layer for the 48 V feed",
+   "basis": "S7, judgement",
+   "if_wrong": "A thick copper insert or busbar could replace layers"
+  },
+  {
+   "id": "B13",
+   "text": "Core rail 0.75 V +-3% at the die (INV-27 A9 value; tolerance band assumed, no source); of the 45 mV peak-to-peak window, 9 mV goes to DC accuracy, ripple and ageing, and the remaining 36 mV is split equally between the load-line and the dynamic excursion: 18 mV each",
+   "basis": "T7, judgement",
+   "if_wrong": "A flat (no load-line) regulator has 13.5 mV each way: capacitance needs rise 1.3 times"
+  },
+  {
+   "id": "B14",
+   "text": "Peak core current is 1.3 x the board limit's core current for under 1 ms (a power-excursion allowance); a parked-KV tile state draws 5% of the limit current; clocked idle is INV-26's idle power over the rail voltage",
+   "basis": "judgement",
+   "if_wrong": "Peak 1.5 x raises every current, phase and capacitance figure by 15%"
+  },
+  {
+   "id": "B15",
+   "text": "VRM classes: (A) 12 V multiphase buck, 150 nH per phase, 150 kHz loop crossover; (B) the same with a trans-inductor or coupled-inductor arrangement, 30 nH effective in a transient, 500 kHz crossover; (C) 48 V fixed-ratio current multiplier under the package, treated with the vendor's 100 ns response (T6) and a 1,000 A per microsecond slew; the regulating stage upstream is not modelled",
+   "basis": "T6, T8, judgement; inductance and bandwidth are controller and layout choices",
+   "if_wrong": "The release figures scale with the inductance: halving it halves the staged-release time"
+  },
+  {
+   "id": "B16",
+   "text": "Load-step model: the load ramps linearly over a stated time; the regulator reacts after 1/(2 pi f_c) and then follows the inductor slew; the deficit charge is covered by decoupling at the allowed excursion; first-order, not a circuit simulation",
+   "basis": "T8, judgement",
+   "if_wrong": "A time-domain simulation with real inductors and caps will move every capacitance figure by tens of percent"
+  },
+  {
+   "id": "B17",
+   "text": "On-die and package decoupling: 3 nF per mm2 of die (about 1 \u00b5F for 350 mm2) on die; 20 pH loop inductance from the ceramic bank to the die; ceramics 10 \u00b5F effective at 0.75 V per 0603 part with 0.5 nH mounted inductance; polymer 330 \u00b5F at 80% effective with 3 m\u03a9 ESR",
+   "basis": "judgement",
+   "if_wrong": "These set the part counts only; the capacitance needed comes from the step, not these"
+  },
+  {
+   "id": "B18",
+   "text": "Decoupling provided as the design allowance: 25 \u00b5F per ampere of limit current (10.7 mF at 426 A); the staged-ramp times in the gating section are computed against this allowance",
+   "basis": "judgement",
+   "if_wrong": "More capacitance shortens the staged ramp in proportion"
+  },
+  {
+   "id": "B19",
+   "text": "Conversion efficiency at full load: 12 V multiphase 90% (INV-27 A10); 48 V to 12 V intermediate 97% then 12 V buck 90% = 87.3%; 48 V factorized single path 93%",
+   "basis": "A10, T6, judgement",
+   "if_wrong": "Each percentage point is about 3 W at 300 W and 10 W at 1,000 W"
+  },
+  {
+   "id": "B20",
+   "text": "Sustained decode alternates compute-bound and memory-bound phases at layer granularity (32 layers for 8B, 80 for 70B, two phases a layer) and swings about 30% of the core current; lock-step tile operations of 1 to 10 microseconds are the finest granularity",
+   "basis": "judgement",
+   "if_wrong": "The resonance question is raised only if the finest granularity falls between 100 kHz and 2 MHz"
+  },
+  {
+   "id": "B21",
+   "text": "Wake from a rail-off state is a regulator soft-start of 1 ms; wake from a parked tile state is limited by the staged ramp, not the regulator",
+   "basis": "judgement",
+   "if_wrong": "A slow soft-start (5 ms) is still 0.2% of a 2 s first-token target"
+  },
+  {
+   "id": "B22",
+   "text": "CEM minimum build: other IO shares the memory layers (0 extra signal layers), thin dielectric 0.075 mm (signal layer 0.093 mm, ground 0.110 mm, power 0.145 mm), vertical 48 V delivery with 3 core layers and one split plane; fits if the thickness is 1.57 mm or less",
+   "basis": "T5, judgement",
+   "if_wrong": "If the card may use heavy copper inserts or a thicker board by waiver the limit moves; this is the most favourable CEM case"
+  }
+ ],
+ "pin_list": {
+  "LPDDR5X x64 package": {
+   "DQ": 64,
+   "DMI": 8,
+   "WCK": 8,
+   "RDQS": 8,
+   "CK": 8,
+   "CA": 28,
+   "CS": 4,
+   "control": 16,
+   "pitch_mm": 0.65,
+   "ball_note": "441-ball 14 x 14 mm, 21 x 21 matrix: 0.65 mm pitch derived from the outline, not stated by the source"
+  },
+  "GDDR7 x32 device": {
+   "DQ": 32,
+   "other": 40,
+   "ball_note": "266-ball; 4 channels of 8 DQ"
+  },
+  "DDR5 64-bit channel (4 x16 components)": {
+   "DQ": 64,
+   "DQS": 16,
+   "CA": 28,
+   "CS": 2,
+   "CK": 4,
+   "control": 6
+  },
+  "LPCAMM2 module (128-bit)": {
+   "total": 256
+  }
+ },
+ "routing": [
+  {
+   "name": "LPDDR5X, 5 packages at 45 mm",
+   "iface": "LPDDR5X",
+   "soc_mm": 45,
+   "units": 5,
+   "sides": 3,
+   "per_side": 2,
+   "sig": 144,
+   "k": 2,
+   "edge_mm": 15.0,
+   "note": "",
+   "escape": {
+    "4/4": {
+     "bga": "4/4",
+     "side_signals": 288,
+     "bga_traces_per_layer": 44,
+     "soc_layers": 7.9,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 8,
+     "binding": "SoC breakout"
+    },
+    "3/3": {
+     "bga": "3/3",
+     "side_signals": 288,
+     "bga_traces_per_layer": 88,
+     "soc_layers": 3.95,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 4,
+     "binding": "SoC breakout"
+    },
+    "hdi": {
+     "bga": "hdi",
+     "side_signals": 288,
+     "bga_traces_per_layer": 175,
+     "soc_layers": 1.97,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 4,
+     "binding": "reach to the memory footprint"
+    }
+   },
+   "core_current_a": 419.0,
+   "power_layers_lateral": 7,
+   "stack": {
+    "4/4 lateral 12 V": {
+     "signal": 12,
+     "ground": 7,
+     "power": 8,
+     "total": 27,
+     "thickness_mm": 3.77,
+     "aspect": 18.9,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "4/4 vertical 48 V": {
+     "signal": 12,
+     "ground": 7,
+     "power": 4,
+     "total": 23,
+     "thickness_mm": 3.09,
+     "aspect": 15.5,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "3/3 lateral 12 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 8,
+     "total": 21,
+     "thickness_mm": 3.03,
+     "aspect": 15.1,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "3/3 vertical 48 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 4,
+     "total": 17,
+     "thickness_mm": 2.35,
+     "aspect": 11.7,
+     "fab": "standard through-via",
+     "cem_fits": false
+    },
+    "hdi lateral 12 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 8,
+     "total": 21,
+     "thickness_mm": 3.03,
+     "aspect": 15.1,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "hdi vertical 48 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 4,
+     "total": 17,
+     "thickness_mm": 2.35,
+     "aspect": 11.7,
+     "fab": "standard through-via",
+     "cem_fits": false
+    }
+   },
+   "cem_minimum": {
+    "3/3": {
+     "layers": 11,
+     "thickness_mm": 1.33,
+     "fits": true
+    },
+    "hdi": {
+     "layers": 11,
+     "thickness_mm": 1.33,
+     "fits": true
+    }
+   },
+   "signals_total": 720,
+   "ground_balls_total": 720
+  },
+  {
+   "name": "LPDDR5X, 9 packages at 55 mm",
+   "iface": "LPDDR5X",
+   "soc_mm": 55,
+   "units": 9,
+   "sides": 3,
+   "per_side": 3,
+   "sig": 144,
+   "k": 2,
+   "edge_mm": 15.0,
+   "note": "",
+   "escape": {
+    "4/4": {
+     "bga": "4/4",
+     "side_signals": 432,
+     "bga_traces_per_layer": 56,
+     "soc_layers": 9.22,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 10,
+     "binding": "SoC breakout"
+    },
+    "3/3": {
+     "bga": "3/3",
+     "side_signals": 432,
+     "bga_traces_per_layer": 112,
+     "soc_layers": 4.61,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 5,
+     "binding": "SoC breakout"
+    },
+    "hdi": {
+     "bga": "hdi",
+     "side_signals": 432,
+     "bga_traces_per_layer": 225,
+     "soc_layers": 2.3,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 4,
+     "binding": "reach to the memory footprint"
+    }
+   },
+   "core_current_a": 419.0,
+   "power_layers_lateral": 7,
+   "stack": {
+    "4/4 lateral 12 V": {
+     "signal": 14,
+     "ground": 8,
+     "power": 8,
+     "total": 30,
+     "thickness_mm": 4.14,
+     "aspect": 20.7,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "4/4 vertical 48 V": {
+     "signal": 14,
+     "ground": 8,
+     "power": 4,
+     "total": 26,
+     "thickness_mm": 3.46,
+     "aspect": 17.3,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "3/3 lateral 12 V": {
+     "signal": 9,
+     "ground": 6,
+     "power": 8,
+     "total": 23,
+     "thickness_mm": 3.28,
+     "aspect": 16.4,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "3/3 vertical 48 V": {
+     "signal": 9,
+     "ground": 6,
+     "power": 4,
+     "total": 19,
+     "thickness_mm": 2.6,
+     "aspect": 13.0,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "hdi lateral 12 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 8,
+     "total": 21,
+     "thickness_mm": 3.03,
+     "aspect": 15.1,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "hdi vertical 48 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 4,
+     "total": 17,
+     "thickness_mm": 2.35,
+     "aspect": 11.7,
+     "fab": "standard through-via",
+     "cem_fits": false
+    }
+   },
+   "cem_minimum": {
+    "3/3": {
+     "layers": 13,
+     "thickness_mm": 1.53,
+     "fits": true
+    },
+    "hdi": {
+     "layers": 11,
+     "thickness_mm": 1.33,
+     "fits": true
+    }
+   },
+   "signals_total": 1296,
+   "ground_balls_total": 1296
+  },
+  {
+   "name": "LPDDR5X, 12 packages at 70 mm",
+   "iface": "LPDDR5X",
+   "soc_mm": 70,
+   "units": 12,
+   "sides": 3,
+   "per_side": 4,
+   "sig": 144,
+   "k": 2,
+   "edge_mm": 15.0,
+   "note": "",
+   "escape": {
+    "4/4": {
+     "bga": "4/4",
+     "side_signals": 576,
+     "bga_traces_per_layer": 75,
+     "soc_layers": 9.22,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 10,
+     "binding": "SoC breakout"
+    },
+    "3/3": {
+     "bga": "3/3",
+     "side_signals": 576,
+     "bga_traces_per_layer": 150,
+     "soc_layers": 4.61,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 5,
+     "binding": "SoC breakout"
+    },
+    "hdi": {
+     "bga": "hdi",
+     "side_signals": 576,
+     "bga_traces_per_layer": 300,
+     "soc_layers": 2.3,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 4,
+     "binding": "reach to the memory footprint"
+    }
+   },
+   "core_current_a": 419.0,
+   "power_layers_lateral": 7,
+   "stack": {
+    "4/4 lateral 12 V": {
+     "signal": 14,
+     "ground": 8,
+     "power": 8,
+     "total": 30,
+     "thickness_mm": 4.14,
+     "aspect": 20.7,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "4/4 vertical 48 V": {
+     "signal": 14,
+     "ground": 8,
+     "power": 4,
+     "total": 26,
+     "thickness_mm": 3.46,
+     "aspect": 17.3,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "3/3 lateral 12 V": {
+     "signal": 9,
+     "ground": 6,
+     "power": 8,
+     "total": 23,
+     "thickness_mm": 3.28,
+     "aspect": 16.4,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "3/3 vertical 48 V": {
+     "signal": 9,
+     "ground": 6,
+     "power": 4,
+     "total": 19,
+     "thickness_mm": 2.6,
+     "aspect": 13.0,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "hdi lateral 12 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 8,
+     "total": 21,
+     "thickness_mm": 3.03,
+     "aspect": 15.1,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "hdi vertical 48 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 4,
+     "total": 17,
+     "thickness_mm": 2.35,
+     "aspect": 11.7,
+     "fab": "standard through-via",
+     "cem_fits": false
+    }
+   },
+   "cem_minimum": {
+    "3/3": {
+     "layers": 13,
+     "thickness_mm": 1.53,
+     "fits": true
+    },
+    "hdi": {
+     "layers": 11,
+     "thickness_mm": 1.33,
+     "fits": true
+    }
+   },
+   "signals_total": 1728,
+   "ground_balls_total": 1728
+  },
+  {
+   "name": "LPDDR5X, 16 packages at 70 mm",
+   "iface": "LPDDR5X",
+   "soc_mm": 70,
+   "units": 16,
+   "sides": 4,
+   "per_side": 4,
+   "sig": 144,
+   "k": 2,
+   "edge_mm": 15.0,
+   "note": "",
+   "escape": {
+    "4/4": {
+     "bga": "4/4",
+     "side_signals": 576,
+     "bga_traces_per_layer": 75,
+     "soc_layers": 9.22,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 10,
+     "binding": "SoC breakout"
+    },
+    "3/3": {
+     "bga": "3/3",
+     "side_signals": 576,
+     "bga_traces_per_layer": 150,
+     "soc_layers": 4.61,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 5,
+     "binding": "SoC breakout"
+    },
+    "hdi": {
+     "bga": "hdi",
+     "side_signals": 576,
+     "bga_traces_per_layer": 300,
+     "soc_layers": 2.3,
+     "unit_traces_per_layer": 49.2,
+     "unit_layers": 3.51,
+     "memory_layers": 4,
+     "binding": "reach to the memory footprint"
+    }
+   },
+   "core_current_a": 419.0,
+   "power_layers_lateral": 7,
+   "stack": {
+    "4/4 lateral 12 V": {
+     "signal": 14,
+     "ground": 8,
+     "power": 8,
+     "total": 30,
+     "thickness_mm": 4.14,
+     "aspect": 20.7,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "4/4 vertical 48 V": {
+     "signal": 14,
+     "ground": 8,
+     "power": 4,
+     "total": 26,
+     "thickness_mm": 3.46,
+     "aspect": 17.3,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "3/3 lateral 12 V": {
+     "signal": 9,
+     "ground": 6,
+     "power": 8,
+     "total": 23,
+     "thickness_mm": 3.28,
+     "aspect": 16.4,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "3/3 vertical 48 V": {
+     "signal": 9,
+     "ground": 6,
+     "power": 4,
+     "total": 19,
+     "thickness_mm": 2.6,
+     "aspect": 13.0,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "hdi lateral 12 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 8,
+     "total": 21,
+     "thickness_mm": 3.03,
+     "aspect": 15.1,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "hdi vertical 48 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 4,
+     "total": 17,
+     "thickness_mm": 2.35,
+     "aspect": 11.7,
+     "fab": "standard through-via",
+     "cem_fits": false
+    }
+   },
+   "cem_minimum": {
+    "3/3": {
+     "layers": 13,
+     "thickness_mm": 1.53,
+     "fits": true
+    },
+    "hdi": {
+     "layers": 11,
+     "thickness_mm": 1.33,
+     "fits": true
+    }
+   },
+   "signals_total": 2304,
+   "ground_balls_total": 2304
+  },
+  {
+   "name": "DDR5 memory-down, 12 channels at 70 mm",
+   "iface": "DDR5",
+   "soc_mm": 70,
+   "units": 12,
+   "sides": 4,
+   "per_side": 3,
+   "sig": 120,
+   "k": 2,
+   "edge_mm": 20.0,
+   "note": "",
+   "escape": {
+    "4/4": {
+     "bga": "4/4",
+     "side_signals": 360,
+     "bga_traces_per_layer": 75,
+     "soc_layers": 5.76,
+     "unit_traces_per_layer": 65.6,
+     "unit_layers": 2.19,
+     "memory_layers": 6,
+     "binding": "SoC breakout"
+    },
+    "3/3": {
+     "bga": "3/3",
+     "side_signals": 360,
+     "bga_traces_per_layer": 150,
+     "soc_layers": 2.88,
+     "unit_traces_per_layer": 65.6,
+     "unit_layers": 2.19,
+     "memory_layers": 3,
+     "binding": "SoC breakout"
+    },
+    "hdi": {
+     "bga": "hdi",
+     "side_signals": 360,
+     "bga_traces_per_layer": 300,
+     "soc_layers": 1.44,
+     "unit_traces_per_layer": 65.6,
+     "unit_layers": 2.19,
+     "memory_layers": 3,
+     "binding": "reach to the memory footprint"
+    }
+   },
+   "core_current_a": 419.0,
+   "power_layers_lateral": 7,
+   "stack": {
+    "4/4 lateral 12 V": {
+     "signal": 10,
+     "ground": 6,
+     "power": 8,
+     "total": 24,
+     "thickness_mm": 3.4,
+     "aspect": 17.0,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "4/4 vertical 48 V": {
+     "signal": 10,
+     "ground": 6,
+     "power": 4,
+     "total": 20,
+     "thickness_mm": 2.72,
+     "aspect": 13.6,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "3/3 lateral 12 V": {
+     "signal": 7,
+     "ground": 5,
+     "power": 8,
+     "total": 20,
+     "thickness_mm": 2.91,
+     "aspect": 14.6,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "3/3 vertical 48 V": {
+     "signal": 7,
+     "ground": 5,
+     "power": 4,
+     "total": 16,
+     "thickness_mm": 2.23,
+     "aspect": 11.2,
+     "fab": "standard through-via",
+     "cem_fits": false
+    },
+    "hdi lateral 12 V": {
+     "signal": 7,
+     "ground": 5,
+     "power": 8,
+     "total": 20,
+     "thickness_mm": 2.91,
+     "aspect": 14.6,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "hdi vertical 48 V": {
+     "signal": 7,
+     "ground": 5,
+     "power": 4,
+     "total": 16,
+     "thickness_mm": 2.23,
+     "aspect": 11.2,
+     "fab": "standard through-via",
+     "cem_fits": false
+    }
+   },
+   "cem_minimum": {
+    "3/3": {
+     "layers": 10,
+     "thickness_mm": 1.24,
+     "fits": true
+    },
+    "hdi": {
+     "layers": 10,
+     "thickness_mm": 1.24,
+     "fits": true
+    }
+   },
+   "signals_total": 1440,
+   "ground_balls_total": 1440
+  },
+  {
+   "name": "GDDR7, 16 devices at 70 mm",
+   "iface": "GDDR7",
+   "soc_mm": 70,
+   "units": 16,
+   "sides": 4,
+   "per_side": 4,
+   "sig": 72,
+   "k": 3,
+   "edge_mm": 13.0,
+   "note": "",
+   "escape": {
+    "4/4": {
+     "bga": "4/4",
+     "side_signals": 288,
+     "bga_traces_per_layer": 75,
+     "soc_layers": 4.61,
+     "unit_traces_per_layer": 32.0,
+     "unit_layers": 2.7,
+     "memory_layers": 5,
+     "binding": "SoC breakout"
+    },
+    "3/3": {
+     "bga": "3/3",
+     "side_signals": 288,
+     "bga_traces_per_layer": 150,
+     "soc_layers": 2.3,
+     "unit_traces_per_layer": 32.0,
+     "unit_layers": 2.7,
+     "memory_layers": 3,
+     "binding": "reach to the memory footprint"
+    },
+    "hdi": {
+     "bga": "hdi",
+     "side_signals": 288,
+     "bga_traces_per_layer": 300,
+     "soc_layers": 1.15,
+     "unit_traces_per_layer": 32.0,
+     "unit_layers": 2.7,
+     "memory_layers": 3,
+     "binding": "reach to the memory footprint"
+    }
+   },
+   "core_current_a": 426.0,
+   "power_layers_lateral": 7,
+   "stack": {
+    "4/4 lateral 12 V": {
+     "signal": 9,
+     "ground": 6,
+     "power": 8,
+     "total": 23,
+     "thickness_mm": 3.28,
+     "aspect": 16.4,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "4/4 vertical 48 V": {
+     "signal": 9,
+     "ground": 6,
+     "power": 4,
+     "total": 19,
+     "thickness_mm": 2.6,
+     "aspect": 13.0,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "3/3 lateral 12 V": {
+     "signal": 7,
+     "ground": 5,
+     "power": 8,
+     "total": 20,
+     "thickness_mm": 2.91,
+     "aspect": 14.6,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "3/3 vertical 48 V": {
+     "signal": 7,
+     "ground": 5,
+     "power": 4,
+     "total": 16,
+     "thickness_mm": 2.23,
+     "aspect": 11.2,
+     "fab": "standard through-via",
+     "cem_fits": false
+    },
+    "hdi lateral 12 V": {
+     "signal": 7,
+     "ground": 5,
+     "power": 8,
+     "total": 20,
+     "thickness_mm": 2.91,
+     "aspect": 14.6,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "hdi vertical 48 V": {
+     "signal": 7,
+     "ground": 5,
+     "power": 4,
+     "total": 16,
+     "thickness_mm": 2.23,
+     "aspect": 11.2,
+     "fab": "standard through-via",
+     "cem_fits": false
+    }
+   },
+   "cem_minimum": {
+    "3/3": {
+     "layers": 10,
+     "thickness_mm": 1.24,
+     "fits": true
+    },
+    "hdi": {
+     "layers": 10,
+     "thickness_mm": 1.24,
+     "fits": true
+    }
+   },
+   "signals_total": 1152,
+   "ground_balls_total": 1152
+  },
+  {
+   "name": "LPCAMM2, 4 modules (any size, 70 mm shown)",
+   "iface": "LPCAMM2",
+   "soc_mm": 70,
+   "units": 4,
+   "sides": 4,
+   "per_side": 1,
+   "sig": 256,
+   "k": 2,
+   "edge_mm": 78.0,
+   "note": "connector escape adds one layer (B8 note)",
+   "escape": {
+    "4/4": {
+     "bga": "4/4",
+     "side_signals": 256,
+     "bga_traces_per_layer": 75,
+     "soc_layers": 4.1,
+     "unit_traces_per_layer": 255.9,
+     "unit_layers": 1.2,
+     "memory_layers": 6,
+     "binding": "SoC breakout"
+    },
+    "3/3": {
+     "bga": "3/3",
+     "side_signals": 256,
+     "bga_traces_per_layer": 150,
+     "soc_layers": 2.05,
+     "unit_traces_per_layer": 255.9,
+     "unit_layers": 1.2,
+     "memory_layers": 4,
+     "binding": "SoC breakout"
+    },
+    "hdi": {
+     "bga": "hdi",
+     "side_signals": 256,
+     "bga_traces_per_layer": 300,
+     "soc_layers": 1.02,
+     "unit_traces_per_layer": 255.9,
+     "unit_layers": 1.2,
+     "memory_layers": 3,
+     "binding": "reach to the memory footprint"
+    }
+   },
+   "core_current_a": 423.0,
+   "power_layers_lateral": 7,
+   "stack": {
+    "4/4 lateral 12 V": {
+     "signal": 10,
+     "ground": 6,
+     "power": 8,
+     "total": 24,
+     "thickness_mm": 3.4,
+     "aspect": 17.0,
+     "fab": "sequential lamination (blind and buried vias) or sub-composites",
+     "cem_fits": false
+    },
+    "4/4 vertical 48 V": {
+     "signal": 10,
+     "ground": 6,
+     "power": 4,
+     "total": 20,
+     "thickness_mm": 2.72,
+     "aspect": 13.6,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "3/3 lateral 12 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 8,
+     "total": 21,
+     "thickness_mm": 3.03,
+     "aspect": 15.1,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "3/3 vertical 48 V": {
+     "signal": 8,
+     "ground": 5,
+     "power": 4,
+     "total": 17,
+     "thickness_mm": 2.35,
+     "aspect": 11.7,
+     "fab": "standard through-via",
+     "cem_fits": false
+    },
+    "hdi lateral 12 V": {
+     "signal": 7,
+     "ground": 5,
+     "power": 8,
+     "total": 20,
+     "thickness_mm": 2.91,
+     "aspect": 14.6,
+     "fab": "advanced through-via or back-drill",
+     "cem_fits": false
+    },
+    "hdi vertical 48 V": {
+     "signal": 7,
+     "ground": 5,
+     "power": 4,
+     "total": 16,
+     "thickness_mm": 2.23,
+     "aspect": 11.2,
+     "fab": "standard through-via",
+     "cem_fits": false
+    }
+   },
+   "cem_minimum": {
+    "3/3": {
+     "layers": 11,
+     "thickness_mm": 1.33,
+     "fits": true
+    },
+    "hdi": {
+     "layers": 10,
+     "thickness_mm": 1.24,
+     "fits": true
+    }
+   },
+   "signals_total": 1024,
+   "ground_balls_total": 1024
+  }
+ ],
+ "ring2": [
+  {
+   "gap_mm": 1.0,
+   "traces_per_layer": 16.4,
+   "layers": 43
+  },
+  {
+   "gap_mm": 3.0,
+   "traces_per_layer": 49.2,
+   "layers": 15
+  },
+  {
+   "gap_mm": 6.0,
+   "traces_per_layer": 98.4,
+   "layers": 8
+  },
+  {
+   "gap_mm": 10.0,
+   "traces_per_layer": 164.0,
+   "layers": 5
+  }
+ ],
+ "power": [
+  {
+   "key": "hbm-4",
+   "name": "HBM capacity-first (4 HBM3e stacks)",
+   "board_limit_w": 481.0,
+   "core_current_avg_a": 288,
+   "core_current_limit_a": 426,
+   "core_current_peak_a": 554,
+   "rail_v": 0.75,
+   "tol_pct": 3.0,
+   "phases": 9,
+   "vertical_pairs": 1,
+   "input_bus_recommended": "12 V",
+   "dI_wake_a": 533,
+   "dI_from_clocked_idle_a": 484,
+   "z_target_uohm": 33.8,
+   "c_have_mf": 10.7,
+   "input_current_12v_a": 45,
+   "input_current_48v_a": 11,
+   "loss_w": {
+    "12 V buck": 36,
+    "48 V to 12 V to 0.75 V": 47,
+    "48 V factorized": 24
+   },
+   "scen": {
+    "A": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 533,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 533,
+      "q_mc": 0.599,
+      "c_needed_mf": 33.3,
+      "droop_mv_at_allowance": 56.3,
+      "meets_allowance": false
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 533,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 53,
+      "q_mc": 0.06,
+      "c_needed_mf": 3.3,
+      "droop_mv_at_allowance": 5.6,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 484,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 4845,
+      "q_mc": 0.664,
+      "c_needed_mf": 36.9,
+      "droop_mv_at_allowance": 62.3,
+      "meets_allowance": false
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 533,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5325,
+      "q_mc": 3.689,
+      "c_needed_mf": 204.9,
+      "droop_mv_at_allowance": 346.4,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 533,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 533,
+      "q_mc": 3.449,
+      "c_needed_mf": 191.6,
+      "droop_mv_at_allowance": 323.9,
+      "meets_allowance": false
+     },
+     "staged_wake_us": 3.1,
+     "staged_release_us": 11.8,
+     "slew_up_a_us": 675,
+     "slew_down_a_us": 45,
+     "t_d_us": 1.06
+    },
+    "B": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 533,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 533,
+      "q_mc": 0.054,
+      "c_needed_mf": 3.0,
+      "droop_mv_at_allowance": 5.1,
+      "meets_allowance": true
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 533,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 53,
+      "q_mc": 0.005,
+      "c_needed_mf": 0.3,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 484,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 4845,
+      "q_mc": 0.165,
+      "c_needed_mf": 9.2,
+      "droop_mv_at_allowance": 15.5,
+      "meets_allowance": true
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 533,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5325,
+      "q_mc": 0.773,
+      "c_needed_mf": 42.9,
+      "droop_mv_at_allowance": 72.6,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 533,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 533,
+      "q_mc": 0.533,
+      "c_needed_mf": 29.6,
+      "droop_mv_at_allowance": 50.1,
+      "meets_allowance": false
+     },
+     "staged_wake_us": 0.3,
+     "staged_release_us": 2.3,
+     "slew_up_a_us": 3375,
+     "slew_down_a_us": 225,
+     "t_d_us": 0.32
+    },
+    "C": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 533,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 533,
+      "q_mc": 0.005,
+      "c_needed_mf": 0.3,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 533,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 53,
+      "q_mc": 0.001,
+      "c_needed_mf": 0.0,
+      "droop_mv_at_allowance": 0.0,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 484,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 4845,
+      "q_mc": 0.141,
+      "c_needed_mf": 7.9,
+      "droop_mv_at_allowance": 13.3,
+      "meets_allowance": true
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 533,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5325,
+      "q_mc": 0.168,
+      "c_needed_mf": 9.3,
+      "droop_mv_at_allowance": 15.8,
+      "meets_allowance": true
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 533,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 533,
+      "q_mc": 0.005,
+      "c_needed_mf": 0.3,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "staged_wake_us": 0.0,
+     "staged_release_us": 0.0,
+     "slew_up_a_us": 1000,
+     "slew_down_a_us": 1000,
+     "t_d_us": 0.1
+    }
+   },
+   "n_poly": 89,
+   "c_poly_mf": 23.5,
+   "n_mlcc_2mhz": 186,
+   "die_decap_uf": 1.05,
+   "f_vrm_lc_khz": 11.9,
+   "f_bulk_ceramic_mhz": 1.09,
+   "binding": "release slew of the 12 V buck (staged release needed)",
+   "periodic": {
+    "8B": {
+     "layer_phase_khz": 2.13,
+     "swing_a": 160,
+     "z_at_f_note": "inside the loop bandwidth of every class"
+    },
+    "70B": {
+     "layer_phase_khz": 5.33,
+     "swing_a": 160,
+     "z_at_f_note": "inside the loop bandwidth of every class"
+    }
+   }
+  },
+  {
+   "key": "lp4",
+   "name": "LPDDR5X, 4 channels (32 x16 units)",
+   "board_limit_w": 342.0,
+   "core_current_avg_a": 77,
+   "core_current_limit_a": 423,
+   "core_current_peak_a": 550,
+   "rail_v": 0.75,
+   "tol_pct": 3.0,
+   "phases": 9,
+   "vertical_pairs": 1,
+   "input_bus_recommended": "12 V",
+   "dI_wake_a": 529,
+   "dI_from_clocked_idle_a": 521,
+   "z_target_uohm": 34.0,
+   "c_have_mf": 10.6,
+   "input_current_12v_a": 32,
+   "input_current_48v_a": 8,
+   "loss_w": {
+    "12 V buck": 35,
+    "48 V to 12 V to 0.75 V": 46,
+    "48 V factorized": 24
+   },
+   "scen": {
+    "A": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 529,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 529,
+      "q_mc": 0.595,
+      "c_needed_mf": 33.1,
+      "droop_mv_at_allowance": 56.3,
+      "meets_allowance": false
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 529,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 53,
+      "q_mc": 0.06,
+      "c_needed_mf": 3.3,
+      "droop_mv_at_allowance": 5.6,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 521,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5207,
+      "q_mc": 0.727,
+      "c_needed_mf": 40.4,
+      "droop_mv_at_allowance": 68.8,
+      "meets_allowance": false
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 529,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5288,
+      "q_mc": 3.641,
+      "c_needed_mf": 202.3,
+      "droop_mv_at_allowance": 344.3,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 529,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 529,
+      "q_mc": 3.403,
+      "c_needed_mf": 189.1,
+      "droop_mv_at_allowance": 321.8,
+      "meets_allowance": false
+     },
+     "staged_wake_us": 3.1,
+     "staged_release_us": 11.8,
+     "slew_up_a_us": 675,
+     "slew_down_a_us": 45,
+     "t_d_us": 1.06
+    },
+    "B": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 529,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 529,
+      "q_mc": 0.054,
+      "c_needed_mf": 3.0,
+      "droop_mv_at_allowance": 5.1,
+      "meets_allowance": true
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 529,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 53,
+      "q_mc": 0.005,
+      "c_needed_mf": 0.3,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 521,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5207,
+      "q_mc": 0.18,
+      "c_needed_mf": 10.0,
+      "droop_mv_at_allowance": 17.0,
+      "meets_allowance": true
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 529,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5288,
+      "q_mc": 0.763,
+      "c_needed_mf": 42.4,
+      "droop_mv_at_allowance": 72.2,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 529,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 529,
+      "q_mc": 0.525,
+      "c_needed_mf": 29.2,
+      "droop_mv_at_allowance": 49.7,
+      "meets_allowance": false
+     },
+     "staged_wake_us": 0.3,
+     "staged_release_us": 2.3,
+     "slew_up_a_us": 3375,
+     "slew_down_a_us": 225,
+     "t_d_us": 0.32
+    },
+    "C": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 529,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 529,
+      "q_mc": 0.005,
+      "c_needed_mf": 0.3,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 529,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 53,
+      "q_mc": 0.001,
+      "c_needed_mf": 0.0,
+      "droop_mv_at_allowance": 0.0,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 521,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5207,
+      "q_mc": 0.161,
+      "c_needed_mf": 9.0,
+      "droop_mv_at_allowance": 15.3,
+      "meets_allowance": true
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 529,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5288,
+      "q_mc": 0.166,
+      "c_needed_mf": 9.2,
+      "droop_mv_at_allowance": 15.7,
+      "meets_allowance": true
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 529,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 529,
+      "q_mc": 0.005,
+      "c_needed_mf": 0.3,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "staged_wake_us": 0.0,
+     "staged_release_us": 0.0,
+     "slew_up_a_us": 1000,
+     "slew_down_a_us": 1000,
+     "t_d_us": 0.1
+    }
+   },
+   "n_poly": 89,
+   "c_poly_mf": 23.5,
+   "n_mlcc_2mhz": 185,
+   "die_decap_uf": 1.05,
+   "f_vrm_lc_khz": 12.0,
+   "f_bulk_ceramic_mhz": 1.09,
+   "binding": "release slew of the 12 V buck (staged release needed)",
+   "periodic": {
+    "8B": {
+     "layer_phase_khz": 2.13,
+     "swing_a": 159,
+     "z_at_f_note": "inside the loop bandwidth of every class"
+    },
+    "70B": {
+     "layer_phase_khz": 5.33,
+     "swing_a": 159,
+     "z_at_f_note": "inside the loop bandwidth of every class"
+    }
+   }
+  },
+  {
+   "key": "lp8",
+   "name": "LPDDR5X, 8 channels (64 x16 units)",
+   "board_limit_w": 363.0,
+   "core_current_avg_a": 131,
+   "core_current_limit_a": 419,
+   "core_current_peak_a": 545,
+   "rail_v": 0.75,
+   "tol_pct": 3.0,
+   "phases": 9,
+   "vertical_pairs": 1,
+   "input_bus_recommended": "12 V",
+   "dI_wake_a": 524,
+   "dI_from_clocked_idle_a": 513,
+   "z_target_uohm": 34.4,
+   "c_have_mf": 10.5,
+   "input_current_12v_a": 34,
+   "input_current_48v_a": 8,
+   "loss_w": {
+    "12 V buck": 35,
+    "48 V to 12 V to 0.75 V": 46,
+    "48 V factorized": 24
+   },
+   "scen": {
+    "A": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 524,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 524,
+      "q_mc": 0.59,
+      "c_needed_mf": 32.8,
+      "droop_mv_at_allowance": 56.3,
+      "meets_allowance": false
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 524,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 52,
+      "q_mc": 0.059,
+      "c_needed_mf": 3.3,
+      "droop_mv_at_allowance": 5.6,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 513,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5129,
+      "q_mc": 0.713,
+      "c_needed_mf": 39.6,
+      "droop_mv_at_allowance": 68.1,
+      "meets_allowance": false
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 524,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5238,
+      "q_mc": 3.577,
+      "c_needed_mf": 198.7,
+      "droop_mv_at_allowance": 341.5,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 524,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 524,
+      "q_mc": 3.342,
+      "c_needed_mf": 185.7,
+      "droop_mv_at_allowance": 319.0,
+      "meets_allowance": false
+     },
+     "staged_wake_us": 3.1,
+     "staged_release_us": 11.6,
+     "slew_up_a_us": 675,
+     "slew_down_a_us": 45,
+     "t_d_us": 1.06
+    },
+    "B": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 524,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 524,
+      "q_mc": 0.053,
+      "c_needed_mf": 2.9,
+      "droop_mv_at_allowance": 5.1,
+      "meets_allowance": true
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 524,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 52,
+      "q_mc": 0.005,
+      "c_needed_mf": 0.3,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 513,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5129,
+      "q_mc": 0.177,
+      "c_needed_mf": 9.8,
+      "droop_mv_at_allowance": 16.9,
+      "meets_allowance": true
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 524,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5238,
+      "q_mc": 0.75,
+      "c_needed_mf": 41.7,
+      "droop_mv_at_allowance": 71.6,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 524,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 524,
+      "q_mc": 0.514,
+      "c_needed_mf": 28.6,
+      "droop_mv_at_allowance": 49.1,
+      "meets_allowance": false
+     },
+     "staged_wake_us": 0.3,
+     "staged_release_us": 2.2,
+     "slew_up_a_us": 3375,
+     "slew_down_a_us": 225,
+     "t_d_us": 0.32
+    },
+    "C": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 524,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 524,
+      "q_mc": 0.005,
+      "c_needed_mf": 0.3,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 524,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 52,
+      "q_mc": 0.001,
+      "c_needed_mf": 0.0,
+      "droop_mv_at_allowance": 0.0,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 513,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5129,
+      "q_mc": 0.157,
+      "c_needed_mf": 8.7,
+      "droop_mv_at_allowance": 15.0,
+      "meets_allowance": true
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 524,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 5238,
+      "q_mc": 0.163,
+      "c_needed_mf": 9.1,
+      "droop_mv_at_allowance": 15.6,
+      "meets_allowance": true
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 524,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 524,
+      "q_mc": 0.005,
+      "c_needed_mf": 0.3,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "staged_wake_us": 0.0,
+     "staged_release_us": 0.0,
+     "slew_up_a_us": 1000,
+     "slew_down_a_us": 1000,
+     "t_d_us": 0.1
+    }
+   },
+   "n_poly": 88,
+   "c_poly_mf": 23.2,
+   "n_mlcc_2mhz": 183,
+   "die_decap_uf": 1.16,
+   "f_vrm_lc_khz": 12.0,
+   "f_bulk_ceramic_mhz": 1.1,
+   "binding": "release slew of the 12 V buck (staged release needed)",
+   "periodic": {
+    "8B": {
+     "layer_phase_khz": 2.13,
+     "swing_a": 157,
+     "z_at_f_note": "inside the loop bandwidth of every class"
+    },
+    "70B": {
+     "layer_phase_khz": 5.33,
+     "swing_a": 157,
+     "z_at_f_note": "inside the loop bandwidth of every class"
+    }
+   }
+  },
+  {
+   "key": "speed",
+   "name": "speed-first (1 GiB SRAM + 1 HBM3e stack)",
+   "board_limit_w": 458.0,
+   "core_current_avg_a": 147,
+   "core_current_limit_a": 557,
+   "core_current_peak_a": 724,
+   "rail_v": 0.75,
+   "tol_pct": 3.0,
+   "phases": 12,
+   "vertical_pairs": 2,
+   "input_bus_recommended": "12 V",
+   "dI_wake_a": 696,
+   "dI_from_clocked_idle_a": 653,
+   "z_target_uohm": 25.9,
+   "c_have_mf": 13.9,
+   "input_current_12v_a": 42,
+   "input_current_48v_a": 10,
+   "loss_w": {
+    "12 V buck": 46,
+    "48 V to 12 V to 0.75 V": 61,
+    "48 V factorized": 31
+   },
+   "scen": {
+    "A": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 696,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 696,
+      "q_mc": 0.784,
+      "c_needed_mf": 43.5,
+      "droop_mv_at_allowance": 56.3,
+      "meets_allowance": false
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 696,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 70,
+      "q_mc": 0.078,
+      "c_needed_mf": 4.4,
+      "droop_mv_at_allowance": 5.6,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 653,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 6534,
+      "q_mc": 0.898,
+      "c_needed_mf": 49.9,
+      "droop_mv_at_allowance": 64.5,
+      "meets_allowance": false
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 696,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 6962,
+      "q_mc": 4.744,
+      "c_needed_mf": 263.5,
+      "droop_mv_at_allowance": 340.7,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 696,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 696,
+      "q_mc": 4.43,
+      "c_needed_mf": 246.1,
+      "droop_mv_at_allowance": 318.2,
+      "meets_allowance": false
+     },
+     "staged_wake_us": 3.1,
+     "staged_release_us": 11.6,
+     "slew_up_a_us": 900,
+     "slew_down_a_us": 60,
+     "t_d_us": 1.06
+    },
+    "B": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 696,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 696,
+      "q_mc": 0.071,
+      "c_needed_mf": 3.9,
+      "droop_mv_at_allowance": 5.1,
+      "meets_allowance": true
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 696,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 70,
+      "q_mc": 0.007,
+      "c_needed_mf": 0.4,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 653,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 6534,
+      "q_mc": 0.223,
+      "c_needed_mf": 12.4,
+      "droop_mv_at_allowance": 16.0,
+      "meets_allowance": true
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 696,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 6962,
+      "q_mc": 0.995,
+      "c_needed_mf": 55.3,
+      "droop_mv_at_allowance": 71.4,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 696,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 696,
+      "q_mc": 0.681,
+      "c_needed_mf": 37.9,
+      "droop_mv_at_allowance": 48.9,
+      "meets_allowance": false
+     },
+     "staged_wake_us": 0.3,
+     "staged_release_us": 2.2,
+     "slew_up_a_us": 4500,
+     "slew_down_a_us": 300,
+     "t_d_us": 0.32
+    },
+    "C": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 696,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 696,
+      "q_mc": 0.007,
+      "c_needed_mf": 0.4,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 696,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 70,
+      "q_mc": 0.001,
+      "c_needed_mf": 0.0,
+      "droop_mv_at_allowance": 0.0,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 653,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 6534,
+      "q_mc": 0.246,
+      "c_needed_mf": 13.7,
+      "droop_mv_at_allowance": 17.7,
+      "meets_allowance": true
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 696,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 6962,
+      "q_mc": 0.277,
+      "c_needed_mf": 15.4,
+      "droop_mv_at_allowance": 19.9,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 696,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 696,
+      "q_mc": 0.007,
+      "c_needed_mf": 0.4,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "staged_wake_us": 0.2,
+     "staged_release_us": 0.2,
+     "slew_up_a_us": 1000,
+     "slew_down_a_us": 1000,
+     "t_d_us": 0.1
+    }
+   },
+   "n_poly": 117,
+   "c_poly_mf": 30.9,
+   "n_mlcc_2mhz": 244,
+   "die_decap_uf": 2.44,
+   "f_vrm_lc_khz": 12.1,
+   "f_bulk_ceramic_mhz": 0.95,
+   "binding": "release slew of the 12 V buck (staged release needed)",
+   "periodic": {
+    "8B": {
+     "layer_phase_khz": 2.13,
+     "swing_a": 209,
+     "z_at_f_note": "inside the loop bandwidth of every class"
+    },
+    "70B": {
+     "layer_phase_khz": 5.33,
+     "swing_a": 209,
+     "z_at_f_note": "inside the loop bandwidth of every class"
+    }
+   }
+  },
+  {
+   "key": "b200",
+   "name": "B200 (reference GPU)",
+   "board_limit_w": 1000.0,
+   "core_current_avg_a": 998,
+   "core_current_limit_a": 1133,
+   "core_current_peak_a": 1473,
+   "rail_v": 0.75,
+   "tol_pct": 3.0,
+   "phases": 24,
+   "vertical_pairs": 3,
+   "input_bus_recommended": "48 V",
+   "dI_wake_a": 1416,
+   "dI_from_clocked_idle_a": 1273,
+   "z_target_uohm": 12.7,
+   "c_have_mf": 28.3,
+   "input_current_12v_a": 93,
+   "input_current_48v_a": 22,
+   "loss_w": {
+    "12 V buck": 94,
+    "48 V to 12 V to 0.75 V": 124,
+    "48 V factorized": 64
+   },
+   "scen": {
+    "A": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 1416,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 1416,
+      "q_mc": 1.594,
+      "c_needed_mf": 88.6,
+      "droop_mv_at_allowance": 56.3,
+      "meets_allowance": false
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 1416,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 142,
+      "q_mc": 0.159,
+      "c_needed_mf": 8.9,
+      "droop_mv_at_allowance": 5.6,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 1273,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 12729,
+      "q_mc": 1.737,
+      "c_needed_mf": 96.5,
+      "droop_mv_at_allowance": 61.3,
+      "meets_allowance": false
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 1416,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 14162,
+      "q_mc": 9.789,
+      "c_needed_mf": 543.8,
+      "droop_mv_at_allowance": 345.6,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 1416,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 1416,
+      "q_mc": 9.152,
+      "c_needed_mf": 508.4,
+      "droop_mv_at_allowance": 323.1,
+      "meets_allowance": false
+     },
+     "staged_wake_us": 3.1,
+     "staged_release_us": 11.8,
+     "slew_up_a_us": 1800,
+     "slew_down_a_us": 120,
+     "t_d_us": 1.06
+    },
+    "B": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 1416,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 1416,
+      "q_mc": 0.143,
+      "c_needed_mf": 8.0,
+      "droop_mv_at_allowance": 5.1,
+      "meets_allowance": true
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 1416,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 142,
+      "q_mc": 0.014,
+      "c_needed_mf": 0.8,
+      "droop_mv_at_allowance": 0.5,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 1273,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 12729,
+      "q_mc": 0.432,
+      "c_needed_mf": 24.0,
+      "droop_mv_at_allowance": 15.2,
+      "meets_allowance": true
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 1416,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 14162,
+      "q_mc": 2.051,
+      "c_needed_mf": 114.0,
+      "droop_mv_at_allowance": 72.4,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 1416,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 1416,
+      "q_mc": 1.414,
+      "c_needed_mf": 78.6,
+      "droop_mv_at_allowance": 49.9,
+      "meets_allowance": false
+     },
+     "staged_wake_us": 0.3,
+     "staged_release_us": 2.3,
+     "slew_up_a_us": 9000,
+     "slew_down_a_us": 600,
+     "t_d_us": 0.32
+    },
+    "C": {
+     "wake 1 \u00b5s (parked to peak)": {
+      "dI_a": 1416,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 1416,
+      "q_mc": 0.436,
+      "c_needed_mf": 24.2,
+      "droop_mv_at_allowance": 15.4,
+      "meets_allowance": true
+     },
+     "wake 10 \u00b5s": {
+      "dI_a": 1416,
+      "t_ramp_us": 10.0,
+      "di_dt_a_us": 142,
+      "q_mc": 0.001,
+      "c_needed_mf": 0.1,
+      "droop_mv_at_allowance": 0.0,
+      "meets_allowance": true
+     },
+     "clock enable 0.1 \u00b5s (clocked idle to peak)": {
+      "dI_a": 1273,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 12729,
+      "q_mc": 0.873,
+      "c_needed_mf": 48.5,
+      "droop_mv_at_allowance": 30.8,
+      "meets_allowance": false
+     },
+     "release 0.1 \u00b5s (peak to parked)": {
+      "dI_a": 1416,
+      "t_ramp_us": 0.09999999999999999,
+      "di_dt_a_us": 14162,
+      "q_mc": 1.073,
+      "c_needed_mf": 59.6,
+      "droop_mv_at_allowance": 37.9,
+      "meets_allowance": false
+     },
+     "release 1 \u00b5s": {
+      "dI_a": 1416,
+      "t_ramp_us": 1.0,
+      "di_dt_a_us": 1416,
+      "q_mc": 0.436,
+      "c_needed_mf": 24.2,
+      "droop_mv_at_allowance": 15.4,
+      "meets_allowance": true
+     },
+     "staged_wake_us": 0.9,
+     "staged_release_us": 0.9,
+     "slew_up_a_us": 1000,
+     "slew_down_a_us": 1000,
+     "t_d_us": 0.1
+    }
+   },
+   "n_poly": 237,
+   "c_poly_mf": 62.6,
+   "n_mlcc_2mhz": 495,
+   "die_decap_uf": 4.8,
+   "f_vrm_lc_khz": 12.0,
+   "f_bulk_ceramic_mhz": 0.67,
+   "binding": "release slew of the 12 V buck (staged release needed)",
+   "periodic": {
+    "8B": {
+     "layer_phase_khz": 2.13,
+     "swing_a": 425,
+     "z_at_f_note": "inside the loop bandwidth of every class"
+    },
+    "70B": {
+     "layer_phase_khz": 5.33,
+     "swing_a": 425,
+     "z_at_f_note": "inside the loop bandwidth of every class"
+    }
+   }
+  }
+ ],
+ "gating": [
+  {
+   "key": "hbm-4",
+   "name": "HBM capacity-first (4 HBM3e stacks)",
+   "dI_a": 533,
+   "staged_wake_us": 3.1,
+   "staged_release_us": 11.8,
+   "staged_wake_fast_us": 0.3,
+   "staged_release_fast_us": 2.3,
+   "cost_pct_of_token": 0.05,
+   "cost_pct_of_first_token": 0.00075,
+   "soft_start_ms": 1.0,
+   "soft_start_pct_of_first_token": 0.05
+  },
+  {
+   "key": "lp4",
+   "name": "LPDDR5X, 4 channels (32 x16 units)",
+   "dI_a": 529,
+   "staged_wake_us": 3.1,
+   "staged_release_us": 11.8,
+   "staged_wake_fast_us": 0.3,
+   "staged_release_fast_us": 2.3,
+   "cost_pct_of_token": 0.05,
+   "cost_pct_of_first_token": 0.00075,
+   "soft_start_ms": 1.0,
+   "soft_start_pct_of_first_token": 0.05
+  },
+  {
+   "key": "lp8",
+   "name": "LPDDR5X, 8 channels (64 x16 units)",
+   "dI_a": 524,
+   "staged_wake_us": 3.1,
+   "staged_release_us": 11.6,
+   "staged_wake_fast_us": 0.3,
+   "staged_release_fast_us": 2.2,
+   "cost_pct_of_token": 0.049,
+   "cost_pct_of_first_token": 0.00073,
+   "soft_start_ms": 1.0,
+   "soft_start_pct_of_first_token": 0.05
+  },
+  {
+   "key": "speed",
+   "name": "speed-first (1 GiB SRAM + 1 HBM3e stack)",
+   "dI_a": 696,
+   "staged_wake_us": 3.1,
+   "staged_release_us": 11.6,
+   "staged_wake_fast_us": 0.3,
+   "staged_release_fast_us": 2.2,
+   "cost_pct_of_token": 0.049,
+   "cost_pct_of_first_token": 0.00073,
+   "soft_start_ms": 1.0,
+   "soft_start_pct_of_first_token": 0.05
+  },
+  {
+   "key": "b200",
+   "name": "B200 (reference GPU)",
+   "dI_a": 1416,
+   "staged_wake_us": 3.1,
+   "staged_release_us": 11.8,
+   "staged_wake_fast_us": 0.3,
+   "staged_release_fast_us": 2.3,
+   "cost_pct_of_token": 0.05,
+   "cost_pct_of_first_token": 0.00075,
+   "soft_start_ms": 1.0,
+   "soft_start_pct_of_first_token": 0.05
+  }
+ ],
+ "staged_sensitivity": [
+  {
+   "uf_per_a": 10.0,
+   "cls": "A",
+   "c_mf": 4.2,
+   "wake_us": 7.82,
+   "release_us": 11.64
+  },
+  {
+   "uf_per_a": 10.0,
+   "cls": "B",
+   "c_mf": 4.2,
+   "wake_us": 0.7,
+   "release_us": 2.33
+  },
+  {
+   "uf_per_a": 25.0,
+   "cls": "A",
+   "c_mf": 10.5,
+   "wake_us": 3.13,
+   "release_us": 11.64
+  },
+  {
+   "uf_per_a": 25.0,
+   "cls": "B",
+   "c_mf": 10.5,
+   "wake_us": 0.28,
+   "release_us": 2.25
+  },
+  {
+   "uf_per_a": 50.0,
+   "cls": "A",
+   "c_mf": 20.9,
+   "wake_us": 1.56,
+   "release_us": 11.64
+  },
+  {
+   "uf_per_a": 50.0,
+   "cls": "B",
+   "c_mf": 20.9,
+   "wake_us": 0.0,
+   "release_us": 1.53
+  }
+ ],
+ "constants": {
+  "tob_mv": 45.0,
+  "dyn_mv": 18.0,
+  "core_v": 0.75,
+  "r_sq_mohm": 0.309,
+  "cem_mm": 1.57,
+  "peak_x": 1.3,
+  "park_frac": 0.05
+ }
+}
