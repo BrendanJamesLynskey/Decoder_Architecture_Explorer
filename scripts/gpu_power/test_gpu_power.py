@@ -453,7 +453,7 @@ def test_the_committed_predictions_cover_the_plan():
     assert set(d["gpus"]) == {"t4", "l4", "a100-40g", "h100"}
     for g in d["gpus"]:
         for preset, pc in common.SWEEP_PRESETS.items():
-            if preset in ("smoke", "respec"):      # respec's one concurrency (8, 24 sessions) is the colab preset's row
+            if preset in ("smoke", "respec", "respec_eos"):      # respec's one concurrency (8, 24 sessions) is the colab preset's row
                 continue
             for conc in pc["concurrency"]:
                 have = {r["config"] for r in d["rows"] if r["gpu"] == g and r["sweep_preset"] == preset and r["concurrency"] == conc}
@@ -639,3 +639,91 @@ def test_diagnose_reads_acceptance_and_tokens(tmp_path):
     z = make_fixture_zip(str(tmp_path / "f.zip"), repeats=1)
     res = diagnose.main([z])
     assert res["tokens_per_task"] and res["speculative_acceptance"] == {}
+
+
+# ---------------------------------------------------------------------------------------------- INV-22b: natural stops, output statistics
+def test_output_stats_separates_self_repeat_from_context_echo():
+    prompt = list(range(100, 140))
+    looping = [1, 2, 3, 4, 5] * 6                           # the model repeats itself; nothing of it is in the prompt
+    st = loadgen.output_stats(prompt, looping)
+    assert st["windows"] == len(looping) - 3 and st["context_share"] == 0.0
+    assert st["self_share"] == pytest.approx((len(looping) - 3 - 5) / (len(looping) - 3))      # all but the first five windows repeat
+    assert st["lookup_share"] == st["self_share"]
+    echo = prompt[5:25]                                     # the model copies its context
+    st = loadgen.output_stats(prompt, echo)
+    assert st["context_share"] == 1.0 and st["self_share"] == 0.0 and st["lookup_share"] == 1.0
+    fresh = list(range(500, 520))
+    assert loadgen.output_stats(prompt, fresh)["lookup_share"] == 0.0
+    assert loadgen.output_stats(prompt, [1, 2, 3])["self_share"] is None
+
+
+class _RecordingClient:
+    structured_field = None
+
+    def __init__(self):
+        self.calls = []
+
+    def complete(self, prompt_ids, max_tokens, min_tokens=None, extra=None):
+        self.calls.append({"min_tokens": min_tokens, "max_tokens": max_tokens})
+        n = max(1, max_tokens // 2) if min_tokens is None else max_tokens
+        return {"ok": True, "t_send": 0.0, "t_first": 0.1, "t_last": 0.2, "n_out": n, "n_prompt": len(prompt_ids),
+                "out_ids": [7, 8, 7, 8, 7, 8, 7, 8][:n] * 1 + [9] * max(0, n - 8), "error": None}
+
+
+def _one_task():
+    params, _ = loadgen.scaled_params(loadgen.load_fit("interactive"), 16384, max_steps=2, max_output=12)
+    return loadgen.build_sessions(params, 1, 1)[0]
+
+
+def test_run_session_forces_the_output_length_unless_natural_stop():
+    import threading
+    task = _one_task()
+    for natural in (False, True):
+        c = _RecordingClient()
+        recs, _ = loadgen.run_session(c, loadgen.TokenSource(None), task, 0, 16384, 0.0, False, None, threading.Event(), max_steps=2,
+                                      sleep=lambda s: None, natural_stop=natural, keep_stats=natural)
+        assert c.calls and all((x["min_tokens"] is None) == natural for x in c.calls)
+        assert all(("out_stats" in r) == natural for r in recs if r.get("ok"))
+
+
+def test_defaults_are_unchanged_by_the_output_flags():
+    import inspect
+    sig = inspect.signature(loadgen.run_session).parameters
+    assert sig["natural_stop"].default is False and sig["keep_stats"].default is False
+    for preset in ("colab", "full", "smoke", "respec"):
+        assert "natural_stop" not in common.SWEEP_PRESETS[preset] and "output_stats" not in common.SWEEP_PRESETS[preset]
+
+
+def test_respec_eos_preset_plans_two_configurations_with_outputs_stored(capsys):
+    harness.main(["plan", "--preset", "respec_eos"])
+    d = json.loads(capsys.readouterr().out)
+    assert d["configs"] == ["baseline", "spec_ngram"] and d["runs"] == 6
+    assert d["sweep"]["natural_stop"] is True and d["sweep"]["output_stats"] is True
+    harness.main(["plan", "--preset", "respec"])
+    assert "natural_stop" not in json.loads(capsys.readouterr().out)["sweep"]
+    harness.main(["plan", "--preset", "respec", "--natural-stop", "--output-stats"])        # the flags switch it on for any preset
+    d = json.loads(capsys.readouterr().out)
+    assert d["sweep"]["natural_stop"] is True and d["sweep"]["output_stats"] is True and len(d["configs"]) == 3
+
+
+def test_run_one_stores_outputs_and_repetition_when_asked(tmp_path, fake_server):
+    client = loadgen.Client(fake_server, "fake")
+    tok = loadgen.TokenSource(None, seed=0)
+    params, info = loadgen.scaled_params(loadgen.load_fit("interactive"), 16384, max_steps=3, max_output=12)
+    info["trace_class"] = "interactive"
+    cfg = {"sessions_per_run": 4, "idle_s": 0.4, "warmup_s": 3.0, "wait_cap_s": 0.01, "max_model_len": 16384, "max_steps": 3, "hz": 50,
+           "natural_stop": True, "output_stats": True}
+    run = harness.run_one(client, tok, fake_sampler(), str(tmp_path), "baseline", common.Levers(), 2, 0, params, info, cfg,
+                          {"gpu": {"name": "fake"}, "model": {"model": "fake"}})
+    assert run["workload"]["natural_stop"] is True
+    rep = run["output_repetition"]
+    assert rep["windows"] > 0 and 0.0 <= rep["self_share"] <= 1.0 and rep["requests"] == run["latency"]["requests_ok"]
+    side = json.load(open(tmp_path / run["outputs_file"].replace("runs/", "runs/")))
+    assert side["schema"] == "gpu_power_outputs_v1" and len(side["requests"]) == run["latency"]["requests_ok"]
+    assert all(r["out_ids"] and len(r["out_ids"]) == r["n_out"] for r in side["requests"])
+    assert "runs/baseline_c2_r0_outputs.json" in zipfile.ZipFile(harness.zip_results(str(tmp_path))).namelist()
+    d2 = tmp_path / "default"
+    d2.mkdir()
+    run2 = harness.run_one(client, tok, fake_sampler(), str(d2), "baseline", common.Levers(), 2, 0, params, info,
+                           {k: v for k, v in cfg.items() if k not in ("natural_stop", "output_stats")}, {"gpu": {"name": "fake"}, "model": {"model": "fake"}})
+    assert "output_repetition" not in run2 and not os.path.exists(d2 / "runs" / "baseline_c2_r0_outputs.json") and run2["workload"]["natural_stop"] is False

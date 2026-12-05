@@ -89,7 +89,8 @@ def run_one(client, tok, sampler, out_dir, cfg_name, lev, conc, rep, params, inf
         warm = loadgen.build_sessions(params, w_n, seed + 777)
         deadline = cfg["warmup_s"]
         w = loadgen.run_load(client, tok, warm, conc, cfg["max_model_len"], cfg["wait_cap_s"], lev.structured,
-                             common.TOOL_CALL_SCHEMA, sid0=10_000, max_steps=3, deadline_s=deadline)
+                             common.TOOL_CALL_SCHEMA, sid0=10_000, max_steps=3, deadline_s=deadline,
+                             natural_stop=bool(cfg.get("natural_stop")))
         # 3. measured window
         n_sessions = max(4, min(cfg["sessions_per_run"], 3 * conc))      # three rounds per thread, at least four
         sessions = loadgen.build_sessions(params, n_sessions, seed)
@@ -97,7 +98,8 @@ def run_one(client, tok, sampler, out_dir, cfg_name, lev, conc, rep, params, inf
         a0 = log.now()
         t_mono0 = time.monotonic()
         res = loadgen.run_load(client, tok, sessions, conc, cfg["max_model_len"], cfg["wait_cap_s"], lev.structured,
-                               common.TOOL_CALL_SCHEMA, sid0=0, max_steps=cfg.get("max_steps"))
+                               common.TOOL_CALL_SCHEMA, sid0=0, max_steps=cfg.get("max_steps"),
+                               natural_stop=bool(cfg.get("natural_stop")), keep_stats=bool(cfg.get("output_stats")))
         a1 = log.now()
         m1 = scrape(client)
         sleep(2.5 / cfg.get("hz", 20.0))        # one more sample after the window end, so the counter brackets it
@@ -117,6 +119,7 @@ def run_one(client, tok, sampler, out_dir, cfg_name, lev, conc, rep, params, inf
         "repeat": rep, "seed": seed, "meta": meta,
         "workload": {"summary": loadgen.summarise_sessions(sessions, cfg["wait_cap_s"]), "scaling": info,
                      "tool_wait_cap_s": cfg["wait_cap_s"], "history_mode": res["history_mode"],
+                     "natural_stop": bool(cfg.get("natural_stop")),
                      "structured_field": client.structured_field},
         "timing": {"idle_s": i1 - i0, "window_s": T, "warmup_sessions_done": w["sessions_done"],
                    "sessions_planned": len(sessions), "sessions_done": res["sessions_done"]},
@@ -134,6 +137,16 @@ def run_one(client, tok, sampler, out_dir, cfg_name, lev, conc, rep, params, inf
         "prefix_cache": cache_hit(m0, m1),
         "power_csv": "runs/" + base + ".csv", "sampler_errors": log.errors, "sample_rows": log.rows,
     }
+    if cfg.get("output_stats"):
+        # INV-22b: the outputs themselves (token ids) and their repetition shares, so that the acceptance of an n-gram drafter can be
+        # traced to the prompt or to the model repeating itself. Off by default (the respec run of 5 Dec 2026 stored neither).
+        run["output_repetition"] = loadgen.output_repetition(res["records"])
+        run["outputs_file"] = "runs/" + base + "_outputs.json"
+        outs = [{"session": r["session"], "step": r["step"], "prompt_len": r["prompt_len"], "planned_out": r["planned_out"],
+                 "n_out": r["n_out"], "stopped_early": r["n_out"] < r["planned_out"], "out_stats": r.get("out_stats"),
+                 "out_ids": r["out_ids"]} for r in res["records"] if r.get("ok")]
+        with open(os.path.join(out_dir, "runs", base + "_outputs.json"), "w") as f:
+            json.dump({"schema": "gpu_power_outputs_v1", "run": base, "natural_stop": bool(cfg.get("natural_stop")), "requests": outs}, f)
     with open(os.path.join(out_dir, "runs", base + ".json"), "w") as f:
         json.dump(run, f, indent=1, sort_keys=True)
     return run
@@ -226,6 +239,9 @@ def build_plan(args, choice):
         plan = [l for l in plan if l.name in keep]
     if args.skip_kv_fp8:
         plan = [l for l in plan if not l.kv_fp8]
+    for k in ("natural_stop", "output_stats"):          # a preset may switch these on (respec_eos); a flag switches them on for any preset
+        if getattr(args, k, False):
+            p[k] = True
     return plan, p
 
 
@@ -304,7 +320,7 @@ def cmd_sweep(args):
                 continue
         cfg = {"sessions_per_run": p["sessions_per_run"], "idle_s": p["idle_s"], "warmup_s": p["warmup_s"],
                "wait_cap_s": args.wait_cap_s, "max_model_len": choice["max_model_len"], "max_steps": args.max_steps,
-               "hz": args.hz}
+               "hz": args.hz, "natural_stop": p.get("natural_stop", False), "output_stats": p.get("output_stats", False)}
         try:
             for conc in p["concurrency"]:
                 for rep in range(p["repeats"]):
@@ -345,7 +361,8 @@ def cmd_run(args):
         client.probe_structured(common.TOOL_CALL_SCHEMA, ["structured_outputs", "guided_json"])
     cfg = {"sessions_per_run": args.sessions_per_run or p["sessions_per_run"], "idle_s": args.idle_s or p["idle_s"],
            "warmup_s": args.warmup_s or p["warmup_s"], "wait_cap_s": args.wait_cap_s, "max_model_len": ml,
-           "max_steps": args.max_steps, "hz": args.hz}
+           "max_steps": args.max_steps, "hz": args.hz,
+           "natural_stop": bool(p.get("natural_stop") or args.natural_stop), "output_stats": bool(p.get("output_stats") or args.output_stats)}
     meta = {"gpu": sampler.info(), "model": {"model": args.model, "max_model_len": ml, "sim_model": args.sim_model},
             "vllm_version": env["packages"].get("vllm"), "server_cmd": "started by the owner",
             "prompt_generator": args.prompt_generator}
@@ -380,6 +397,10 @@ def main(argv=None):
         a.add_argument("--wait-cap-s", type=float, default=common.WAIT_CAP_S, help="cap on one tool wait, seconds (heavy tail)")
         a.add_argument("--prompt-generator", type=int, choices=loadgen.PROMPT_GENERATORS, default=loadgen.PROMPT_GENERATOR_VERSION,
                        help="prompt text generator: 2 (default) seeded Zipf lexicon, no doubling; 1 reproduces the 4 Dec 2026 Colab L4 run")
+        a.add_argument("--natural-stop", action="store_true", dest="natural_stop",
+                       help="let the model stop before the planned output length (no min_tokens, no ignore_eos); preset respec_eos sets it")
+        a.add_argument("--output-stats", action="store_true", dest="output_stats",
+                       help="store each run's output token ids and their repetition shares (runs/<run>_outputs.json); preset respec_eos sets it")
         a.add_argument("--hz", type=float, default=20.0)
         a.add_argument("--gpu", type=int, default=0)
         a.add_argument("--out", default="gpu_power_out")

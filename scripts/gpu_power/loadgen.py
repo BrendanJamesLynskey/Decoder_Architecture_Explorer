@@ -186,6 +186,41 @@ def repeated_ngram_share(ids, n=4):
     return rep / tot if tot else 0.0
 
 
+def output_stats(prompt_ids, out_ids, n=4):
+    """Repetition of one output, as a prompt-lookup drafter sees it (INV-22b). Over the n-gram windows of `out_ids`:
+    `self_share` is the share whose window occurred earlier in the same output (the model repeating itself), `context_share` the
+    share whose window occurs in the prompt (the model echoing its context) and `lookup_share` the share that occurs in the prompt
+    or earlier in the output (what a lookup over the whole context can match). Windows are positions, not distinct n-grams;
+    None for an output shorter than n tokens."""
+    k = len(out_ids) - n + 1
+    if k <= 0:
+        return {"windows": 0, "self_share": None, "context_share": None, "lookup_share": None}
+    ctx = {tuple(prompt_ids[i:i + n]) for i in range(len(prompt_ids) - n + 1)}
+    seen, s_, c_, l_ = set(), 0, 0, 0
+    for i in range(k):
+        g = tuple(out_ids[i:i + n])
+        a, b = g in seen, g in ctx
+        s_, c_, l_ = s_ + a, c_ + b, l_ + (a or b)
+        seen.add(g)
+    return {"windows": k, "self_share": s_ / k, "context_share": c_ / k, "lookup_share": l_ / k}
+
+
+def output_repetition(records):
+    """Run-level summary of the per-request `out_stats` (window-weighted), or None when no request carries them."""
+    rs = [r for r in records if r.get("ok") and r.get("out_stats") and r["out_stats"]["windows"]]
+    if not rs:
+        return None
+    w = sum(r["out_stats"]["windows"] for r in rs)
+    wm = lambda key: sum(r["out_stats"][key] * r["out_stats"]["windows"] for r in rs) / w
+    ok = [r for r in records if r.get("ok")]
+    return {"requests": len(ok), "requests_with_windows": len(rs), "windows": w, "self_share": wm("self_share"),
+            "context_share": wm("context_share"), "lookup_share": wm("lookup_share"),
+            "requests_stopped_before_planned_length": sum(1 for r in ok if r["n_out"] < r["planned_out"]),
+            "mean_output_tokens": statistics.mean(r["n_out"] for r in ok),
+            "method": "4-token windows of each output: share seen earlier in the same output (self), in the prompt (context), either (lookup); "
+                      "window-weighted over requests; outputs in runs/<run>_outputs.json"}
+
+
 class TokenSource:
     """Token ids for prompts. With a tokenizer, ids of synthetic tool-output-like text (version 2 by default; version 1 is
     kept to reproduce the 4 Dec 2026 run, see PROMPT_GENERATOR_VERSION); without one (tests), seeded random ids."""
@@ -304,9 +339,11 @@ class Client:
 
 # --------------------------------------------------------------------------------------------- replay
 def run_session(client, tok, task, sid, max_model_len, wait_cap_s, structured_on, schema, stop, max_steps=None,
-                sleep=time.sleep):
+                sleep=time.sleep, natural_stop=False, keep_stats=False):
     """Replay one session. Returns (records, info). Context growth uses the model's real output tokens when the
-    server returns them, stand-in ids otherwise (history_mode records which)."""
+    server returns them, stand-in ids otherwise (history_mode records which). Defaults: every output is forced to its planned length
+    (min_tokens with ignore_eos). natural_stop=True leaves the model free to stop earlier (max_tokens is still the planned length);
+    keep_stats=True adds each request's output repetition shares (`out_stats`)."""
     from common import structured_body
     ctx = tok.ids("system", task["shared_prefix_tokens"])
     recs, history_mode = [], "server_tokens"
@@ -323,9 +360,11 @@ def run_session(client, tok, task, sid, max_model_len, wait_cap_s, structured_on
         if use_struct:
             r = client.complete(prompt, out_n, extra=structured_body(client.structured_field, schema))
         else:
-            r = client.complete(prompt, out_n, min_tokens=out_n)
+            r = client.complete(prompt, out_n, min_tokens=None if natural_stop else out_n)
         r.update({"session": sid, "step": k, "structured": bool(use_struct), "prompt_len": len(prompt),
                   "planned_out": out_n, "reuse_planned": st["prefix_reused_tokens"]})
+        if keep_stats and r["ok"] and r["out_ids"]:
+            r["out_stats"] = output_stats(prompt, r["out_ids"])
         recs.append(r)
         if not r["ok"]:
             break
@@ -340,7 +379,7 @@ def run_session(client, tok, task, sid, max_model_len, wait_cap_s, structured_on
 
 
 def run_load(client, tok, sessions, concurrency, max_model_len, wait_cap_s, structured_on=False, schema=None,
-             sid0=0, max_steps=None, deadline_s=None):
+             sid0=0, max_steps=None, deadline_s=None, natural_stop=False, keep_stats=False):
     """Closed loop: `concurrency` threads take sessions from a queue until it is empty (or deadline_s passes).
     Returns dict with t_start, t_end (monotonic), records, sessions_done, history_mode."""
     queue = list(enumerate(sessions, start=sid0))
@@ -356,7 +395,7 @@ def run_load(client, tok, sessions, concurrency, max_model_len, wait_cap_s, stru
                 sid, task = queue.pop(0)
             try:
                 rr, mode = run_session(client, tok, task, sid, max_model_len, wait_cap_s, structured_on, schema, stop,
-                                       max_steps)
+                                       max_steps, natural_stop=natural_stop, keep_stats=keep_stats)
             except Exception as e:              # a dead worker thread used to vanish silently (Colab smoke, 4 Dec 2026)
                 import traceback
                 tb = traceback.format_exc()

@@ -78,6 +78,12 @@ SWEEP_PRESETS = {
     # version 2 prompt generator: 3 configurations x 1 concurrency x 3 repeats = 9 runs, about 18 minutes on an L4.
     "respec": {"concurrency": [8], "repeats": 3, "sessions_per_run": 24, "idle_s": 20.0, "warmup_s": 10.0,
                "levers": "baseline,spec_ngram,structured"},
+    # INV-22b: does the n-gram drafter's high acceptance in the respec run come from the model repeating itself under forced output
+    # length? Natural stops (no min_tokens, no ignore_eos; max_tokens is still the planned length) and the outputs stored with their
+    # repetition shares; baseline and spec_ngram, 2 configurations x 1 concurrency x 3 repeats = 6 runs, about 12 minutes on an L4.
+    # Output lengths differ from the forced runs, so compare spec_ngram with baseline inside this preset only.
+    "respec_eos": {"concurrency": [8], "repeats": 3, "sessions_per_run": 24, "idle_s": 20.0, "warmup_s": 10.0,
+                   "levers": "baseline,spec_ngram", "natural_stop": True, "output_stats": True},
 }
 
 

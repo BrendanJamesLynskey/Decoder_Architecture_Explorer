@@ -1,0 +1,410 @@
+{
+ "first_run": {
+  "mean_acceptance_length_pooled": 3.4683018867924527,
+  "prompt_share_v1": 0.3658416306473136,
+  "rates": [
+   0.8090403773584905,
+   0.6153784905660377,
+   0.5400188679245282,
+   0.5037769811320755
+  ]
+ },
+ "implied_share": {
+  "method": "share at which the calibrated power curve q_j = s ** theta_j gives the measured mean acceptance length",
+  "of_measured_mean_acceptance_length": 0.4829283823309597,
+  "per_repeat": [
+   0.46338165675624954,
+   0.48635477193446575,
+   0.49643961991243335
+  ]
+ },
+ "mean": {
+  "acceptance": {
+   "accepted": 17102,
+   "cut_into_repeats": true,
+   "draft_acceptance": 0.7026294165981922,
+   "drafted": 24340,
+   "error": 1.3622212865949117,
+   "line_mean_acceptance_length": 3.693157894736842,
+   "lines": 19,
+   "mean_acceptance_length": 3.810517666392769,
+   "position": "above",
+   "position_rates": [
+    0.7926264585045193,
+    0.731522267871816,
+    0.6568423993426459,
+    0.6294836483155299
+   ],
+   "predicted_high": 2.448296379797857,
+   "predicted_linear": 1.7362074846465045,
+   "predicted_low": 1.7362074846465045,
+   "predicted_power": 2.448296379797857,
+   "tokens_out": 23187.0,
+   "verify_steps": 6085.0
+  },
+  "metrics": {
+   "j_per_task_pct": {
+    "beyond_spread": true,
+    "error_pp": -6.152616844395851,
+    "max_pct": -23.753585469398494,
+    "mean_inside_but_a_repeat_outside": false,
+    "mean_of_repeat_changes_pct": -26.003982206294292,
+    "measured_pct": -26.070632536828036,
+    "min_pct": -29.34046358868021,
+    "position": "below",
+    "predicted_high_pct": -13.691275182610383,
+    "predicted_linear_pct": -13.691275182610383,
+    "predicted_low_pct": -19.918015692432185,
+    "predicted_power_pct": -19.918015692432185,
+    "repeat_sd_pp": 2.9475390875786944,
+    "repeat_values_pct": [
+     -24.917897560804175,
+     -23.753585469398494,
+     -29.34046358868021
+    ]
+   },
+   "task_latency_p50_pct": {
+    "beyond_spread": false,
+    "error_pp": 0.0,
+    "max_pct": -20.64856107153569,
+    "mean_inside_but_a_repeat_outside": true,
+    "mean_of_repeat_changes_pct": -23.24286142716509,
+    "measured_pct": -23.025492348124764,
+    "min_pct": -24.716897474915726,
+    "position": "inside",
+    "predicted_high_pct": -16.77113993332734,
+    "predicted_linear_pct": -16.77113993332734,
+    "predicted_low_pct": -25.960858442131727,
+    "predicted_power_pct": -25.960858442131727,
+    "repeat_sd_pp": 2.2536824005163463,
+    "repeat_values_pct": [
+     -24.363125735043855,
+     -24.716897474915726,
+     -20.64856107153569
+    ]
+   },
+   "tokens_per_s_per_user_pct": {
+    "beyond_spread": true,
+    "error_pp": 36.237938813908386,
+    "max_pct": 155.62631239722987,
+    "mean_inside_but_a_repeat_outside": false,
+    "mean_of_repeat_changes_pct": 149.107811928079,
+    "measured_pct": 149.11216881815534,
+    "min_pct": 139.88201386798318,
+    "position": "above",
+    "predicted_high_pct": 112.87423000424695,
+    "predicted_linear_pct": 57.62945788839212,
+    "predicted_low_pct": 57.62945788839212,
+    "predicted_power_pct": 112.87423000424695,
+    "repeat_sd_pp": 8.213880278465359,
+    "repeat_values_pct": [
+     155.62631239722987,
+     139.88201386798318,
+     151.81510951902396
+    ]
+   }
+  }
+ },
+ "output_evidence": {
+  "keys_checked": [
+   "concurrency",
+   "config",
+   "energy",
+   "idle",
+   "latency",
+   "levers",
+   "meta",
+   "power_csv",
+   "prefix_cache",
+   "repeat",
+   "sample_rows",
+   "sampler_errors",
+   "schema",
+   "seed",
+   "synthetic",
+   "throughput",
+   "timing",
+   "workload"
+  ],
+  "note": "the run JSON and CSV hold energy, latency and power only; the harness keeps the output token ids in memory to build the next step's context and does not write them out; the server log holds only the aggregated `SpecDecoding` lines",
+  "stored_in_run": false
+ },
+ "position_rates": {
+  "first_run": [
+   0.8090403773584905,
+   0.6153784905660377,
+   0.5400188679245282,
+   0.5037769811320755
+  ],
+  "measured_pooled": [
+   0.7926264585045193,
+   0.731522267871816,
+   0.6568423993426459,
+   0.6294836483155299
+  ],
+  "predicted_linear_curve": [
+   0.24130615634025696,
+   0.1835597139824402,
+   0.16106962227903432,
+   0.15027199204477312
+  ],
+  "predicted_power_curve": [
+   0.6269291959357514,
+   0.34318799716110626,
+   0.2573276729001208,
+   0.220851513800879
+  ]
+ },
+ "prediction_file": "results/investigation/inv22_respec_prediction_2026-12-05.json (unchanged)",
+ "prompt_generator": 2,
+ "prompt_share": {
+  "first_run_v1": {
+   "per_seed": {
+    "2": {
+     "mean_prompt_tokens": 7172.125,
+     "output_tokens": 2051,
+     "requests": 24,
+     "requests_first": 6,
+     "share_first_prompts": 0.3669756265018881,
+     "share_later_prompts_new_text_only": 0.3682757699598814,
+     "share_output_weighted": 0.36757929663659794,
+     "share_request_mean": 0.3679507340953831
+    },
+    "8": {
+     "mean_prompt_tokens": 6999.197183098591,
+     "output_tokens": 5439,
+     "requests": 71,
+     "requests_first": 24,
+     "share_first_prompts": 0.3632362316708352,
+     "share_later_prompts_new_text_only": 0.3648123674937797,
+     "share_output_weighted": 0.36518637178648955,
+     "share_request_mean": 0.36427958918743225
+    }
+   },
+   "requests": 95,
+   "share_output_weighted_all": 0.3658416306473136
+  },
+  "respec_v2": {
+   "per_seed": {
+    "1008": {
+     "mean_prompt_tokens": 7107.821428571428,
+     "output_tokens": 6613,
+     "requests": 84,
+     "requests_first": 24,
+     "share_first_prompts": 0.10774974253347065,
+     "share_later_prompts_new_text_only": 0.10894726376976227,
+     "share_output_weighted": 0.10920463866466304,
+     "share_request_mean": 0.10860511484510753
+    },
+    "2008": {
+     "mean_prompt_tokens": 7181.142857142857,
+     "output_tokens": 6796,
+     "requests": 77,
+     "requests_first": 24,
+     "share_first_prompts": 0.10774974253347065,
+     "share_later_prompts_new_text_only": 0.11042211219125643,
+     "share_output_weighted": 0.10893747307083429,
+     "share_request_mean": 0.10958916580441411
+    },
+    "8": {
+     "mean_prompt_tokens": 6999.197183098591,
+     "output_tokens": 5439,
+     "requests": 71,
+     "requests_first": 24,
+     "share_first_prompts": 0.10774974253347065,
+     "share_later_prompts_new_text_only": 0.10982526781786707,
+     "share_output_weighted": 0.10918715398489573,
+     "share_request_mean": 0.10912368180624012
+    }
+   },
+   "requests": 232,
+   "share_output_weighted_all": 0.10910326151329872
+  },
+  "tokenizer": "opt"
+ },
+ "repeats": [
+  {
+   "acceptance": {
+    "accepted": 5055,
+    "draft_acceptance": 0.6890676117775354,
+    "drafted": 7336,
+    "error": 1.3075440580441455,
+    "line_mean_acceptance_length": 3.7383333333333333,
+    "lines": 6,
+    "mean_acceptance_length": 3.7562704471101416,
+    "output_tokens_of_run": 5439,
+    "position": "above",
+    "position_rates": [
+     0.7708244274809161,
+     0.7029171210468921,
+     0.6590965103598692,
+     0.6231652126499455
+    ],
+    "predicted_high": 2.448726389065996,
+    "predicted_linear": 1.7367297251654445,
+    "predicted_low": 1.7367297251654445,
+    "predicted_power": 2.448726389065996,
+    "tokens_out": 6889.0,
+    "tokens_out_over_run_output": 1.2665931237359809,
+    "verify_steps": 1834.0
+   },
+   "metrics": {
+    "j_per_task_pct": {
+     "error_pp": -5.309145947592217,
+     "measured_pct": -24.917897560804175,
+     "position": "below",
+     "predicted_high_pct": -12.659804517448894,
+     "predicted_linear_pct": -12.659804517448894,
+     "predicted_low_pct": -19.608751613211957,
+     "predicted_power_pct": -19.608751613211957
+    },
+    "task_latency_p50_pct": {
+     "error_pp": 0.0,
+     "measured_pct": -24.363125735043855,
+     "position": "inside",
+     "predicted_high_pct": -19.16567253428617,
+     "predicted_linear_pct": -19.16567253428617,
+     "predicted_low_pct": -33.608920921506886,
+     "predicted_power_pct": -33.608920921506886
+    },
+    "tokens_per_s_per_user_pct": {
+     "error_pp": 26.680383646042685,
+     "measured_pct": 155.62631239722987,
+     "position": "above",
+     "predicted_high_pct": 128.94592875118718,
+     "predicted_linear_pct": 68.30903145187119,
+     "predicted_low_pct": 68.30903145187119,
+     "predicted_power_pct": 128.94592875118718
+    }
+   },
+   "prompt_share_predicted_on": 0.10918715398489573,
+   "repeat": 0,
+   "seed": 8
+  },
+  {
+   "acceptance": {
+    "accepted": 5888,
+    "draft_acceptance": 0.7049808429118773,
+    "drafted": 8352,
+    "error": 1.3710999048733878,
+    "line_mean_acceptance_length": 3.8285714285714287,
+    "lines": 7,
+    "mean_acceptance_length": 3.8199233716475094,
+    "output_tokens_of_run": 6613,
+    "position": "above",
+    "position_rates": [
+     0.7811068007662836,
+     0.7133544061302682,
+     0.6735220306513411,
+     0.6523280651340996
+    ],
+    "predicted_high": 2.4488234667741215,
+    "predicted_linear": 1.736847701345329,
+    "predicted_low": 1.736847701345329,
+    "predicted_power": 2.4488234667741215,
+    "tokens_out": 7976.0,
+    "tokens_out_over_run_output": 1.206109178890065,
+    "verify_steps": 2088.0
+   },
+   "metrics": {
+    "j_per_task_pct": {
+     "error_pp": -3.0525236536165217,
+     "measured_pct": -23.753585469398494,
+     "position": "below",
+     "predicted_high_pct": -14.466216094324514,
+     "predicted_linear_pct": -14.466216094324514,
+     "predicted_low_pct": -20.701061815781973,
+     "predicted_power_pct": -20.701061815781973
+    },
+    "task_latency_p50_pct": {
+     "error_pp": -6.296284684912411,
+     "measured_pct": -24.716897474915726,
+     "position": "below",
+     "predicted_high_pct": -14.148988066055692,
+     "predicted_linear_pct": -14.148988066055692,
+     "predicted_low_pct": -18.420612790003315,
+     "predicted_power_pct": -18.420612790003315
+    },
+    "tokens_per_s_per_user_pct": {
+     "error_pp": 26.05903181806879,
+     "measured_pct": 139.88201386798318,
+     "position": "above",
+     "predicted_high_pct": 113.82298204991439,
+     "predicted_linear_pct": 56.65190322260146,
+     "predicted_low_pct": 56.65190322260146,
+     "predicted_power_pct": 113.82298204991439
+    }
+   },
+   "prompt_share_predicted_on": 0.10920463866466304,
+   "repeat": 1,
+   "seed": 1008
+  },
+  {
+   "acceptance": {
+    "accepted": 6159,
+    "draft_acceptance": 0.7118585298196949,
+    "drafted": 8652,
+    "error": 1.4000948357253251,
+    "line_mean_acceptance_length": 3.49,
+    "lines": 6,
+    "mean_acceptance_length": 3.8474341192787795,
+    "output_tokens_of_run": 6796,
+    "position": "above",
+    "position_rates": [
+     0.8222325473878872,
+     0.7733143781784558,
+     0.6388298659269533,
+     0.6127887193712437
+    ],
+    "predicted_high": 2.4473392835534544,
+    "predicted_linear": 1.7350450274287403,
+    "predicted_low": 1.7350450274287403,
+    "predicted_power": 2.4473392835534544,
+    "tokens_out": 8322.0,
+    "tokens_out_over_run_output": 1.2245438493231313,
+    "verify_steps": 2163.0
+   },
+   "metrics": {
+    "j_per_task_pct": {
+     "error_pp": -9.896229940377584,
+     "measured_pct": -29.34046358868021,
+     "position": "below",
+     "predicted_high_pct": -13.947804936057743,
+     "predicted_linear_pct": -13.947804936057743,
+     "predicted_low_pct": -19.444233648302625,
+     "predicted_power_pct": -19.444233648302625
+    },
+    "task_latency_p50_pct": {
+     "error_pp": 0.0,
+     "measured_pct": -20.64856107153569,
+     "position": "inside",
+     "predicted_high_pct": -16.998759199640155,
+     "predicted_linear_pct": -16.998759199640155,
+     "predicted_low_pct": -25.853041614884976,
+     "predicted_power_pct": -25.853041614884976
+    },
+    "tokens_per_s_per_user_pct": {
+     "error_pp": 55.96133030738467,
+     "measured_pct": 151.81510951902396,
+     "position": "above",
+     "predicted_high_pct": 95.85377921163929,
+     "predicted_linear_pct": 47.927438990703706,
+     "predicted_low_pct": 47.927438990703706,
+     "predicted_power_pct": 95.85377921163929
+    }
+   },
+   "prompt_share_predicted_on": 0.10893747307083429,
+   "repeat": 2,
+   "seed": 2008
+  }
+ ],
+ "run_dir": "results/gpu_power/colab_l4_respec_2026-12-05",
+ "rung": "R1-GPU (one Colab L4, Llama-3.2-1B-Instruct, vLLM 0.34.0, concurrency 8, 24 sessions, 3 repeats) scored against an R4 prediction",
+ "schema": "inv22b_respec_score_v1",
+ "theta": [
+  0.21076165044002765,
+  0.48274634765218816,
+  0.6127129497062048,
+  0.6817116035082454
+ ]
+}
