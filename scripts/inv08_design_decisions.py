@@ -132,9 +132,41 @@ def _inv22():
 K22 = _inv22()
 
 
+def _inv23():
+    """Figures of INV-23 (timed public traces, TraceLab) for row 1, read from `inv23_timed_public_traces.json`. Empty when the file is not there."""
+    path = os.path.join(ROOT, "results", "investigation", "inv23_timed_public_traces.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    C, A, cmp_ = o["classes"], o["author"]["classes"], {m["comparison"]: m for m in o["call_length_by_model"]["matched_percent_change"]}
+    sh = lambda a: round(100 * a["tool_wait_vs_model_time"]["tool_share_of_task_time"])                  # noqa: E731
+    ci, cu, cl, xi, xu = (C[k] for k in ("claude_interactive", "claude_unattended", "claude_unattended_long", "codex_interactive", "codex_unattended"))
+    mt = lambda a: a["model_time_s"]["p50"]                                                              # noqa: E731
+    gm = lambda k: next(v for n, v in cmp_.items() if n.startswith(k))                                   # noqa: E731
+    sg = lambda v: f"{v:+.0f}%"                                                                          # noqa: E731
+    return {"n_claude": ci["sessions"] + cu["sessions"], "n_i": ci["sessions"], "n_u": cu["sessions"], "n_codex": xi["sessions"] + xu["sessions"],
+            "users": o["meta"]["users_pseudonymous"], "ci": sh(ci), "cu": sh(cu), "cl": sh(cl), "xi": sh(xi), "xu": sh(xu),
+            "ai": sh(A["interactive"]), "asub": sh(A["subagent"]), "aun": sh(A["unattended"]),
+            "p99i": round(ci["tool_wait_s"]["p99"]), "p99u": round(cu["tool_wait_s"]["p99"]), "p50i": f"{ci['tool_wait_s']['p50']:.2f}", "p50u": f"{cu['tool_wait_s']['p50']:.2f}",
+            "cs_lo": f"{100 * min(ci['cached_share_token_weighted'], cu['cached_share_token_weighted'], xi['cached_share_token_weighted']):.1f}",
+            "cs_hi": f"{100 * max(ci['cached_share_token_weighted'], cu['cached_share_token_weighted'], xi['cached_share_token_weighted']):.1f}",
+            "first": round(ci["first_step_total_input"]["p50"] / 1000), "mti": f"{mt(ci):.1f}", "mta": f"{mt(A['interactive']):.1f}",
+            "fan": f"{100 * ci['agent_call_step_share']:.1f}", "afan": f"{100 * A['interactive']['agent_call_step_share']:.1f}",
+            "opus_sub_mt": f"{gm('author: sub-agent Opus 5.5 against interactive')['model_time_p50']:+.0f}%",
+            "opus_sub_out": sg(gm("author: sub-agent Opus 5.5 against interactive")["output_p50"]),
+            "son_mt": sg(gm("author: sub-agent Sonnet 5.5 against one-brief")["model_time_p50"]),
+            "tier_mt": sg(gm("author: sub-agent Opus 5.5 against sub-agent")["model_time_p50"]),
+            "tl_out": sg(gm("TraceLab Claude: Opus unattended against")["output_p50"]), "tl_mt": sg(gm("TraceLab Claude: Opus unattended against")["model_time_p50"]),
+            "tl_son": sg(gm("TraceLab Claude: claude-sonnet-4-6")["output_p50"]), "tl_cx": sg(gm("TraceLab Codex: gpt-5.5 unattended against")["output_p50"]),
+            "tl_p90u": f"{cl['tool_wait_s']['p90']:.1f}", "sub_p90": round(A["subagent"]["tool_wait_s"]["p90"])}
+
+
+K23 = _inv23()
+
+
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
-         answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source)",
+         answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source); INV-23 statistics of TraceLab, a timed public corpus (third source)",
          rungs=["trace"],
          current_answer="Input dominates: whole-context input to output ratio 340 to 520 to 1; 97% to 98.5% of the input of later steps is a cached prefix "
                         "(median step 99.6%); the first call already carries 37,000 to 65,000 tokens; total tool wait over total model time is 1.1 "
@@ -147,17 +179,27 @@ ROWS = [
                         "whole input to output is 118 to 1 (86 to 135) against 340 to 411 to 1, the first call carries a median 2,000 tokens against 15,000 to 65,000, "
                         "and the median input at step 51 or later is 43,000 against 173,000 to 327,000: benchmark tasks run in a context 5 to 10 times smaller. "
                         "These scaffolds issue one call per step (0% parallel) and spawn no sub-agents, so they say nothing on fan-out. "
-                        "None of the datasets has timestamps, so the tool-time share is still single-source. "
+                        "None of those three datasets has timestamps. "
                         "Three workloads (INV-13, R4, the decisive cells of INV-06, INV-08, INV-09 and INV-12 on the assumed trace, the measured one and the public-trace preset, whose tool waits are borrowed from the measured author): 22 of 29 findings keep their sign and winner on all three "
                         "(prefix caching, speculation, FP8 KV, idle gating and the `all` stack gain on every workload; swap loses on the SRAM chip with 70B on every workload; the four-HBM-stack chip is cheapest for 70B and Mixtral and no SRAM placement beats the best GPU on any; tool execution is 88%, 55% and 87% of task time on the best stack; the host-scheduling exposed share at a 200 µs base stays under 5%). "
                         "What changes with the workload: the size of the prefix-caching gain (cost per successful task -63%, -42%, -29%), which tool-wait KV policy is best alone (keep, adaptive, keep), the extra energy the policy adds on a prefix cache (5%, 22%, 5%) and the cheapest 8B placement (B200 on the measured workload)."
-                        + " " + K["r1"],
+                        + " " + K["r1"]
+                        + (" Third source, with timings (INV-23, trace statistics of TraceLab v0.0.2, arXiv 2606.30560, CC BY 4.0: {n_claude:,} Claude Code sessions ({n_i:,} interactive, {n_u:,} unattended) and {n_codex:,} Codex sessions of {users} users, October 2025 to July 2026; "
+                           "tool wait is the wall time from tool call to result, model time the client's view; aggregates only): the long tool tail holds (p99 tool wait {p99i} s interactive and {p99u} s unattended against medians of {p50i} s and {p50u} s) "
+                           "but the high tool share does not: tool wait is {ci}% of task time in Claude interactive, {cu}% unattended ({cl}% in sessions of 50 or more steps) and {xi}% and {xu}% in Codex, against {ai}% (interactive), {asub}% (sub-agent) and {aun}% (8 unattended sessions) "
+                           "for the author through the same code, so the 88% and 87% of the assumed trace and of the public preset with borrowed waits are above anything TraceLab measures, and the 55% of the author's measured workload is nearest to its interactive figure. The shape holds (token-weighted cached share {cs_lo}% to {cs_hi}%), the first call is smaller ({first},000 tokens against 65,000), "
+                           "interactive model time is longer ({mti} s against {mta} s) and sub-agent calls are rarer ({fan}% of interactive steps against {afan}%). Call length by model: the author's 3.2 s against 4.8 s gap is the model "
+                           "(Opus 5.5 sub-agent against interactive calls: model time {opus_sub_mt}, output {opus_sub_out}; Sonnet 5.5 sub-agent against one-brief: {son_mt}; Opus against Sonnet in the same unattended class: {tier_mt} on model time), "
+                           "while in TraceLab unattended Opus calls have {tl_out} output and {tl_mt} model time against interactive ones (Sonnet {tl_son}, Codex gpt-5.5 {tl_cx} on output): unattended calls are somewhat simpler there for Opus, not for every model. "
+                           "No simulation has used the new timed presets (`agent-timed-public*`) yet.".format(**K23) if K23 else ""),
          sources=["results/investigation/inv03_real_traces.md", "results/investigation/inv03_trace_stats.json", "model/agent_traces.py (INV-01)",
                   "results/investigation/inv11_public_traces.md", "results/investigation/inv11_public_traces.json (preset fit_params.agent_public)",
+                  "results/investigation/inv23_timed_public_traces.md", "results/investigation/inv23_timed_public_traces.json (presets agent-timed-public*)",
                   "results/investigation/inv15_speed_vs_capacity.md"],
-         confidence="partial", next_step="A source with tool timings (published statistics, or another author's sessions): the tool-time share and fan-out are still one author; the unattended class has 8 sessions. "
-                   "The public preset ran in INV-13 on borrowed waits (0.25x to 4x moves no sign); a second source of timings is what would replace the borrowing.",
-         rqs=["RQ-5"]),
+         confidence="partial", next_step="Re-run INV-13's decisive cells on the timed presets (`agent-timed-public-interactive` and `-unattended`, with the author's `interactive` and `subagent` presets as the heavier-tail bracket) in INV-24 (usage mix) and the bottleneck analysis (RQ-17): "
+                   "the public preset ran in INV-13 on borrowed waits (0.25x to 4x moves no sign) and a measured source now exists. Fan-out is still one author's measurement, and the unattended class is two populations that disagree (TraceLab's 4,030 unattended Claude sessions mix sub-agent files, headless runs and short tasks; "
+                   "p90 tool wait 4 s against 170 s for the author's 783 sub-agent files): a source that labels sub-agent sessions would settle it.",
+         rqs=["RQ-5", "RQ-13", "RQ-14", "RQ-16"]),
     dict(id=2, decision="The metric: cost and energy per successful task",
          answers_with="Per-task metrics of the system simulator (`agent_metrics.py`): latency split into model, queue and tool time; energy per task with static power shared by latency; "
                       "cost per successful task from device-seconds and an assumed price per device-hour; success from an assumed parse-failure and retry model",

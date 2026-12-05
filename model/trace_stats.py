@@ -571,6 +571,10 @@ def aggregate_class(recs, subagents=None):
     res["tool_wait_stale_dropped"] = sum(r.get("stale_waits", 0) for r in recs)
     ms = [s["model_s"] for s in steps_all if s.get("model_s") is not None]
     res["model_time_s"] = summarize(ms)
+    ml = [s for _sid, s in later if s.get("model_s")]
+    res["model_time_s_later_steps"] = summarize([s["model_s"] for s in ml])
+    res["output_tokens_per_model_second_later_steps"] = (round(sum(s["out"] for s in ml) / sum(s["model_s"] for s in ml), 1)
+                                                         if ml else None)
     pair = [(s["wait"], s["model_s"]) for s in steps_all if s["wait"] is not None and s.get("model_s")]
     if pair:
         res["tool_wait_vs_model_time"] = {
@@ -578,7 +582,8 @@ def aggregate_class(recs, subagents=None):
             "total_wait_over_total_model": round(sum(a for a, _b in pair) / max(1e-9, sum(b for _a, b in pair)), 3),
             "median_wait_over_median_model": round(
                 quantile(sorted(a for a, _b in pair), 0.5) / max(1e-9, quantile(sorted(b for _a, b in pair), 0.5)), 3),
-            "share_of_steps_wait_longer_than_model": round(sum(1 for a, b in pair if a > b) / len(pair), 3)}
+            "share_of_steps_wait_longer_than_model": round(sum(1 for a, b in pair if a > b) / len(pair), 3),
+            "tool_share_of_task_time": round(sum(a for a, _b in pair) / max(1e-9, sum(a + b for a, b in pair)), 3)}
     # sub-agent fan-out spawned by this class
     spawn = [s["agents"] for s in steps_all if s["agents"]]
     res["agent_call_step_share"] = round(len(spawn) / len(steps_all), 5)
@@ -662,6 +667,40 @@ def fit_params(recs, agg, subagents_agg=None):
     return {"params": p, "method": m}
 
 
+def model_family(name):
+    """Coarse model family of a model string: the size tier for Claude names (opus, sonnet, haiku, fable), else the string."""
+    if not isinstance(name, str):
+        return None
+    low = name.lower()
+    for fam in ("opus", "sonnet", "haiku", "fable"):
+        if fam in low:
+            return fam
+    return name
+
+
+def split_by_model(recs, key=lambda m: m, min_purity=0.9):
+    """Group session records by the model that made at least `min_purity` of their steps, so that per-call statistics of one model
+    are not mixed with another's. Sessions that no model reaches that share on are returned under the key None. `key` maps a model
+    string to a group name (default: the model string; `model_family` gives the size tier)."""
+    groups = defaultdict(list)
+    for r in recs:
+        c = Counter(key(s.get("model")) for s in r["steps"])
+        top, n = c.most_common(1)[0]
+        groups[top if top is not None and n >= min_purity * len(r["steps"]) else None].append(r)
+    return dict(groups)
+
+
+def aggregate_by_model(recs, key=lambda m: m, min_purity=0.9, min_sessions=MIN_SESSIONS):
+    """aggregate_class for each model group of `recs` that holds at least `min_sessions` sessions; the rest are counted, not published."""
+    out = {"groups": {}, "unpublished_sessions": 0}
+    for g, rs in split_by_model(recs, key, min_purity).items():
+        if g is None or len(rs) < min_sessions:
+            out["unpublished_sessions"] += len(rs)
+            continue
+        out["groups"][g] = aggregate_class(rs)
+    return out
+
+
 def aggregate_all(extract_dir):
     classes = {}
     raw = {}
@@ -686,6 +725,9 @@ def aggregate_all(extract_dir):
         out["classes"][cls] = agg
         sub_agg = out["classes"].get("subagent")
         out["fit_params"][cls] = fit_params(recs, agg, sub_agg if cls in ("interactive", "unattended") else None)
+    # optional split of the sub-agent class by model (INV-23): both models run unattended, so this separates model from task
+    if "subagent" in raw and len(raw["subagent"]) >= MIN_SESSIONS:
+        out["subagent_by_model"] = aggregate_by_model(raw["subagent"])
     return out
 
 
