@@ -25,8 +25,10 @@ Blocks too large for the Nexys A7 are tested on an AWS F2 FPGA instance.
 **How the work is divided.** The human work is specification, verification and validation. People write and
 approve the requirements and the verification plan in this document, and review the evidence against each requirement
 (verification: does the work meet its specification). They also validate: that the requirements serve the goals,
-including any requirement an agent drafts, checked before the build; and that the checks themselves are the right
-ones, so that a passing test, proof or measurement counts only if it covers what the engine is for. Agents write RTL, benches and scripts under those requirements,
+including any requirement an agent drafts, checked before each round of building; and that the checks themselves are
+the right ones, so that a passing test, proof or measurement counts only if it covers what the engine is for. The
+process is iterative, not a waterfall: specify, build, verify and validate in short rounds, and each round's evidence
+sharpens the requirements and the checks for the next. Agents write RTL, benches and scripts under those requirements,
 and one block (REQ-AGT-1) is produced by an FPGA design agent from its own sub-specification. The traceability table
 records which check, run by what, backs each requirement.
 

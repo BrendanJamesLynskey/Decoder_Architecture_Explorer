@@ -344,6 +344,7 @@ def cards():
              short="Verification asks whether the engine meets its specification. Validation asks whether the specification, and the checks, serve the goal.",
              how=[quote(inst_src, "The human work is specification, verification and validation.") + " " + quote(inst_src, "They also validate: that the requirements serve the goals, including any an agent drafts, and that the checks are the right ones, since a passing test counts only if it tests what the engine is for."),
                   quote(dec_src, "The design agent rebuilt the block to v2.1. It passed the same acceptance checks again at both EPS_SHIFT values") + ".",
+                  quote(inst_src, "The work goes round in short loops: specify, build, verify, validate, and each round's evidence sharpens the requirements and the checks for the next."),
                   "The decision log records who chose what."],
              inputs="The specification, the verification plan and the decision log.",
              limits=["Agent output is only as trustworthy as the checks it passes. A check that tests the wrong thing passes the wrong block."],
