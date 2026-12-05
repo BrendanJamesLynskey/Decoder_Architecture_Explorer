@@ -1,0 +1,7326 @@
+{
+ "cells": [
+  {
+   "cell": "70B coding, 2% tool share",
+   "light_latency_p50_s": {
+    "1": {
+     "capacity": 104.592248563205,
+     "speed": 61.79578254294494
+    },
+    "2": {
+     "capacity": 66.95372306180336,
+     "speed": 42.30084259662177
+    },
+    "3": {
+     "capacity": 57.86060850970894,
+     "speed": 33.66393454676168
+    },
+    "4": {
+     "capacity": 321.70289531033313,
+     "speed": 172.20439837693158
+    },
+    "5": {
+     "capacity": 128.64515992797033,
+     "speed": 75.57591804335027
+    }
+   },
+   "new": {
+    "break_even_usd_per_hour": {
+     "cv": 0.6771990055674256,
+     "max": 2.5120920834670644,
+     "mean": 1.3154817446882936,
+     "min": 0.24683557005056123,
+     "n": 5,
+     "sd": 0.8908429293450145,
+     "values": [
+      0.24683557005056123,
+      2.5120920834670644,
+      1.7161372101607268,
+      0.6636932909886191,
+      1.4386505687744964
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.07926593700164185,
+      "max": 4.68078251248467,
+      "mean": 4.246327233594643,
+      "min": 3.8670177546575712,
+      "n": 5,
+      "sd": 0.3365891069864691
+     },
+     "usd_per_task": {
+      "cv": 0.12957468606847578,
+      "max": 0.0364659303949949,
+      "mean": 0.029688494635385816,
+      "min": 0.027287366340720667,
+      "n": 5,
+      "sd": 0.0038468773722257444
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.04713637356824452,
+      "max": 1.7860947939053613,
+      "mean": 1.7100089993879508,
+      "min": 1.6061078660836172,
+      "n": 5,
+      "sd": 0.08060362300021047
+     },
+     "usd_per_task": {
+      "cv": 0.15525982697635363,
+      "max": 0.05536712547260248,
+      "mean": 0.04577671979853943,
+      "min": 0.03882203649348206,
+      "n": 5,
+      "sd": 0.007107285595466253
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      1.2326778089973478,
+      1.9156009054683678
+     ],
+     "cv_of_ratio_approx": 0.2343040201223786,
+     "geo_mean": 1.5366582987333532,
+     "max": 1.9912153003608186,
+     "min": 1.0804684900538641,
+     "n": 5,
+     "pi90_new_seed": [
+      0.8955569694150801,
+      2.636704093329031
+     ],
+     "sd_log": 0.23118052292452398,
+     "values": [
+      1.0804684900538641,
+      1.618958334417419,
+      1.4227110087772858,
+      1.9912153003608186,
+      1.7290352124929071
+     ]
+    }
+   },
+   "old": {
+    "break_even_usd_per_hour": {
+     "cv": 0.6394597439240954,
+     "max": 198.18558648943298,
+     "mean": 106.93994646071725,
+     "min": 24.801055557776653,
+     "n": 5,
+     "sd": 68.38379077902673,
+     "values": [
+      198.18558648943298,
+      135.0279280519833,
+      121.14615130267748,
+      24.801055557776653,
+      55.53901090171582
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.3752183105642605,
+      "max": 2.4037209659987058,
+      "mean": 1.6593454272361197,
+      "min": 0.672997241480544,
+      "n": 5,
+      "sd": 0.6226167878500679
+     },
+     "usd_per_task": {
+      "cv": 0.4255724777154873,
+      "max": 0.1298639913249697,
+      "mean": 0.07619801950453063,
+      "min": 0.05016488254907753,
+      "n": 5,
+      "sd": 0.03242777995755613
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.3137273166187978,
+      "max": 0.048995468009728815,
+      "mean": 0.039641157742492696,
+      "min": 0.017797464566189386,
+      "n": 5,
+      "sd": 0.012436514046214715
+     },
+     "usd_per_task": {
+      "cv": 0.5097920212862151,
+      "max": 2.4077981902541485,
+      "mean": 1.2649167830816908,
+      "min": 0.8688907724312183,
+      "n": 5,
+      "sd": 0.644844483606072
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      8.627150979020538,
+      30.959960288242893
+     ],
+     "cv_of_ratio_approx": 0.7528263319556813,
+     "geo_mean": 16.343079627510587,
+     "max": 46.49486575483487,
+     "min": 7.270093928931812,
+     "n": 5,
+     "pi90_new_seed": [
+      3.417295662005981,
+      78.16012371442392
+     ],
+     "sd_log": 0.6700759700068736,
+     "values": [
+      46.49486575483487,
+      14.262487997956422,
+      7.270093928931812,
+      13.96251929252329,
+      17.32069783241616
+     ]
+    }
+   },
+   "seeds": {
+    "1": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 30,
+       "in_progress": 23.915997425920267,
+       "lo": 27,
+       "per_chip": 3.9859995709867113,
+       "runs": [
+        {
+         "in_progress": 18.00370037626441,
+         "meets": true,
+         "n": 20,
+         "slo": 0.967391304347826,
+         "window": "steady"
+        },
+        {
+         "in_progress": 22.26204880975799,
+         "meets": true,
+         "n": 25,
+         "slo": 0.9403107113654947,
+         "window": "steady"
+        },
+        {
+         "in_progress": 23.915997425920267,
+         "meets": true,
+         "n": 27,
+         "slo": 0.9061345158906134,
+         "window": "steady"
+        },
+        {
+         "in_progress": 27.252176284483205,
+         "meets": false,
+         "n": 30,
+         "slo": 0.832010582010582,
+         "window": "steady"
+        },
+        {
+         "in_progress": 36.706678204383955,
+         "meets": false,
+         "n": 40,
+         "slo": 0.7910447761194029,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.0364659303949949,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 14.057172008075995,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 1.7075836031785687,
+       "probe_n": 16,
+       "scale": 0.7288451484541316,
+       "slo": 0.9811320754716981,
+       "usd": 0.051786324170723486
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1280,
+       "in_progress": 1000.2130845870023,
+       "lo": 1200,
+       "per_chip": 1.7860947939053613,
+       "runs": [
+        {
+         "in_progress": 14.127159599217197,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 66.85665994918459,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 134.6712702429219,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 261.32187437977126,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 525.3376742297472,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 797.0622125684937,
+         "meets": true,
+         "n": 960,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 932.504619927055,
+         "meets": true,
+         "n": 1120,
+         "slo": 0.97905792899027,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1000.2130845870023,
+         "meets": true,
+         "n": 1200,
+         "slo": 0.9202569387469234,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1068.303215285454,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.847842741558757,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.039400288752289445,
+       "whole_run_windows": 1
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 14.127159599217197,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.017797464566189386,
+       "probe_n": 40,
+       "scale": 0.7054907313157499,
+       "slo": 1.0,
+       "usd": 2.4077981902541485
+      }
+     }
+    },
+    "2": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 35,
+       "in_progress": 26.849146370432006,
+       "lo": 32,
+       "per_chip": 4.474857728405334,
+       "runs": [
+        {
+         "in_progress": 17.725057382392784,
+         "meets": true,
+         "n": 20,
+         "slo": 0.9831349206349206,
+         "window": "steady"
+        },
+        {
+         "in_progress": 25.346492097286884,
+         "meets": true,
+         "n": 30,
+         "slo": 0.9208364451082898,
+         "window": "steady"
+        },
+        {
+         "in_progress": 26.849146370432006,
+         "meets": true,
+         "n": 32,
+         "slo": 0.9168506254598969,
+         "window": "steady"
+        },
+        {
+         "in_progress": 30.2498284097438,
+         "meets": false,
+         "n": 35,
+         "slo": 0.8977746870653686,
+         "window": "steady"
+        },
+        {
+         "in_progress": 34.18111933757796,
+         "meets": false,
+         "n": 40,
+         "slo": 0.8067855089131685,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.02779324839796862,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 14.136152127103616,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 1.7206069922532468,
+       "probe_n": 16,
+       "scale": 0.7303007113035866,
+       "slo": 0.9846938775510204,
+       "usd": 0.06972102591240828
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1120,
+       "in_progress": 899.4204050068256,
+       "lo": 1040,
+       "per_chip": 1.6061078660836172,
+       "runs": [
+        {
+         "in_progress": 34.06312368305195,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 68.00239318822528,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 136.73084429778362,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 272.72806936492464,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 549.0992442303141,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 829.0595727007204,
+         "meets": true,
+         "n": 960,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 899.4204050068256,
+         "meets": true,
+         "n": 1040,
+         "slo": 0.9915971903105101,
+         "window": "steady"
+        },
+        {
+         "in_progress": 970.6780565206906,
+         "meets": false,
+         "n": 1120,
+         "slo": 0.8612073682290716,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1111.4993197424699,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.715443686006826,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.04499611113442487,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 34.06312368305195,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.04339661024889856,
+       "probe_n": 40,
+       "scale": 0.713443134737366,
+       "slo": 1.0,
+       "usd": 0.9943952952809317
+      }
+     }
+    },
+    "3": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 30,
+       "in_progress": 23.20210652794543,
+       "lo": 27,
+       "per_chip": 3.8670177546575712,
+       "runs": [
+        {
+         "in_progress": 6.936029122145755,
+         "meets": true,
+         "n": 20,
+         "slo": 0.9691358024691358,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 8.341483783116887,
+         "meets": true,
+         "n": 25,
+         "slo": 0.9575129533678757,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 23.20210652794543,
+         "meets": true,
+         "n": 27,
+         "slo": 0.9324324324324325,
+         "window": "steady"
+        },
+        {
+         "in_progress": 25.940340745679343,
+         "meets": false,
+         "n": 30,
+         "slo": 0.8988195615514334,
+         "window": "steady"
+        },
+        {
+         "in_progress": 34.097328001276345,
+         "meets": false,
+         "n": 40,
+         "slo": 0.8232174425456689,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.027287366340720667,
+       "whole_run_windows": 2
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 5.35388029544684,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.672997241480544,
+       "probe_n": 16,
+       "scale": 0.7542162368324393,
+       "slo": 0.9966159052453468,
+       "usd": 0.1298639913249697
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1280,
+       "in_progress": 998.564029606785,
+       "lo": 1200,
+       "per_chip": 1.783150052869259,
+       "runs": [
+        {
+         "in_progress": 32.80094988764605,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 64.76230913156621,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 129.14470285116184,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 260.5577465954724,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 522.8561860279992,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 792.9026825829588,
+         "meets": true,
+         "n": 960,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 929.5118160694212,
+         "meets": true,
+         "n": 1120,
+         "slo": 0.9916127486220944,
+         "window": "steady"
+        },
+        {
+         "in_progress": 998.564029606785,
+         "meets": true,
+         "n": 1200,
+         "slo": 0.9155787464722961,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1066.5224075391063,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.8357998858664638,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.03882203649348206,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 32.80094988764605,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.04494973875280512,
+       "probe_n": 40,
+       "scale": 0.7674123398192026,
+       "slo": 1.0,
+       "usd": 0.9441234149185157
+      }
+     }
+    },
+    "4": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 35,
+       "in_progress": 28.08469507490802,
+       "lo": 32,
+       "per_chip": 4.68078251248467,
+       "runs": [
+        {
+         "in_progress": 17.85573528313022,
+         "meets": true,
+         "n": 20,
+         "slo": 0.9704301075268817,
+         "window": "steady"
+        },
+        {
+         "in_progress": 26.317300346099223,
+         "meets": true,
+         "n": 30,
+         "slo": 0.9418262150220913,
+         "window": "steady"
+        },
+        {
+         "in_progress": 28.08469507490802,
+         "meets": true,
+         "n": 32,
+         "slo": 0.9360056258790436,
+         "window": "steady"
+        },
+        {
+         "in_progress": 30.91767215223345,
+         "meets": false,
+         "n": 35,
+         "slo": 0.8751537515375154,
+         "window": "steady"
+        },
+        {
+         "in_progress": 35.25624194721008,
+         "meets": false,
+         "n": 40,
+         "slo": 0.7370622059592263,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.02780569507605213,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 14.332894043623472,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 1.791818333269533,
+       "probe_n": 16,
+       "scale": 0.7500864770852154,
+       "slo": 0.9876126126126126,
+       "usd": 0.07945387356547418
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1200,
+       "in_progress": 966.6979785459546,
+       "lo": 1120,
+       "per_chip": 1.726246390260633,
+       "runs": [
+        {
+         "in_progress": 33.84367858841184,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 67.19088421382601,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 135.18509949466335,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 270.5570368229193,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 542.9885630431352,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 824.7002617848992,
+         "meets": true,
+         "n": 960,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 966.6979785459546,
+         "meets": true,
+         "n": 1120,
+         "slo": 0.9064743223842389,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1037.382700340034,
+         "meets": false,
+         "n": 1200,
+         "slo": 0.7896565656565656,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1110.7480422883123,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.6905218025907681,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.05536712547260248,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 33.84367858841184,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.04306650713484161,
+       "probe_n": 40,
+       "scale": 0.7126070510482009,
+       "slo": 1.0,
+       "usd": 1.1093762425236393
+      }
+     }
+    },
+    "5": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 30,
+       "in_progress": 25.337871608633574,
+       "lo": 27,
+       "per_chip": 4.222978601438929,
+       "runs": [
+        {
+         "in_progress": 18.54108582760779,
+         "meets": true,
+         "n": 20,
+         "slo": 0.9384941675503712,
+         "window": "steady"
+        },
+        {
+         "in_progress": 23.048654226469527,
+         "meets": true,
+         "n": 25,
+         "slo": 0.9161462979482605,
+         "window": "steady"
+        },
+        {
+         "in_progress": 25.337871608633574,
+         "meets": true,
+         "n": 27,
+         "slo": 0.9108061749571184,
+         "window": "steady"
+        },
+        {
+         "in_progress": 27.46525072712761,
+         "meets": false,
+         "n": 30,
+         "slo": 0.8240534521158129,
+         "window": "steady"
+        },
+        {
+         "in_progress": 36.40328502893608,
+         "meets": false,
+         "n": 40,
+         "slo": 0.5083705357142857,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.02909023296719276,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 15.155170901753,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 2.4037209659987058,
+       "probe_n": 16,
+       "scale": 0.9516438903585048,
+       "slo": 0.9831387808041504,
+       "usd": 0.05016488254907753
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1120,
+       "in_progress": 923.1297005396948,
+       "lo": 1040,
+       "per_chip": 1.6484458938208835,
+       "runs": [
+        {
+         "in_progress": 36.68612333057301,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 70.65327177337291,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 141.16442946481823,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 281.9144738459432,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 565.0154031502972,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 850.7324105865429,
+         "meets": true,
+         "n": 960,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 923.1297005396948,
+         "meets": true,
+         "n": 1040,
+         "slo": 0.9573072244710762,
+         "window": "steady"
+        },
+        {
+         "in_progress": 993.9416767866131,
+         "meets": false,
+         "n": 1120,
+         "slo": 0.7894707675256304,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1137.0693344866424,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.557587044534413,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.050298037139898305,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 36.68612333057301,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.048995468009728815,
+       "probe_n": 40,
+       "scale": 0.747897558927483,
+       "slo": 1.0,
+       "usd": 0.8688907724312183
+      }
+     }
+    }
+   },
+   "share": 0.02,
+   "size": "70b",
+   "t": 0.0
+  },
+  {
+   "cell": "70B coding, 50% tool share",
+   "light_latency_p50_s": {
+    "1": {
+     "capacity": 195.31082993653447,
+     "speed": 153.78542725587187
+    },
+    "2": {
+     "capacity": 118.83704561781046,
+     "speed": 96.9600461381391
+    },
+    "3": {
+     "capacity": 126.81435445258975,
+     "speed": 105.50160284306241
+    },
+    "4": {
+     "capacity": 549.6995228306802,
+     "speed": 430.36139878175453
+    },
+    "5": {
+     "capacity": 231.10704629904313,
+     "speed": 179.642707097695
+    }
+   },
+   "new": {
+    "break_even_usd_per_hour": {
+     "cv": 0.5332886026768293,
+     "max": 2.993215243470249,
+     "mean": 1.6608508095317198,
+     "min": 0.5438734943603712,
+     "n": 5,
+     "sd": 0.8857128074698516,
+     "values": [
+      1.4953579715739065,
+      2.993215243470249,
+      1.843849338460038,
+      0.5438734943603712,
+      1.4279579997940337
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.1031621680394619,
+      "max": 8.190212178519534,
+      "mean": 6.9241345520329745,
+      "min": 6.506753275598251,
+      "n": 5,
+      "sd": 0.71430873218467
+     },
+     "usd_per_task": {
+      "cv": 0.1382036299641345,
+      "max": 0.037726065749287586,
+      "mean": 0.03144746845852433,
+      "min": 0.025542722597802315,
+      "n": 5,
+      "sd": 0.004346154294150687
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.08228099619035877,
+      "max": 3.1137852537094015,
+      "mean": 2.89109487608527,
+      "min": 2.5136071044168085,
+      "n": 5,
+      "sd": 0.23788216648513785
+     },
+     "usd_per_task": {
+      "cv": 0.12761239478997924,
+      "max": 0.05575518867620443,
+      "mean": 0.04840686682546087,
+      "min": 0.04135318267306614,
+      "n": 5,
+      "sd": 0.006177316199876662
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      1.4209505432942064,
+      1.6710951739618873
+     ],
+     "cv_of_ratio_approx": 0.08518806818612606,
+     "geo_mean": 1.5409554164016135,
+     "max": 1.6752884710397573,
+     "min": 1.3586390860437563,
+     "n": 5,
+     "pi90_new_seed": [
+      1.26339984059979,
+      1.8794870151401737
+     ],
+     "sd_log": 0.08503412016120479,
+     "values": [
+      1.6752884710397573,
+      1.5753738643111026,
+      1.3586390860437563,
+      1.477895655665004,
+      1.6395673284824204
+     ]
+    }
+   },
+   "old": {
+    "break_even_usd_per_hour": {
+     "cv": 0.5513581858247116,
+     "max": 311.4226176678721,
+     "mean": 194.34408033892572,
+     "min": 63.425018335611156,
+     "n": 5,
+     "sd": 107.1531995614421,
+     "values": [
+      174.05986568984702,
+      295.33007517624327,
+      311.4226176678721,
+      63.425018335611156,
+      127.48282482505506
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.07628523770749766,
+      "max": 5.615239339097363,
+      "mean": 4.951898903579117,
+      "min": 4.675717960807668,
+      "n": 5,
+      "sd": 0.37775678496303
+     },
+     "usd_per_task": {
+      "cv": 0.09499902010675307,
+      "max": 0.048076422410911236,
+      "mean": 0.04269549616087192,
+      "min": 0.037717679953800314,
+      "n": 5,
+      "sd": 0.00405603029825447
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.007312058429941243,
+      "max": 0.05627907416787983,
+      "mean": 0.05577154962446627,
+      "min": 0.05516067679701276,
+      "n": 5,
+      "sd": 0.00040780482958246495
+     },
+     "usd_per_task": {
+      "cv": 0.07042824476821025,
+      "max": 2.1505827296166187,
+      "mean": 1.9569153214554447,
+      "min": 1.8358498246697592,
+      "n": 5,
+      "sd": 0.1378221112501249
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      44.13455557221643,
+      47.75667754582386
+     ],
+     "cv_of_ratio_approx": 0.041380683162863204,
+     "geo_mean": 45.90990894230333,
+     "max": 49.318184433952645,
+     "min": 44.61858383940596,
+     "n": 5,
+     "pi90_new_seed": [
+      41.68236673135005,
+      50.56622030786295
+     ],
+     "sd_log": 0.041362984908443194,
+     "values": [
+      45.231678076004826,
+      44.61858383940596,
+      45.80813207563355,
+      44.732586614609055,
+      49.318184433952645
+     ]
+    }
+   },
+   "seeds": {
+    "1": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 60,
+       "in_progress": 49.141273071117205,
+       "lo": 55,
+       "per_chip": 8.190212178519534,
+       "runs": [
+        {
+         "in_progress": 36.853776303275986,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9563719862227325,
+         "window": "steady"
+        },
+        {
+         "in_progress": 44.23065976023998,
+         "meets": true,
+         "n": 50,
+         "slo": 0.9470102090422946,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.141273071117205,
+         "meets": true,
+         "n": 55,
+         "slo": 0.9049327354260089,
+         "window": "steady"
+        },
+        {
+         "in_progress": 52.81422986151851,
+         "meets": false,
+         "n": 60,
+         "slo": 0.8633461047254151,
+         "window": "steady"
+        },
+        {
+         "in_progress": 69.03842194109966,
+         "meets": false,
+         "n": 80,
+         "slo": 0.35684062059238364,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.025542722597802315,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 36.853776303275986,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.675717960807668,
+       "probe_n": 40,
+       "scale": 0.7612329204470755,
+       "slo": 0.9563719862227325,
+       "usd": 0.045391713760321695
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 2240,
+       "in_progress": 1743.7197420772648,
+       "lo": 2080,
+       "per_chip": 3.1137852537094015,
+       "runs": [
+        {
+         "in_progress": 36.624924285275746,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.53016372087717,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 133.91937018472225,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 262.8983314923909,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 524.6080602040047,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1053.0080015633014,
+         "meets": true,
+         "n": 1280,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1608.7589511397546,
+         "meets": true,
+         "n": 1920,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1743.7197420772648,
+         "meets": true,
+         "n": 2080,
+         "slo": 0.9537759288149303,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1878.7500680079343,
+         "meets": false,
+         "n": 2240,
+         "slo": 0.8693940852452002,
+         "window": "steady"
+        },
+        {
+         "in_progress": 2153.9354177383548,
+         "meets": false,
+         "n": 2560,
+         "slo": 0.6862397206263378,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.0427914286870649,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 36.624924285275746,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.05586157871887234,
+       "probe_n": 40,
+       "scale": 0.8541310239689683,
+       "slo": 1.0,
+       "usd": 2.0531433841250295
+      }
+     }
+    },
+    "2": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 50,
+       "in_progress": 39.0982374420921,
+       "lo": 45,
+       "per_chip": 6.5163729070153495,
+       "runs": [
+        {
+         "in_progress": 34.719949212832574,
+         "meets": true,
+         "n": 40,
+         "slo": 0.953421506612996,
+         "window": "steady"
+        },
+        {
+         "in_progress": 39.0982374420921,
+         "meets": true,
+         "n": 45,
+         "slo": 0.9384460141271443,
+         "window": "steady"
+        },
+        {
+         "in_progress": 43.84206715980789,
+         "meets": false,
+         "n": 50,
+         "slo": 0.8743875278396437,
+         "window": "steady"
+        },
+        {
+         "in_progress": 52.194331189535774,
+         "meets": false,
+         "n": 60,
+         "slo": 0.7827426810477658,
+         "window": "steady"
+        },
+        {
+         "in_progress": 69.19184725212965,
+         "meets": false,
+         "n": 80,
+         "slo": 0.3474503025064823,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.03161353589458721,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 34.719949212832574,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.820513482136383,
+       "probe_n": 40,
+       "scale": 0.8330392626878688,
+       "slo": 0.953421506612996,
+       "usd": 0.04114540773587675
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1760,
+       "in_progress": 1407.6199784734126,
+       "lo": 1600,
+       "per_chip": 2.5136071044168085,
+       "runs": [
+        {
+         "in_progress": 34.27489318813807,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 69.18121481204703,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 140.06777112355155,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 279.7436590852042,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 560.8509526888434,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1122.9446710029176,
+         "meets": true,
+         "n": 1280,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1407.6199784734126,
+         "meets": true,
+         "n": 1600,
+         "slo": 0.9874682448446659,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1549.126531989293,
+         "meets": false,
+         "n": 1760,
+         "slo": 0.8381801731937444,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1693.056435460009,
+         "meets": false,
+         "n": 1920,
+         "slo": 0.7295159609737615,
+         "window": "steady"
+        },
+        {
+         "in_progress": 2259.687588383516,
+         "meets": false,
+         "n": 2560,
+         "slo": 0.5933587129178536,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.0498031382067936,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 34.27489318813807,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.05516067679701276,
+       "probe_n": 40,
+       "scale": 0.9012421668761791,
+       "slo": 1.0,
+       "usd": 1.8358498246697592
+      }
+     }
+    },
+    "3": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 50,
+       "in_progress": 40.14767737596812,
+       "lo": 45,
+       "per_chip": 6.691279562661354,
+       "runs": [
+        {
+         "in_progress": 36.09207240422064,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9652327637006483,
+         "window": "steady"
+        },
+        {
+         "in_progress": 40.14767737596812,
+         "meets": true,
+         "n": 45,
+         "slo": 0.9557661927330173,
+         "window": "steady"
+        },
+        {
+         "in_progress": 44.17471379641019,
+         "meets": false,
+         "n": 50,
+         "slo": 0.8957605985037407,
+         "window": "steady"
+        },
+        {
+         "in_progress": 52.98177451075417,
+         "meets": false,
+         "n": 60,
+         "slo": 0.8937901498929336,
+         "window": "steady"
+        },
+        {
+         "in_progress": 70.34793950773125,
+         "meets": false,
+         "n": 80,
+         "slo": 0.5705244122965641,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.03043720962973556,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 36.09207240422064,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.871614341892959,
+       "probe_n": 40,
+       "scale": 0.8098644412544073,
+       "slo": 0.9652327637006483,
+       "usd": 0.041146256943449595
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 2080,
+       "in_progress": 1654.2919285012815,
+       "lo": 1920,
+       "per_chip": 2.954092729466574,
+       "runs": [
+        {
+         "in_progress": 35.46449398947657,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 69.24097913918892,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 137.5109454984163,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 276.03623725560374,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 551.8590260246258,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1102.0307266942596,
+         "meets": true,
+         "n": 1280,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1654.2919285012815,
+         "meets": true,
+         "n": 1920,
+         "slo": 0.9821328866554997,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1790.6720304132598,
+         "meets": false,
+         "n": 2080,
+         "slo": 0.8980130121329347,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1929.677262048903,
+         "meets": false,
+         "n": 2240,
+         "slo": 0.8029291523507154,
+         "window": "steady"
+        },
+        {
+         "in_progress": 2208.0586568553995,
+         "meets": false,
+         "n": 2560,
+         "slo": 0.7154448317239015,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.04135318267306614,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 35.46449398947657,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.055892835578357176,
+       "probe_n": 40,
+       "scale": 0.8825725226241126,
+       "slo": 1.0,
+       "usd": 1.8848331724834932
+      }
+     }
+    },
+    "4": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 50,
+       "in_progress": 40.296329018222295,
+       "lo": 45,
+       "per_chip": 6.7160548363703825,
+       "runs": [
+        {
+         "in_progress": 35.36974311217601,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9639309984317825,
+         "window": "steady"
+        },
+        {
+         "in_progress": 40.296329018222295,
+         "meets": true,
+         "n": 45,
+         "slo": 0.9302428256070641,
+         "window": "steady"
+        },
+        {
+         "in_progress": 44.73738767045897,
+         "meets": false,
+         "n": 50,
+         "slo": 0.8375519455987911,
+         "window": "steady"
+        },
+        {
+         "in_progress": 53.61666793587761,
+         "meets": false,
+         "n": 60,
+         "slo": 0.4770167427701674,
+         "window": "steady"
+        },
+        {
+         "in_progress": 70.81151298602497,
+         "meets": false,
+         "n": 80,
+         "slo": 0.2409545804464973,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.037726065749287586,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 35.36974311217601,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.776409393961211,
+       "probe_n": 40,
+       "scale": 0.8102534494773194,
+       "slo": 0.9639309984317825,
+       "usd": 0.048076422410911236
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 2080,
+       "in_progress": 1708.6666618143302,
+       "lo": 1920,
+       "per_chip": 3.0511904675255894,
+       "runs": [
+        {
+         "in_progress": 34.97034072136575,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 71.05727063788841,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 139.7386327922229,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 281.002336221762,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 559.9444318826213,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1124.5190113593549,
+         "meets": true,
+         "n": 1280,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1708.6666618143302,
+         "meets": true,
+         "n": 1920,
+         "slo": 0.9371010101010101,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1852.500920918486,
+         "meets": false,
+         "n": 2080,
+         "slo": 0.7825985668092402,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1997.783794391445,
+         "meets": false,
+         "n": 2240,
+         "slo": 0.6559355264071066,
+         "window": "steady"
+        },
+        {
+         "in_progress": 2290.6306085451665,
+         "meets": false,
+         "n": 2560,
+         "slo": 0.5341768701301651,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.05575518867620443,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 34.97034072136575,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.05566358286020922,
+       "probe_n": 40,
+       "scale": 0.8913726820703327,
+       "slo": 1.0,
+       "usd": 2.1505827296166187
+      }
+     }
+    },
+    "5": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 45,
+       "in_progress": 39.040519653589506,
+       "lo": 42,
+       "per_chip": 6.506753275598251,
+       "runs": [
+        {
+         "in_progress": 37.109183802240665,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9034598214285714,
+         "window": "steady"
+        },
+        {
+         "in_progress": 39.040519653589506,
+         "meets": true,
+         "n": 42,
+         "slo": 0.9208826695371367,
+         "window": "steady"
+        },
+        {
+         "in_progress": 41.00299665691181,
+         "meets": false,
+         "n": 45,
+         "slo": 0.8722426470588235,
+         "window": "steady"
+        },
+        {
+         "in_progress": 45.58380946486489,
+         "meets": false,
+         "n": 50,
+         "slo": 0.8208140998741082,
+         "window": "steady"
+        },
+        {
+         "in_progress": 55.20729100694987,
+         "meets": false,
+         "n": 60,
+         "slo": 0.6507936507936508,
+         "window": "steady"
+        },
+        {
+         "in_progress": 73.00393549940918,
+         "meets": false,
+         "n": 80,
+         "slo": 0.22563417890520696,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.03191780842120897,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 37.109183802240665,
+       "limit": "KV",
+       "meets": true,
+       "per_chip": 5.615239339097363,
+       "probe_n": 40,
+       "scale": 0.9079002172111875,
+       "slo": 0.9034598214285714,
+       "usd": 0.037717679953800314
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1920,
+       "in_progress": 1580.7673421724674,
+       "lo": 1760,
+       "per_chip": 2.822798825307977,
+       "runs": [
+        {
+         "in_progress": 37.45186606993003,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 73.15786611486996,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 144.51117909249433,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 287.6664708377797,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 574.5836790626239,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1146.2415450617616,
+         "meets": true,
+         "n": 1280,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1437.4726840400067,
+         "meets": true,
+         "n": 1600,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1580.7673421724674,
+         "meets": true,
+         "n": 1760,
+         "slo": 0.9048992372163104,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1723.1059048932218,
+         "meets": false,
+         "n": 1920,
+         "slo": 0.7418864753038531,
+         "window": "steady"
+        },
+        {
+         "in_progress": 2300.961963686623,
+         "meets": false,
+         "n": 2560,
+         "slo": 0.43517508344041184,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.05233139588417529,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 37.45186606993003,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.05627907416787983,
+       "probe_n": 40,
+       "scale": 0.8415143180092972,
+       "slo": 1.0,
+       "usd": 1.8601674963823223
+      }
+     }
+    }
+   },
+   "share": 0.5,
+   "size": "70b",
+   "t": 0.0
+  },
+  {
+   "cell": "70B reasoning, 2% tool share",
+   "light_latency_p50_s": {
+    "1": {
+     "capacity": 189.7729433462599,
+     "speed": 130.01236830673312
+    },
+    "2": {
+     "capacity": 159.33560409196343,
+     "speed": 109.57716071221012
+    },
+    "3": {
+     "capacity": 193.8083247176973,
+     "speed": 131.64837793635178
+    },
+    "4": {
+     "capacity": 169.37464826320462,
+     "speed": 118.66389918554043
+    },
+    "5": {
+     "capacity": 374.13844808836063,
+     "speed": 251.9814954233708
+    }
+   },
+   "new": {
+    "break_even_usd_per_hour": {
+     "cv": 0.30537418555044477,
+     "max": 6.028155837369377,
+     "mean": 4.4834048601931995,
+     "min": 2.6118927631738234,
+     "n": 5,
+     "sd": 1.369116107674404,
+     "values": [
+      4.373132282433453,
+      5.568363653550507,
+      3.835479764438838,
+      6.028155837369377,
+      2.6118927631738234
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.18213133505417098,
+      "max": 40.11865825507314,
+      "mean": 33.412546912484515,
+      "min": 24.472788601993454,
+      "n": 5,
+      "sd": 6.085471776730923
+     },
+     "usd_per_task": {
+      "cv": 0.3641714973311805,
+      "max": 0.01165262792456928,
+      "mean": 0.007274158111963395,
+      "min": 0.004965974612139798,
+      "n": 5,
+      "sd": 0.0026490410514574624
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.048647316392535916,
+      "max": 1.0371968959462456,
+      "mean": 0.9717126592868621,
+      "min": 0.9215091918514344,
+      "n": 5,
+      "sd": 0.047271213178960436
+     },
+     "usd_per_task": {
+      "cv": 0.1349706248058517,
+      "max": 0.10028064476819545,
+      "mean": 0.08513973501421927,
+      "min": 0.07119186851170808,
+      "n": 5,
+      "sd": 0.011491363230673825
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      9.996788338963512,
+      14.82517977195106
+     ],
+     "cv_of_ratio_approx": 0.20887511204648632,
+     "geo_mean": 12.173914089859435,
+     "max": 14.335930823664055,
+     "min": 8.605839422432444,
+     "n": 5,
+     "pi90_new_seed": [
+      7.5132535062448165,
+      19.72569994398495
+     ],
+     "sd_log": 0.20664917757572462,
+     "values": [
+      13.02778834712448,
+      13.959676315844144,
+      14.335930823664055,
+      11.917522640297717,
+      8.605839422432444
+     ]
+    }
+   },
+   "old": {
+    "break_even_usd_per_hour": {
+     "cv": 0.1758663306560195,
+     "max": 95.91817275054807,
+     "mean": 80.32565051308092,
+     "min": 59.070765044828136,
+     "n": 5,
+     "sd": 14.12657741329335,
+     "values": [
+      89.80820941373064,
+      76.66512689018853,
+      80.16597846610918,
+      95.91817275054807,
+      59.070765044828136
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.1359711369262969,
+      "max": 5.960236310642252,
+      "mean": 5.180160704019804,
+      "min": 4.412665205484807,
+      "n": 5,
+      "sd": 0.7043523403864993
+     },
+     "usd_per_task": {
+      "cv": 0.1814808736092049,
+      "max": 0.044313344345524024,
+      "mean": 0.03400273804197615,
+      "min": 0.028147359373444734,
+      "n": 5,
+      "sd": 0.006170846604962777
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.1931512201748029,
+      "max": 0.07227670775218825,
+      "mean": 0.05634315057766314,
+      "min": 0.04681387618609055,
+      "n": 5,
+      "sd": 0.010882748282568288
+     },
+     "usd_per_task": {
+      "cv": 0.2350946973877334,
+      "max": 2.04873130253047,
+      "mean": 1.4920487162828966,
+      "min": 1.0877966303642919,
+      "n": 5,
+      "sd": 0.35077274144228365
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      40.69816725319725,
+      46.46692628195612
+     ],
+     "cv_of_ratio_approx": 0.06959815803174729,
+     "geo_mean": 43.48699503949471,
+     "max": 46.23282969924176,
+     "min": 38.64648956699504,
+     "n": 5,
+     "pi90_new_seed": [
+      36.97021252425988,
+      51.152498415422514
+     ],
+     "sd_log": 0.06951409675799507,
+     "values": [
+      44.39762043802938,
+      38.64648956699504,
+      45.035285251158065,
+      43.533527157645416,
+      46.23282969924176
+     ]
+    }
+   },
+   "seeds": {
+    "1": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 240,
+       "in_progress": 205.56901095057813,
+       "lo": 220,
+       "per_chip": 34.26150182509635,
+       "runs": [
+        {
+         "in_progress": 37.42535613980469,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 74.64227870128474,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 149.427224143959,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 186.60172893578047,
+         "meets": true,
+         "n": 200,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 205.56901095057813,
+         "meets": true,
+         "n": 220,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 223.76171268918702,
+         "meets": false,
+         "n": 240,
+         "slo": 0.8602941176470589,
+         "window": "steady"
+        },
+        {
+         "in_progress": 298.46597144171477,
+         "meets": false,
+         "n": 320,
+         "slo": 0.5875139353400223,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.006035581299547266,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 37.42535613980469,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.707772475042526,
+       "probe_n": 40,
+       "scale": 0.7547459199783733,
+       "slo": 1.0,
+       "usd": 0.034352819499623
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 640,
+       "in_progress": 551.0553507219918,
+       "lo": 600,
+       "per_chip": 0.9840274120035567,
+       "runs": [
+        {
+         "in_progress": 37.15947119301268,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 74.10667142539329,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 148.9793346054559,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 295.4172807852384,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 442.5132176000356,
+         "meets": true,
+         "n": 480,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 514.9939597148235,
+         "meets": true,
+         "n": 560,
+         "slo": 0.9435279187817259,
+         "window": "steady"
+        },
+        {
+         "in_progress": 551.0553507219918,
+         "meets": true,
+         "n": 600,
+         "slo": 0.9026548672566371,
+         "window": "steady"
+        },
+        {
+         "in_progress": 587.1518123254513,
+         "meets": false,
+         "n": 640,
+         "slo": 0.8281596452328159,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.07863027572236429,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 37.15947119301268,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.0503468491367545,
+       "probe_n": 40,
+       "scale": 0.7587361878789075,
+       "slo": 1.0,
+       "usd": 1.5251834411203964
+      }
+     }
+    },
+    "2": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 260,
+       "in_progress": 224.3296742139977,
+       "lo": 240,
+       "per_chip": 37.38827903566628,
+       "runs": [
+        {
+         "in_progress": 37.84129008481715,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 75.11604052969706,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 150.43452399466983,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 224.3296742139977,
+         "meets": true,
+         "n": 240,
+         "slo": 0.9786324786324786,
+         "window": "steady"
+        },
+        {
+         "in_progress": 243.39975642583732,
+         "meets": false,
+         "n": 260,
+         "slo": 0.753968253968254,
+         "window": "steady"
+        },
+        {
+         "in_progress": 261.62764910524925,
+         "meets": false,
+         "n": 280,
+         "slo": 0.4909310761789601,
+         "window": "steady"
+        },
+        {
+         "in_progress": 299.15073601721235,
+         "meets": false,
+         "n": 320,
+         "slo": 0.4477933261571582,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.005938786604533892,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 37.84129008481715,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 5.960236310642252,
+       "probe_n": 40,
+       "scale": 0.9450369631610911,
+       "slo": 1.0,
+       "usd": 0.028147359373444734
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 600,
+       "in_progress": 520.6065833501739,
+       "lo": 560,
+       "per_chip": 0.9296546131253105,
+       "runs": [
+        {
+         "in_progress": 37.35691944993238,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 75.0984597259277,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 149.47126869114396,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 297.7548455016846,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 446.6681834098111,
+         "meets": true,
+         "n": 480,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 520.6065833501739,
+         "meets": true,
+         "n": 560,
+         "slo": 0.9380748007357449,
+         "window": "steady"
+        },
+        {
+         "in_progress": 557.3439265279497,
+         "meets": false,
+         "n": 600,
+         "slo": 0.8909817351598174,
+         "window": "steady"
+        },
+        {
+         "in_progress": 594.5532451249062,
+         "meets": false,
+         "n": 640,
+         "slo": 0.8370846730975349,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.08290353870816423,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 37.35691944993238,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.07227670775218825,
+       "probe_n": 40,
+       "scale": 1.083466113833931,
+       "slo": 1.0,
+       "usd": 1.0877966303642919
+      }
+     }
+    },
+    "3": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 280,
+       "in_progress": 240.71194953043886,
+       "lo": 260,
+       "per_chip": 40.11865825507314,
+       "runs": [
+        {
+         "in_progress": 37.161588296138156,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 74.20923109258607,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 148.1809640190433,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 221.95915319630575,
+         "meets": true,
+         "n": 240,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 240.71194953043886,
+         "meets": true,
+         "n": 260,
+         "slo": 0.9912023460410557,
+         "window": "steady"
+        },
+        {
+         "in_progress": 259.210179284555,
+         "meets": false,
+         "n": 280,
+         "slo": 0.7626886145404664,
+         "window": "steady"
+        },
+        {
+         "in_progress": 296.2180241734224,
+         "meets": false,
+         "n": 320,
+         "slo": 0.5923718712753278,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.004965974612139798,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 37.161588296138156,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.412665205484807,
+       "probe_n": 40,
+       "scale": 0.7124558568897399,
+       "slo": 1.0,
+       "usd": 0.03143383845923114
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 640,
+       "in_progress": 552.2581027643474,
+       "lo": 600,
+       "per_chip": 0.9861751835077632,
+       "runs": [
+        {
+         "in_progress": 36.79066388617663,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 73.57317562424959,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 147.26155179717006,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 294.7750062252739,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 442.04056041633703,
+         "meets": true,
+         "n": 480,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 515.9481337824327,
+         "meets": true,
+         "n": 560,
+         "slo": 0.9556313993174061,
+         "window": "steady"
+        },
+        {
+         "in_progress": 552.2581027643474,
+         "meets": true,
+         "n": 600,
+         "slo": 0.9082217973231358,
+         "window": "steady"
+        },
+        {
+         "in_progress": 588.3427880215088,
+         "meets": false,
+         "n": 640,
+         "slo": 0.7831036548831636,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.07119186851170808,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 36.79066388617663,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.04681387618609055,
+       "probe_n": 40,
+       "scale": 0.7125658494589104,
+       "slo": 1.0,
+       "usd": 1.4156318815502973
+      }
+     }
+    },
+    "4": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 220,
+       "in_progress": 184.92904106756006,
+       "lo": 200,
+       "per_chip": 30.821506844593344,
+       "runs": [
+        {
+         "in_progress": 36.89034859374585,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 74.55772870048663,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 148.80707007891377,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 184.92904106756006,
+         "meets": true,
+         "n": 200,
+         "slo": 0.9122203098106713,
+         "window": "steady"
+        },
+        {
+         "in_progress": 203.72708463844737,
+         "meets": false,
+         "n": 220,
+         "slo": 0.7353407290015848,
+         "window": "steady"
+        },
+        {
+         "in_progress": 222.18146682481864,
+         "meets": false,
+         "n": 240,
+         "slo": 0.6217765042979942,
+         "window": "steady"
+        },
+        {
+         "in_progress": 295.5047938074146,
+         "meets": false,
+         "n": 320,
+         "slo": 0.43478260869565216,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.007777820119026741,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 36.89034859374585,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 5.888614235480247,
+       "probe_n": 40,
+       "scale": 0.9577487543414374,
+       "slo": 1.0,
+       "usd": 0.03176632853205786
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 600,
+       "in_progress": 516.0451474368033,
+       "lo": 560,
+       "per_chip": 0.9215091918514344,
+       "runs": [
+        {
+         "in_progress": 36.670777165160004,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 74.16828071675336,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 147.76266526325207,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 295.72777091581986,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 443.0145206036954,
+         "meets": true,
+         "n": 480,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 516.0451474368033,
+         "meets": true,
+         "n": 560,
+         "slo": 0.9431396786155748,
+         "window": "steady"
+        },
+        {
+         "in_progress": 552.0930278468729,
+         "meets": false,
+         "n": 600,
+         "slo": 0.8548387096774194,
+         "window": "steady"
+        },
+        {
+         "in_progress": 588.0667581603659,
+         "meets": false,
+         "n": 640,
+         "slo": 0.7664509169363538,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.09269234736066427,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 36.670777165160004,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.0629587152699057,
+       "probe_n": 40,
+       "scale": 0.9614435056108895,
+       "slo": 1.0,
+       "usd": 1.3829003258490273
+      }
+     }
+    },
+    "5": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 170,
+       "in_progress": 146.83673161196072,
+       "lo": 160,
+       "per_chip": 24.472788601993454,
+       "runs": [
+        {
+         "in_progress": 37.7398114592844,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 73.7468184268376,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 146.83673161196072,
+         "meets": true,
+         "n": 160,
+         "slo": 0.9557661927330173,
+         "window": "steady"
+        },
+        {
+         "in_progress": 155.36620681285518,
+         "meets": false,
+         "n": 170,
+         "slo": 0.7779433681073026,
+         "window": "steady"
+        },
+        {
+         "in_progress": 164.64495234217978,
+         "meets": false,
+         "n": 180,
+         "slo": 0.751060820367751,
+         "window": "steady"
+        },
+        {
+         "in_progress": 182.37699227094504,
+         "meets": false,
+         "n": 200,
+         "slo": 0.6744186046511628,
+         "window": "steady"
+        },
+        {
+         "in_progress": 219.9400590026063,
+         "meets": false,
+         "n": 240,
+         "slo": 0.4684095860566449,
+         "window": "steady"
+        },
+        {
+         "in_progress": 293.4990436737421,
+         "meets": false,
+         "n": 320,
+         "slo": 0.26963562753036435,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.01165262792456928,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 37.7398114592844,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.93151529344919,
+       "probe_n": 40,
+       "scale": 0.784028605776617,
+       "slo": 1.0,
+       "usd": 0.044313344345524024
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 680,
+       "in_progress": 580.8302617298975,
+       "lo": 640,
+       "per_chip": 1.0371968959462456,
+       "runs": [
+        {
+         "in_progress": 37.833774746327606,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 73.12351347774805,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 145.38802891843386,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 292.8454107480198,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 580.8302617298975,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9084649655731065,
+         "window": "steady"
+        },
+        {
+         "in_progress": 615.9819149446978,
+         "meets": false,
+         "n": 680,
+         "slo": 0.8360153256704981,
+         "window": "steady"
+        },
+        {
+         "in_progress": 651.7928531342287,
+         "meets": false,
+         "n": 720,
+         "slo": 0.7628903413217138,
+         "window": "steady"
+        },
+        {
+         "in_progress": 722.4097662784177,
+         "meets": false,
+         "n": 800,
+         "slo": 0.6636274829045914,
+         "window": "steady"
+        },
+        {
+         "in_progress": 861.2410629823132,
+         "meets": false,
+         "n": 960,
+         "slo": 0.5601851851851852,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1151.1843395667663,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.3566333808844508,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.10028064476819545,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 37.833774746327606,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.049319604543376694,
+       "probe_n": 40,
+       "scale": 0.7300085368027368,
+       "slo": 1.0,
+       "usd": 2.04873130253047
+      }
+     }
+    }
+   },
+   "share": 0.02,
+   "size": "70b",
+   "t": 1.0
+  },
+  {
+   "cell": "70B reasoning, 50% tool share",
+   "light_latency_p50_s": {
+    "1": {
+     "capacity": 288.86864957770746,
+     "speed": 232.09897617153567
+    },
+    "2": {
+     "capacity": 254.07823850274457,
+     "speed": 204.6421576995266
+    },
+    "3": {
+     "capacity": 263.0428442547238,
+     "speed": 205.17131154849992
+    },
+    "4": {
+     "capacity": 302.413970149026,
+     "speed": 216.99758465378937
+    },
+    "5": {
+     "capacity": 526.6395314199058,
+     "speed": 400.45664507347794
+    }
+   },
+   "new": {
+    "break_even_usd_per_hour": {
+     "cv": 0.30739271958935105,
+     "max": 11.229082485296525,
+     "mean": 8.454319431447217,
+     "min": 5.461831528509739,
+     "n": 5,
+     "sd": 2.5987962423096564,
+     "values": [
+      10.356137033949624,
+      11.229082485296525,
+      9.244094029555923,
+      5.98045207992428,
+      5.461831528509739
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.23491472789563658,
+      "max": 58.829011441671334,
+      "mean": 46.299238598929534,
+      "min": 33.18484226620748,
+      "n": 5,
+      "sd": 10.876373037242686
+     },
+     "usd_per_task": {
+      "cv": 0.3415156377495447,
+      "max": 0.012960515798997109,
+      "mean": 0.008655933509579532,
+      "min": 0.006326111620011217,
+      "n": 5,
+      "sd": 0.0029561366528417085
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.06519871275801689,
+      "max": 1.2901035862628534,
+      "mean": 1.1599664301206762,
+      "min": 1.109813634805402,
+      "n": 5,
+      "sd": 0.07562831808638024
+     },
+     "usd_per_task": {
+      "cv": 0.12533164773080602,
+      "max": 0.2044020899671306,
+      "mean": 0.16854618370550933,
+      "min": 0.15239352040867854,
+      "n": 5,
+      "sd": 0.021124170922550613
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      15.586674699978184,
+      26.240561627406315
+     ],
+     "cv_of_ratio_approx": 0.2783334796975811,
+     "geo_mean": 20.223825009901375,
+     "max": 26.750665911253396,
+     "min": 14.518249472703406,
+     "n": 5,
+     "pi90_new_seed": [
+      10.685674411511163,
+      38.27583382013895
+     ],
+     "sd_log": 0.2731579403706271,
+     "values": [
+      26.750665911253396,
+      22.553249480456426,
+      24.49037704994884,
+      14.518249472703406,
+      15.771138520810055
+     ]
+    }
+   },
+   "old": {
+    "break_even_usd_per_hour": {
+     "cv": 0.23929885032686465,
+     "max": 156.9355683935409,
+     "mean": 113.9164802965844,
+     "min": 84.7104080955478,
+     "n": 5,
+     "sd": 27.260082768255575,
+     "values": [
+      156.9355683935409,
+      118.11927543468443,
+      111.57429474980704,
+      98.24285480934181,
+      84.7104080955478
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.16724035576424318,
+      "max": 9.448526553074748,
+      "mean": 7.505049630363632,
+      "min": 5.97048867467765,
+      "n": 5,
+      "sd": 1.2551471702103156
+     },
+     "usd_per_task": {
+      "cv": 0.22669971710434136,
+      "max": 0.059580686870729815,
+      "mean": 0.04544731559727534,
+      "min": 0.033403396388019216,
+      "n": 5,
+      "sd": 0.01030289358905404
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.1787528132939097,
+      "max": 0.11400092500865519,
+      "mean": 0.09038721478919137,
+      "min": 0.07254367563300472,
+      "n": 5,
+      "sd": 0.01615696892936884
+     },
+     "usd_per_task": {
+      "cv": 0.2419309358148073,
+      "max": 3.028748408281849,
+      "mean": 2.283561971804749,
+      "min": 1.6554461866120802,
+      "n": 5,
+      "sd": 0.5524642848298295
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      48.27680190586382,
+      51.96486425212609
+     ],
+     "cv_of_ratio_approx": 0.0386194144725553,
+     "geo_mean": 50.08689906118161,
+     "max": 52.94462378185206,
+     "min": 47.6701039916407,
+     "n": 5,
+     "pi90_new_seed": [
+      45.76858160088311,
+      54.81265465995104
+     ],
+     "sd_log": 0.03860502627412227,
+     "values": [
+      49.575901976818386,
+      49.559217493399515,
+      47.6701039916407,
+      52.94462378185206,
+      50.83439898659143
+     ]
+    }
+   },
+   "seeds": {
+    "1": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 400,
+       "in_progress": 352.974068650028,
+       "lo": 380,
+       "per_chip": 58.829011441671334,
+       "runs": [
+        {
+         "in_progress": 37.43385483691605,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 74.44411335374166,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 148.84773318261998,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 297.47834719495745,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 335.11502225155925,
+         "meets": true,
+         "n": 360,
+         "slo": 0.9793307086614174,
+         "window": "steady"
+        },
+        {
+         "in_progress": 352.974068650028,
+         "meets": true,
+         "n": 380,
+         "slo": 0.9359925788497218,
+         "window": "steady"
+        },
+        {
+         "in_progress": 372.5503410517221,
+         "meets": false,
+         "n": 400,
+         "slo": 0.808,
+         "window": "steady"
+        },
+        {
+         "in_progress": 448.03101914537956,
+         "meets": false,
+         "n": 480,
+         "slo": 0.4768211920529801,
+         "window": "steady"
+        },
+        {
+         "in_progress": 593.4830781277593,
+         "meets": false,
+         "n": 640,
+         "slo": 0.1984478935698448,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.006341955919304703,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 37.43385483691605,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 5.97048867467765,
+       "probe_n": 40,
+       "scale": 0.9569661528082459,
+       "slo": 1.0,
+       "usd": 0.05094650617184246
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 720,
+       "in_progress": 621.4956354910252,
+       "lo": 680,
+       "per_chip": 1.109813634805402,
+       "runs": [
+        {
+         "in_progress": 37.159574201735325,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 73.50006479460917,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 147.6349648497095,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 294.43508549058475,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 585.6974329888496,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9334811529933481,
+         "window": "steady"
+        },
+        {
+         "in_progress": 621.4956354910252,
+         "meets": true,
+         "n": 680,
+         "slo": 0.9157127991675338,
+         "window": "steady"
+        },
+        {
+         "in_progress": 657.7760868574245,
+         "meets": false,
+         "n": 720,
+         "slo": 0.8999509563511525,
+         "window": "steady"
+        },
+        {
+         "in_progress": 729.8441066558706,
+         "meets": false,
+         "n": 800,
+         "slo": 0.8661347517730497,
+         "window": "steady"
+        },
+        {
+         "in_progress": 874.1355639346432,
+         "meets": false,
+         "n": 960,
+         "slo": 0.8193524650478293,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1157.133074197248,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.726417704011065,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.16965154402121602,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 37.159574201735325,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.07254367563300472,
+       "probe_n": 40,
+       "scale": 1.0932433760929776,
+       "slo": 1.0,
+       "usd": 2.525718996036635
+      }
+     }
+    },
+    "2": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 340,
+       "in_progress": 299.79441265210585,
+       "lo": 320,
+       "per_chip": 49.96573544201764,
+       "runs": [
+        {
+         "in_progress": 37.85907194774844,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 75.21535618320225,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 150.76101766952877,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 299.79441265210585,
+         "meets": true,
+         "n": 320,
+         "slo": 0.9171151776103337,
+         "window": "steady"
+        },
+        {
+         "in_progress": 318.4382756359186,
+         "meets": false,
+         "n": 340,
+         "slo": 0.873991935483871,
+         "window": "steady"
+        },
+        {
+         "in_progress": 337.7278509601303,
+         "meets": false,
+         "n": 360,
+         "slo": 0.8171428571428572,
+         "window": "steady"
+        },
+        {
+         "in_progress": 375.74043394277265,
+         "meets": false,
+         "n": 400,
+         "slo": 0.5163230240549829,
+         "window": "steady"
+        },
+        {
+         "in_progress": 449.77521202566265,
+         "meets": false,
+         "n": 480,
+         "slo": 0.35113960113960113,
+         "window": "steady"
+        },
+        {
+         "in_progress": 595.2064450652763,
+         "meets": false,
+         "n": 640,
+         "slo": 0.15487674169346194,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.0071543972160733015,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 37.85907194774844,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 9.448526553074748,
+       "probe_n": 40,
+       "scale": 1.4974260171166196,
+       "slo": 1.0,
+       "usd": 0.033403396388019216
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 720,
+       "in_progress": 632.0304504589075,
+       "lo": 680,
+       "per_chip": 1.128625804390906,
+       "runs": [
+        {
+         "in_progress": 37.35693790510501,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 75.09224188628033,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 149.47484815130304,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 297.7576310638912,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 594.5694666633137,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9314040728831725,
+         "window": "steady"
+        },
+        {
+         "in_progress": 632.0304504589075,
+         "meets": true,
+         "n": 680,
+         "slo": 0.9152798789712556,
+         "window": "steady"
+        },
+        {
+         "in_progress": 667.9809637949702,
+         "meets": false,
+         "n": 720,
+         "slo": 0.8998100664767331,
+         "window": "steady"
+        },
+        {
+         "in_progress": 734.5598394857213,
+         "meets": false,
+         "n": 800,
+         "slo": 0.8718388341191599,
+         "window": "steady"
+        },
+        {
+         "in_progress": 872.3436905914815,
+         "meets": false,
+         "n": 960,
+         "slo": 0.8073361823361823,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1165.2932167956578,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.7281241637677281,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.16135490529638408,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 37.35693790510501,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.11400092500865519,
+       "probe_n": 40,
+       "scale": 1.70893337583011,
+       "slo": 1.0,
+       "usd": 1.6554461866120802
+      }
+     }
+    },
+    "3": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 360,
+       "in_progress": 316.17469433775204,
+       "lo": 340,
+       "per_chip": 52.69578238962534,
+       "runs": [
+        {
+         "in_progress": 37.20304882666234,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 74.32810039313232,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 148.65881343393562,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 297.548426251648,
+         "meets": true,
+         "n": 320,
+         "slo": 0.9916567342073898,
+         "window": "steady"
+        },
+        {
+         "in_progress": 316.17469433775204,
+         "meets": true,
+         "n": 340,
+         "slo": 0.978675645342312,
+         "window": "steady"
+        },
+        {
+         "in_progress": 335.1700153624644,
+         "meets": false,
+         "n": 360,
+         "slo": 0.8972457627118644,
+         "window": "steady"
+        },
+        {
+         "in_progress": 373.0146385034006,
+         "meets": false,
+         "n": 400,
+         "slo": 0.8017241379310345,
+         "window": "steady"
+        },
+        {
+         "in_progress": 448.49695603344173,
+         "meets": false,
+         "n": 480,
+         "slo": 0.5731414868105515,
+         "window": "steady"
+        },
+        {
+         "in_progress": 592.9816703080221,
+         "meets": false,
+         "n": 640,
+         "slo": 0.28819652486518876,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.006326111620011217,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 37.20304882666234,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 7.424600760808548,
+       "probe_n": 40,
+       "scale": 1.1974181141015872,
+       "slo": 1.0,
+       "usd": 0.03843154691434358
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 720,
+       "in_progress": 621.8925423741055,
+       "lo": 680,
+       "per_chip": 1.110522397096617,
+       "runs": [
+        {
+         "in_progress": 36.79068609465057,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 73.56743382573937,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 147.28027111024636,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 294.7794969702153,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 588.3670528930086,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9233073696824445,
+         "window": "steady"
+        },
+        {
+         "in_progress": 621.8925423741055,
+         "meets": true,
+         "n": 680,
+         "slo": 0.9054054054054054,
+         "window": "steady"
+        },
+        {
+         "in_progress": 658.1692726102476,
+         "meets": false,
+         "n": 720,
+         "slo": 0.8891848694725626,
+         "window": "steady"
+        },
+        {
+         "in_progress": 730.3192297882214,
+         "meets": false,
+         "n": 800,
+         "slo": 0.8622009569377991,
+         "window": "steady"
+        },
+        {
+         "in_progress": 869.3471298704695,
+         "meets": false,
+         "n": 960,
+         "slo": 0.8125499600319744,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1153.4804011420802,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.7015863513917988,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.1549288588341374,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 36.79068609465057,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.09548535387472284,
+       "probe_n": 40,
+       "scale": 1.4534058438670894,
+       "slo": 1.0,
+       "usd": 1.8320358379663766
+      }
+     }
+    },
+    "4": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 240,
+       "in_progress": 199.1090535972449,
+       "lo": 220,
+       "per_chip": 33.18484226620748,
+       "runs": [
+        {
+         "in_progress": 35.90933806602713,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 72.56536996701496,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 144.3034660622025,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 180.7321637041053,
+         "meets": true,
+         "n": 200,
+         "slo": 0.9982788296041308,
+         "window": "steady"
+        },
+        {
+         "in_progress": 199.1090535972449,
+         "meets": true,
+         "n": 220,
+         "slo": 0.9112519809825673,
+         "window": "steady"
+        },
+        {
+         "in_progress": 217.08951877156858,
+         "meets": false,
+         "n": 240,
+         "slo": 0.832378223495702,
+         "window": "steady"
+        },
+        {
+         "in_progress": 289.71443566287815,
+         "meets": false,
+         "n": 320,
+         "slo": 0.5989130434782609,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.010496686993511329,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 35.90933806602713,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 7.107170557331201,
+       "probe_n": 40,
+       "scale": 1.1875190588469975,
+       "slo": 1.0,
+       "usd": 0.04487444164144163
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 760,
+       "in_progress": 650.0293677066575,
+       "lo": 720,
+       "per_chip": 1.1607667280476026,
+       "runs": [
+        {
+         "in_progress": 35.5849037463984,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 71.24506619404767,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 142.87578356903873,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 285.4878891581384,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 575.012932426748,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9309600862998921,
+         "window": "steady"
+        },
+        {
+         "in_progress": 650.0293677066575,
+         "meets": true,
+         "n": 720,
+         "slo": 0.9006211180124224,
+         "window": "steady"
+        },
+        {
+         "in_progress": 688.0574412230658,
+         "meets": false,
+         "n": 760,
+         "slo": 0.8870822041553749,
+         "window": "steady"
+        },
+        {
+         "in_progress": 726.3288999395543,
+         "meets": false,
+         "n": 800,
+         "slo": 0.8712742980561555,
+         "window": "steady"
+        },
+        {
+         "in_progress": 879.1330802192184,
+         "meets": false,
+         "n": 960,
+         "slo": 0.7738351254480287,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1163.1218287701306,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.5916442048517521,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.15239352040867854,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 35.5849037463984,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.07850556891950818,
+       "probe_n": 40,
+       "scale": 1.2354429537939708,
+       "slo": 1.0,
+       "usd": 2.375860430126803
+      }
+     }
+    },
+    "5": {
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 260,
+       "in_progress": 220.92492873075523,
+       "lo": 240,
+       "per_chip": 36.82082145512587,
+       "runs": [
+        {
+         "in_progress": 37.7566655783631,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 73.83085849649281,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 147.12266253054128,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 220.92492873075523,
+         "meets": true,
+         "n": 240,
+         "slo": 0.9738562091503268,
+         "window": "steady"
+        },
+        {
+         "in_progress": 238.82505120184413,
+         "meets": false,
+         "n": 260,
+         "slo": 0.8525390625,
+         "window": "steady"
+        },
+        {
+         "in_progress": 258.38408601018887,
+         "meets": false,
+         "n": 280,
+         "slo": 0.7037037037037037,
+         "window": "steady"
+        },
+        {
+         "in_progress": 294.7300684969544,
+         "meets": false,
+         "n": 320,
+         "slo": 0.5441295546558704,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.012960515798997109,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 37.7566655783631,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 7.574461605926012,
+       "probe_n": 40,
+       "scale": 1.2036754024592649,
+       "slo": 1.0,
+       "usd": 0.059580686870729815
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 880,
+       "in_progress": 722.4580083071979,
+       "lo": 800,
+       "per_chip": 1.2901035862628534,
+       "runs": [
+        {
+         "in_progress": 37.83381217904109,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 73.12504474030281,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 145.33134337554654,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 292.64347916501595,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 581.2083690680571,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9485621709194005,
+         "window": "steady"
+        },
+        {
+         "in_progress": 722.4580083071979,
+         "meets": true,
+         "n": 800,
+         "slo": 0.9032888309996744,
+         "window": "steady"
+        },
+        {
+         "in_progress": 793.5185867400395,
+         "meets": false,
+         "n": 880,
+         "slo": 0.8872158252140537,
+         "window": "steady"
+        },
+        {
+         "in_progress": 862.63550125931,
+         "meets": false,
+         "n": 960,
+         "slo": 0.8717320261437909,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1151.4774176068938,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.8237212145914,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.2044020899671306,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 37.83381217904109,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.09140055051006593,
+       "probe_n": 40,
+       "scale": 1.3528720828717242,
+       "slo": 1.0,
+       "usd": 3.028748408281849
+      }
+     }
+    }
+   },
+   "share": 0.5,
+   "size": "70b",
+   "t": 1.0
+  },
+  {
+   "cell": "70B `agent` preset",
+   "light_latency_p50_s": {
+    "1": {
+     "capacity": 370.1375540420186,
+     "speed": 267.74936133496726
+    },
+    "2": {
+     "capacity": 355.7042818663077,
+     "speed": 267.1824147847957
+    },
+    "3": {
+     "capacity": 378.47570936666466,
+     "speed": 275.26019016287745
+    },
+    "4": {
+     "capacity": 368.9034214093283,
+     "speed": 267.62781505945685
+    },
+    "5": {
+     "capacity": 361.16833996671573,
+     "speed": 268.31765299575346
+    }
+   },
+   "new": {
+    "b200": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.12317142712815342,
+      "max": 13.499629636615724,
+      "mean": 12.415935000593834,
+      "min": 10.240621660214305,
+      "n": 5,
+      "sd": 1.5292884331535328
+     },
+     "usd_per_task": {
+      "cv": 0.16446989759377745,
+      "max": 0.07425400011946097,
+      "mean": 0.061293063156674536,
+      "min": 0.053871403387793976,
+      "n": 5,
+      "sd": 0.010080863820587194
+     }
+    },
+    "break_even_usd_per_hour": {
+     "cv": 0.07362529267728116,
+     "max": 2.4563015682003724,
+     "mean": 2.2591429001097114,
+     "min": 2.1183762912216557,
+     "n": 5,
+     "sd": 0.16633005722037925,
+     "values": [
+      2.1183762912216557,
+      2.4563015682003724,
+      2.1632781851324907,
+      2.13395358446904,
+      2.4238048715249985
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.04901201854231618,
+      "max": 5.705877835242439,
+      "mean": 5.441421990705445,
+      "min": 5.162522489787277,
+      "n": 5,
+      "sd": 0.2666950755050223
+     },
+     "usd_per_task": {
+      "cv": 0.020304627112306056,
+      "max": 0.056332465113823074,
+      "mean": 0.055388562853505456,
+      "min": 0.05406092014676325,
+      "n": 5,
+      "sd": 0.001124644115026955
+     }
+    },
+    "cheapest_per_seed": [
+     "b200",
+     "b200",
+     "capacity",
+     "capacity",
+     "capacity"
+    ],
+    "h100": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.05590383428769716,
+      "max": 4.28679752608004,
+      "mean": 4.034668088833005,
+      "min": 3.8518636477522095,
+      "n": 5,
+      "sd": 0.2255534162439801
+     },
+     "usd_per_task": {
+      "cv": 0.027878888528925866,
+      "max": 0.11485300148618639,
+      "mean": 0.11069336206835712,
+      "min": 0.10702665734468639,
+      "n": 5,
+      "sd": 0.003086007901995759
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.00040592053623705096,
+      "max": 1.5359618582842771,
+      "mean": 1.5349725229125182,
+      "min": 1.534529921515502,
+      "n": 5,
+      "sd": 0.0006230768696097883
+     },
+     "usd_per_task": {
+      "cv": 0.002154451866856375,
+      "max": 0.11677793788931963,
+      "mean": 0.11643225132677856,
+      "min": 0.11608422044139563,
+      "n": 5,
+      "sd": 0.0002508476812332687
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      2.061990585219829,
+      2.143690466968097
+     ],
+     "cv_of_ratio_approx": 0.020378988219918452,
+     "geo_mean": 2.1024437116160124,
+     "max": 2.152052863438547,
+     "min": 2.0656842903451538,
+     "n": 5,
+     "pi90_new_seed": [
+      2.0047319846569636,
+      2.204917961275548
+     ],
+     "sd_log": 0.0203768728312073,
+     "values": [
+      2.072574964073091,
+      2.0763712224351356,
+      2.1472853241538075,
+      2.0656842903451538,
+      2.152052863438547
+     ]
+    }
+   },
+   "old": {
+    "b200": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.019210467571203566,
+      "max": 7.333380311198048,
+      "mean": 7.0922572303749645,
+      "min": 7.003885437300679,
+      "n": 5,
+      "sd": 0.13624557753075228
+     },
+     "usd_per_task": {
+      "cv": 0.014587980785758518,
+      "max": 0.08738464831542962,
+      "mean": 0.08644272021721783,
+      "min": 0.08422798985440089,
+      "n": 5,
+      "sd": 0.001261024741597473
+     }
+    },
+    "break_even_usd_per_hour": {
+     "cv": 0.12158756293564675,
+     "max": 113.95510215332843,
+     "mean": 97.17876584020989,
+     "min": 86.4031341167019,
+     "n": 5,
+     "sd": 11.815729307604999,
+     "values": [
+      91.12326304978222,
+      113.95510215332843,
+      89.32531721703668,
+      86.4031341167019,
+      105.08701266420022
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.4083993534664207,
+      "max": 4.8040496767171295,
+      "mean": 3.5932430391463046,
+      "min": 1.987712060621548,
+      "n": 5,
+      "sd": 1.4674781340350673
+     },
+     "usd_per_task": {
+      "cv": 0.5638463522498688,
+      "max": 0.18172617544745817,
+      "mean": 0.11209870088346961,
+      "min": 0.06412565121538631,
+      "n": 5,
+      "sd": 0.06320644358509349
+     }
+    },
+    "cheapest_per_seed": [
+     "b200",
+     "capacity",
+     "capacity",
+     "b200",
+     "capacity"
+    ],
+    "h100": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.49516620954533175,
+      "max": 3.426048832969091,
+      "mean": 2.220795411988192,
+      "min": 1.386560329053044,
+      "n": 5,
+      "sd": 1.0996628463298563
+     },
+     "usd_per_task": {
+      "cv": 0.4835498526755821,
+      "max": 0.3921550587543392,
+      "mean": 0.2848741495417342,
+      "min": 0.1331178459221239,
+      "n": 5,
+      "sd": 0.1377508530419873
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.04021542249201502,
+      "max": 0.05361667292646675,
+      "mean": 0.05143531977848229,
+      "min": 0.04902314708051964,
+      "n": 5,
+      "sd": 0.0020684931159035617
+     },
+     "usd_per_task": {
+      "cv": 0.039842178723544036,
+      "max": 2.8690034063751977,
+      "mean": 2.7312739638672685,
+      "min": 2.6124288971691945,
+      "n": 5,
+      "sd": 0.10881990541136227
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      16.061150926852907,
+      47.500803324168146
+     ],
+     "cv_of_ratio_approx": 0.6178552275713552,
+     "geo_mean": 27.620962534571834,
+     "max": 43.266849591662016,
+     "min": 14.375633508693504,
+     "n": 5,
+     "pi90_new_seed": [
+      7.319420504661815,
+      104.2319635619119
+     ],
+     "sd_log": 0.5686363096409134,
+     "values": [
+      15.32432407590331,
+      42.87536592669542,
+      39.33893608246412,
+      14.375633508693504,
+      43.266849591662016
+     ]
+    }
+   },
+   "seeds": {
+    "1": {
+     "b200": {
+      "new": {
+       "devices": 4,
+       "hi": 70,
+       "in_progress": 53.99567619114865,
+       "lo": 65,
+       "per_chip": 13.498919047787162,
+       "runs": [
+        {
+         "in_progress": 33.972505711515815,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9564738292011019,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.52263058284935,
+         "meets": true,
+         "n": 60,
+         "slo": 0.9162276975361088,
+         "window": "steady"
+        },
+        {
+         "in_progress": 53.99567619114865,
+         "meets": true,
+         "n": 65,
+         "slo": 0.9161597895775111,
+         "window": "steady"
+        },
+        {
+         "in_progress": 58.37035830002137,
+         "meets": false,
+         "n": 70,
+         "slo": 0.8820425267732422,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.31984167799645,
+         "meets": false,
+         "n": 80,
+         "slo": 0.7941732879303821,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.05391066736536381,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 4,
+       "in_progress": 33.972505711515815,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 7.057336064296462,
+       "probe_n": 40,
+       "scale": 0.8309467808144873,
+       "slo": 0.9564738292011019,
+       "usd": 0.08675555133864106
+      }
+     },
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 40,
+       "in_progress": 31.024922480180884,
+       "lo": 37,
+       "per_chip": 5.17082041336348,
+       "runs": [
+        {
+         "in_progress": 6.7955679012710375,
+         "meets": true,
+         "n": 20,
+         "slo": 0.9438754608766898,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 25.787177398676466,
+         "meets": true,
+         "n": 30,
+         "slo": 0.9319336268201829,
+         "window": "steady"
+        },
+        {
+         "in_progress": 30.214655733022326,
+         "meets": true,
+         "n": 35,
+         "slo": 0.9260308467107334,
+         "window": "steady"
+        },
+        {
+         "in_progress": 31.024922480180884,
+         "meets": true,
+         "n": 37,
+         "slo": 0.9209160305343511,
+         "window": "steady"
+        },
+        {
+         "in_progress": 34.1002068461697,
+         "meets": false,
+         "n": 40,
+         "slo": 0.8939393939393939,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.05617238038179448,
+       "whole_run_windows": 1
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 13.535187793640825,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 1.987712060621548,
+       "probe_n": 16,
+       "scale": 0.881130911928134,
+       "slo": 0.9568874868559412,
+       "usd": 0.18092663313655782
+      }
+     },
+     "h100": {
+      "new": {
+       "devices": 8,
+       "hi": 40,
+       "in_progress": 31.03558745488766,
+       "lo": 37,
+       "per_chip": 3.8794484318609577,
+       "runs": [
+        {
+         "in_progress": 18.343968387069893,
+         "meets": true,
+         "n": 20,
+         "slo": 0.9516591560835723,
+         "window": "steady"
+        },
+        {
+         "in_progress": 25.864678804182464,
+         "meets": true,
+         "n": 30,
+         "slo": 0.9332881815103284,
+         "window": "steady"
+        },
+        {
+         "in_progress": 30.401146720142652,
+         "meets": true,
+         "n": 35,
+         "slo": 0.9279194208372679,
+         "window": "steady"
+        },
+        {
+         "in_progress": 31.03558745488766,
+         "meets": true,
+         "n": 37,
+         "slo": 0.9227480916030535,
+         "window": "steady"
+        },
+        {
+         "in_progress": 34.23576857091745,
+         "meets": false,
+         "n": 40,
+         "slo": 0.8997245179063361,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.11185235631526694,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 8,
+       "in_progress": 13.498297987302427,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 1.386560329053044,
+       "probe_n": 16,
+       "scale": 0.8217689847163563,
+       "slo": 0.9579390115667719,
+       "usd": 0.3921550587543392
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1120,
+       "in_progress": 859.3482372493914,
+       "lo": 1040,
+       "per_chip": 1.5345504236596277,
+       "runs": [
+        {
+         "in_progress": 32.977961045686854,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.57843967759574,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 133.1307244845681,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 264.08011671694214,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 527.3667348800659,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9981415106863135,
+         "window": "steady"
+        },
+        {
+         "in_progress": 792.0187691503683,
+         "meets": true,
+         "n": 960,
+         "slo": 0.9934842249657064,
+         "window": "steady"
+        },
+        {
+         "in_progress": 859.3482372493914,
+         "meets": true,
+         "n": 1040,
+         "slo": 0.962278159166031,
+         "window": "steady"
+        },
+        {
+         "in_progress": 926.950209800099,
+         "meets": false,
+         "n": 1120,
+         "slo": 0.8919705675978078,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1062.9429001730239,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.7874601752289925,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.1164214692516977,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 32.977961045686854,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.050530789000477215,
+       "probe_n": 40,
+       "scale": 0.8580652333558445,
+       "slo": 1.0,
+       "usd": 2.7725783601466785
+      }
+     }
+    },
+    "2": {
+     "b200": {
+      "new": {
+       "devices": 4,
+       "hi": 70,
+       "in_progress": 53.9985185464629,
+       "lo": 65,
+       "per_chip": 13.499629636615724,
+       "runs": [
+        {
+         "in_progress": 32.86233347308112,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9537190082644628,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.551634588122994,
+         "meets": true,
+         "n": 60,
+         "slo": 0.9067119796091758,
+         "window": "steady"
+        },
+        {
+         "in_progress": 53.9985185464629,
+         "meets": true,
+         "n": 65,
+         "slo": 0.9016932434653954,
+         "window": "steady"
+        },
+        {
+         "in_progress": 58.35351159891695,
+         "meets": false,
+         "n": 70,
+         "slo": 0.8935278596926898,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.20596273058445,
+         "meets": false,
+         "n": 80,
+         "slo": 0.8253247572203304,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.053871403387793976,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 4,
+       "in_progress": 32.86233347308112,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 7.003885437300679,
+       "probe_n": 40,
+       "scale": 0.8525122469514037,
+       "slo": 0.9537190082644628,
+       "usd": 0.08738464831542962
+      }
+     },
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 42,
+       "in_progress": 32.86118247949681,
+       "lo": 40,
+       "per_chip": 5.476863746582802,
+       "runs": [
+        {
+         "in_progress": 32.86118247949681,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9055096418732782,
+         "window": "steady"
+        },
+        {
+         "in_progress": 34.4439338888507,
+         "meets": false,
+         "n": 42,
+         "slo": 0.891976927110645,
+         "window": "steady"
+        },
+        {
+         "in_progress": 36.721643621297915,
+         "meets": false,
+         "n": 45,
+         "slo": 0.8612043877322588,
+         "window": "steady"
+        },
+        {
+         "in_progress": 40.86477056448232,
+         "meets": false,
+         "n": 50,
+         "slo": 0.8092451726155646,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.46217125963935,
+         "meets": false,
+         "n": 60,
+         "slo": 0.7322005097706032,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.16067663979001,
+         "meets": false,
+         "n": 80,
+         "slo": 0.4353638542060789,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.05611354057045493,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 32.86118247949681,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.581672818362784,
+       "probe_n": 40,
+       "scale": 0.8365504475479132,
+       "slo": 0.9055096418732782,
+       "usd": 0.06691496024268039
+      }
+     },
+     "h100": {
+      "new": {
+       "devices": 8,
+       "hi": 40,
+       "in_progress": 30.814909182017676,
+       "lo": 37,
+       "per_chip": 3.8518636477522095,
+       "runs": [
+        {
+         "in_progress": 17.87934019118777,
+         "meets": true,
+         "n": 20,
+         "slo": 0.9393691110200737,
+         "window": "steady"
+        },
+        {
+         "in_progress": 25.67434750386154,
+         "meets": true,
+         "n": 30,
+         "slo": 0.921097189299018,
+         "window": "steady"
+        },
+        {
+         "in_progress": 30.014043079495096,
+         "meets": true,
+         "n": 35,
+         "slo": 0.9178470254957507,
+         "window": "steady"
+        },
+        {
+         "in_progress": 30.814909182017676,
+         "meets": true,
+         "n": 37,
+         "slo": 0.9126717557251909,
+         "window": "steady"
+        },
+        {
+         "in_progress": 33.9855154479752,
+         "meets": false,
+         "n": 40,
+         "slo": 0.8909090909090909,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.11485300148618639,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 8,
+       "in_progress": 13.509856964899496,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 1.4768614454983102,
+       "probe_n": 16,
+       "scale": 0.8745386124133829,
+       "slo": 0.953732912723449,
+       "usd": 0.374594389284161
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1120,
+       "in_progress": 859.3760771860941,
+       "lo": 1040,
+       "per_chip": 1.5346001378323109,
+       "runs": [
+        {
+         "in_progress": 32.270275987930646,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 65.78204503379528,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 132.7957641373833,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 264.4416447302385,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 528.6934892537763,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9994855967078189,
+         "window": "steady"
+        },
+        {
+         "in_progress": 791.8138309824075,
+         "meets": true,
+         "n": 960,
+         "slo": 0.9917584848887119,
+         "window": "steady"
+        },
+        {
+         "in_progress": 859.3760771860941,
+         "meets": true,
+         "n": 1040,
+         "slo": 0.9555250444952962,
+         "window": "steady"
+        },
+        {
+         "in_progress": 927.3001027540765,
+         "meets": false,
+         "n": 1120,
+         "slo": 0.8921033168344996,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1062.7952007585702,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.7877671578388424,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.11651254082943907,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 32.270275987930646,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.04902314708051964,
+       "probe_n": 40,
+       "scale": 0.8507197885558413,
+       "slo": 1.0,
+       "usd": 2.8690034063751977
+      }
+     }
+    },
+    "3": {
+     "b200": {
+      "new": {
+       "devices": 4,
+       "hi": 70,
+       "in_progress": 53.94773502057158,
+       "lo": 65,
+       "per_chip": 13.486933755142894,
+       "runs": [
+        {
+         "in_progress": 33.99390713950537,
+         "meets": true,
+         "n": 40,
+         "slo": 0.949862258953168,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.55423034313904,
+         "meets": true,
+         "n": 60,
+         "slo": 0.9209855564995751,
+         "window": "steady"
+        },
+        {
+         "in_progress": 53.94773502057158,
+         "meets": true,
+         "n": 65,
+         "slo": 0.9002137103402926,
+         "window": "steady"
+        },
+        {
+         "in_progress": 58.04164980317542,
+         "meets": false,
+         "n": 70,
+         "slo": 0.8863883284184386,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.51952843367015,
+         "meets": false,
+         "n": 80,
+         "slo": 0.8233068482784714,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.05423872030900695,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 4,
+       "in_progress": 33.99390713950537,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 7.333380311198048,
+       "probe_n": 40,
+       "scale": 0.8629052590045703,
+       "slo": 0.949862258953168,
+       "usd": 0.08422798985440089
+      }
+     },
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 42,
+       "in_progress": 34.23526701145463,
+       "lo": 40,
+       "per_chip": 5.705877835242439,
+       "runs": [
+        {
+         "in_progress": 34.23526701145463,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9143250688705234,
+         "window": "steady"
+        },
+        {
+         "in_progress": 34.989201323482085,
+         "meets": false,
+         "n": 42,
+         "slo": 0.899580492920818,
+         "window": "steady"
+        },
+        {
+         "in_progress": 38.72317106761586,
+         "meets": false,
+         "n": 45,
+         "slo": 0.8618759794045221,
+         "window": "steady"
+        },
+        {
+         "in_progress": 41.346524095330366,
+         "meets": false,
+         "n": 50,
+         "slo": 0.8018334308562513,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.816495689270944,
+         "meets": false,
+         "n": 60,
+         "slo": 0.7237043330501275,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.70756243525797,
+         "meets": false,
+         "n": 80,
+         "slo": 0.4527683188296128,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.05406092014676325,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 34.23526701145463,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.603476651659338,
+       "probe_n": 40,
+       "scale": 0.8067955158846718,
+       "slo": 0.9143250688705234,
+       "usd": 0.06680008437526537
+      }
+     },
+     "h100": {
+      "new": {
+       "devices": 8,
+       "hi": 42,
+       "in_progress": 34.29438020864032,
+       "lo": 40,
+       "per_chip": 4.28679752608004,
+       "runs": [
+        {
+         "in_progress": 34.29438020864032,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9019283746556473,
+         "window": "steady"
+        },
+        {
+         "in_progress": 35.02158552981081,
+         "meets": false,
+         "n": 42,
+         "slo": 0.8631358154168851,
+         "window": "steady"
+        },
+        {
+         "in_progress": 38.83567581514177,
+         "meets": false,
+         "n": 45,
+         "slo": 0.8477725542869935,
+         "window": "steady"
+        },
+        {
+         "in_progress": 41.36333990577032,
+         "meets": false,
+         "n": 50,
+         "slo": 0.7458552759898576,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.82996287525304,
+         "meets": false,
+         "n": 60,
+         "slo": 0.589804587935429,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.6994346303434,
+         "meets": false,
+         "n": 80,
+         "slo": 0.28427292218438643,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.10834444763307802,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 8,
+       "in_progress": 34.29438020864032,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 3.4234910774392016,
+       "probe_n": 40,
+       "scale": 0.7986127305083456,
+       "slo": 0.9019283746556473,
+       "usd": 0.13519120694108247
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1120,
+       "in_progress": 860.1386406391952,
+       "lo": 1040,
+       "per_chip": 1.5359618582842771,
+       "runs": [
+        {
+         "in_progress": 33.06272661133535,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.47840419200938,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 132.41251720625058,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 265.0731626265456,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 529.1770701460647,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9999502190362406,
+         "window": "steady"
+        },
+        {
+         "in_progress": 791.9076300717078,
+         "meets": true,
+         "n": 960,
+         "slo": 0.9943470950042037,
+         "window": "steady"
+        },
+        {
+         "in_progress": 860.1386406391952,
+         "meets": true,
+         "n": 1040,
+         "slo": 0.9610882278159166,
+         "window": "steady"
+        },
+        {
+         "in_progress": 927.6151582686718,
+         "meets": false,
+         "n": 1120,
+         "slo": 0.8799567616771918,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1064.7379177367343,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.7851370635868844,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.11608422044139563,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 33.06272661133535,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.05359596234470777,
+       "probe_n": 40,
+       "scale": 0.9077817224773691,
+       "slo": 1.0,
+       "usd": 2.627844249541775
+      }
+     }
+    },
+    "4": {
+     "b200": {
+      "new": {
+       "devices": 4,
+       "hi": 55,
+       "in_progress": 40.96248664085722,
+       "lo": 50,
+       "per_chip": 10.240621660214305,
+       "runs": [
+        {
+         "in_progress": 34.04701321816491,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9542699724517907,
+         "window": "steady"
+        },
+        {
+         "in_progress": 40.96248664085722,
+         "meets": true,
+         "n": 50,
+         "slo": 0.9268578115857227,
+         "window": "steady"
+        },
+        {
+         "in_progress": 45.584163858157815,
+         "meets": false,
+         "n": 55,
+         "slo": 0.8980548801667245,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.55032576680291,
+         "meets": false,
+         "n": 60,
+         "slo": 0.8982158028887001,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.37867405912075,
+         "meets": false,
+         "n": 80,
+         "slo": 0.811577752553916,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.07425400011946097,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 4,
+       "in_progress": 34.04701321816491,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 7.024973805205236,
+       "probe_n": 40,
+       "scale": 0.8253262934038796,
+       "slo": 0.9542699724517907,
+       "usd": 0.08699284445538373
+      }
+     },
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 40,
+       "in_progress": 30.97513493872366,
+       "lo": 37,
+       "per_chip": 5.162522489787277,
+       "runs": [
+        {
+         "in_progress": 18.37943458732549,
+         "meets": true,
+         "n": 20,
+         "slo": 0.9360917656698075,
+         "window": "steady"
+        },
+        {
+         "in_progress": 25.249462620123992,
+         "meets": true,
+         "n": 30,
+         "slo": 0.9376904842533017,
+         "window": "steady"
+        },
+        {
+         "in_progress": 30.183944731107953,
+         "meets": true,
+         "n": 35,
+         "slo": 0.9181617878501731,
+         "window": "steady"
+        },
+        {
+         "in_progress": 30.97513493872366,
+         "meets": true,
+         "n": 37,
+         "slo": 0.9193893129770992,
+         "window": "steady"
+        },
+        {
+         "in_progress": 34.23930549638869,
+         "meets": false,
+         "n": 40,
+         "slo": 0.8980716253443526,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.056332465113823074,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 13.556295460600913,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 1.9893039883707235,
+       "probe_n": 16,
+       "scale": 0.8804635429283614,
+       "slo": 0.9479495268138801,
+       "usd": 0.18172617544745817
+      }
+     },
+     "h100": {
+      "new": {
+       "devices": 8,
+       "hi": 42,
+       "in_progress": 34.208158123909236,
+       "lo": 40,
+       "per_chip": 4.2760197654886545,
+       "runs": [
+        {
+         "in_progress": 34.208158123909236,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9019283746556473,
+         "window": "steady"
+        },
+        {
+         "in_progress": 34.92448893364253,
+         "meets": false,
+         "n": 42,
+         "slo": 0.868117461982171,
+         "window": "steady"
+        },
+        {
+         "in_progress": 37.20376794123401,
+         "meets": false,
+         "n": 45,
+         "slo": 0.8226997985224983,
+         "window": "steady"
+        },
+        {
+         "in_progress": 41.24039941192263,
+         "meets": false,
+         "n": 50,
+         "slo": 0.7413692217671153,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.82277596430473,
+         "meets": false,
+         "n": 60,
+         "slo": 0.5937128292268479,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.82650121626666,
+         "meets": false,
+         "n": 80,
+         "slo": 0.29650649514440663,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.10702665734468639,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 8,
+       "in_progress": 34.208158123909236,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 3.426048832969091,
+       "probe_n": 40,
+       "scale": 0.8012238064520661,
+       "slo": 0.9019283746556473,
+       "usd": 0.1331178459221239
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1120,
+       "in_progress": 859.3367560486811,
+       "lo": 1040,
+       "per_chip": 1.534529921515502,
+       "runs": [
+        {
+         "in_progress": 32.95886217071713,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 65.88407123331388,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 131.97037255465756,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 263.37161331062555,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 526.3728015487642,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9999336253816541,
+         "window": "steady"
+        },
+        {
+         "in_progress": 790.9509485109752,
+         "meets": true,
+         "n": 960,
+         "slo": 0.9922452320899154,
+         "window": "steady"
+        },
+        {
+         "in_progress": 859.3367560486811,
+         "meets": true,
+         "n": 1040,
+         "slo": 0.9556572590897534,
+         "window": "steady"
+        },
+        {
+         "in_progress": 926.7653354254588,
+         "meets": false,
+         "n": 1120,
+         "slo": 0.8982097817223266,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1062.39687562256,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.7937325766626842,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.11636508822204075,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 32.95886217071713,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.05361667292646675,
+       "probe_n": 40,
+       "scale": 0.9109943384361704,
+       "slo": 1.0,
+       "usd": 2.6124288971691945
+      }
+     }
+    },
+    "5": {
+     "b200": {
+      "new": {
+       "devices": 4,
+       "hi": 60,
+       "in_progress": 45.41428361283634,
+       "lo": 55,
+       "per_chip": 11.353570903209086,
+       "runs": [
+        {
+         "in_progress": 33.953637251518614,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9539944903581267,
+         "window": "steady"
+        },
+        {
+         "in_progress": 40.90183871704407,
+         "meets": true,
+         "n": 50,
+         "slo": 0.9258825824068656,
+         "window": "steady"
+        },
+        {
+         "in_progress": 45.41428361283634,
+         "meets": true,
+         "n": 55,
+         "slo": 0.9100382077110107,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.45055028141582,
+         "meets": false,
+         "n": 60,
+         "slo": 0.8995751911639762,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.20971367656914,
+         "meets": false,
+         "n": 80,
+         "slo": 0.8408374322108715,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.07019052460174696,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 4,
+       "in_progress": 33.953637251518614,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 7.041710533874396,
+       "probe_n": 40,
+       "scale": 0.8295677404705085,
+       "slo": 0.9539944903581267,
+       "usd": 0.08685256712223385
+      }
+     },
+     "capacity": {
+      "new": {
+       "devices": 6,
+       "hi": 42,
+       "in_progress": 34.146152811307374,
+       "lo": 40,
+       "per_chip": 5.691025468551229,
+       "runs": [
+        {
+         "in_progress": 34.146152811307374,
+         "meets": true,
+         "n": 40,
+         "slo": 0.9068870523415978,
+         "window": "steady"
+        },
+        {
+         "in_progress": 34.98147266149381,
+         "meets": false,
+         "n": 42,
+         "slo": 0.889092815941269,
+         "window": "steady"
+        },
+        {
+         "in_progress": 37.109159676183125,
+         "meets": false,
+         "n": 45,
+         "slo": 0.8652339377658383,
+         "window": "steady"
+        },
+        {
+         "in_progress": 41.26066090427343,
+         "meets": false,
+         "n": 50,
+         "slo": 0.8096352642871075,
+         "window": "steady"
+        },
+        {
+         "in_progress": 49.46170088268012,
+         "meets": false,
+         "n": 60,
+         "slo": 0.7179269328802039,
+         "window": "steady"
+        },
+        {
+         "in_progress": 66.12490558360273,
+         "meets": false,
+         "n": 80,
+         "slo": 0.42918400807163576,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.05426350805469155,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 6,
+       "in_progress": 34.146152811307374,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.8040496767171295,
+       "probe_n": 40,
+       "scale": 0.844144821221491,
+       "slo": 0.9068870523415978,
+       "usd": 0.06412565121538631
+      }
+     },
+     "h100": {
+      "new": {
+       "devices": 8,
+       "hi": 40,
+       "in_progress": 31.033688583865285,
+       "lo": 37,
+       "per_chip": 3.8792110729831606,
+       "runs": [
+        {
+         "in_progress": 6.787356498814617,
+         "meets": true,
+         "n": 20,
+         "slo": 0.9434657927079066,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 25.887550759470287,
+         "meets": true,
+         "n": 30,
+         "slo": 0.9238062986793092,
+         "window": "steady"
+        },
+        {
+         "in_progress": 30.31760143915095,
+         "meets": true,
+         "n": 35,
+         "slo": 0.9282341831916903,
+         "window": "steady"
+        },
+        {
+         "in_progress": 31.033688583865285,
+         "meets": true,
+         "n": 37,
+         "slo": 0.9285496183206107,
+         "window": "steady"
+        },
+        {
+         "in_progress": 34.22583513118152,
+         "meets": false,
+         "n": 40,
+         "slo": 0.8964187327823692,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.11139034756256783,
+       "whole_run_windows": 1
+      },
+      "old": {
+       "devices": 8,
+       "in_progress": 13.524705143684955,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 1.391015374981313,
+       "probe_n": 16,
+       "scale": 0.8227996752333282,
+       "slo": 0.9558359621451105,
+       "usd": 0.38931224680696425
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 560,
+       "hi": 1120,
+       "in_progress": 859.723353031689,
+       "lo": 1040,
+       "per_chip": 1.5352202732708733,
+       "runs": [
+        {
+         "in_progress": 32.97663424304814,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 65.42823257603382,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 132.143825443315,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 264.93835197036526,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 528.2756259442604,
+         "meets": true,
+         "n": 640,
+         "slo": 0.9997510951812028,
+         "window": "steady"
+        },
+        {
+         "in_progress": 792.3844884756705,
+         "meets": true,
+         "n": 960,
+         "slo": 0.9911943006327714,
+         "window": "steady"
+        },
+        {
+         "in_progress": 859.723353031689,
+         "meets": true,
+         "n": 1040,
+         "slo": 0.9534197813374015,
+         "window": "steady"
+        },
+        {
+         "in_progress": 925.9756816453298,
+         "meets": false,
+         "n": 1120,
+         "slo": 0.8867649011018187,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1061.3996528143011,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.7888955263507235,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.11677793788931963,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 560,
+       "in_progress": 32.97663424304814,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.05041002754024009,
+       "probe_n": 40,
+       "scale": 0.8560490198749008,
+       "slo": 1.0,
+       "usd": 2.774514906103498
+      }
+     }
+    }
+   },
+   "share": null,
+   "size": "70b",
+   "t": null
+  },
+  {
+   "cell": "8B, t 0.2, 50% tool share",
+   "light_latency_p50_s": {
+    "1": {
+     "capacity": 35.78816665865476,
+     "speed": 30.521641633828484
+    },
+    "2": {
+     "capacity": 47.961329488869055,
+     "speed": 41.50310262785554
+    },
+    "3": {
+     "capacity": 39.18211215672707,
+     "speed": 33.53915840124591
+    },
+    "4": {
+     "capacity": 66.76108104586983,
+     "speed": 58.868425458062674
+    },
+    "5": {
+     "capacity": 82.16444494776506,
+     "speed": 71.53701916009054
+    }
+   },
+   "new": {
+    "break_even_usd_per_hour": {
+     "cv": 0.2591825236619154,
+     "max": 1.901950018126379,
+     "mean": 1.3745244641633707,
+     "min": 0.9692995197546403,
+     "n": 5,
+     "sd": 0.35625271945690445,
+     "values": [
+      1.901950018126379,
+      1.4937376545675205,
+      1.1491109890181372,
+      1.358524139350176,
+      0.9692995197546403
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.1464535434037831,
+      "max": 112.13669877112658,
+      "mean": 90.77610391628595,
+      "min": 75.58122601290279,
+      "n": 5,
+      "sd": 13.29448207493011
+     },
+     "usd_per_task": {
+      "cv": 0.37030989866008895,
+      "max": 0.0027166627785751313,
+      "mean": 0.001744624646168243,
+      "min": 0.000953539398888181,
+      "n": 5,
+      "sd": 0.0006460517759224557
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.0381535640310423,
+      "max": 22.517074384713766,
+      "mean": 21.146148067392858,
+      "min": 20.587545394484366,
+      "n": 5,
+      "sd": 0.8068009142991748
+     },
+     "usd_per_task": {
+      "cv": 0.2445741022370348,
+      "max": 0.005695096984023207,
+      "mean": 0.004365261648015204,
+      "min": 0.0027547561130394495,
+      "n": 5,
+      "sd": 0.0010676299485930774
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      2.28144201369852,
+      2.909948594072915
+     ],
+     "cv_of_ratio_approx": 0.12812374230266332,
+     "geo_mean": 2.576602216140646,
+     "max": 2.888979853639474,
+     "min": 2.0963577183511313,
+     "n": 5,
+     "pi90_new_seed": [
+      1.912587801403217,
+      3.471149912882489
+     ],
+     "sd_log": 0.1276025566682995,
+     "values": [
+      2.76087983117414,
+      2.7320656862827994,
+      2.888979853639474,
+      2.0963577183511313,
+      2.4859267864074526
+     ]
+    }
+   },
+   "old": {
+    "break_even_usd_per_hour": {
+     "cv": 0.652670882327461,
+     "max": 124.35857553378113,
+     "mean": 76.94260825484177,
+     "min": 18.713960354805636,
+     "n": 5,
+     "sd": 50.21820001826376,
+     "values": [
+      124.35857553378113,
+      114.70980021412375,
+      99.92757573385222,
+      27.003129437646127,
+      18.713960354805636
+     ]
+    },
+    "capacity": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.540880736721373,
+      "max": 19.230666545033138,
+      "mean": 12.128154236178975,
+      "min": 4.480382084113856,
+      "n": 5,
+      "sd": 6.559884998334926
+     },
+     "usd_per_task": {
+      "cv": 0.6232314421778898,
+      "max": 0.014437300262470287,
+      "mean": 0.008043219921011252,
+      "min": 0.0033457246491931953,
+      "n": 5,
+      "sd": 0.005012787551125776
+     }
+    },
+    "speed": {
+     "seeds_with_no_result": 0,
+     "sessions_per_chip": {
+      "cv": 0.6998283052900176,
+      "max": 0.745350213684879,
+      "mean": 0.38597321463449424,
+      "min": 0.1721060613509383,
+      "n": 5,
+      "sd": 0.27011498068499834
+     },
+     "usd_per_task": {
+      "cv": 0.48787236253339394,
+      "max": 0.20912958936151202,
+      "mean": 0.1398017630952736,
+      "min": 0.06017834793991594,
+      "n": 5,
+      "sd": 0.06820541644762497
+     }
+    },
+    "speed_cheaper_seeds": 0,
+    "speed_over_capacity": {
+     "ci90_mean": [
+      7.080839120567231,
+      46.31867272899547
+     ],
+     "cv_of_ratio_approx": 1.2798812074257078,
+     "geo_mean": 18.11008199518218,
+     "max": 62.50651541570899,
+     "min": 5.100612775582022,
+     "n": 5,
+     "pi90_new_seed": [
+      1.8152275677428427,
+      180.67986389169073
+     ],
+     "sd_log": 0.9849149246882537,
+     "values": [
+      36.79266949210949,
+      62.50651541570899,
+      13.614872565522669,
+      5.100612775582022,
+      12.197745285577604
+     ]
+    }
+   },
+   "seeds": {
+    "1": {
+     "capacity": {
+      "new": {
+       "devices": 2,
+       "hi": 220,
+       "in_progress": 179.43835791528772,
+       "lo": 200,
+       "per_chip": 89.71917895764386,
+       "runs": [
+        {
+         "in_progress": 35.523254445613254,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 72.28478809604323,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 144.21102304825277,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 179.43835791528772,
+         "meets": true,
+         "n": 200,
+         "slo": 0.998046875,
+         "window": "steady"
+        },
+        {
+         "in_progress": 198.14336031410934,
+         "meets": false,
+         "n": 220,
+         "slo": 0.8378950798305637,
+         "window": "steady"
+        },
+        {
+         "in_progress": 215.56431029935152,
+         "meets": false,
+         "n": 240,
+         "slo": 0.5477196561270581,
+         "window": "steady"
+        },
+        {
+         "in_progress": 288.31921681363195,
+         "meets": false,
+         "n": 320,
+         "slo": 0.27835616438356164,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.0015801234999274223,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 2,
+       "in_progress": 35.523254445613254,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 14.962745283625411,
+       "probe_n": 40,
+       "scale": 0.8424197341791217,
+       "slo": 1.0,
+       "usd": 0.005082803261998074
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 48,
+       "hi": 1200,
+       "in_progress": 988.2021789352495,
+       "lo": 1120,
+       "per_chip": 20.587545394484366,
+       "runs": [
+        {
+         "in_progress": 10.355991322577232,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 70.11640179554023,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 141.16389895538117,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 277.43008934871665,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 560.8391053515218,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 846.061492407873,
+         "meets": true,
+         "n": 960,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 988.2021789352495,
+         "meets": true,
+         "n": 1120,
+         "slo": 0.9996557874644053,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1058.805022470976,
+         "meets": false,
+         "n": 1200,
+         "slo": 0.8993092996823362,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1131.8831569507524,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.7511688311688312,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.004362531101713913,
+       "whole_run_windows": 1
+      },
+      "old": {
+       "devices": 48,
+       "in_progress": 10.355991322577232,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.2189053640783247,
+       "probe_n": 40,
+       "scale": 1.0146259443895187,
+       "slo": 1.0,
+       "usd": 0.18700990051211114
+      }
+     }
+    },
+    "2": {
+     "capacity": {
+      "new": {
+       "devices": 2,
+       "hi": 220,
+       "in_progress": 179.8039870203919,
+       "lo": 200,
+       "per_chip": 89.90199351019595,
+       "runs": [
+        {
+         "in_progress": 34.964210936281496,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 71.17561703053097,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 144.4633350534232,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 179.8039870203919,
+         "meets": true,
+         "n": 200,
+         "slo": 0.9976129269188395,
+         "window": "steady"
+        },
+        {
+         "in_progress": 198.81151118301264,
+         "meets": false,
+         "n": 220,
+         "slo": 0.8845579698125726,
+         "window": "steady"
+        },
+        {
+         "in_progress": 217.95753078195804,
+         "meets": false,
+         "n": 240,
+         "slo": 0.8201417156641038,
+         "window": "steady"
+        },
+        {
+         "in_progress": 290.01536315030086,
+         "meets": false,
+         "n": 320,
+         "slo": 0.32415971125648546,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.0015471084806159615,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 2,
+       "in_progress": 34.964210936281496,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 19.230666545033138,
+       "probe_n": 40,
+       "scale": 1.1000200507930211,
+       "slo": 1.0,
+       "usd": 0.0033457246491931953
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 48,
+       "hi": 1200,
+       "in_progress": 999.7254636803522,
+       "lo": 1120,
+       "per_chip": 20.827613826674003,
+       "runs": [
+        {
+         "in_progress": 6.962126592646227,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 69.26446279709317,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 139.66143762813485,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 281.4285148599719,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 566.5148028756477,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 855.3387330451106,
+         "meets": true,
+         "n": 960,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 999.7254636803522,
+         "meets": true,
+         "n": 1120,
+         "slo": 0.9439485897893609,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1069.6568302177143,
+         "meets": false,
+         "n": 1200,
+         "slo": 0.7713553444896728,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1146.3927732076813,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.7047290807390248,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.004226801992847986,
+       "whole_run_windows": 1
+      },
+      "old": {
+       "devices": 48,
+       "in_progress": 6.962126592646227,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.1721060613509383,
+       "probe_n": 40,
+       "scale": 1.1865758019354098,
+       "slo": 1.0,
+       "usd": 0.20912958936151202
+      }
+     }
+    },
+    "3": {
+     "capacity": {
+      "new": {
+       "devices": 2,
+       "hi": 280,
+       "in_progress": 224.27339754225315,
+       "lo": 260,
+       "per_chip": 112.13669877112658,
+       "runs": [
+        {
+         "in_progress": 6.789970082130128,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 68.50656930854923,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 137.76031102555174,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 206.49264396590263,
+         "meets": true,
+         "n": 240,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 224.27339754225315,
+         "meets": true,
+         "n": 260,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 241.95282170844376,
+         "meets": false,
+         "n": 280,
+         "slo": 0.8574971069598281,
+         "window": "steady"
+        },
+        {
+         "in_progress": 276.98999788452244,
+         "meets": false,
+         "n": 320,
+         "slo": 0.671001494768311,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.000953539398888181,
+       "whole_run_windows": 1
+      },
+      "old": {
+       "devices": 2,
+       "in_progress": 6.789970082130128,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 4.480382084113856,
+       "probe_n": 40,
+       "scale": 1.3197059868953898,
+       "slo": 1.0,
+       "usd": 0.012416708175973248
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 48,
+       "hi": 1360,
+       "in_progress": 1080.8195704662608,
+       "lo": 1280,
+       "per_chip": 22.517074384713766,
+       "runs": [
+        {
+         "in_progress": 6.444905653807633,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 11.044194764812625,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 23.908503997191403,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 50.60549727810618,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 532.5184215296779,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1080.8195704662608,
+         "meets": true,
+         "n": 1280,
+         "slo": 0.9267699115044248,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1149.4159411401833,
+         "meets": false,
+         "n": 1360,
+         "slo": 0.8380678869243279,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1218.2730046877869,
+         "meets": false,
+         "n": 1440,
+         "slo": 0.745831293848915,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1358.0806114741818,
+         "meets": false,
+         "n": 1600,
+         "slo": 0.6290687759122585,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1636.0722126961987,
+         "meets": false,
+         "n": 1920,
+         "slo": 0.4948115516397455,
+         "window": "steady"
+        },
+        {
+         "in_progress": 2196.418961408259,
+         "meets": false,
+         "n": 2560,
+         "slo": 0.21851981116478994,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.0027547561130394495,
+       "whole_run_windows": 4
+      },
+      "old": {
+       "devices": 48,
+       "in_progress": 6.444905653807633,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.18602326317249998,
+       "probe_n": 40,
+       "scale": 1.3854534281668966,
+       "slo": 1.0,
+       "usd": 0.1690518994991592
+      }
+     }
+    },
+    "4": {
+     "capacity": {
+      "new": {
+       "devices": 2,
+       "hi": 180,
+       "in_progress": 151.16245202580558,
+       "lo": 170,
+       "per_chip": 75.58122601290279,
+       "runs": [
+        {
+         "in_progress": 13.516764569059248,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "whole run"
+        },
+        {
+         "in_progress": 71.56173627527198,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 141.98754308059353,
+         "meets": true,
+         "n": 160,
+         "slo": 0.9944322927023265,
+         "window": "steady"
+        },
+        {
+         "in_progress": 151.16245202580558,
+         "meets": true,
+         "n": 170,
+         "slo": 0.9091760299625468,
+         "window": "steady"
+        },
+        {
+         "in_progress": 159.62937161694074,
+         "meets": false,
+         "n": 180,
+         "slo": 0.7402620087336245,
+         "window": "steady"
+        },
+        {
+         "in_progress": 178.69377694393359,
+         "meets": false,
+         "n": 200,
+         "slo": 0.6207989854153456,
+         "window": "steady"
+        },
+        {
+         "in_progress": 214.9964982395813,
+         "meets": false,
+         "n": 240,
+         "slo": 0.4056045257203,
+         "window": "steady"
+        },
+        {
+         "in_progress": 287.59930369881306,
+         "meets": false,
+         "n": 320,
+         "slo": 0.24534099920697858,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.0027166627785751313,
+       "whole_run_windows": 1
+      },
+      "old": {
+       "devices": 2,
+       "in_progress": 13.516764569059248,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 5.8581184186239055,
+       "probe_n": 40,
+       "scale": 0.8667929945356182,
+       "slo": 1.0,
+       "usd": 0.014437300262470287
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 48,
+       "hi": 1200,
+       "in_progress": 988.4141396528996,
+       "lo": 1120,
+       "per_chip": 20.591961242768743,
+       "runs": [
+        {
+         "in_progress": 33.87695639058554,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 65.85998032386749,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 133.53904604769664,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 269.9758479234571,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 548.9540848569702,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 840.1128647121924,
+         "meets": true,
+         "n": 960,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 988.4141396528996,
+         "meets": true,
+         "n": 1120,
+         "slo": 0.997318732183681,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1059.7835699361535,
+         "meets": false,
+         "n": 1200,
+         "slo": 0.8726942609793964,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1132.56068669741,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.4868115584094838,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.005695096984023207,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 48,
+       "in_progress": 33.87695639058554,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.6074811708858293,
+       "probe_n": 40,
+       "scale": 0.8607354175011769,
+       "slo": 1.0,
+       "usd": 0.07363907816366962
+      }
+     }
+    },
+    "5": {
+     "capacity": {
+      "new": {
+       "devices": 2,
+       "hi": 200,
+       "in_progress": 173.08284465912115,
+       "lo": 190,
+       "per_chip": 86.54142232956058,
+       "runs": [
+        {
+         "in_progress": 36.10471141895726,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 72.37747119836317,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 146.0013931537654,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 163.93724899329297,
+         "meets": true,
+         "n": 180,
+         "slo": 0.99902950310559,
+         "window": "steady"
+        },
+        {
+         "in_progress": 173.08284465912115,
+         "meets": true,
+         "n": 190,
+         "slo": 0.940317345834836,
+         "window": "steady"
+        },
+        {
+         "in_progress": 182.84938965289848,
+         "meets": false,
+         "n": 200,
+         "slo": 0.842706203135651,
+         "window": "steady"
+        },
+        {
+         "in_progress": 219.56549017900923,
+         "meets": false,
+         "n": 240,
+         "slo": 0.6377806377806378,
+         "window": "steady"
+        },
+        {
+         "in_progress": 293.25287833700753,
+         "meets": false,
+         "n": 320,
+         "slo": 0.23947939262472884,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.0019256890728345192,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 2,
+       "in_progress": 36.10471141895726,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 16.108858849498564,
+       "probe_n": 40,
+       "scale": 0.8923410943559236,
+       "slo": 1.0,
+       "usd": 0.004933563255421454
+      }
+     },
+     "speed": {
+      "new": {
+       "devices": 48,
+       "hi": 1200,
+       "in_progress": 1017.9141834395236,
+       "lo": 1120,
+       "per_chip": 21.20654548832341,
+       "runs": [
+        {
+         "in_progress": 36.48653765848837,
+         "meets": true,
+         "n": 40,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 71.55636562840662,
+         "meets": true,
+         "n": 80,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 144.01698019051634,
+         "meets": true,
+         "n": 160,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 289.38888182426354,
+         "meets": true,
+         "n": 320,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 579.6525860786595,
+         "meets": true,
+         "n": 640,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 871.6643241152692,
+         "meets": true,
+         "n": 960,
+         "slo": 1.0,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1017.9141834395236,
+         "meets": true,
+         "n": 1120,
+         "slo": 0.9858561173056362,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1089.9563826780595,
+         "meets": false,
+         "n": 1200,
+         "slo": 0.87996567996568,
+         "window": "steady"
+        },
+        {
+         "in_progress": 1162.4089869825668,
+         "meets": false,
+         "n": 1280,
+         "slo": 0.7726661647666164,
+         "window": "steady"
+        }
+       ],
+       "status": "bracketed",
+       "usd": 0.004787122048451463,
+       "whole_run_windows": 0
+      },
+      "old": {
+       "devices": 48,
+       "in_progress": 36.48653765848837,
+       "limit": "busy",
+       "meets": true,
+       "per_chip": 0.745350213684879,
+       "probe_n": 40,
+       "scale": 0.9805482392366965,
+       "slo": 1.0,
+       "usd": 0.06017834793991594
+      }
+     }
+    }
+   },
+   "share": 0.5,
+   "size": "8b",
+   "t": 0.2
+  }
+ ],
+ "consequences": [
+  {
+   "changes": "No winner changes in the six cells; the margin in the coding corner is 1.1x to 2.0x, inside seed noise for a single seed",
+   "claim": "Capacity-first cheaper per task in 36 of 36 cells (70B) and 36 of 36 (8B)",
+   "quote": "'capacity-first was cheaper in every cell re-run with a measured capacity, by 1.1x to 27x'; do not quote 36 of 36 or 72 of 72 until the map is re-run",
+   "report": "INV-15",
+   "verdict": "Holds in the six re-run cells (all five seeds each) but not for the reason or by the margin stated"
+  },
+  {
+   "changes": "The cost gap shrinks most in the coding corner (to 1.1x to 2.0x); the reasoning corner stays at 9x to 27x",
+   "claim": "Speed-first 19.9x to 55.9x dearer (70B), 8.3x to 47.5x (8B)",
+   "quote": "a band, not a range: 'between about 1x and 30x depending on the workload corner'; ratios above 10x only in the reasoning corner",
+   "report": "INV-15",
+   "verdict": "Does not survive: the six cells give 1.1x to 26.8x with the bracketing probe against 5.1x to 62.5x with the old probe on the same seeds"
+  },
+  {
+   "changes": "No winner change for `agent`",
+   "claim": "Measured presets (70B): `agent` 15.3x, `agent-measured` 10.4x, `agent-public` 48.4x",
+   "quote": "'`agent`: about 2x to 3x'; the other two without a figure",
+   "report": "INV-15",
+   "verdict": "`agent`: 27.6x (old probe, five seeds, 14.4x to 43.3x) against 2.1x (2.1x to 2.2x) with the bracketing probe; the other two presets were not re-run"
+  },
+  {
+   "changes": "The price-parity argument weakens in the coding corner",
+   "claim": "Closest approach to parity: the speed-first chip's price would have to be 4.7% (70B) of the rule's",
+   "quote": "'the speed-first chip would have to cost about two thirds of the price rule in the coding corner, 5% to 10% in the reasoning corner'",
+   "report": "INV-15",
+   "verdict": "Does not survive: that fraction is about the reciprocal of the cost ratio, so about two thirds in the coding corner and 5% to 10% in the reasoning corner"
+  },
+  {
+   "changes": "The 'upper estimate still capacity-first' argument is replaced by the measured ratio above",
+   "claim": "Stage-fill upper estimate: speed-first 2.0x to 9.2x dearer (70B)",
+   "quote": "drop the stage-fill reading from the headline",
+   "report": "INV-15",
+   "verdict": "Superseded: the bracketed capacity already measures the pipeline full of sessions; the stage-fill factor is not applied"
+  },
+  {
+   "changes": "None",
+   "claim": "Speed-first finishes tasks sooner in every point (70B 3% to 41% shorter p50)",
+   "quote": "keep",
+   "report": "INV-15",
+   "verdict": "Unaffected: latency comes from the light-load run, not the capacity probe"
+  },
+  {
+   "changes": "Headline 1 of INV-16 (a smaller KV moves capacity-first further ahead) is untested under the new probe",
+   "claim": "Speed-first over capacity-first 25.6x to 52.6x (dense), 43.6x to 78.9x (latent), 43.6x to 81.6x (hybrid), 24.5x to 79.5x (Mixtral-8x22B)",
+   "quote": "do not quote per-shape ranges; 'the ordering of shapes (a smaller KV helps capacity-first more) has not been re-tested with a measured capacity'",
+   "report": "INV-16",
+   "verdict": "Does not survive as ranges (dense row re-run in the six cells: 1.1x to 26.8x); the other shapes were not re-run"
+  },
+  {
+   "changes": "The 'no crossover' conclusion is open for the coding corner",
+   "claim": "No crossover down to 1/16 of dense KV per token",
+   "quote": "'no crossover was found with the old probe; a re-run with a measured capacity is needed'",
+   "report": "INV-16",
+   "verdict": "Not established: the ladder cell's ratio was 25.6x to 49.0x with the old probe; the ladder was not re-run, and in the coding corner the dense ratio is already 1.1x to 2.0x"
+  },
+  {
+   "changes": "None",
+   "claim": "Second seed: largest change in a cell's ratio 69% (46.5x to 14.3x); `agent` 15.3x to 42.9x",
+   "quote": "'a single-seed ratio can move by a factor of two to three'",
+   "report": "INV-16",
+   "verdict": "Confirmed and extended: with the old probe the seed spread of the ratio is 4% to 128%; with the bracketing probe 2% to 28%"
+  },
+  {
+   "changes": "The exception is not robust: the two designs are tied within seed noise on `agent`",
+   "claim": "Four-stack chip cheapest in 11 of 12 cells; exception dense `agent` where B200 ($0.0868) beats it ($0.181)",
+   "quote": "'the four-stack chip is cheaper than B200 on `agent` ' with the measured capacity; cheapest per seed: b200, b200, capacity, capacity, capacity",
+   "report": "INV-16",
+   "verdict": "The exception was the ladder gap: the four-stack chip is $0.0554 and B200 $0.0613 a task with the bracketing probe (old probe over five seeds: four-stack $0.112, B200 $0.0864)"
+  },
+  {
+   "changes": "Open: the 70B ratios would rise and the 8B verdict (speed-first cheaper in two of three cells) is not safe",
+   "claim": "Speed-first over capacity-first at the simulated per-stage fill: 70B 3.2x to 3.8x, 8B 0.27x to 1.57x; v* $4.64 to $16 (70B)",
+   "quote": "keep 'provisional'; do not quote INV-18's 8B 'speed-first cheaper' until the capacity-first side is bracketed",
+   "report": "INV-18 (provisional)",
+   "verdict": "Not recomputed here. Its speed-first side is a per-stage simulation (a different model from the INV-15 design used in the six cells above) with the capacity-first side from the old probe, which in the six cells is 1.4x to 5.3x too dear against the bracketed capacity; its ratios are biased towards speed-first by about that factor"
+  },
+  {
+   "changes": "Changes INV-17's conclusion: a waiting developer justifies the speed-first design in these cells; an unattended agent (v* near zero) still does not",
+   "claim": "Break-even value of time $83 to $912 an hour (70B), $20 to $212 (8B); developer $57 to $147",
+   "quote": "'under a measured capacity the faster design pays for itself at a wage of a few dollars an hour; the old probe put the break-even at $80 to $900'",
+   "report": "INV-17",
+   "verdict": "Does not survive: in the six cells v* is $19 to $311 with the old probe and under $1 to $11 with the bracketing probe on the same seeds"
+  },
+  {
+   "changes": "Open",
+   "claim": "Measured workloads (70B) $36, $91, $229 an hour",
+   "quote": "no figure for `agent-measured` and `agent-public` until re-run",
+   "report": "INV-17",
+   "verdict": "`agent`: $86 to $114 an hour old, $2 new; the other two presets were not re-run"
+  },
+  {
+   "changes": "Open",
+   "claim": "Tool time is shared, so the median break-even rises from $141 to $433 an hour with tool share",
+   "quote": "drop the dollar figures",
+   "report": "INV-17",
+   "verdict": "Not tested with the new probe; its sign comes from the speed-first cost per task, which changes by 20x to 50x"
+  }
+ ],
+ "headlines": [
+  {
+   "detail": "Native KV at 40 sessions held 89.4% of calls inside the target and missed, so the probe fell to 16 sessions ($0.181 a task); INV-08's pick (KV parked to LPDDR5X) held 90.2% and passed ($0.0658). Native KV also passes at 24 to 36 sessions ($0.0674 at 36), which the ladder never tries; a one-point change of the threshold alone gives $0.0652. Across five seeds and both KV modes the 40-session probe passes in 6 of 10 runs with the share ranging 88.5% to 91.4%. Method: re-ran the cell at 4 to 48 sessions for both KV modes, at three arrival rates and five seeds. Rung R4. Caveat: one cell; which KV mode is the better design was not the question.",
+   "headline": "The 2.75x was not two protocols: INV-08 and INV-15 run the same probe code, and one cell sat on the edge of the 90% target."
+  },
+  {
+   "detail": "Over five seeds the old probe's cost ratio (speed-first over capacity-first) has a coefficient of variation of 4% to 128% by cell (the log-scale spread, as a coefficient of variation of the ratio), and a 90% interval for one new seed as wide as 7.3x to 104.2x (`agent`) and 1.8x to 180.7x (8B). The size of the error is systematic, not only noise: a 560-device speed-first cluster loaded with 40 sessions is far from full, and the utilisation law (busy time near 99% at any load) said it was; bracketed by bisection it holds 500 to 1,700 sessions in progress at the target and its cost per task is 14x to 40x lower than the old probe gave (28x, 40x, 18x, 14x, 23x, 32x by cell; the capacity-first cost is 1.4x to 5.3x lower). Method: five seeds of the six cells with each probe. Rung R4. Caveat: five seeds; intervals approximate.",
+   "headline": "A cost ratio from one seed and the old probe is not a number: its seed-to-seed coefficient of variation is 4% to 128% across six cells, and the speed-first cost it rests on was 14x to 40x higher than the bracketed cost."
+  },
+  {
+   "detail": "Per cell (geometric mean over five seeds, then the range over seeds): 70B coding, 2% tool share 1.5x (1.1x to 2.0x); 70B coding, 50% tool share 1.5x (1.4x to 1.7x); 70B reasoning, 2% tool share 12.2x (8.6x to 14.3x); 70B reasoning, 50% tool share 20.2x (14.5x to 26.8x); 70B `agent` preset 2.1x (2.1x to 2.2x); 8B, t 0.2, 50% tool share 2.6x (2.1x to 2.9x). The seed spread of the new ratio is 2% to 28% (coefficient of variation). In the coding corner the speed-first design is within 2.0x of capacity-first on cost and faster on every task, and in all six cells the break-even value of time is a few dollars an hour, so INV-17's answer (a waiting developer rarely justifies speed-first) reverses: at any wage above about $11 an hour the faster design has the lower total, while an unattended agent (no wage) still prefers capacity-first. Method: bracketing probe, five seeds, six cells, v* from the same seeds' light-load latencies. Rung R4. Caveat: the speed-first cost holds only if the cluster is kept at about 500 to 1,700 sessions in progress; six cells, not the map.",
+   "headline": "With a measured capacity the cost ratio is 1.1x to 26.8x in these cells (INV-15 quoted 20x to 56x for 70B), the capacity-first design stays cheaper in 30 of 30 cell-seeds, and the break-even value of time in these cells falls from $19 to $311 an hour to under $1 to $11."
+  }
+ ],
+ "meta": {
+  "assumptions": [
+   {
+    "label": "Chosen by the brief; not a random sample of the map",
+    "name": "Cells",
+    "value": "Six cells: INV-15's 70B coding (input-to-output about 309 to 1) and reasoning (about 2 to 1) anchors at 2% and 50% tool share, the dense `agent` preset, and the 8B cell (shape 0.2, 50% tool share) where INV-15's capacity-first cost jumped 2.9x against its neighbour"
+   },
+   {
+    "label": "Five seeds give 4 degrees of freedom: the intervals are wide and approximate",
+    "name": "Seeds",
+    "value": "Seeds 1 to 5 change the generated tasks (point cells) and the arrival times; the cell's tool wait is recalibrated per seed (INV-16's rule). Seeds 1 and 2 reuse INV-15's and INV-16's cached runs where the job is identical"
+   },
+   {
+    "label": "Assumes the log ratio is roughly normal over seeds",
+    "name": "Intervals",
+    "value": "90% interval for the mean ratio: Student t (2.132) on the log of the per-seed ratios. 90% interval for one new seed (prediction interval): the same with the extra variance of one draw. The prediction interval is what a single-seed figure on the site should be read against"
+   },
+   {
+    "label": "Unchanged and still the default",
+    "name": "Old probe",
+    "value": "INV-08's: one run of 40 sessions arriving at 3 per second, then 16, 8 and 4 when the 90% target is missed; capacity is the sessions in progress times a utilisation-law factor (70% busy limit, 90% KV limit, at most 30x), `memory_hierarchy.score`"
+   },
+   {
+    "label": "New in INV-19; a measured point on each side",
+    "name": "Bracketing probe",
+    "value": "Opt-in `capacity_bisect.bisect_capacity`: start at 40, double while the 90% target is met (to 2,560) or halve while it is missed (to 4), then bisect on the integer session count until the largest met and the smallest missed are within 10%; the capacity is the sessions in progress of the largest met count, a measured point, with no utilisation-law factor (`score(..., extrapolate=False)`). Above 40 sessions the arrival rate is 3 x n / 40 per second so the burst keeps its 13 s length"
+   },
+   {
+    "label": "Same definition as INV-08",
+    "name": "What a probe is",
+    "value": "A burst of n sessions run to completion; sessions in progress is the average over the window where at least 80% of the peak are in progress. It is a transient, not a steady load"
+   },
+   {
+    "label": "As INV-08, INV-15; the speed-first cluster (560 devices, two instances) needs about 500 to 1,700 sessions in progress to be at its cost",
+    "name": "Price and everything else",
+    "value": "INV-08's price rule (an H100 at $3.00 an hour), $0.08 per kWh, PUE 1.3, INV-06's best software stack, INV-15's two designs; cost per task is at the capacity the probe finds, so a design is charged as if it were kept at that load"
+   },
+   {
+    "label": "INV-17's definition; negative or near zero means speed-first is cheaper or within cents",
+    "name": "Break-even value of time",
+    "value": "INV-17's v* = (cost of speed-first - cost of capacity-first) over (latency p50 of capacity-first - latency p50 of speed-first), latency from the light-load run of the same seed"
+   }
+  ],
+  "bisect": {
+   "max_runs": 16,
+   "n0": 40,
+   "n_max": 2560,
+   "n_min": 4,
+   "tol": 0.1
+  },
+  "brief": "INV-19",
+  "date": "2026-12-05",
+  "decisions": [
+   3,
+   12
+  ],
+  "intervals": "90%: Student t (4 degrees of freedom) on the log of the ratio over 5 seeds; the interval for ONE NEW SEED (prediction interval) is the one a published single-seed ratio should be read against",
+  "limits": [
+   "Six cells and five seeds: the intervals are for these cells; the other 66 cells of INV-15's map and the INV-16 shapes were not re-run with the bracketing probe.",
+   "Whether the target is met is noisy near the threshold (a 0.8-point change flips it), so a bracket is a bracket of the noise: the largest session count that met the target is not the largest that ever would (a coarse 10% bracket was used; a few speed-first brackets sit at a lower count than a neighbouring seed's).",
+   "The probe is a burst, not a steady load; the speed-first capacity is a number of sessions in progress at once (about 500 to 1,700), so the cost per task holds only if the cluster is kept that full.",
+   "The capacity-first design's session count is from a burst of 27 to 380 sessions at the 90% target; its sessions-in-progress average is over the 80%-of-peak window, which for runs under 20 s falls back to the whole run (counted in the JSON, `whole_run_windows`).",
+   "The old probe's `agent` and `agent-measured` presets hold 40 and 60 sessions of tasks; above that the trace is cycled with fresh arrival times and seeds.",
+   "Speed-first brackets are bounded at 2,560 sessions; every bracket in the six cells closed below it.",
+   "The stage-fill reading (INV-10's upper estimate) divides busy time per device by the stage count in the old utilisation law; with a measured capacity there is no busy-time factor, so it does not apply and was not recomputed.",
+   "No latency result changes: the task latencies are from light-load runs, not from the capacity probe."
+  ],
+  "probe_rate": 3.0,
+  "rung": "R4 (system-level simulation; nothing measured on hardware)",
+  "runs_in_audit_cache": 586,
+  "scale_cap": 30.0,
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "source_json": "Disaggregated_Inference_Sim examples/probe_audit.json",
+  "target": 0.9,
+  "u_max": 0.7
+ },
+ "protocol": {
+  "by_n": [
+   {
+    "busy_frac": 0.7408442902872435,
+    "in_progress": 2.8994597815497896,
+    "kv": "native",
+    "kv_peak": 0.4066682945237408,
+    "latency_mean_s": 345.2031750281047,
+    "limit": "busy",
+    "meets": true,
+    "n": 8,
+    "scale": 0.9448679151304423,
+    "slo": 0.9789303079416531,
+    "usd_per_task": 0.45064631968315394,
+    "window": "whole run"
+   },
+   {
+    "busy_frac": 0.7655512372098628,
+    "in_progress": 10.132279868692379,
+    "kv": "native",
+    "kv_peak": 0.8133365890474816,
+    "latency_mean_s": 614.1331737763372,
+    "limit": "busy",
+    "meets": true,
+    "n": 12,
+    "scale": 0.9143738080173814,
+    "slo": 0.966183574879227,
+    "usd_per_task": 0.23838320689482945,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.7944335972372432,
+    "in_progress": 13.535187793640825,
+    "kv": "native",
+    "kv_peak": 0.992119691891052,
+    "latency_mean_s": 599.688346334865,
+    "limit": "busy",
+    "meets": true,
+    "n": 16,
+    "scale": 0.881130911928134,
+    "slo": 0.9568874868559412,
+    "usd_per_task": 0.18092663313655782,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.8241349583047891,
+    "in_progress": 6.7955679012710375,
+    "kv": "native",
+    "kv_peak": 0.9929188217274524,
+    "latency_mean_s": 636.6807734684633,
+    "limit": "busy",
+    "meets": true,
+    "n": 20,
+    "scale": 0.8493754487006235,
+    "slo": 0.9438754608766898,
+    "usd_per_task": 0.39460344347827153,
+    "window": "whole run"
+   },
+   {
+    "busy_frac": 0.8296048174173785,
+    "in_progress": 20.841471119110526,
+    "kv": "native",
+    "kv_peak": 0.9927634353703745,
+    "latency_mean_s": 605.3455448354332,
+    "limit": "busy",
+    "meets": true,
+    "n": 24,
+    "scale": 0.8437752352730449,
+    "slo": 0.9298691860465116,
+    "usd_per_task": 0.12396128282164276,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.8275572917932984,
+    "in_progress": 23.810172960209414,
+    "kv": "native",
+    "kv_peak": 0.99267464316633,
+    "latency_mean_s": 546.840908891708,
+    "limit": "busy",
+    "meets": true,
+    "n": 28,
+    "scale": 0.8458628870070317,
+    "slo": 0.9386973180076629,
+    "usd_per_task": 0.0978784805304261,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.8366253744948936,
+    "in_progress": 27.65102556689634,
+    "kv": "native",
+    "kv_peak": 0.9924748607072299,
+    "latency_mean_s": 510.74640730189515,
+    "limit": "busy",
+    "meets": true,
+    "n": 32,
+    "scale": 0.8366946800085041,
+    "slo": 0.9240212342402123,
+    "usd_per_task": 0.07966738354732236,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.8322954696669016,
+    "in_progress": 31.19892553562113,
+    "kv": "native",
+    "kv_peak": 0.9930076139314968,
+    "latency_mean_s": 489.3869978628433,
+    "limit": "busy",
+    "meets": true,
+    "n": 36,
+    "scale": 0.8410474711344417,
+    "slo": 0.9228395061728395,
+    "usd_per_task": 0.06735541073110993,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.8365422110196771,
+    "in_progress": 34.1002068461697,
+    "kv": "native",
+    "kv_peak": 0.9926524451153189,
+    "latency_mean_s": 515.5679067528197,
+    "limit": "busy",
+    "meets": false,
+    "n": 40,
+    "scale": 0.8367778586411757,
+    "slo": 0.8939393939393939,
+    "usd_per_task": null,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.9446882935459526,
+    "in_progress": 36.575031012770225,
+    "kv": "native",
+    "kv_peak": 0.9932295944416081,
+    "latency_mean_s": 613.8724955445362,
+    "limit": "busy",
+    "meets": false,
+    "n": 44,
+    "scale": 0.7409851532853251,
+    "slo": 0.8700425722608112,
+    "usd_per_task": null,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.948813056181485,
+    "in_progress": 39.80494027208792,
+    "kv": "native",
+    "kv_peak": 0.9930076139314968,
+    "latency_mean_s": 635.9606887099175,
+    "limit": "busy",
+    "meets": false,
+    "n": 48,
+    "scale": 0.7377638781839305,
+    "slo": 0.8268565615462868,
+    "usd_per_task": null,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.7414688383956596,
+    "in_progress": 2.898907894078835,
+    "kv": "park-lpddr",
+    "kv_peak": 0.49825745299562696,
+    "latency_mean_s": 346.1907504764184,
+    "limit": "busy",
+    "meets": true,
+    "n": 8,
+    "scale": 0.9440720415366516,
+    "slo": 0.9789303079416531,
+    "usd_per_task": 0.45239603844690857,
+    "window": "whole run"
+   },
+   {
+    "busy_frac": 0.7733914935874998,
+    "in_progress": 10.132023298014776,
+    "kv": "park-lpddr",
+    "kv_peak": 0.9632400275255832,
+    "latency_mean_s": 617.2226629930669,
+    "limit": "busy",
+    "meets": true,
+    "n": 12,
+    "scale": 0.9051043434069055,
+    "slo": 0.9599723947550034,
+    "usd_per_task": 0.24201584223251654,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.7953256544424548,
+    "in_progress": 13.533156463606357,
+    "kv": "park-lpddr",
+    "kv_peak": 0.9885236076272503,
+    "latency_mean_s": 600.5073918977148,
+    "limit": "busy",
+    "meets": true,
+    "n": 16,
+    "scale": 0.8801426133936534,
+    "slo": 0.9658254468980021,
+    "usd_per_task": 0.18140489678712565,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.8295975878778246,
+    "in_progress": 6.794588941568196,
+    "kv": "park-lpddr",
+    "kv_peak": 0.9900108770449955,
+    "latency_mean_s": 639.4384605401608,
+    "limit": "busy",
+    "meets": true,
+    "n": 20,
+    "scale": 0.8437825883639014,
+    "slo": 0.9381401065137239,
+    "usd_per_task": 0.3989789584541763,
+    "window": "whole run"
+   },
+   {
+    "busy_frac": 0.8262607019766762,
+    "in_progress": 20.843154678313507,
+    "kv": "park-lpddr",
+    "kv_peak": 0.9900108770449955,
+    "latency_mean_s": 608.0717467050695,
+    "limit": "busy",
+    "meets": true,
+    "n": 24,
+    "scale": 0.8471902370830164,
+    "slo": 0.9433139534883721,
+    "usd_per_task": 0.12400280172933924,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.8297627554916558,
+    "in_progress": 23.814206567511285,
+    "kv": "park-lpddr",
+    "kv_peak": 0.9899886789939844,
+    "latency_mean_s": 549.6273018410332,
+    "limit": "busy",
+    "meets": true,
+    "n": 28,
+    "scale": 0.8436146300459484,
+    "slo": 0.9272030651340997,
+    "usd_per_task": 0.09861141123135642,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.8275829279202404,
+    "in_progress": 27.629872811843278,
+    "kv": "park-lpddr",
+    "kv_peak": 0.9900108770449955,
+    "latency_mean_s": 511.28879326794487,
+    "limit": "busy",
+    "meets": true,
+    "n": 32,
+    "scale": 0.8458366846197963,
+    "slo": 0.9276708692767087,
+    "usd_per_task": 0.07894481635516067,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.8327698640153242,
+    "in_progress": 31.14301910534983,
+    "kv": "park-lpddr",
+    "kv_peak": 0.9904104419631956,
+    "latency_mean_s": 494.4157923948455,
+    "limit": "busy",
+    "meets": true,
+    "n": 36,
+    "scale": 0.8405683613775906,
+    "slo": 0.9212962962962963,
+    "usd_per_task": 0.0681940354396528,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.8286613940868601,
+    "in_progress": 34.039381270822794,
+    "kv": "park-lpddr",
+    "kv_peak": 0.9904548380652178,
+    "latency_mean_s": 523.7929192564166,
+    "limit": "busy",
+    "meets": true,
+    "n": 40,
+    "scale": 0.8447358655719227,
+    "slo": 0.9016528925619834,
+    "usd_per_task": 0.06577386793971479,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.928778938989671,
+    "in_progress": 36.639026710400984,
+    "kv": "park-lpddr",
+    "kv_peak": 0.9899886789939844,
+    "latency_mean_s": 636.8546526698811,
+    "limit": "busy",
+    "meets": false,
+    "n": 44,
+    "scale": 0.7536777274056865,
+    "slo": 0.8509970871611025,
+    "usd_per_task": null,
+    "window": "steady"
+   },
+   {
+    "busy_frac": 0.9226197168700119,
+    "in_progress": 39.92609476442953,
+    "kv": "park-lpddr",
+    "kv_peak": 0.9905436302692624,
+    "latency_mean_s": 655.8504639090683,
+    "limit": "busy",
+    "meets": false,
+    "n": 48,
+    "scale": 0.7587091270656457,
+    "slo": 0.8136317395727365,
+    "usd_per_task": null,
+    "window": "steady"
+   }
+  ],
+  "one_difference_at_a_time": [
+   {
+    "in_progress": 13.535187793640825,
+    "kv": "native",
+    "probe_n": 16,
+    "scale": 0.881130911928134,
+    "slo": 0.9568874868559412,
+    "step": "INV-15 as run: native KV, target 90%, 40 then 16",
+    "usd_per_task": 0.18092663313655782
+   },
+   {
+    "in_progress": 34.039381270822794,
+    "kv": "park-lpddr",
+    "probe_n": 40,
+    "scale": 0.8447358655719227,
+    "slo": 0.9016528925619834,
+    "step": "swap the KV mode to park-lpddr (INV-08's pick): everything else equal",
+    "usd_per_task": 0.06577386793971479
+   },
+   {
+    "in_progress": 34.1002068461697,
+    "kv": "native",
+    "probe_n": 40,
+    "scale": 0.8367778586411757,
+    "slo": 0.8939393939393939,
+    "step": "native KV, target 89% instead of 90% (a 1-point change of the threshold)",
+    "usd_per_task": 0.06523641119913275
+   }
+  ],
+  "rate_swaps": [
+   {
+    "in_progress": 31.347717719511873,
+    "kv": "native",
+    "meets": true,
+    "rate": 1.0,
+    "slo": 0.9079889807162534,
+    "usd_per_task": 0.07075323258190619
+   },
+   {
+    "in_progress": 31.37566648163971,
+    "kv": "park-lpddr",
+    "meets": false,
+    "rate": 1.0,
+    "slo": 0.8972451790633609,
+    "usd_per_task": null
+   },
+   {
+    "in_progress": 34.84343515694454,
+    "kv": "native",
+    "meets": true,
+    "rate": 10.0,
+    "slo": 0.9118457300275482,
+    "usd_per_task": 0.06579890488234666
+   },
+   {
+    "in_progress": 34.82179937129881,
+    "kv": "park-lpddr",
+    "meets": false,
+    "rate": 10.0,
+    "slo": 0.8977961432506887,
+    "usd_per_task": null
+   }
+  ],
+  "seeds_at_40": [
+   {
+    "kv": "native",
+    "meets": false,
+    "seed": 1,
+    "slo": 0.8939393939393939
+   },
+   {
+    "kv": "native",
+    "meets": true,
+    "seed": 2,
+    "slo": 0.9055096418732782
+   },
+   {
+    "kv": "native",
+    "meets": true,
+    "seed": 3,
+    "slo": 0.9143250688705234
+   },
+   {
+    "kv": "native",
+    "meets": false,
+    "seed": 4,
+    "slo": 0.8980716253443526
+   },
+   {
+    "kv": "native",
+    "meets": true,
+    "seed": 5,
+    "slo": 0.9068870523415978
+   },
+   {
+    "kv": "park-lpddr",
+    "meets": true,
+    "seed": 1,
+    "slo": 0.9016528925619834
+   },
+   {
+    "kv": "park-lpddr",
+    "meets": true,
+    "seed": 2,
+    "slo": 0.9068870523415978
+   },
+   {
+    "kv": "park-lpddr",
+    "meets": false,
+    "seed": 3,
+    "slo": 0.8977961432506887
+   },
+   {
+    "kv": "park-lpddr",
+    "meets": true,
+    "seed": 4,
+    "slo": 0.9044077134986226
+   },
+   {
+    "kv": "park-lpddr",
+    "meets": false,
+    "seed": 5,
+    "slo": 0.8853994490358127
+   }
+  ]
+ }
+}
