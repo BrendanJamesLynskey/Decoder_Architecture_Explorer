@@ -1,0 +1,15 @@
+<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/">Home</a> · Where the hardware design matters</p>
+  <h1>Three candidates depend on the hardware design, and a small test engine can measure the mechanism of each</h1>
+  <p class="lead">The test engine is far too small to show a system-level gain; it measures what one mechanism costs in cycles and power.</p>
+  <nav class="lnav" aria-label="Other pages"><a href="/instrument">The test engine →</a><a href="/gpu-check">← The GPU check</a></nav></div></section>
+<section id="hardware" class="keysec"><div class="wrap">
+  <h2>What the simulation says about each candidate, and what the test engine can measure</h2>
+  <p class="lead">The test engine is a two-layer, 140,544-parameter decoder on an Artix-7 FPGA, far too small to show a system-level gain: it measures one mechanism's cycle and power cost, and the screen says how much that mechanism could be worth at scale.</p>
+  <p>Three candidates come out of the screen where the answer depends on the hardware design and a small engine can test the mechanism.</p>
+  <div class="tw" tabindex="0" role="region" aria-label="Hardware candidates, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Candidate</th><th scope="col">What the screen says (R4)</th><th scope="col">What the test engine can measure</th><th scope="col">Where it stands</th></tr></thead><tbody>
+    <tr><th scope="row">Idle power through tool waits: clock enables and power gating</th><td>{{hwidle}}</td><td>The saving and the wake-up cost, which the screen only assumes. This needs a board with measurable power rails.</td><td>Not measured. <a href="/levers/idle-power">Lever page</a>.</td></tr>
+    <tr><th scope="row">KV park and resume across a tool wait</th><td>{{hwpark}}</td><td>The cycle and link cost of parking a session's KV and resuming it, in RTL simulation (R2) and the engine model (R3).</td><td>Modelled on the engine (R3), scale limit stated. <a href="/levers/park-resume">Lever page</a>.</td></tr>
+    <tr><th scope="row">Token-mask datapath</th><td>{{hwmask}}</td><td>Cycles saved per generated token: a mask of 5 allowed tokens makes a token {{fact:fmask}} cheaper, and prefill mode {{fact:fprefill}} fewer cycles per prompt token, bit-exact in RTL simulation (R2).</td><td>Measured in RTL simulation (R2). <a href="/levers/token-mask">Lever page</a>.</td></tr>
+  </tbody></table></div>
+  <p class="src">Screen figures: {{screenmethodshort}} Skipping the LM head on prompt tokens is not a candidate: it is already in serving stacks and gives about 1% at system level. The engine's own results, scale limit and build record are on <a href="/instrument">the test engine page</a>.</p>
+</div></section>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the hardware design matters: Inference Architecture Lab</title>
+<meta name="description" content="Three candidates where the answer depends on the hardware design, what the simulation says about each and what the test engine can measure.">
+<meta property="og:title" content="Where the hardware design matters: Inference Architecture Lab">
+<meta property="og:description" content="Three candidates where the answer depends on the hardware design, what the simulation says about each and what the test engine can measure.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://inference-architecture-lab.vercel.app/hardware">
+<meta property="og:image" content="https://inference-architecture-lab.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://inference-architecture-lab.vercel.app/og.png">
+<link rel="canonical" href="https://inference-architecture-lab.vercel.app/hardware">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">Inference Architecture Lab</a>
+  <nav aria-label="Site" id="nav">
+    <a href="/#answers">Key results</a><a href="/what-pays">What pays</a><a href="/gpu-check">GPUs</a><a href="/approaches">Approaches</a><a href="/method">Method</a><a href="/instrument">Test engine</a><a href="/instrument#spec" class="key">Specification</a><a href="/instrument#verification" class="key">Verification</a><a href="/decisions" class="key">Decisions</a>
+  </nav>
+  <button id="theme" type="button" aria-label="Light / dark theme toggle">Light / dark</button>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Site menu">Menu</button>
+</div></header>
+
+<main id="main">
+<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/">Home</a> · Where the hardware design matters</p>
+  <h1>Three candidates depend on the hardware design, and a small test engine can measure the mechanism of each</h1>
+  <p class="lead">The test engine is far too small to show a system-level gain; it measures what one mechanism costs in cycles and power.</p>
+  <nav class="lnav" aria-label="Other pages"><a href="/instrument">The test engine →</a><a href="/gpu-check">← The GPU check</a></nav></div></section>
+<section id="hardware" class="keysec"><div class="wrap">
+  <h2>What the simulation says about each candidate, and what the test engine can measure</h2>
+  <p class="lead">The test engine is a two-layer, 140,544-parameter decoder on an Artix-7 FPGA, far too small to show a system-level gain: it measures one mechanism's cycle and power cost, and the simulation study says how much that mechanism could be worth at scale.</p>
+  <p>Three candidates come out of the simulation study where the answer depends on the hardware design and a small engine can test the mechanism.</p>
+  <div class="tw" tabindex="0" role="region" aria-label="Hardware candidates, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Candidate</th><th scope="col">What the simulation study says (R4)</th><th scope="col">What the test engine can measure</th><th scope="col">Where it stands</th></tr></thead><tbody>
+    <tr><th scope="row">Idle power through tool waits: clock enables and power gating</th><td>Energy per task +2% [+0%, +12%] over the twelve cells (median [lowest, highest]); by system +1% on the H100, +1% on the B200 and +9% on the illustrative SRAM chip, growing with the tool-wait fraction. Never worse than the baseline. <b>The saving it rests on, 50% of static power while idle (25% to 75% tried), is an assumption with no source.</b></td><td>The saving and the wake-up cost, which the simulation study only assumes. This needs a board with measurable power rails.</td><td>Not measured. <a href="/levers/idle-power">Lever page</a>.</td></tr>
+    <tr><th scope="row">KV park and resume across a tool wait</th><td>Against the bare baseline: adaptive policy +64% [+23%, +75%] energy per task, swap +64% [+19%, +75%], keep +38% [+21%, +74%]. Once a prefix cache exists, the adaptive policy adds +6% [−4%, +51%] and keep +7% [+1%, +40%]; swap changes task latency by −13% [−61%, +29%], a loss, and is worse than discarding on the SRAM chip. A candidate mostly where device memory is short.</td><td>The cycle and link cost of parking a session's KV and resuming it, in RTL simulation (R2) and the engine model (R3).</td><td>Modelled on the engine (R3), scale limit stated. <a href="/levers/park-resume">Lever page</a>.</td></tr>
+    <tr><th scope="row">Token-mask datapath</th><td>Structured output: energy per task −0% [−0%, +1%], task latency +0% [+0%, +7%]: a few per cent at most, set by an assumed parse-failure probability (0.05, range 0.01 to 0.2). Its cycle cost is what the engine adds.</td><td>Cycles saved per generated token: a mask of 5 allowed tokens makes a token <a class="fact" href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/docs/site_agent_features.md" title="source: docs/site_agent_features.md">27%</a> cheaper, and prefill mode <a class="fact" href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/docs/site_agent_features.md" title="source: docs/site_agent_features.md">28%</a> fewer cycles per prompt token, bit-exact in RTL simulation (R2).</td><td>Measured in RTL simulation (R2). <a href="/levers/token-mask">Lever page</a>.</td></tr>
+  </tbody></table></div>
+  <p class="src">Simulation figures: INV-06, <span class="mtag r4" tabindex="0" title="R4: from the system simulation, driven by agent traces">R4 system sim</span> median [lowest, highest] over twelve cells, simulator commit <code>e963e96</code>, sweep of 4 December 2026. Source: <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv06_screening.md"><code>results/investigation/inv06_screening.md</code></a>. Skipping the LM head on prompt tokens is not a candidate: it is already in serving stacks and gives about 1% at system level. The engine's own results, scale limit and build record are on <a href="/instrument">the test engine page</a>.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>Code, results and every document these pages read: <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab">github.com/BrendanJamesLynskey/Inference_Architecture_Lab</a>. Built by <code>site/build.py</code> from those documents; the build fails if a number shown is in none of them, and the browser calculators run on coefficients exported from the tested engine model.</p>
+  <p><a href="/">Home</a> · <a href="/method">Method and glossary</a> · <a href="/instrument">The test engine</a> · <a href="/decisions">Decisions</a></p>
+</div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

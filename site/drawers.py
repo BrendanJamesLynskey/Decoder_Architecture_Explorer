@@ -93,26 +93,20 @@ FINDS = [("screen", "Biggest win", "r4", "R4 system sim", "li"), ("tools", "Tool
          ("memory", "Memory hierarchy", "r4", "R4 system sim", "h3"), ("speed-capacity", "Speed-first or capacity-first", "r4", "R4 system sim", "h3")]
 
 
-def answers(body):
+def answers(approaches=False):
     """The short answer panel: one plain line per headline, taken from the generated findings, never reworded."""
-    rows = []
-    for sid, name, cls, tag, kind in FINDS:
-        m = re.search(r'<section id="%s"[^>]*>(.*?)</section>' % sid, body, re.S)
-        if not m:
-            continue
-        sec = m.group(1)
-        if kind == "li":
-            f = re.findall(r'<li class="find"><b>(.*?)</b>', sec, re.S)
-            txt = f[1] if len(f) > 1 else f[0]
-        else:
-            txt = re.search(r"<h3>(.*?)</h3>", sec, re.S).group(1)
-            if sid == "speed-capacity":
-                txt = txt.split(";")[0] + "."
-        rows.append((name, txt, cls, tag, "#" + sid))
+    import arch
+    import crossover
     import screen
-    rows.append(("GPU check", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "#gpus"))
-    rows.append(("Hardware test engine", "The test engine measures one mechanism's cycle and power cost, in RTL simulation; it is too small to show a system gain and no board result exists yet.", "r2", "R2 RTL simulation", "#hardware"))
+    import cards
     import flow
+    reads = re.findall(r'<li class="find"><b>(.*?)</b>', screen.readings(), re.S)
+    rows = [("Biggest win", reads[1], "r4", "R4 system sim", "/what-pays#screen"),
+            ("Tool calls", cards.title_of(arch.tools_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/tool-calls"),
+            ("Memory hierarchy", cards.title_of(arch.memory_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/memory-hierarchy"),
+            ("Speed-first or capacity-first", cards.title_of(crossover.key_text()["cost"]).split(";")[0] + ".", "r4", "R4 system sim", "/levers/speed-vs-capacity"),
+            ("GPU check", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "/gpu-check"),
+            ("Hardware test engine", "The test engine measures one mechanism's cycle and power cost, in RTL simulation; it is too small to show a system gain and no board result exists yet.", "r2", "R2 RTL simulation", "/hardware")]
     return f'<section class="answers" id="answers"><div class="wrap"><h2 class="h-sm">The answers in brief</h2><ol class="anslist cards">{flow.cards(rows)}</ol></div></section>'
 
 
@@ -190,3 +184,128 @@ def fold_lever(body):
         # the wrap div closes at the end of inner (post begins with the closing wrap)
         return pre + inner + add + post
     return re.sub(r'(<section\b[^>]*\bid="([^"]+)"[^>]*>)(.*?)(</div>\s*</section>)', one, body, flags=re.S)
+
+
+# ---- authored structure for long drawers ------------------------------------------------------------------------------
+LONG = 150
+ROWS = ["What was run", "Inputs", "Seeds and repeats", "Source"]
+
+
+def _bal(s):
+    return len(re.findall(r"<(?!/)(?!br)[a-zA-Z]", s)) == len(re.findall(r"</", s))
+
+
+def _row_of(sent):
+    sent = re.sub(r"^(\s*<[^>]+>)*\s*Source:\s*", "", sent) if False else sent
+    if re.match(r"\s*(<[^>]+>\s*)*(Source|Sources|Rebuilt from|Write-up)\b", sent) or ("<a " in sent and re.search(r"(?i)\b(source|write-up|rebuilt|commit)\b|results/", sent) and len(sent) < 400):
+        return "Source"
+    if re.search(r"(?i)\bseeds?\b|repeats?\b|one run per|one run\b|matched pairs", sent) and not re.search(r"(?i)commit|\bsweep\b", sent):
+        return "Seeds and repeats"
+    if re.search(r"(?i)commit|\bsweep\b|\bcells\b|instances|simulated runs|\bruns?\b|\bprobe", sent) and not re.search(r"(?i)assum|datasheet|illustrat", sent):
+        return "What was run"
+    if re.search(r"(?i)\binputs?\b|assum|workload|\btrace|preset|datasheet|illustrat|prices", sent):
+        return "Inputs"
+    return "What was run"
+
+
+def method_rows(paras):
+    import flow
+    rows = {k: [] for k in ROWS}
+    for inner in paras:
+        inner = re.sub(r"^\s*<b>Method\.?</b>\s*", "", inner)
+        sents = flow.split_sentences(inner)
+        if not all(_bal(s) for s in sents):
+            sents = [inner]
+        pieces = []
+        for s in sents:
+            parts = re.split(r"(?<=[;,]) (?=(?:seeds?|one seed|two seeds|one run)\b)", s)
+            pieces += parts if all(_bal(p) for p in parts) else [s]
+        for s in pieces:
+            k = _row_of(s)
+            s = re.sub(r"^\s*Source:\s*", "", s.strip()) if k == "Source" else s.strip()
+            rows[k].append(s)
+    out = []
+    for k in ROWS:
+        if rows[k]:
+            out.append(f"<div><dt>{k}</dt><dd>{' '.join(rows[k])}</dd></div>")
+    return '<p class="dsub">Method</p><dl class="mrows">' + "".join(out) + "</dl>"
+
+
+def caveat_list(paras):
+    import flow
+    items = []
+    for inner in paras:
+        inner = re.sub(r"^\s*<b>Caveats?\.?</b>\s*", "", inner)
+        sents = flow.split_sentences(inner)
+        if not all(_bal(s) for s in sents):
+            sents = [inner]
+        items += [s.strip() for s in sents if s.strip()]
+    return '<p class="dsub">Caveats</p><ul class="caveats">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+
+def assumption_table(ul):
+    lis = re.findall(r"<li>(.*?)</li>", ul, re.S)
+    rows = []
+    for li in lis:
+        m = re.match(r"((?:(?!<).){3,70}?):\s+(.*)$", li, re.S)
+        rows.append((m.group(1), m.group(2)) if m else ("General", li))
+    return ('<div class="tw" tabindex="0" role="region" aria-label="Assumptions, scrolls sideways"><table class="assume"><thead><tr><th scope="col">Assumption</th><th scope="col">What is assumed, and what it affects</th></tr></thead><tbody>'
+            + "".join(f'<tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in rows) + "</tbody></table></div>")
+
+
+def structure_inner(inner, summary):
+    import flow
+    blocks = flow.split_blocks(inner)
+    srcs, cavs, first_src, first_cav, out = [], [], None, None, []
+    for b in blocks:
+        name, attrs = flow.head_of(b)
+        m = re.match(r"\s*<p\b([^>]*)>(.*)</p>\s*$", b, re.S)
+        if m and re.search(r'class="src"', m.group(1)):
+            if first_src is None:
+                first_src = len(out); out.append(None)
+            srcs.append(m.group(2)); continue
+        if m and re.search(r'class="caveat"', m.group(1)):
+            if first_cav is None:
+                first_cav = len(out); out.append(None)
+            cavs.append(m.group(2)); continue
+        if name == "div" and 'class="finding"' in attrs:
+            mm = re.match(r"(?s)^(\s*<div[^>]*>)(.*)(</div>\s*)$", b)
+            if mm:
+                b = mm.group(1) + structure_inner(mm.group(2), summary) + mm.group(3)
+        if name == "ul" and re.search(r"(?i)assum", summary) and 'class=' not in attrs:
+            t = assumption_table(b)
+            if t:
+                b = t
+        out.append(b)
+    if first_src is not None:
+        out[first_src] = method_rows(srcs)
+    if first_cav is not None:
+        out[first_cav] = caveat_list(cavs)
+    return "".join(out)
+
+
+def structure(body):
+    """Method as labelled rows, caveats as bullets, assumptions as a table, in every drawer over 150 words."""
+    import flow
+    DET = re.compile(r"(?s)^(\s*<details\b[^>]*>\s*<summary>(.*?)</summary>)(.*)(</details>\s*)$")
+
+    def proc(fragment, force=False):
+        out = []
+        for b in flow.split_blocks(fragment):
+            name, attrs = flow.head_of(b)
+            if name == "details":
+                m = DET.match(b)
+                if not m:
+                    out.append(b); continue
+                big = flow.wc(flow.strip_nontext(m.group(3))) > LONG
+                inner = proc(m.group(3), force or big)
+                if (big or force or re.search(r"(?i)assum", m.group(2))) and 'class="dsub"' not in inner:
+                    inner = structure_inner(inner, m.group(2))
+                out.append(m.group(1) + inner + m.group(4))
+            elif name in ("div", "section", "li", "ul", "ol", "dl", "figure") and "<details" in b:
+                m = re.match(r"(?s)^(\s*<[^>]+>)(.*)(</\w+>\s*)$", b)
+                out.append(m.group(1) + proc(m.group(2), force) + m.group(3) if m else b)
+            else:
+                out.append(b)
+        return "".join(out)
+    return proc(body)

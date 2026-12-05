@@ -1,0 +1,44 @@
+<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/">Home</a> · The simulation study</p>
+  <h1>{{screenh1}}</h1>
+  <p class="lead">Twelve levers, run alone and stacked in a system simulation driven by agent traces: what each adds, and whether its gain holds. The traces it runs on come first.</p>
+  <nav class="lnav" aria-label="Other pages"><a href="/gpu-check">The GPU check →</a><a href="/">Home</a></nav></div></section>
+<section id="workload"><div class="wrap">
+  <h2>Tool waits outlast the model, and most input is a reused prefix</h2>
+  <p class="lead">The shape of real agent sessions sets what each improvement can save. INV-03 measured it from the author's own coding and hardware-design agents, from token counts and timestamps only.</p>
+  <div class="traits">
+    <div class="trait"><b>Most input is reused prefix</b><span>About 97 to 98 percent of a call's input is a prefix the model has already seen, in the sessions measured (INV-03).</span></div>
+    <div class="trait"><b>Tool waits outlast the model</b><span>Tool waits add up to 1.1 to 7 times the model's own time, with a heavy tail of builds and polls (INV-03).</span></div>
+    <div class="trait"><b>Sub-agents start with a fresh context</b><span>A sub-agent's first step carries about 51k tokens of fresh context (19k of it a warm shared prefix), not the parent's history (INV-03).</span></div>
+    <div class="trait"><b>Replies are structured</b><span>80 to 98 percent of steps end in a tool call that must parse (INV-03).</span></div>
+  </div>
+  <details class="drawer" id="wl-charts"><summary>Charts: cached share of input and tool wait against model time</summary><div class="grid2">
+    <figure class="fig"><figcaption><b>Share of each step's input served from the prefix cache</b> (token-weighted)</figcaption>{{wlcached}}<p class="src">Measured from the provider's cache accounting: a lower bound on the reuse a serving stack with its own KV management could get.</p></figure>
+    <figure class="fig"><figcaption><b>Total tool wait over total model time</b></figcaption>{{wlwait}}<p class="src">Model time includes the provider's queueing and is measured at the client. Long builds launched in the background do not appear as tool wait in the hardware-design agent.</p></figure>
+  </div></details>
+  <details class="drawer" id="inv03-table"><summary>INV-03 by kind of agent: sessions, steps, tokens per step, cached share, tool wait</summary>{{inv03table}}<p class="src">One author's sessions, one provider, 24 October to 3 December 2026: one real workload, not a general one. Source: <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv03_real_traces.md"><code>results/investigation/inv03_real_traces.md</code></a>.</p></details>
+  <p class="src">The screen below runs both this measured trace and an assumed one (INV-01's realistic preset, whose lengths, waits and fan-out are assumptions); each result says which.</p>
+</div></section>
+<section id="screen" class="keysec"><div class="wrap">
+  <h2>{{screenh2}}</h2>
+  <p class="lead">INV-06 ran every lever, alone and stacked, through the system simulator in twelve model, device and workload cells, then moved each uncertain input across a stated range. Two tables: what a lever adds once others are in place, and what it gives against the bare baseline.</p>
+  {{screencaveat}}
+  <h3>What the screen found</h3>
+  {{screenreadings}}
+  <details class="drawer" id="screen-method"><summary>How the screen was run</summary><p class="src">{{screenmethod}}</p></details>
+  <h3>What each lever adds</h3>
+  <details class="drawer" id="screen-marginal-how"><summary>How to read the marginal gain</summary><p>Marginal gain inside a stack: one minus the stack's remaining cost with the lever, divided by the remaining cost without it, per cell. This is the figure to read first. A lever whose gain against the bare baseline is large but whose marginal gain is near zero is the same saving counted twice.</p></details>
+  {{screenmarginal}}
+  <h3>Gain against the bare baseline, with robustness</h3>
+  <details class="drawer" id="screen-rank-how"><summary>How the ranking and robustness are decided</summary><p>Ranked by the mean of the three median gains; the rank is shared with the stacks in the drawer below, so the numbers are not consecutive. A lever is <b>robust</b> when its sign holds in every cell and under every moved input; where it is not, the table says which input flips it. Idle gating's saving is an assumption with no source.</p></details>
+  <h4>Single levers</h4>
+  {{screensingle}}
+  <details class="drawer" id="screen-stacks"><summary>Stacks of levers, run together (never multiplied from single gains)</summary>{{screenstacks}}</details>
+  <details class="drawer" id="screen-sens"><summary>Sensitivity: how far each energy-per-task gain moves when one input moves across its range</summary>{{screensens}}</details>
+  <details class="drawer" id="screen-sys"><summary>Energy-per-task gain by system: a gain that differs a lot between systems depends on the hardware design</summary>{{screensys}}</details>
+  <details class="drawer" id="findings"><summary>Earlier findings from the first system simulation (INV-02, five results)</summary>
+    {{findings}}
+    <h3>Interactivity against throughput</h3>
+    <p>The curve a serving system is judged on: tokens per second for one user against tokens per second for one device, as the offered load rises from 0.01 to 1 sessions per second. Dashed lines are the baseline, solid lines have every lever on.</p>
+    <figure class="fig"><figcaption><b>Llama-3-8B, three systems, baseline against all levers</b>. The SRAM chip is illustrative: an invented device built from stated rules, not a product.</figcaption>{{paretochart}}<p class="src">{{r4method}} The other panels (70B, the measured trace) are in the source document.</p></figure>
+  </details>
+</div></section>

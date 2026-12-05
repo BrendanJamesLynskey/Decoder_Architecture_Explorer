@@ -35,6 +35,7 @@ import drawers  # noqa: E402
 import flow  # noqa: E402
 import denylist  # noqa: E402
 import approaches  # noqa: E402
+import cards  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -116,8 +117,9 @@ def check_page(page):
     return errors
 
 
-NAV = [("answers", "Key results", False), ("screen", "What pays", False), ("gpus", "GPUs", False), ("/approaches", "Approaches", False), ("/method", "Method", False), ("/instrument", "Test engine", False),
+NAV = [("answers", "Key results", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPUs", False), ("/approaches", "Approaches", False), ("/method", "Method", False), ("/instrument", "Test engine", False),
        ("/instrument#spec", "Specification", True), ("/instrument#verification", "Verification", True), ("/decisions", "Decisions", True)]
+SUMMARY_PAGES = ["what-pays.html", "gpu-check.html", "hardware.html", "architect.html"]
 
 
 def nav(page):
@@ -125,7 +127,7 @@ def nav(page):
     for href, lab_, key in NAV:
         if not href.startswith("/"):
             href = ("#" if page == "index.html" else "/#") + href
-        cur = {"method.html": "/method", "instrument.html": "/instrument", "decisions.html": "/decisions", "approaches.html": "/approaches"}.get(page)
+        cur = {"method.html": "/method", "instrument.html": "/instrument", "decisions.html": "/decisions", "approaches.html": "/approaches", "what-pays.html": "/what-pays", "gpu-check.html": "/gpu-check"}.get(page)
         if page.startswith("levers/") and lab_ == "Levers":
             cur = href
         a = ' aria-current="page"' if href == cur else ""
@@ -166,6 +168,8 @@ def link_pass(pages):
                 errors.append(f"{p}: link to #{i}, which is on no page")
             elif href.startswith("/") and not href.startswith("//"):
                 path, _, frag = href.partition("#")
+                if path == "/" and frag and frag not in ids["index.html"] and frag in where:   # the section moved to its own page
+                    return f'href="{url_of(where[frag])}#{frag}"'
                 if path not in urls and path not in ("/style.css", "/app.js", "/lab.js", "/approaches.js", "/favicon.svg", "/og.png", "/r3.json"):
                     errors.append(f"{p}: link to {href}: no such page")
                 elif frag and path in urls and frag not in ids[urls[path]]:
@@ -186,7 +190,7 @@ def build():
     layout = read("site/src/layout.html")
     bodies = {
         "index.html": ("Optimising for agentic inference: Inference Architecture Lab", HOME_DESC,
-                       fill(read("site/src/home.html"), {**lab.home(doc), **arch.parts(doc)}), False),
+                       fill(read("site/src/home.html"), {**lab.home(doc), **arch.parts(doc)}).replace("{{answers}}", "{{answers}}"), False),
         "method.html": ("Method and glossary: Inference Architecture Lab", "How each figure is obtained: metrics, workload, the evidence ladder, calibration of the engine model, research questions, and a glossary of every term.",
                         fill(read("site/src/method.html"), {**lab.method(doc), **arch.method_parts()}), False),
         "instrument.html": ("The test engine, a decoder on an FPGA: Inference Architecture Lab",
@@ -196,6 +200,12 @@ def build():
                            fill(read("site/src/decisions.html"), parts), False),
     }
     bodies["approaches.html"] = approaches.entry()
+    sp = {"screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line()}
+    for name, title, desc in (("what-pays", "The simulation study: what each improvement adds, and whether it holds: Inference Architecture Lab", "Twelve levers run alone and stacked in a system simulation driven by agent traces: what each adds, which gains hold in every cell, and the workload that drives it."),
+                              ("gpu-check", "The GPU check: predictions against measurements: Inference Architecture Lab", "Predictions committed before the first GPU run, set beside what was measured, with whether the sign agreed, the method and the caveats."),
+                              ("hardware", "Where the hardware design matters: Inference Architecture Lab", "Three candidates where the answer depends on the hardware design, what the simulation says about each and what the test engine can measure."),
+                              ("architect", "What an architect needs to know: Inference Architecture Lab", "The design decisions of a token-in, token-out inference system for agent workloads and where the evidence stands on each.")):
+        bodies[name + ".html"] = (title, desc, fill(read(f"site/src/{name}.html"), {**lab.home(doc), **arch.parts(doc), **sp}), False)
     for path, pg in {**lab.lever_pages(doc, r3), **arch.pages(doc)}.items():
         bodies[path] = (pg["title"], pg["desc"], fill(pg["body"], {}), pg["script"])
     n_checked = r4.crosscheck()
@@ -205,7 +215,8 @@ def build():
     LEVER_SLUGS = {lv["slug"] for lv in doc["levers"]}
     for path, (title, desc, body, script) in bodies.items():
         if path == "index.html":
-            body = body.replace("{{answers}}", drawers.answers(body)).replace("{{herograph}}", flow.hero_graphic(doc))
+            body = (body.replace("{{answers}}", drawers.answers()).replace("{{herograph}}", flow.hero_graphic(doc))
+                    .replace("{{topiccards}}", cards.topic_cards("approaches.html" in bodies)))
         body = drawers.drawerise(body)
         if path.startswith("levers/") and path[7:-5] in LEVER_SLUGS:
             body = drawers.fold_lever(body)
@@ -248,7 +259,7 @@ def main():
                 errs += [f"{os.path.relpath(f, HERE)}: {e}" for e in denylist.check(open(f, encoding="utf-8", errors="replace").read(), f)]
     idx = files["public/index.html"]
     lead_ok = f'<p class="lead">{LEAD_Q} ' in idx and f"<h1>{H1}</h1>" in idx and f'<meta property="og:description" content="{LEAD_Q} ' in idx
-    errs += [f"index.html: {e}" for e in arch.trace_check(idx)]
+    errs += [f"architect.html: {e}" for e in arch.trace_check(files["public/architect.html"])]
     if not lead_ok:
         errs.append("index.html: the h1, the hero lead's first sentence or og:description differs from the text quoted on the landing card")
     for w in sections.WARNINGS:

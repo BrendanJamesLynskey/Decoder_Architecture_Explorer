@@ -43,8 +43,8 @@ def head_of(block):
 
 
 def skip_in_count(name, attrs):
-    return (name in ("details", "svg", "figure", "table", "script", "style", "nav", "header", "footer", "canvas")
-            or re.search(r'class="[^"]*\b(anim|calc|tw|fig|only-wide|only-narrow|whatgrid|rchips|sr|lgrid|jump)\b', attrs) is not None
+    return (name in ("details", "svg", "figure", "table", "script", "style", "nav", "header", "footer", "canvas", "h1", "h2")
+            or re.search(r'class="[^"]*\b(anim|calc|tw|fig|only-wide|only-narrow|whatgrid|rchips|sr|lgrid|jump|tcards)\b', attrs) is not None
             or re.search(r'id="(anim|calc)-', attrs) is not None)
 
 
@@ -200,7 +200,7 @@ def strip_nontext(s):
 
 # ---- 4. the budget fold ---------------------------------------------------------------------------------------------
 SECT = re.compile(r'(<section\b([^>]*)>\s*<div class="wrap">)(.*?)(</div>\s*</section>)', re.S)
-EXEMPT_ID = {"top", "answers", "summary", "hero-graphic", "levers", "more"}
+EXEMPT_ID = {"top", "answers", "summary", "hero-graphic", "levers", "more", "topics"}
 
 
 def first_sentence(p_html):
@@ -395,7 +395,7 @@ def hero_graphic(doc):
     return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">An agent task over time, and where each lever acts</h2>'
             '<figure class="fig hero-fig"><div class="only-wide">' + hero_svg(False) + '</div><div class="only-narrow">' + hero_svg(True) + "</div>"
             '<figcaption>Measured on the author\'s own agent sessions (INV-03): each bar is one call or one wait, drawn to scale from the total tool wait over total model time.</figcaption></figure>'
-            f'<div class="actrow">{acts}</div></div></section>')
+            f'<details class="drawer" id="where-levers"><summary>Which levers act on the model call, and which on the tool wait</summary><div class="actrow">{acts}</div></details></div></section>')
 
 
 NUM_RE = re.compile(r"(\d[\d,.]*\s?(?:%|percent|times|x|×)|\b\d+ of \d+\b)")
@@ -416,7 +416,11 @@ def flow(body, path):
     body = close_all(body)
     body = split_paragraphs(body)
     body = fold_to_budget(body, path)
+    import headings
+    body = headings.retitle(body, path)
     body = split_paragraphs(in_short(body))
+    import drawers
+    body = drawers.structure(body)
     return plain_labels(body)
 
 

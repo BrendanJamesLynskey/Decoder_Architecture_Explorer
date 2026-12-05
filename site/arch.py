@@ -560,9 +560,10 @@ def pages(doc):
     fams = doc["families"]
     for i, f in enumerate(fams):
         other = fams[(i + 1) % len(fams)]
+        prev = fams[(i - 1) % len(fams)]
         head = (f'<section class="hero lhero"><div class="wrap"><p class="kicker"><a href="/#architect">What an architect needs to know</a> · Design decision{"s" if len(f["decisions"]) > 1 else ""} {", ".join(str(x_) for x_ in f["decisions"])}</p>'
                 f'<h1>{escape(f["name"])}</h1><p class="lead">{escape(f["short"])}</p>'
-                f'<nav class="lnav" aria-label="Other pages"><a href="/levers/{other["slug"]}">{escape(other["name"])} →</a><a href="/#levers">All levers</a><a href="/#architect">The 14 decisions</a></nav></div></section>')
+                f'<nav class="lnav" aria-label="Previous and next summary page"><a href="/levers/{prev["slug"]}">← {escape(prev["name"])}</a><a href="/levers/{other["slug"]}">{escape(other["name"])} →</a><a href="/#levers">All levers</a><a href="/#architect">The 14 decisions</a></nav></div></section>')
         import crossover
         body = tools_page() if f["slug"] == "tool-calls" else crossover.page() if f["slug"] == "speed-vs-capacity" else memory_page()
         out[f"levers/{f['slug']}.html"] = {"title": f'{f["name"]}: Inference Architecture Lab', "desc": f["short"], "body": head + body, "script": False}

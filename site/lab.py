@@ -593,15 +593,19 @@ def chart_workload():
 # ======================================================================================================================
 # Home page parts
 # ======================================================================================================================
-def lever_grid(doc):
+def lever_grid(doc, tiles=False):
     out = []
     for lv in doc["levers"]:
         full = lv["page"] == "full"
+        if tiles:
+            out.append(f'<li class="lcard tile{" full" if full else ""}"><a href="/levers/{lv["slug"]}" title="{escape(lv["short"])}"><b>{escape(lv["name"])}</b></a>'
+                       f'{status_chip(lv["status"])}{rung_chips(lv["rungs"])}</li>')
+            continue
         out.append(f'<li class="lcard{" full" if full else ""}"><a href="/levers/{lv["slug"]}"><b>{escape(lv["name"])}</b></a>'
                    f'<span class="lshort">{escape(lv["short"])}</span>{status_chip(lv["status"])}{rung_chips(lv["rungs"])}'
                    f'<span class="lmoves">Moves: {escape(", ".join(lv["metrics"]))}</span>'
                    f'{"<span class=lpage>Full page</span>" if full else ""}</li>')
-    return f'<ul class="lgrid">{"".join(out)}</ul>'
+    return f'<ul class="lgrid{" tiles" if tiles else ""}">{"".join(out)}</ul>'
 
 
 def lever_table(doc):
@@ -663,7 +667,7 @@ def home(doc):
     wa, wb = chart_workload()
     inv03 = [t for t in tables(read(f"{INV}/inv03_real_traces.md")) if t[1][0] == "class"][0]
     t3 = table_html(inv03[1], inv03[2], "Real agent workloads, INV-03", INV)
-    return {"levergrid": lever_grid(doc), "rlegend": rung_legend(), "wlcached": wa, "wlwait": wb, "inv03table": t3,
+    return {"levergrid": lever_grid(doc, True), "rlegend": rung_legend(), "wlcached": wa, "wlwait": wb, "inv03table": t3,
             "findings": r4.findings(), "paretochart": r4.pareto_chart(), "r4method": r4.method_line(), **screen.home_parts()}
 
 

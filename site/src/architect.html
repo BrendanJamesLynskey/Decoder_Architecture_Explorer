@@ -1,0 +1,12 @@
+<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/">Home</a> · What an architect needs to know</p>
+  <h1>{{archh1}}</h1>
+  <p class="lead">The decisions an architect of a token-in, token-out inference system for agent workloads takes before tape-out, and where this project&#x27;s evidence stands on each.</p>
+  <nav class="lnav" aria-label="Other pages"><a href="/">Home</a><a href="/decisions">Decisions and investigations →</a></nav></div></section>
+<section id="architect" class="keysec"><div class="wrap">
+  <h2>Most decisions rest on a simulation or on an input nobody has measured</h2>
+  {{architect}}
+  <details class="drawer" id="question"><summary>Why the unit is the task, and how each improvement is judged</summary>
+    <p>An agent does not send one prompt and read one answer. It runs a chain of model calls separated by tool waits: read a file, run a search, run a build, then call the model again with the result appended. A user waits for, and pays for, the whole chain, so the unit is the task: time and energy per task, not per token.</p>
+    <p>Twelve known improvements are on the list (<a href="#levers">the levers</a>). Each is judged on the per-call measures (<a class="term" href="/method#g-ttft">TTFT</a>, <a class="term" href="/method#g-tpot">TPOT</a>) and the per-task ones (<a class="term" href="/method#g-energy-per-task">energy per task</a>, task latency, cost per successful task), and on how its gain changes with model size, context length, tool-wait share and load. Expectations are written down before each measurement, and results that contradict them are kept. The research questions are on the <a href="/method#questions">method page</a>.</p>
+  </details>
+</div></section>

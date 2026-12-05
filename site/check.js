@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
 });
 const LEVERS = fs.readdirSync(path.join(PUB, "levers")).map((f) => "/levers/" + f.replace(/\.html$/, ""));
 const FULL = ["/levers/prefix-reuse", "/levers/park-resume", "/levers/token-mask"];
-const MAIN = ["/", "/method", "/instrument", "/decisions", "/approaches"].concat(FULL);
+const MAIN = ["/", "/method", "/instrument", "/decisions", "/what-pays", "/gpu-check", "/hardware", "/architect", "/approaches"].concat(FULL);
 let fails = 0;
 const bad = (m) => { fails++; console.log("FAIL", m); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,6 +48,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
     if (!resp.ok()) { bad(`${tag} HTTP ${resp.status()}`); await page.close(); continue; }
     await wait(150);
     await page.screenshot({ path: `${SHOTS}/${tag}-top.png` });
+    if (u === "/") { const hh = await page.evaluate(() => document.documentElement.scrollHeight), lim = w >= 1000 ? 4000 : 7000; if (hh > lim) bad(`${tag} home is ${hh}px tall, limit ${lim}px (site-11)`); }
     const closed = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     if (closed[0] > closed[1] + 1) bad(`${tag} horizontal scroll (drawers closed) ${closed[0]} > ${closed[1]}`);
     await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));

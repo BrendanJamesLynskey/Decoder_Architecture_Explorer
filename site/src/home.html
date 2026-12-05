@@ -9,111 +9,13 @@
 </div></section>
 {{herograph}}
 {{answers}}
-
-<section id="architect" class="keysec"><div class="wrap">
-  <h2>What an architect needs to know</h2>
-  {{architect}}
-  <details class="drawer" id="question"><summary>Why the unit is the task, and how each improvement is judged</summary>
-    <p>An agent does not send one prompt and read one answer. It runs a chain of model calls separated by tool waits: read a file, run a search, run a build, then call the model again with the result appended. A user waits for, and pays for, the whole chain, so the unit is the task: time and energy per task, not per token.</p>
-    <p>Twelve known improvements are on the list (<a href="#levers">the levers</a>). Each is judged on the per-call measures (<a class="term" href="/method#g-ttft">TTFT</a>, <a class="term" href="/method#g-tpot">TPOT</a>) and the per-task ones (<a class="term" href="/method#g-energy-per-task">energy per task</a>, task latency, cost per successful task), and on how its gain changes with model size, context length, tool-wait share and load. Expectations are written down before each measurement, and results that contradict them are kept. The research questions are on the <a href="/method#questions">method page</a>.</p>
-  </details>
-</div></section>
-
-<section id="workload"><div class="wrap">
-  <h2>The workload: real agent traces</h2>
-  <p class="lead">The shape of real agent sessions sets what each improvement can save. INV-03 measured it from the author's own coding and hardware-design agents, from token counts and timestamps only.</p>
-  <div class="traits">
-    <div class="trait"><b>Most input is reused prefix</b><span>About 97 to 98 percent of a call's input is a prefix the model has already seen, in the sessions measured (INV-03).</span></div>
-    <div class="trait"><b>Tool waits outlast the model</b><span>Tool waits add up to 1.1 to 7 times the model's own time, with a heavy tail of builds and polls (INV-03).</span></div>
-    <div class="trait"><b>Sub-agents start with a fresh context</b><span>A sub-agent's first step carries about 51k tokens of fresh context (19k of it a warm shared prefix), not the parent's history (INV-03).</span></div>
-    <div class="trait"><b>Replies are structured</b><span>80 to 98 percent of steps end in a tool call that must parse (INV-03).</span></div>
-  </div>
-  <details class="drawer" id="wl-charts"><summary>Charts: cached share of input and tool wait against model time</summary><div class="grid2">
-    <figure class="fig"><figcaption><b>Share of each step's input served from the prefix cache</b> (token-weighted)</figcaption>{{wlcached}}<p class="src">Measured from the provider's cache accounting: a lower bound on the reuse a serving stack with its own KV management could get.</p></figure>
-    <figure class="fig"><figcaption><b>Total tool wait over total model time</b></figcaption>{{wlwait}}<p class="src">Model time includes the provider's queueing and is measured at the client. Long builds launched in the background do not appear as tool wait in the hardware-design agent.</p></figure>
-  </div></details>
-  <details class="drawer" id="inv03-table"><summary>INV-03 by kind of agent: sessions, steps, tokens per step, cached share, tool wait</summary>{{inv03table}}<p class="src">One author's sessions, one provider, 24 October to 3 December 2026: one real workload, not a general one. Source: <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv03_real_traces.md"><code>results/investigation/inv03_real_traces.md</code></a>.</p></details>
-  <p class="src">The screen below runs both this measured trace and an assumed one (INV-01's realistic preset, whose lengths, waits and fan-out are assumptions); each result says which.</p>
-</div></section>
-
-<section id="screen" class="keysec"><div class="wrap">
-  <h2>The screen: what each improvement adds</h2>
-  <p class="lead">INV-06 ran every lever, alone and stacked, through the system simulator in twelve model, device and workload cells, then moved each uncertain input across a stated range. Two tables: what a lever adds once others are in place, and what it gives against the bare baseline.</p>
-  {{screencaveat}}
-  <h3>What the screen found</h3>
-  {{screenreadings}}
-  <details class="drawer" id="screen-method"><summary>How the screen was run</summary><p class="src">{{screenmethod}}</p></details>
-  <h3>What each lever adds</h3>
-  <details class="drawer" id="screen-marginal-how"><summary>How to read the marginal gain</summary><p>Marginal gain inside a stack: one minus the stack's remaining cost with the lever, divided by the remaining cost without it, per cell. This is the figure to read first. A lever whose gain against the bare baseline is large but whose marginal gain is near zero is the same saving counted twice.</p></details>
-  {{screenmarginal}}
-  <h3>Gain against the bare baseline, with robustness</h3>
-  <details class="drawer" id="screen-rank-how"><summary>How the ranking and robustness are decided</summary><p>Ranked by the mean of the three median gains; the rank is shared with the stacks in the drawer below, so the numbers are not consecutive. A lever is <b>robust</b> when its sign holds in every cell and under every moved input; where it is not, the table says which input flips it. Idle gating's saving is an assumption with no source.</p></details>
-  <h4>Single levers</h4>
-  {{screensingle}}
-  <details class="drawer" id="screen-stacks"><summary>Stacks of levers, run together (never multiplied from single gains)</summary>{{screenstacks}}</details>
-  <details class="drawer" id="screen-sens"><summary>Sensitivity: how far each energy-per-task gain moves when one input moves across its range</summary>{{screensens}}</details>
-  <details class="drawer" id="screen-sys"><summary>Energy-per-task gain by system: a gain that differs a lot between systems depends on the hardware design</summary>{{screensys}}</details>
-  <details class="drawer" id="findings"><summary>Earlier findings from the first system simulation (INV-02, five results)</summary>
-    {{findings}}
-    <h3>Interactivity against throughput</h3>
-    <p>The curve a serving system is judged on: tokens per second for one user against tokens per second for one device, as the offered load rises from 0.01 to 1 sessions per second. Dashed lines are the baseline, solid lines have every lever on.</p>
-    <figure class="fig"><figcaption><b>Llama-3-8B, three systems, baseline against all levers</b>. The SRAM chip is illustrative: an invented device built from stated rules, not a product.</figcaption>{{paretochart}}<p class="src">{{r4method}} The other panels (70B, the measured trace) are in the source document.</p></figure>
-  </details>
-</div></section>
-
-<section id="tools"><div class="wrap">
-  <h2>Tool calls (INV-09)</h2>
-  {{toolssection}}
-</div></section>
-
-<section id="memory" class="keysec"><div class="wrap">
-  <h2>Memory hierarchy (INV-08)</h2>
-  {{memorysection}}
-</div></section>
-
-<section id="speed-capacity"><div class="wrap">
-  <h2>Speed-first or capacity-first: capacity wins on cost, speed on latency</h2>
-  {{crossoversection}}
-</div></section>
-
-<section id="gpus"><div class="wrap">
-  <h2>Verified on GPUs</h2>
-  <p class="lead">{{gpuvslead}}</p>
-  {{gpuvsread}}
-  {{gpuvsngram}}
-  <h3>Predicted against measured: change in energy per task from the baseline, first GPU run (Llama-3.2-1B, one L4)</h3>
-  {{gpuvstable}}
-  <details class="drawer" id="gpu-vs-method"><summary>Method</summary>{{gpuvsmethod}}</details>
-  <details class="drawer" id="gpu-vs-idle"><summary>Idle power</summary>{{gpuvsidle}}</details>
-  <details class="drawer" id="gpu-vs-caveats"><summary>Caveats: one repeat, a small model, structured output changes the workload</summary>{{gpuvscaveats}}</details>
-  <p>The levers a serving stack implements are checked on real GPUs through a harness over vLLM: prefix caching, speculative decoding, FP8 KV cache, chunked prefill, structured output and concurrency. Each result appears beside its prediction, with whether the sign agreed. The levers that need hardware no serving stack offers (a park-and-resume datapath, idle gating) go to the test engine instead.</p>
-  <details class="drawer" id="gpu-preds"><summary>Predictions for all four GPUs, committed on {{predwhendate}}, before the run</summary>
-  <p>Committed on {{predwhen}}, before the run, and not regenerated after it.</p>
-  <h3>Predicted change from each GPU's own baseline, at 8 concurrent sessions</h3>
-  {{gputable}}
-  {{gpumethod}}
-  <details class="drawer" id="gpu-assume"><summary>What the predictions assume</summary>{{gpuassume}}</details>
-  </details>
-</div></section>
-
-<section id="hardware" class="keysec"><div class="wrap">
-  <h2>Where the hardware design matters</h2>
-  <p class="lead">The test engine is a two-layer, 140,544-parameter decoder on an Artix-7 FPGA, far too small to show a system-level gain: it measures one mechanism's cycle and power cost, and the screen says how much that mechanism could be worth at scale.</p>
-  <p>Three candidates come out of the screen where the answer depends on the hardware design and a small engine can test the mechanism.</p>
-  <div class="tw" tabindex="0" role="region" aria-label="Hardware candidates, scrolls sideways"><table class="screen"><thead><tr><th scope="col">Candidate</th><th scope="col">What the screen says (R4)</th><th scope="col">What the test engine can measure</th><th scope="col">Where it stands</th></tr></thead><tbody>
-    <tr><th scope="row">Idle power through tool waits: clock enables and power gating</th><td>{{hwidle}}</td><td>The saving and the wake-up cost, which the screen only assumes. This needs a board with measurable power rails.</td><td>Not measured. <a href="/levers/idle-power">Lever page</a>.</td></tr>
-    <tr><th scope="row">KV park and resume across a tool wait</th><td>{{hwpark}}</td><td>The cycle and link cost of parking a session's KV and resuming it, in RTL simulation (R2) and the engine model (R3).</td><td>Modelled on the engine (R3), scale limit stated. <a href="/levers/park-resume">Lever page</a>.</td></tr>
-    <tr><th scope="row">Token-mask datapath</th><td>{{hwmask}}</td><td>Cycles saved per generated token: a mask of 5 allowed tokens makes a token {{fact:fmask}} cheaper, and prefill mode {{fact:fprefill}} fewer cycles per prompt token, bit-exact in RTL simulation (R2).</td><td>Measured in RTL simulation (R2). <a href="/levers/token-mask">Lever page</a>.</td></tr>
-  </tbody></table></div>
-  <p class="src">Screen figures: {{screenmethodshort}} Skipping the LM head on prompt tokens is not a candidate: it is already in serving stacks and gives about 1% at system level. The engine's own results, scale limit and build record are on <a href="/instrument">the test engine page</a>.</p>
-</div></section>
+{{topiccards}}
 
 <section id="levers"><div class="wrap">
-  <h2>The levers</h2>
-  <p class="lead">Twelve known levers, each with the rungs it can reach and where it stands. Every page leads with the screen and GPU evidence, then shows the mechanism on the test engine. Three have full pages with an animation and a calculator.</p>
+  <h2>Twelve levers, each with its own page</h2>
+  <p class="lead">Each lever has the rungs it can reach and where it stands; every page leads with the simulation and GPU evidence, then shows the mechanism on the test engine. Three have an animation and a calculator. The decisions an architect takes are on <a href="/architect">their own page</a>.</p>
   {{levergrid}}
-  {{rlegend}}
-  {{familygrid}}
+  <details class="drawer" id="rung-legend"><summary>What the rung squares mean</summary>{{rlegend}}</details>
 </div></section>
 
 <section id="more"><div class="wrap">
