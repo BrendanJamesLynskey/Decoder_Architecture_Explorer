@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
 });
 const LEVERS = fs.readdirSync(path.join(PUB, "levers")).map((f) => "/levers/" + f.replace(/\.html$/, ""));
 const FULL = ["/levers/prefix-reuse", "/levers/park-resume", "/levers/token-mask"];
-const MAIN = ["/", "/method", "/instrument", "/decisions"].concat(FULL);
+const MAIN = ["/", "/method", "/instrument", "/decisions", "/approaches"].concat(FULL);
 let fails = 0;
 const bad = (m) => { fails++; console.log("FAIL", m); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -96,6 +96,49 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
   const setRange = (page, sel, v) => page.evaluate((sel, v) => { const i = document.querySelector(sel); i.value = String(v); i.dispatchEvent(new Event(i.tagName === "SELECT" ? "change" : "input", { bubbles: true })); }, sel, v);
   const attr = (page, sel, a) => page.$eval(sel, (e, a) => e.getAttribute(a), a);
   let frameChecks = 0, calcChecks = 0;
+  // ---- /approaches: the map reveals class by class, the task chart sweeps; with reduced motion nothing plays by itself --------
+  {
+    let n = 0;
+    for (const reduced of [false, true]) for (const scheme of ["light", "dark"]) for (const w of [1280, 390]) {
+      const tag = `approaches-${reduced ? "reduced-" : ""}${scheme}-${w}`;
+      const page = await browser.newPage(); await page.setViewport({ width: w, height: 900 });
+      await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }, { name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }]);
+      await hook(page, tag);
+      await page.goto(base + "/approaches", { waitUntil: "load" });
+      const count = () => page.$eval("#ap-count", (e) => e.textContent);
+      const shownMarks = () => page.$$eval("#ap-map [data-class]", (a) => a.filter((e) => !e.classList.contains("rv-off")).map((e) => +e.getAttribute("data-class")));
+      const clipW = () => page.$eval("#ap-tl-clip-r", (e) => +e.getAttribute("width"));
+      await page.$eval("#ap-map", (e) => e.scrollIntoView({ block: "center" })); await wait(1200);
+      await page.waitForFunction(() => new Promise((r) => { const y = scrollY; setTimeout(() => r(scrollY === y), 250); }), { timeout: 10000 });
+      if (reduced) {
+        if ((await count()) !== "6 of 6 classes shown") bad(`${tag}: reduced motion: the map did not start fully shown (${await count()})`);
+        if ((await page.$eval("#ap-play", (b) => b.getAttribute("aria-pressed"))) !== "false") bad(`${tag}: reduced motion: the map started playing`);
+        if ((await page.$eval("#ap-tl-out", (e) => e.textContent)) !== "300 s") bad(`${tag}: reduced motion: the task chart did not start fully shown`);
+      } else if ((await page.$eval("#ap-play", (b) => b.getAttribute("aria-pressed"))) !== "true" && (await count()) === "6 of 6 classes shown") bad(`${tag}: the map did not start playing when scrolled into view`);
+      await page.click("#ap-all");
+      if ((await count()) !== "6 of 6 classes shown" || (await shownMarks()).length === 0 || Math.min(...(await shownMarks())) < 1) bad(`${tag}: Show all`);
+      const total = (await shownMarks()).length;
+      await page.click("#ap-step");
+      if ((await count()) !== "1 of 6 classes shown" || Math.max(...(await shownMarks())) !== 1) bad(`${tag}: Step did not show class 1 only (${await count()})`);
+      await page.click("#ap-step"); await page.click("#ap-step");
+      if ((await count()) !== "3 of 6 classes shown" || Math.max(...(await shownMarks())) !== 3) bad(`${tag}: three steps did not show classes 1 to 3`);
+      await page.click("#ap-all");
+      if ((await shownMarks()).length !== total) bad(`${tag}: Show all after steps lost markers`);
+      const x0 = +(await attr(page, "#ap-tl", "data-x0")), x1 = +(await attr(page, "#ap-tl", "data-x1")), mx = +(await attr(page, "#ap-tl", "data-max"));
+      for (const [v, secs] of [[0, 0], [500, mx / 2], [1000, mx]]) {
+        await setRange(page, "#ap-tl-t", v);
+        if (Math.abs((await clipW()) - (x0 + (x1 - x0) * v / 1000)) > 0.01 || (await page.$eval("#ap-tl-out", (e) => e.textContent)) !== Math.round(secs) + " s") bad(`${tag}: task chart at ${v}/1000 gives width ${await clipW()}`);
+      }
+      await page.click("#ap-tl-play"); await wait(500);
+      if ((await page.$eval("#ap-tl-play", (b) => b.getAttribute("aria-pressed"))) !== "true") bad(`${tag}: the task chart's Play did not play`);
+      await wait(300); await page.click("#ap-tl-play");
+      if ((await page.$eval("#ap-tl-play", (b) => b.getAttribute("aria-pressed"))) !== "false") bad(`${tag}: the task chart's Pause did not pause`);
+      await page.click("#ap-tl-reset");
+      if ((await page.$eval("#ap-tl-out", (e) => e.textContent)) !== Math.round(mx) + " s") bad(`${tag}: Show all on the task chart`);
+      n++; await page.close();
+    }
+    console.log(`  /approaches: ${n} reveal and sweep runs`);
+  }
   for (const [u, lever, aid, cid] of [["/levers/prefix-reuse", "prefix-reuse", "anim-prefix", "calc-prefix"], ["/levers/park-resume", "park-resume", "anim-park", "calc-park"], ["/levers/token-mask", "token-mask", "anim-mask", "calc-mask"]]) {
     for (const scheme of ["light", "dark"]) for (const w of [1280, 390]) {
       const tag = `anim-${lever}-${scheme}-${w}`;
