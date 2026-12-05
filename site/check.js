@@ -48,7 +48,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
     if (!resp.ok()) { bad(`${tag} HTTP ${resp.status()}`); await page.close(); continue; }
     await wait(150);
     await page.screenshot({ path: `${SHOTS}/${tag}-top.png` });
-    if (u === "/") { const hh = await page.evaluate(() => document.documentElement.scrollHeight), lim = w >= 1000 ? 4200 : 7600; if (hh > lim) bad(`${tag} home is ${hh}px tall, limit ${lim}px (site-11; 4200 at 1280 since the hero intro, 5 Dec; 7600 at 375 site-13g, owner prefers vertical on phones, 5 Dec)`); }
+    if (u === "/") { const hh = await page.evaluate(() => document.documentElement.scrollHeight), lim = w >= 1000 ? 4200 : 8000; if (hh > lim) bad(`${tag} home is ${hh}px tall, limit ${lim}px (site-11; 4200 at 1280 since the hero intro, 5 Dec; 8000 at 375: full answers on phones, planner 5 Dec after site-13g)`); }
     const closed = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     if (closed[0] > closed[1] + 1) bad(`${tag} horizontal scroll (drawers closed) ${closed[0]} > ${closed[1]}`);
     await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
