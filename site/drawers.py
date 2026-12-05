@@ -104,8 +104,8 @@ def answers(approaches=False):
     reads = re.findall(r'<li class="find"><b>(.*?)</b>', screen.readings(), re.S)
     rows = [("Which improvement pays most?", reads[1], "r4", "R4 system sim", "/what-pays#screen"),
             ("Is the tool or the model the slow part?", cards.title_of(arch.tools_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/tool-calls"),
-            ("Is an HBM chip the cheaper memory design?", cards.title_of(arch.memory_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/memory-hierarchy"),
-            ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", entrant.fx(entrant.facts24()["f10"]["cost_ratio"]), "RQ-15"),
+            ("How firm is the HBM chip's cost lead?", cards.title_of(arch.memory_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/memory-hierarchy"),
+            ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", "36 of 36", "RQ-15"),
             ("Do real GPU runs match the predictions?", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "/gpu-check"),
             ("Can the test engine show a system gain?", "The test engine measures one mechanism's cycle and power cost, in RTL simulation; it is too small to show a system gain and no board result exists yet.", "r2", "R2 RTL simulation", "/hardware")]
     return f'<section class="answers" id="answers"><div class="wrap"><h2 class="h-sm">Questions a new entrant asks</h2><ol class="anslist cards">{flow.cards(rows)}</ol></div></section>'
