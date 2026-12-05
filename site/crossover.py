@@ -314,7 +314,7 @@ def section():
     h = key_text()
     figs = (map_figure("70b", "cost", "Cost per successful task: which design is cheaper (Llama-3-70B)", f'{tag("R4")} INV-20, rebuilt from {blob(M20)}. Cell text: how many times dearer the other design is (mean of two seeds). Dots: where the three measured workloads sit on the map.')
             + map_figure("70b", "latency", "Task latency: which design finishes sooner (Llama-3-70B)", f'{tag("R4")} INV-15 latencies, same grid. Cell text: how much shorter the speed-first design\'s p50 task latency is.'))
-    html = (f'<p class="lead">Two bets exist for agent inference: a speed-first design that puts weights and KV in on-chip SRAM for very fast streams, and a capacity-first design that uses HBM, holds many sessions per chip and is slower per user. Which wins depends on the agent. The map covers two axes of the workload: output tokens per input token, and the share of task time spent in tools ({tag("R4")}; nothing measured on a chip).</p>'
+    html = (f'<p class="lead">Two bets exist for agent inference: a speed-first design that puts weights and KV in on-chip SRAM for very fast streams, and a capacity-first design that uses HBM, holds many sessions per chip and is slower per user. The map tests whether the winner changes with the agent, across two axes of the workload: output tokens per input token, and the share of task time spent in tools ({tag("R4")}; nothing measured on a chip).</p>'
             f'{correction_note()}{h["cost"]}{figs}{h["cross"]}{h["value"]}{h["lat"]}{h["act"]}'
             f'<p class="src"><b>Where real agents sit.</b> The three measured workloads have {n(pre["agent"]["ratio"])}, {n(pre["agent-measured"]["ratio"])} and {n(pre["agent-public"]["ratio"])} input tokens per output token and a tool share of {pct(pre["agent"]["tool_share_capacity"])}, {pct(pre["agent-measured"]["tool_share_capacity"])} and {pct(pre["agent-public"]["tool_share_capacity"])} on the capacity-first design: the left side of the map. The right side (a reasoning-heavy agent) is an assumed shape, not a measured one.</p>'
             f'<p>The time split, what limits each design, the seed spread, the 8B check, the measured workloads and every assumption are on <a href="/levers/speed-vs-capacity">the speed-first or capacity-first page</a>.</p>')
@@ -339,7 +339,7 @@ def spread_table():
 def preset_table():
     rows = []
     for k, p in D("70b")["presets"].items():
-        rows.append([f'<code>{k}</code>', f'{n(p["ratio"])} to 1', pct(p["tool_share_capacity"]), usd(p["usd_capacity"]), usd(p["usd_speed"]),
+        rows.append([k, f'{n(p["ratio"])} to 1', pct(p["tool_share_capacity"]), usd(p["usd_capacity"]), usd(p["usd_speed"]),
                      f'{times(p["cost_ratio"])} ({times(p["cost_ratio_min"])} to {times(p["cost_ratio_max"])})', dol(p["v_star"]), n(p["in_progress_speed"])])
     return table_html(["Workload", "Input to output", "Tool share (capacity-first)", "Cost, capacity-first", "Cost, speed-first", "Ratio (range over two seeds)", "Break-even value of time ($ an hour)", "Sessions in progress, speed-first"], rows,
                       "The three measured workloads, 70B")
