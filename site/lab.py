@@ -15,6 +15,7 @@ from html import escape
 
 import yaml
 
+import flow
 import r4
 import sections
 from mdlite import ROOT, blob_url, blocks, inline, read, tables, table_html
@@ -667,7 +668,7 @@ def home(doc):
     wa, wb = chart_workload()
     inv03 = [t for t in tables(read(f"{INV}/inv03_real_traces.md")) if t[1][0] == "class"][0]
     t3 = table_html(inv03[1], inv03[2], "Real agent workloads, INV-03", INV)
-    return {"levergrid": lever_grid(doc, True), "rlegend": rung_legend(), "wlcached": wa, "wlwait": wb, "inv03table": t3,
+    return {"levergrid": lever_grid(doc, True), "rlegend": rung_legend(), "wlcached": wa, "wlwait": wb, "inv03table": t3, "inv03models": flow.inv03_models(),
             "findings": r4.findings(), "paretochart": r4.pareto_chart(), "r4method": r4.method_line(), **screen.home_parts()}
 
 

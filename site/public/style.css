@@ -497,12 +497,20 @@ p.inshort{font-weight:500;border-left:3px solid var(--acc);padding-left:10px}
 .mtag[title]{cursor:help}
 details.drawer.more{margin-top:8px}
 @media (prefers-reduced-motion:no-preference){
-  .herochart .hseg{animation:hgrow .6s ease-out backwards;animation-delay:calc(var(--i) * 60ms)}
-  @keyframes hgrow{from{opacity:0}to{opacity:1}}
+  .herochart .hseg{animation:hgrow .7s ease-out backwards;animation-delay:calc(var(--i) * 140ms)}
+  .herochart .hlab{animation:hfade .4s ease-out backwards;animation-delay:calc(var(--i) * 140ms + 500ms)}
+  @keyframes hgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes hfade{from{opacity:0}to{opacity:1}}
 }
 .herochart{min-width:0}
 .herochart text{font:13px var(--sans);fill:var(--fg)}
 .herochart text.mut{fill:var(--mut)}
+.herochart .grid{stroke:var(--line);stroke-width:1}
+.herochart text.seglab{font-weight:650;fill:var(--fg)}
+.herochart text.seglab.onblue{fill:#fff}
+.herochart text.outlab{font-weight:650;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.herochart .leader{stroke:var(--mut);stroke-width:1}
+.herochart text.axl{font-size:13px}
 
 /* Approaches in the field (site-10): the map of design bets, the task chart, class drawers, vendor questions */
 .cn{display:inline-block;min-width:1.7em;text-align:center;font:600 12px/1.5 var(--mono);border-radius:50%;border:2px solid var(--fg);color:var(--fg);background:var(--bg)}
