@@ -360,13 +360,23 @@ def questions_body():
     contr = sum(1 for c in cs if c["exp"] == "not")
     partly = sum(1 for c in cs if c["exp"] == "part")
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/">Home</a> · questions</p>'
-            '<h1>What a new entrant needs to know before tape-out</h1>'
+            '<h1>Questions for building a new agentic system</h1>'
             f'<p class="lead">These are questions raised while steering the investigation. Each had an expectation written before anything was measured, and a contradicted expectation stays visible.</p>'
             '<nav class="lnav" aria-label="On this page"><a href="#questions">The questions</a><a href="/decisions">Decisions →</a><a href="/architect">The 14 decisions →</a><a href="/proposals">Systems to build →</a></nav></div></section>')
     strip = (f'<p class="qsum"><b>{len(cs)} questions:</b> {n_ans} answered, {n_part} partly answered, {n_open} open. '
              f'Of the {n_ans + n_part} with a result, the expectation held for {held}, held in part for {partly} and was contradicted for {contr}.</p>')
+    VAL = (13, 14, 16)
+    icon = ('<svg class="gico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
+
+    def grp(cls, title, desc, items, ico=""):
+        n = len(items)
+        got = sum(1 for c in items if c["status"] in ("met", "part"))
+        return (f'<div class="qgrp {cls}"><h3 class="qgh">{ico}{title} <span>{desc}: {n} questions, {got} with a result</span></h3>'
+                f'<ul class="lgrid tqgrid">{"".join(card_html(c) for c in items)}</ul></div>')
+    arch = grp("arch", "Architecture", "What to build, and why", [c for c in cs if c["rq"] not in VAL])
+    val = grp("valid", "Is this study valid?", "How far the answers can be trusted (check mark, purple edge)", [c for c in cs if c["rq"] in VAL], icon)
     sec = ('<section id="questions"><div class="wrap"><h2>Each question, its answer and whether the expectation held</h2>'
-           f'{strip}<ul class="lgrid tqgrid">{"".join(card_html(c) for c in cs)}</ul>'
+           f'{strip}{arch}{val}'
            '<p class="src">Every result is simulated (R4) or counted from recorded traces unless its tag says otherwise. The expectation and the result of each question are copied from '
            f'<a href="{blob_link(DOC)}"><code>docs/investigation.md</code></a>; open a card to read them in full. Each card\'s drawer ends with a "Published work" row: what a literature search of 5 Dec 2026 found beside that result.</p></div></section>')
     gaps = ('<section id="gaps" data-name="where published work disagrees"><div class="wrap"><h2>Where published work disagrees with the lab, or shows a gap in it</h2>'
@@ -377,7 +387,7 @@ def questions_body():
 
 
 def questions_entry():
-    return ("What a new entrant needs to know before tape-out: Inference Architecture Lab",
+    return ("Questions for building a new agentic system: Inference Architecture Lab",
             "Research questions raised while steering the investigation: the answer to each, whether the expectation written beforehand held, and what is still open.",
             questions_body(), False)
 

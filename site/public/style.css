@@ -860,3 +860,26 @@ table.propcmp th,table.propcmp td{vertical-align:top;min-width:150px;font-size:1
 table.propcmp th[scope=row]{min-width:140px}
 a.rql{white-space:nowrap}
 @media (max-width:760px){.pdiag{padding:4px 4px 8px}}
+
+/* site-13f: question groups (architecture / validity of the study) */
+.agrp{margin-top:14px}
+.agh{font-size:16px;line-height:1.3;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}
+.agh span{font-size:13.5px;font-weight:400;color:var(--mut)}
+.agh .gico{flex:none;color:var(--c-d)}
+.agrp .anslist.cards{margin-top:6px}
+.agrp.valid .anslist.cards li.card,.qgrp.valid .qcard{border-top-color:var(--c-d)}
+.qgrp{margin-top:22px}
+.qgrp .qgh{font-size:19px;margin:0 0 2px;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}
+.qgrp .qgh span{font-size:14px;font-weight:400;color:var(--mut)}
+.qgrp .qgh .gico{flex:none;color:var(--c-d)}
+.qgrp .tqgrid{margin-top:10px}
+@media (max-width:760px){.agrp{margin-top:8px}.agrp .anslist.cards{padding-bottom:4px}}
+@media (min-width:1000px){.agrp .anslist.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.agrp.valid .anslist.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.agrp .anslist.cards li.card{flex-basis:88%}.agrp .anslist.cards .kn{font-size:26px;line-height:1.1}.agrp .anslist.cards li.card{padding:8px 14px 4px}.agh{font-size:15px}.agh span{font-size:13px}}
+@media (max-width:760px){
+  .agroups{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:4px;margin-top:4px}
+  .agroups .agrp,.agroups .agrp .anslist.cards{display:contents}
+  .agroups .agh{flex:0 0 52%;display:block;align-self:flex-start;scroll-snap-align:start;padding:6px 4px}
+  .agroups .agh span{display:block;margin-top:4px}
+  .agroups .agrp .anslist.cards li.card{flex:0 0 80%}
+}

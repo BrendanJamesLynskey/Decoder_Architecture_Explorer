@@ -108,7 +108,12 @@ def answers(approaches=False):
             ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", "36 of 36", "RQ-15"),
             ("Do real GPU runs match the predictions?", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "/gpu-check"),
             ("Can the test engine show a system gain?", "The test engine measures one mechanism's cycle and power cost, in RTL simulation; it is too small to show a system gain and no board result exists yet.", "r2", "R2 RTL simulation", "/hardware")]
-    return f'<section class="answers" id="answers"><div class="wrap"><h2 class="h-sm">Questions a new entrant asks</h2><ol class="anslist cards">{flow.cards(rows)}</ol></div></section>'
+    icon = ('<svg class="gico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
+    arch_g = (f'<div class="agrp"><h3 class="agh">Architecture <span>What to build, and why</span></h3>'
+              f'<ol class="anslist cards">{flow.cards(rows[:4])}</ol></div>')
+    val_g = (f'<div class="agrp valid"><h3 class="agh">{icon}Is this study valid? <span>How far the answers can be trusted (check mark, purple edge)</span></h3>'
+             f'<ol class="anslist cards">{flow.cards(rows[4:])}</ol></div>')
+    return f'<section class="answers" id="answers"><div class="wrap"><h2 class="h-sm">Questions for building a new agentic system</h2><div class="agroups">{arch_g}{val_g}</div></div></section>'
 
 
 SECT = re.compile(r'(<section\b[^>]*\bid="([^"]+)"[^>]*><div class="wrap">\s*)(<h2[^>]*>.*?</h2>)(.*?)(\s*</div>\s*</section>)', re.S)
