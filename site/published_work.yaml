@@ -1,0 +1,338 @@
+# The "What published work says" panels (site-13d): what a literature search of 5 Dec 2026 found beside each result of the lab.
+# One list per place on the site; `site/refs.py` renders them and `build.py --check` fails on a citation that is not in
+# site/references.yaml, on a number in `lab` that is in no results file, and on a missing field.
+#
+# An entry is: refs (ids from references.yaml), verdict (agrees | partly | disagrees | adds | gap), says (the published
+# finding with its number and method), flags (what limits it: vendor, authors, sim, abstract, single, secondary,
+# unchecked, community), lab (one line against the lab's own result, in the lab's numbers).
+# `verdict` words: agrees; partly agrees; disagrees; adds (the lab did not test it); gap (published work shows something
+# the lab's result lacks). The lab's numbers in `lab` must occur in a results file or in `says` of the same entry.
+schema: lab-published-work/1
+searched: "5 Dec 2026"
+lead:
+  default: "A literature search of 5 Dec 2026 set published work beside this result. A tag marks vendor self-reports, simulation-only results and sources read only at abstract level."
+panels:
+  # ------------------------------------------------------------------------------------------------------- /questions
+  rq8:
+    - refs: [suffixdec]
+      verdict: disagrees
+      flags: [authors]
+      says: "SuffixDecoding drafts from suffix trees over prompts and earlier outputs and reports speedups of up to 5.3x on SWE-Bench and Text-to-SQL, 2.8x over EAGLE-2 and EAGLE-3. Part of that margin comes from the model-based baselines failing on tasks beyond 8,192 tokens."
+      lab: "The lab finds a mean acceptance length of 2.79 for a lookup drafter on recorded agent turns: a smaller gain, and not a speedup, so the two numbers are not comparable. The headline is an upper bound."
+    - refs: [issta]
+      verdict: agrees
+      flags: [secondary, unchecked]
+      says: "A study of speculative decoding on software-engineering tasks finds model-free drafting suits repository repair and model-based drafting suits code generation. A summary gives a prompt-lookup acceptance length of 3.14 on software-engineering text against 2.00 on MT-bench."
+      lab: "The lab's 2.79 on recorded agent turns is close to 3.14."
+    - refs: [vllmspec]
+      verdict: adds
+      flags: []
+      says: "In vLLM, measured speculative speedups fall well below the theoretical bound, and verification by the target model dominates the time."
+      lab: "The lab's reading, a cheap block and not a reason to choose a chip, agrees; the break-even acceptance is still untested."
+    - refs: [eagle3]
+      verdict: gap
+      flags: [authors]
+      says: "EAGLE-3's gain in SGLang at batch 64 is 1.38x, so the value of speculation falls as batch size rises."
+      lab: "The lab replays acceptance on recorded text and measures no time, so how the gain shrinks with batch size is not covered."
+  rq13:
+    - refs: [tracelab]
+      verdict: agrees
+      flags: []
+      says: "TraceLab's own analysis of about 4,300 Claude Code and Codex sessions reports a token-weighted prefix hit rate of 95.7%, with about 126K prefix tokens, 857 appended and 252 output tokens per step at the median."
+      lab: "The lab recounted the same public release with its own code (INV-23) and got a cached share of input of 95.2%, 96.3% and 96.5% by class, so the lab's counting agrees with the authors'."
+    - refs: [copilot]
+      verdict: agrees
+      flags: []
+      says: "A production study of GitHub Copilot traces (June to July 2026) reports KV cache hit rates that average 90% within a turn, fall to 52% across turn boundaries and to 6% after a model switch."
+      lab: "The shape agrees: most input is a reused prefix. INV-23 reports one cached share per class, not hit rate against the gap, so the fall at turn boundaries is not tested."
+    - refs: [agentchar]
+      verdict: agrees
+      flags: []
+      says: "On two H100 GPUs with vLLM, decode takes 91.0% to 98.6% of LLM time once context caching works, and most input tokens are reused across turns."
+      lab: "The lab's INV-25 puts decode at 52% to 98% of device time at capacity, the same direction."
+  rq14:
+    - refs: [tracelab]
+      verdict: agrees
+      flags: []
+      says: "TraceLab puts human thinking at 92.3% of session wall-clock, tools at 4.8% and model generation at 3.3%; per request, tools are 59.8% of response time. Calls over one minute are 4.9% of Claude tool calls but 92% of Claude tool time."
+      lab: "The long tail holds. The share depends on the denominator: in the lab's recount of TraceLab, tool time is 20% to 48% of task time (tool plus model time), against 53% to 88% in the author's own sessions."
+    - refs: [sutradhara]
+      verdict: agrees
+      flags: [authors]
+      says: "On an internal production platform with synthetic prompts, tools are 32% of first-token-rendered latency at the median, 61% at p90 and 85% at p99."
+      lab: "The author's 53% to 88% matches the p90 to p99 end of that range; the lab's public 20% to 48% sits in the middle of the published spread."
+    - refs: [copilot]
+      verdict: agrees
+      flags: []
+      says: "In Copilot traces mean tool latency is about 83 times the median, and only 7.7% of tool time is hidden behind model work."
+      lab: "Same heavy tail as the lab's TraceLab recount."
+    - refs: [agentchar]
+      verdict: adds
+      flags: []
+      says: "A local 27B to 31B setup spends only 2% to 29% of runtime in tools."
+      lab: "This is the low end of the published range, 2% to 85%: the lab's figures sit inside it, so the range is mainly a matter of denominator and setup."
+  rq15:
+    - refs: [copilot]
+      verdict: gap
+      flags: []
+      says: "About 86% to 87% of Copilot's LLM calls are agent-initiated, inside a turn a person started. That is machine-paced, not unattended."
+      lab: "The search found no published measurement of the share of unattended use. The usage mixes in INV-24 are scenarios, not measurements."
+    - refs: [tracelab, agentsysbench]
+      verdict: adds
+      flags: []
+      says: "TraceLab's sessions are 92.3% human time and cover developers' own interactive use. AgentSysBench's production traces include 10 to 14 hour research runs, but give no interactive and background split."
+      lab: "Neither source labels interactive against unattended use, so the lab applies a rule (3 or more typed messages) and says so."
+    - refs: [agentsysbench]
+      verdict: adds
+      flags: []
+      says: "In a mixed pool, one 128K-token background request raised the decode time per token of short requests by 38.3%, and two by 79.7%."
+      lab: "INV-24 mixes two presets in a simulator; it has not been compared with this measured interference."
+  rq16:
+    - refs: [tracelab]
+      verdict: gap
+      flags: []
+      says: "TraceLab is the only source found that times interactive and unattended sessions of the same model family."
+      lab: "The lab's answer for Opus rests on that one corpus: output -40% and model time -26% for unattended calls."
+  rq17:
+    - refs: [saga, autellix, mars]
+      verdict: partly
+      flags: [authors]
+      says: "Program-level schedulers report large gains: Autellix 4x to 15x program throughput at the same latency, MARS 1.59x to 7.56x lower mean end-to-end latency, and SAGA 1.64x lower task completion time on a 64-GPU cluster against vLLM with prefix caching and affinity routing, at about 30% lower peak throughput. SAGA's baseline is the strongest of these."
+      lab: "INV-25's scheduling result, at most 2.2% of device time, is consistent but incomplete: the published gains come from decisions (what to keep, where to route), not from scheduler compute time."
+    - refs: [cpustarve, vllmperf]
+      verdict: gap
+      flags: []
+      says: "In multi-GPU serving, starving the host CPU inflates time to first token by 1.47x to 7.11x, worse for agentic work, and persists with CUDA Graphs. The vLLM V0 engine had spent about 29% of execution time on scheduling and input preparation, with the GPU active about 38% of the time; later engines cut this."
+      lab: "Host CPU starvation is not in INV-25's scheduling or host-link results. It is a gap in the model, not a contradiction. INV-12 cites the same V0 figure."
+    - refs: [kvflow, lmcache]
+      verdict: agrees
+      flags: [authors]
+      says: "KVFlow found the host link underused because of fragmented copies. LMCache measured 4 GB/s at 64 KB messages against 46 to 49 GB/s at 10 to 100 MB."
+      lab: "INV-25 finds at most 19% of a PCIe Gen5 link used, and stalls over 5% of task time in 5 of 16 cells, fixable by overlapped copies: poorly organised copies, not a slow link."
+    - refs: [agentperfbench]
+      verdict: partly
+      flags: []
+      says: "At concurrency 80 a coding agent needs 155 GB of KV against 26 GB for chat on Llama-3.1-8B. Its effective operational intensity is 2,409 FLOP per byte, above an H100's ridge of 295, so it is compute-bound when prefix reuse is not credited."
+      lab: "The lab finds HBM bandwidth first in 9 of 12 cells and its one compute-first cell is the same effect. Whether a cell is bandwidth or compute bound depends on the assumed hit rate, which the lab should state for every cell."
+    - refs: [agentchar, trtllmblog]
+      verdict: agrees
+      flags: [vendor]
+      says: "Under thrashing the hit rate fell from about 98% to 16% to 26% and throughput by up to 66%. In one vendor replay, engine hit rates dropped to 0.73 and 0.19 at high concurrency, and a 128 GiB host offload restored one to 0.97."
+      lab: "KV capacity as a close second limit is the most repeated failure mode in the published traces too."
+  rq18:
+    - refs: [unison]
+      verdict: adds
+      flags: [sim]
+      says: "The one silicon session-KV scheduler found implements residency in 0.169 mm2 and 13.6 mW in 28 nm: a design and simulation figure."
+      lab: "A small policy engine is cheap; the literature's advice is to keep its rules programmable."
+    - refs: [mlahw]
+      verdict: adds
+      flags: []
+      says: "Latent attention raises arithmetic intensity over 100 times above multi-head attention, weakening the case for fixed attention datapaths."
+      lab: "Supports keeping attention variants programmable."
+    - refs: [xgrammar]
+      verdict: adds
+      flags: [authors]
+      says: "Constrained decoding has moved to the host and is shrinking: XGrammar claims up to 100 times over earlier engines. No hardware token-masking design was found, so a vocabulary-wide mask in the sampling path is an inference from software designs."
+      lab: "The lab's token-mask lever measures a mask in RTL (R2); no published chip design is set against it."
+  rq19:
+    - refs: [tokenjoule]
+      verdict: agrees
+      flags: [sim, secondary]
+      says: "An analytical model estimates that at matched bandwidth HBM gives 12% to 15% more tokens per joule than GDDR7 and 25% to 29% more than LPDDR5X, while GDDR7 wins at low interactivity. Read through a search summary only."
+      lab: "Same direction: bandwidth binds the no-HBM designs. The lab compares cost per successful task, not tokens per joule."
+    - refs: [gb10llamacpp]
+      verdict: adds
+      flags: [community]
+      says: "Community measurements on a 273 GB/s LPDDR5x workstation give about 43 tokens/s for a 120B mixture-of-experts model at 32K depth and 4.4 for a 72B dense 4-bit model."
+      lab: "These are not the lab's run: the lab's predictions for the same machine are committed before its run and scored after it."
+    - refs: [mapatterson]
+      verdict: adds
+      flags: []
+      says: "A position paper, with no measurements, argues inference is limited by memory and interconnect and proposes high-bandwidth flash and near-memory processing."
+      lab: "The lab does not model either; bandwidth per chip is what limits its no-HBM designs."
+  rq20:
+    - refs: [dynamodocs]
+      verdict: adds
+      flags: [vendor]
+      says: "A production serving stack provides four KV tiers, but its documentation (v1.5.0) says prefetch hooks are in development and TTL pinning is not supported; only priority hints are."
+      lab: "The 2028 projection of RQ-20 should say whether wait-aware pinning is assumed to be in the serving stack."
+    - refs: [hicache, lmcache]
+      verdict: adds
+      flags: [authors]
+      says: "Software tiers already ship: SGLang HiCache reports 56% lower time to first token and twice the throughput at one operator, and LMCache's headline is 1.9x to 8.1x lower time to first token with a 500 GB CPU cache on 8 H100."
+      lab: "Part of the capacity-first edge may be closed in software, as RQ-20 expects; the figures are self-reported."
+  rq21:
+    - refs: []
+      verdict: gap
+      flags: []
+      says: "The literature search did not cover process-node or chip-cost models."
+      lab: "RQ-21 rests on public cost estimates only."
+  rq22:
+    - refs: [trtllmblog, aaagentperf]
+      verdict: adds
+      flags: [vendor]
+      says: "New benchmarks move to task-level metrics: AA-AgentPerf scores agents per megawatt at per-agent speed and first-token targets, and one vendor proposes jobs per hour per GPU and notes that counting reused prefix tokens inflates throughput by about 5 times."
+      lab: "Neither measures the cost of holding idle KV, which is what RQ-22 expects a buyer to need first."
+  # -------------------------------------------------------------------------------------------- /hardware: bottlenecks
+  hardware:
+    - refs: [agentchar]
+      verdict: agrees
+      flags: []
+      says: "Decode is 91.0% to 98.6% of LLM time on two H100 GPUs with vLLM, and capacity collapse under concurrency is the most repeated failure: hit rate fell from about 98% to 16% to 26%."
+      lab: "Matches INV-25: HBM bandwidth first in decode, KV capacity a close second."
+    - refs: [agentperfbench]
+      verdict: partly
+      flags: []
+      says: "Coding agents show an effective operational intensity of 2,409 FLOP per byte against an H100 ridge of 295, which points to compute when prefix reuse is not credited or the cache thrashes."
+      lab: "The lab's one compute-first cell, long interactive prefill, is the same effect; its other cells are bandwidth-bound given the hit rates it assumes."
+    - refs: [zhaoliu, plena]
+      verdict: agrees
+      flags: [sim]
+      says: "Two design studies for agent inference name a memory capacity wall at 300K to 1M tokens and propose heterogeneous memory of SRAM, HBM, LPDDR and flash. Both are analytical or simulated."
+      lab: "Supports capacity first; neither measures a chip."
+    - refs: [duplex, mlahw]
+      verdict: adds
+      flags: [sim]
+      says: "A near-memory design reports 2.07 times the average throughput and 28% less energy than an H100 in cycle-level simulation. Latent attention and mixture-of-experts weaken the case for attention-only near-memory compute."
+      lab: "The lab models no near-memory compute. The search's own reading, an inference and not a published design, is that an entrant's realistic option is logic in its own memory controller, not third-party memory with compute."
+    - refs: [unison]
+      verdict: adds
+      flags: [sim]
+      says: "A session-KV residency scheduler is 0.169 mm2 and 13.6 mW in 28 nm, a design figure."
+      lab: "A policy engine for parked sessions costs little silicon; the lab does not price one."
+  # ----------------------------------------------------------------------------------------------- /levers/park-resume
+  park-resume:
+    - refs: [infercept]
+      verdict: agrees
+      flags: [authors]
+      says: "InferCept chooses preserve, discard or swap for each tool interception. It reports 1.6x to 2x throughput; recomputing context was 37% to 40% of forwarding time in earlier systems. The authors' own runs, vLLM-based."
+      lab: "The lab's three options are the same; its R3 model prices them on a small engine and its R4 runs on a system."
+    - refs: [continuum]
+      verdict: agrees
+      flags: [authors]
+      says: "Continuum pins KV in GPU memory for a time-to-live learned from tool durations: 1.12x to 3.66x lower delay across A100, H100 and B200, and up to 8.18x on a real SWE-agent run. The paper's own text is not consistent on its headline."
+      lab: "A keep-for-a-while rule; capacity decides how long a pin can last."
+    - refs: [mori]
+      verdict: agrees
+      flags: [abstract]
+      says: "MORI ranks programs by idleness and keeps the least idle in HBM, the next in DRAM and drops the rest: 64% more throughput and 72% lower p90 time to first token than the best offload baseline on coding traces."
+      lab: "Confirms a two-tier need. Read at abstract level only; hardware not seen."
+    - refs: [kvflow]
+      verdict: partly
+      flags: [authors]
+      says: "KVFlow's workflow-aware eviction and prefetch reach up to 1.83x over SGLang with a hierarchical cache for one workflow with large prompts, and 2.19x for many concurrent workflows (abstract); the search read only 1.08x to 1.12x on realistic four-agent workflows. PCIe was underused because of fragmentation."
+      lab: "Layout, not link speed, is the limit; the same finding as INV-25's under-used host link."
+    - refs: [efficientagent]
+      verdict: adds
+      flags: []
+      says: "On the same coding workload, untuned host offload helped one GPU type, hurt another and changed nothing on a third. A host tier sized to the reuse working set cut recomputed tokens by 93% and end-to-end time by 39% (SWE-bench Verified)."
+      lab: "Offload is not free: the tier must cover the working set. The lab's park-to-host cost (+3% median) assumes unlimited host memory."
+    - refs: [cachedattention, pensieve]
+      verdict: agrees
+      flags: [authors]
+      says: "CachedAttention parks idle-session KV in DRAM and SSD and loads it layer by layer, overlapped with compute: time to first token 87% lower and up to 7.8x prefill throughput on ShareGPT, a best case. Pensieve's GPU-CPU cache with a multi-token paged kernel gives 1.14x to 3.0x throughput over vLLM and TensorRT-LLM."
+      lab: "Overlapped, layer-ordered copies are the fix INV-25 expects for serial swaps."
+    - refs: [lmcache]
+      verdict: adds
+      flags: [authors]
+      says: "LMCache's break-even finds loading beats recompute beyond about 256K tokens at 32 Gbps, but at every tested length at 64 to 128 Gbps. Its production data: truncating context cut one customer's hit ratio from about 85% to 45%."
+      lab: "Break-even depends on link bandwidth and context length, as the lab's R3 model states."
+    - refs: [dynamodocs]
+      verdict: gap
+      flags: [vendor]
+      says: "No independent study compares keep, park and recompute on identical hardware, and no paper gives a clean break-even table. A production stack's documentation lists TTL pinning as not supported."
+      lab: "The lab's R3 model compares all three on one engine (R3) but not on hardware."
+  # --------------------------------------------------------------------------------------------- /levers/prefix-reuse
+  prefix-reuse:
+    - refs: [dynamodocs]
+      verdict: agrees
+      flags: [vendor]
+      says: "A serving stack reports 85% to 97% hit rates on repeat calls to the same worker and 97.2% across a four-agent team. Without cache-aware routing, turn 2 reaches the right worker with probability about 1 in N."
+      lab: "Routing, not the chip, decides most of the gain."
+    - refs: [preble, sglang04]
+      verdict: agrees
+      flags: [authors]
+      says: "Preble's exploit and explore scheduling cut average latency 1.5x to 14.5x against SGLang and vLLM. SGLang's cache-aware load balancer raised hit rate from 20% to 75% and throughput 1.9x on 8 A100 (project blog)."
+      lab: "Consistent with prefix reuse being the largest single gain."
+    - refs: [mooncake]
+      verdict: agrees
+      flags: [authors]
+      says: "Mooncake, a production KVCache-centric design that holds KV in a disaggregated pool of CPU, DRAM and SSD, reports 75% more requests handled under real workloads. Self-reported."
+      lab: "Consistent with the lab's finding that where KV is kept matters more than the chip's compute."
+    - refs: [lmcache, copilot]
+      verdict: adds
+      flags: []
+      says: "Harnesses can lose the prefix: LMCache saw a hit ratio fall from about 85% to 45% when context was truncated, and Copilot's hit rate falls to 6% after a model switch. A keep-alive policy that preserves provider-side context cut token costs by 14.9% at turn boundaries."
+      lab: "The lab's reuse results assume the prefix is kept; harness rewrites are outside what a chip changes."
+    - refs: [hicache, gh200blog]
+      verdict: partly
+      flags: [vendor]
+      says: "SGLang HiCache reports 56% lower time to first token and twice the throughput at one operator. A vendor test reports up to 2x better multi-turn time to first token on a coherent 900 GB/s link than on x86 offload over PCIe Gen5 at 128 GB/s."
+      lab: "Both are self-reported single results."
+    - refs: [gaiatrace]
+      verdict: adds
+      flags: []
+      says: "Published gains from prefix caching are reported almost entirely as latency or throughput, for example 1.13x to 3.21x at p50 latency in GAIATrace's simulator."
+      lab: "The lab measured energy per task on a real GPU: prefix caching cut it by 15% at concurrency 2 and 36% at concurrency 8 (R1-GPU, L4). Few such figures are published."
+  # ------------------------------------------------------------------------------------------------ /levers/idle-power
+  idle-power:
+    - refs: [parkingtax]
+      verdict: agrees
+      flags: [single]
+      says: "A live CUDA context, not the loaded weights, adds 26 W to 67 W per GPU at idle across four architectures; allocated VRAM adds under 0.02 W per GB, and a driver flag recovers 95% to 100% of the excess. Eighteen days of telemetry from 14 H100 plus controlled runs; one author, not replicated."
+      lab: "Same size as the lab's L4 idle of 28.8 to 32.9 W, but not the same quantity: the published figure is the added power of a context. Idle power follows clock state, not stored data."
+    - refs: [energyblackwell]
+      verdict: agrees
+      flags: []
+      says: "On two RTX PRO 6000 Blackwell GPUs a sequential agent used 63 times more system energy per output token than saturated serving, and GPU-only telemetry missed 41% to 45% of system energy."
+      lab: "Matches the gap between the lab's single-device R1 result (idle is 45% to 73% of task energy) and its R4 fleet result (idle gaps filled by other sessions). It also means a GPU-domain power reading is a lower bound, as in the lab's GB10 plan."
+    - refs: [tokwatt]
+      verdict: adds
+      flags: []
+      says: "Task-level energy estimates span orders of magnitude because their boundaries differ, up to 150 Wh for one delegated coding task in a harmonised database."
+      lab: "Every energy figure on this site states what is inside its boundary."
+    - refs: [parkingtax]
+      verdict: gap
+      flags: []
+      says: "The search found no published proposal that gates power during tool waits."
+      lab: "Idle gating saving 9% (interactive) and 1.6% (unattended) in the lab's R4 runs is one of few such results; absence from a search is not proof of absence."
+  # --------------------------------------------------------------------------------------------------------- /approaches
+  approaches:
+    - refs: [zhaoliu, plena]
+      verdict: agrees
+      flags: [sim]
+      says: "Design studies name a memory capacity wall at 300K to 1M tokens and propose mixed SRAM, HBM, LPDDR and flash. Both are analytical or simulated."
+      lab: "Supports capacity first in direction. The lab's INV-26 adds that capacity-first without HBM does not beat a GPU."
+    - refs: [distserve, splitwise, thunderagent, ppd, conserve]
+      verdict: partly
+      flags: [sim]
+      says: "Splitting prefill from decode was designed for stateless chat: DistServe reports up to 7.4x more requests and Splitwise 1.4x throughput at 20% lower cost. ThunderAgent argues the split worsens KV thrashing for agent contexts; PPD cut turn-two time to first token by about 68% with a turn-aware variant; ConServe moves KV once per conversation, on a 0.6B model."
+      lab: "The lab does not model different parts for prefill and decode. The search found no peer-reviewed study of a split against colocation at above 90% hit rate on real agent traces, so the question is open here and in the literature."
+    - refs: [tokenjoule]
+      verdict: agrees
+      flags: [sim, secondary]
+      says: "A model of memory classes puts HBM ahead of lower-tier memory on tokens per joule at matched bandwidth, and the lower tier ahead at low interactivity."
+      lab: "Same shape as the lab's capacity-first result and its short-turn exception."
+    - refs: [lmcache, efficientagent]
+      verdict: agrees
+      flags: [authors]
+      says: "Tiered KV outside the accelerator is mature software. Its limits are data layout (4 GB/s at 64 KB messages against 46 to 49 GB/s at 10 MB or more) and a host tier smaller than the working set."
+      lab: "The lab models host and LPDDR tiers; DPU-attached and storage tiers are untested, as the class card says."
+  # ---------------------------------------------------------------- where published work disagrees or flags a gap
+  gaps:
+    - refs: [agentperfbench]
+      verdict: partly
+      flags: []
+      says: "Whether a workload is bandwidth-bound or compute-bound depends on the assumed prefix hit rate: AgentPerfBench's coding agents sit above an H100's ridge when reuse is not credited."
+      lab: "INV-25 should state the hit rate it assumes for every cell, not only for the compute-first one."
+    - refs: [cpustarve]
+      verdict: gap
+      flags: []
+      says: "Host CPU starvation inflates time to first token 1.47x to 7.11x in multi-GPU serving."
+      lab: "The scheduling result (at most 2.2% of device time) does not include it."
+    - refs: [copilot, tracelab, agentsysbench, agentperfbench]
+      verdict: gap
+      flags: []
+      says: "Published per-step prefixes are 61K to 126K tokens, AgentSysBench reports up to 11 GB of KV for one Claude Code session on a large model, and AgentPerfBench measures 17.7 GB for one 128K-token sequence on an 8B model."
+      lab: "INV-24's 16 to 69 GB of KV held by waiting sessions per 100 in flight is about 0.7 GB a session at the top: the average parked context or the KV bytes per token may be understated. If so, the case for capacity first is stronger than INV-24 shows. Not yet checked."

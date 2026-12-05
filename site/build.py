@@ -38,6 +38,7 @@ import approaches  # noqa: E402
 import techniques  # noqa: E402
 import cards  # noqa: E402
 import entrant  # noqa: E402
+import refs  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -50,7 +51,7 @@ WORDS = re.compile(r"\b(we|our|us)\b", re.I)
 SOURCES = ["docs/*.md", "docs/decisions.yaml", "results/*.md", "results/*.json", "results/ln_power/README.md", "results/ln_acceptance/README.md", "results/ln_acceptance/v21/README.md", "results/vivado_2026_1/README.md", "results/ooc_token_engine_20.0ns_summary.txt",
            "spec/layer_norm/spec.md", "spec/layer_norm/spec.yaml", "model/precision_sweep.py", "notebooks/precision_sweep_colab.ipynb", "README.md",
            ".github/workflows/regression.yml", "results/precision_sweep/*.json", "results/precision_sweep/*.md", "results/precision_sweep_3000/*.md",
-           "results/investigation/*.md", "results/investigation/*.json"]
+           "results/investigation/*.md", "results/investigation/*.json", "site/references.yaml", "site/published_work.yaml"]
 LEAD_Q = "Which improvements make agent workloads faster and cheaper, and where does each stop paying?"   # quoted on the landing card: byte for byte
 HOME_DESC = (LEAD_Q + " Each is screened in a system simulation driven by real agent traces, checked on real GPUs against predictions committed in advance, "
              "and, where the hardware design decides the answer, measured as a mechanism on a test engine.")
@@ -98,7 +99,7 @@ def allowed():
 
 def check_page(page):
     errors = []
-    text = visible(page)
+    text = visible(refs.strip_cites(page))
     low = page.lower()
     for w in FORBIDDEN:
         if w in low:
@@ -217,7 +218,8 @@ def build():
     bodies["approaches.html"] = approaches.entry()
     bodies["techniques.html"] = techniques.entry()
     bodies["questions.html"] = entrant.questions_entry()
-    sp = {"bottlenecks": entrant.bottlenecks_html(), "timedtrait": entrant.timed_trait(), "timeddrawers": entrant.timed_drawers(), "screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line()}
+    bodies["references.html"] = refs.entry()
+    sp = {"bottlenecks": entrant.bottlenecks_html(), "nohbm": entrant.nohbm_html(), "timedtrait": entrant.timed_trait(), "timeddrawers": entrant.timed_drawers(), "screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line()}
     for name, title, desc in (("what-pays", "The simulation study: what each improvement adds, and whether it holds: Inference Architecture Lab", "Twelve levers run alone and stacked in a system simulation driven by agent traces: what each adds, which gains hold in every cell, and the workload that drives it."),
                               ("gpu-check", "The GPU check: predictions against measurements: Inference Architecture Lab", "Predictions committed before the first GPU run, set beside what was measured, with whether the sign agreed, the method and the caveats."),
                               ("hardware", "Where the hardware design matters: Inference Architecture Lab", "Three candidates where the answer depends on the hardware design, what the simulation says about each and what the test engine can measure."),
@@ -225,6 +227,8 @@ def build():
         bodies[name + ".html"] = (title, desc, fill(read(f"site/src/{name}.html"), {**lab.home(doc), **arch.parts(doc), **sp}), False)
     for path, pg in {**lab.lever_pages(doc, r3), **arch.pages(doc)}.items():
         bodies[path] = (pg["title"], pg["desc"], fill(pg["body"], {}), pg["script"])
+    n_panel = refs.verify_numbers(SOURCES)
+    print(f"published work: {n_panel} panel entries; every number in their lab text is in a results file")
     n_checked = r4.crosscheck()
     print(f"r4 crosscheck: {n_checked} distinct percentages equal the investigation document's")
     r3json = json.dumps(r3, sort_keys=True, separators=(",", ":"))
@@ -240,6 +244,7 @@ def build():
         if path in ("method.html", "instrument.html"):
             body = drawers.fold_sections(body)
         body = flow.flow(add_viewpoint(body), path)
+        body = refs.inject_lever(path, body)
         scr = '<script src="/app.js"></script>'
         if path == "approaches.html":
             scr += '\n<script src="/approaches.js"></script>'
@@ -269,6 +274,7 @@ def main():
         if p.endswith(".html"):
             errs += [f"{p}: {e}" for e in check_page(c)]
             errs += [f"{p}: {e}" for e in flow.check(c, p[len("public/"):])]
+            errs += [f"{p}: {e}" for e in refs.check_page(c, p)]
     for p, c in files.items():                              # leak guard: every generated public file, not only the pages
         if p.startswith("public/") and p.endswith((".html", ".js", ".css", ".svg", ".json")):
             errs += [f"{p}: {e}" for e in denylist.check(c, p)]

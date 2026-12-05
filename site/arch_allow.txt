@@ -1,0 +1,1 @@
+7.4 68   # figures quoted from published work in the approaches page's "What published work says" drawer (DistServe up to 7.4x more requests; PPD about 68% lower turn-two time to first token); each is defined in site/published_work.yaml with its citation

@@ -704,3 +704,29 @@ svg.lmsvg text.onbw{fill:#fff}
 
 .qcard dl.rec{grid-template-columns:minmax(0,1fr);gap:2px 0}
 .qcard dl.rec dt{margin-top:10px}
+
+/* What published work says (site-13d): panels, citations, the references list, memory without HBM */
+.pwlist{list-style:none;padding:0;margin:8px 0 12px}
+.pwlist>li.pw{border-left:4px solid var(--line);padding:6px 0 6px 12px;margin:0 0 10px;font-size:14.5px;line-height:1.5}
+.pwlist>li.pw.agrees{border-left-color:var(--c-ok)}.pwlist>li.pw.partly{border-left-color:var(--c-a)}.pwlist>li.pw.disagrees{border-left-color:var(--c-warn)}
+.pwlist>li.pw.adds{border-left-color:var(--c-b)}.pwlist>li.pw.gap{border-left-color:var(--c-d)}
+.pwv{display:inline-block;font:600 12px/1 var(--mono);padding:4px 7px;border:1px solid var(--line);border-radius:4px;margin-right:6px;white-space:nowrap}
+.pwv.agrees{border-color:var(--c-ok)}.pwv.partly{border-color:var(--c-a)}.pwv.disagrees{border-color:var(--c-warn);font-weight:700}.pwv.adds{border-color:var(--c-b)}.pwv.gap{border-color:var(--c-d)}
+.pwflag{display:inline-block;font-size:12px;color:var(--mut);border:1px dashed var(--mut);border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:baseline}
+.pwlab{display:block;margin-top:4px;color:var(--fg)}
+.pwlab b{color:var(--mut);font-weight:600}
+.cites{white-space:nowrap}
+a.cite{font:600 12px var(--mono);padding:0 2px;text-decoration:none;border-bottom:1px dotted var(--acc)}
+.reflist{padding-left:34px;margin:6px 0 16px;font-size:14.5px}
+.reflist li{margin:0 0 8px;overflow-wrap:anywhere}
+.reflist .refwho{font-weight:600}
+.reflist .refon{display:block;color:var(--mut);font-size:13px}
+.reflist li:target{background:var(--bg2);outline:2px solid var(--acc)}
+.qcard dl.rec dd .pwlist{margin:4px 0 8px}
+.gaplist{max-width:none}
+svg.nhsvg{min-width:560px;max-width:760px}
+svg.nhsvg text.ptitle{font-weight:650;fill:var(--fg);font-size:13px}
+svg.nhsvg text.lab{fill:var(--mut);font-size:12px}
+.seg.ng{fill:#5f5f5c}.seg.nh{fill:var(--c-ok)}.seg.ns{fill:var(--c-a)}.seg.nn{fill:var(--c-warn)}
+.sw.seg.ng{background:#5f5f5c}.sw.seg.nh{background:var(--c-ok)}.sw.seg.ns{background:var(--c-a)}.sw.seg.nn{background:var(--c-warn)}
+svg.nhsvg .seg.hatch{fill:var(--c-a);opacity:.55}

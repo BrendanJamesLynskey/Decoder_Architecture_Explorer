@@ -21,6 +21,7 @@ import arch
 import crossover
 import entrant
 from arch import J, blob, calc, tag
+import refs
 from mdlite import read
 
 INV = "results/investigation"
@@ -446,7 +447,7 @@ def body():
     sec_tl = (f'<section id="task"><div class="wrap"><h2>2. One task, six bets</h2>'
               f'<p>Waiting is {pct(min(shares8))} to {pct(max(shares8))} of the 8B task and {pct(min(shares70))} to {pct(max(shares70))} of the 70B measured-trace task. Faster model work shortens only the rest, while idle power runs through every wait.</p>{fig_tl}</div></section>')
     sec_cl = (f'<section id="classes"><div class="wrap"><h2>3. The six classes</h2><p>Each class: what it optimises, where the lab places it, what it needs, what is untested.</p>'
-              + "".join(class_drawer(c) for c in cls) + '</div></section>')
+              + "".join(class_drawer(c) for c in cls) + refs.panel_drawer("approaches") + '</div></section>')
     sec_q = (f'<section id="ask"><div class="wrap"><h2>4. What to ask a vendor</h2><p>Each question comes with the lab result that makes it matter.</p>{question_cards()}{method_drawer()}</div></section>')
     html = hero + sec_map + sec_tl + sec_cl + sec_q
     check_map(html)

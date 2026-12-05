@@ -370,6 +370,23 @@ def cards():
              used_inv=(),
              extra_used=[blob("site/build.py", "<code>site/build.py</code>")],
              src=["site/build.py", "site/flow.py", "site/check.js", "site/denylist.py"]),
+        dict(slug="literature", title="Literature search: what published work says", rung=tag("literature search"),
+             what="A search of published papers, open-source projects, datasets and benchmarks, run on 5 Dec 2026, whose findings are set beside the lab's results in the panels named \"What published work says\".",
+             can="Shows where the lab agrees or disagrees with published numbers, and what the lab has not tested. It cannot show that a published number is right: most large gains are self-reported on the authors' own baselines, and several hardware results are simulation-only.",
+             used=[("each question", "/questions"), ("hardware: bottlenecks", "/hardware#pw-hardware"), ("park and resume", "/levers/park-resume#pw-park-resume"), ("prefix reuse", "/levers/prefix-reuse#pw-prefix-reuse"),
+                   ("idle power", "/levers/idle-power#pw-idle-power"), ("approaches", "/approaches#pw-approaches"), ("the reference list", "/references")],
+             short="Four research strands, each searched and written up separately on 5 Dec 2026, then one synthesis that set the findings beside the lab's results. Where the search read only an abstract, the panel says so.",
+             how=["Four strands: KV-cache management across tool waits and context reuse; scheduling, serving and disaggregation; memory, near-memory compute and idle power; and measured characterisations of agentic workloads.",
+                  "A synthesis then compared the findings with the lab's results and listed where they agree, disagree or show a gap in the lab.",
+                  "Only academic papers, open-source serving projects, published datasets and benchmarks, and GPU makers' own documentation as baselines are cited. Every arXiv identifier was checked at export.arxiv.org on 5 Dec 2026.",
+                  "A tag on a finding marks a vendor self-report, a simulation-only result, a source read only at abstract level, a secondary source, or a figure not checked against the paper's tables."],
+             inputs="Search results: abstracts, project blogs and documentation and, where a strand could open one, the paper itself.",
+             limits=["A search finds what is indexed. An absence is not proof that nothing is published: for example, no proposal that gates power during tool waits was found.",
+                     "Most headline multipliers are self-reported against the authors' own baselines, so a panel carries them as upper bounds. Memory and near-memory comparisons are analytical or simulated.",
+                     "The search did not cover process-node or chip-cost models, and no source is a measurement of one of the lab's own designs."],
+             used_inv=(),
+             extra_used=[blob("site/references.yaml", "<code>site/references.yaml</code>"), blob("site/published_work.yaml", "<code>site/published_work.yaml</code>")],
+             src=["site/refs.py", "site/references.yaml", "site/published_work.yaml"]),
     ]
 
 
@@ -462,7 +479,7 @@ def body():
     cs = cards()
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/method">Method</a> · techniques</p>'
             '<h1>Techniques: how each answer is obtained</h1>'
-            f'<p class="lead">{len(cs)} techniques produce every answer on this site. Each card says what the technique is, what it can and cannot show, and where it is used. Open a card for how it works and its limits.</p>'
+            f'<p class="lead">{len(cs) - 1} techniques produce every answer on this site, and a twelfth card says how published work was searched and set beside them. Each card says what the technique is, what it can and cannot show, and where it is used. Open a card for how it works and its limits.</p>'
             '<nav class="lnav" aria-label="On this page"><a href="#cards">The techniques</a><a href="#fit">How they fit together →</a><a href="/questions">Questions a new entrant asks →</a><a href="/method">← Method and glossary</a></nav></div></section>')
     sec_cards = ('<section id="cards"><div class="wrap"><h2>1. The techniques, one card each</h2>'
                  '<p>The rung tag on a card tells how far to trust it: measured on a GPU, simulated in RTL, a fitted model, a system simulation, or counted from traces.</p>'
