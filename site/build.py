@@ -35,11 +35,12 @@ import drawers  # noqa: E402
 import flow  # noqa: E402
 import denylist  # noqa: E402
 import approaches  # noqa: E402
+import techniques  # noqa: E402
 import cards  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
-STATIC = ["style.css", "app.js", "approaches.js", "lab.js", "favicon.svg", "vercel.json"]
+STATIC = ["style.css", "app.js", "approaches.js", "techniques.js", "lab.js", "favicon.svg", "vercel.json"]
 FORBIDDEN = ["added later", "post hoc", "post-hoc", "posthoc", "labelled as added", "ai coding assistant"]
 # Names that must never appear are checked by hash, so this public file does not spell them out: SHA-256 (first 16 hex
 # digits) of each lower-case word sequence of one to three words. Add one with hashlib.sha256(b"name").hexdigest()[:16].
@@ -121,7 +122,7 @@ def check_page(page):
     return errors
 
 
-NAV = [("answers", "Key results", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPUs", False), ("/approaches", "Approaches", False), ("/method", "Method", False), ("/instrument", "Test engine", False),
+NAV = [("answers", "Key results", False), ("/what-pays", "What pays", False), ("/gpu-check", "GPUs", False), ("/approaches", "Approaches", False), ("/method", "Method", False), ("/techniques", "Techniques", False), ("/instrument", "Test engine", False),
        ("/instrument#spec", "Specification", True), ("/instrument#verification", "Verification", True), ("/decisions", "Decisions", True)]
 SUMMARY_PAGES = ["what-pays.html", "gpu-check.html", "hardware.html", "architect.html"]
 
@@ -131,7 +132,7 @@ def nav(page):
     for href, lab_, key in NAV:
         if not href.startswith("/"):
             href = ("#" if page == "index.html" else "/#") + href
-        cur = {"method.html": "/method", "instrument.html": "/instrument", "decisions.html": "/decisions", "approaches.html": "/approaches", "what-pays.html": "/what-pays", "gpu-check.html": "/gpu-check"}.get(page)
+        cur = {"method.html": "/method", "instrument.html": "/instrument", "decisions.html": "/decisions", "approaches.html": "/approaches", "techniques.html": "/techniques", "what-pays.html": "/what-pays", "gpu-check.html": "/gpu-check"}.get(page)
         if page.startswith("levers/") and lab_ == "Levers":
             cur = href
         a = ' aria-current="page"' if href == cur else ""
@@ -183,7 +184,7 @@ def link_pass(pages):
                 path, _, frag = href.partition("#")
                 if path == "/" and frag and frag not in ids["index.html"] and frag in where:   # the section moved to its own page
                     return f'href="{url_of(where[frag])}#{frag}"'
-                if path not in urls and path not in ("/style.css", "/app.js", "/lab.js", "/approaches.js", "/favicon.svg", "/og.png", "/r3.json"):
+                if path not in urls and path not in ("/style.css", "/app.js", "/lab.js", "/approaches.js", "/techniques.js", "/favicon.svg", "/og.png", "/r3.json"):
                     errors.append(f"{p}: link to {href}: no such page")
                 elif frag and path in urls and frag not in ids[urls[path]]:
                     errors.append(f"{p}: link to {href}: no id {frag!r} on that page")
@@ -213,6 +214,7 @@ def build():
                            fill(read("site/src/decisions.html"), parts), False),
     }
     bodies["approaches.html"] = approaches.entry()
+    bodies["techniques.html"] = techniques.entry()
     sp = {"screenh1": cards.screen_h1(), "screenh2": cards.screen_h2(), "gpusign": cards.gpu_sign(), "archh1": arch.summary_line()}
     for name, title, desc in (("what-pays", "The simulation study: what each improvement adds, and whether it holds: Inference Architecture Lab", "Twelve levers run alone and stacked in a system simulation driven by agent traces: what each adds, which gains hold in every cell, and the workload that drives it."),
                               ("gpu-check", "The GPU check: predictions against measurements: Inference Architecture Lab", "Predictions committed before the first GPU run, set beside what was measured, with whether the sign agreed, the method and the caveats."),
@@ -239,6 +241,8 @@ def build():
         scr = '<script src="/app.js"></script>'
         if path == "approaches.html":
             scr += '\n<script src="/approaches.js"></script>'
+        if path == "techniques.html":
+            scr += '\n<script src="/techniques.js"></script>'
         if script:
             scr = f'<script type="application/json" id="r3">{html.escape(r3json, quote=False)}</script>\n<script src="/lab.js"></script>\n' + scr
         page = fill(layout, {"title": html.escape(title), "desc": html.escape(desc), "canon": url_of(path) if path != "index.html" else "",

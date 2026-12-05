@@ -619,3 +619,57 @@ code.brk{overflow-wrap:anywhere;word-break:break-all}
 .hero-pair figcaption{font-size:13px;margin-top:.3rem}
 .hero-pair .fig{padding:10px 12px}
 .hero-pair .fig .sub{font-size:16px;line-height:1.3}
+
+/* site-13b: the techniques page */
+ul.tqgrid{grid-template-columns:minmax(0,1fr);gap:16px;max-width:none}
+@media (min-width:1100px){ul.tqgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+.tqcard{padding:14px 16px 16px;gap:10px;font-size:15px}
+.tqcard h3{font-size:18px;line-height:1.3;margin:0}
+.tqcard p{margin:0;max-width:none}
+.tqcard .tqrung{margin:0}
+.tqcard .tqcan{color:var(--mut)}
+.tqcard .tqused{font-size:14px}
+.tqcard .tqused a,.tqcard .tqused b{display:inline}
+.tqcard .tqused a{min-height:0;color:var(--acc);text-decoration:underline}
+.tqcard .fig{margin:4px 0}
+.tqcard .figtitle{font-size:15px;margin:0 0 4px}
+.tqcard dl.rec dd ul{margin:0;padding-left:18px}
+.tqcard dl.rec dd li{margin:0 0 4px}
+ol.tqsteps{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:14px;max-width:none}
+ol.tqsteps li{padding:6px 8px;border-radius:6px;border:1px solid transparent;color:var(--mut)}
+ol.tqsteps li.on{border-color:var(--c-c);color:var(--fg);background:var(--bg)}
+ol.tqsteps li.rv-off{display:none}
+svg.tqsvg{min-width:340px;max-width:560px}
+svg.tqsvg text.glab{font-size:12.5px}
+svg.tqsvg .ld{fill:var(--mut);opacity:.55}
+svg.tqsvg .tgt{stroke:var(--c-warn);stroke-width:1.5;stroke-dasharray:6 4}
+svg.tqsvg .pb{stroke-width:2.5}
+svg.tqsvg .pb.pass{fill:var(--c-ok);stroke:var(--c-ok)}
+svg.tqsvg .pb.miss{fill:var(--c-warn);stroke:var(--c-warn)}
+svg.tqsvg text.pn{font:700 12px var(--mono);fill:#0c0c0d}
+svg.tqsvg .rng{fill:var(--c-c);opacity:.7}
+.stp{transition:opacity .4s}
+svg.tqsvg .band{fill:var(--c-c);opacity:.35;stroke:var(--c-c);stroke-width:1}
+svg.tqsvg .tqdot circle{stroke:var(--fg);stroke-width:2}
+svg.tqsvg .tqdot.inside circle{fill:var(--c-ok)}
+svg.tqsvg .tqdot.below circle,svg.tqsvg .tqdot.above circle{fill:var(--c-warn)}
+@media (prefers-reduced-motion:no-preference){
+  .tq-anim.play .tqband{transform-box:fill-box;transform-origin:left center;animation:tqgrow .9s ease-out both}
+  .tq-anim.play .tqdot{animation:tqpop .4s ease-out .9s both}
+}
+@keyframes tqgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes tqpop{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.stp{transition:none}}
+svg.tqfit{min-width:640px;max-width:800px}
+svg.tqfit .nbox{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+svg.tqfit a:hover .nbox,svg.tqfit a:focus-visible .nbox{stroke:var(--acc)}
+svg.tqfit .nrung.r1{fill:var(--c-ok)}svg.tqfit .nrung.r2{fill:var(--c-c)}svg.tqfit .nrung.r3{fill:var(--c-a)}svg.tqfit .nrung.r4{fill:var(--c-d)}svg.tqfit .nrung.rn{fill:var(--mut)}
+svg.tqfit text.nt{font-size:12.5px;font-weight:650;fill:var(--fg)}
+svg.tqfit text.ns{font-size:11px;fill:var(--mut)}
+svg.tqfit text.el{font-size:11.5px;fill:var(--mut)}
+svg.tqfit .edge{stroke:var(--mut);stroke-width:1.8;fill:none}
+svg.tqfit .edge.dash{stroke-dasharray:6 4}
+svg.tqfit .arrowhead{fill:var(--mut)}
+.xleg .sw.nr1,.xleg .sw.nr2,.xleg .sw.nr3,.xleg .sw.nr4,.xleg .sw.nrn{width:14px;height:14px;display:inline-block;border-radius:2px}
+.xleg .sw.nr1{background:var(--c-ok)}.xleg .sw.nr2{background:var(--c-c)}.xleg .sw.nr3{background:var(--c-a)}.xleg .sw.nr4{background:var(--c-d)}.xleg .sw.nrn{background:var(--mut)}
+.tqcard a{display:inline;min-height:0}
