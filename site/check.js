@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => {
 });
 const LEVERS = fs.readdirSync(path.join(PUB, "levers")).map((f) => "/levers/" + f.replace(/\.html$/, ""));
 const FULL = ["/levers/prefix-reuse", "/levers/park-resume", "/levers/token-mask"];
-const MAIN = ["/", "/method", "/instrument", "/decisions", "/what-pays", "/gpu-check", "/hardware", "/architect", "/approaches", "/techniques", "/questions"].concat(FULL);
+const MAIN = ["/", "/method", "/instrument", "/decisions", "/what-pays", "/gpu-check", "/hardware", "/architect", "/approaches", "/techniques", "/questions", "/references"].concat(FULL);
 let fails = 0;
 const bad = (m) => { fails++; console.log("FAIL", m); };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

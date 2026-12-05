@@ -736,3 +736,4 @@ svg.nhsvg .seg.hatch{fill:var(--c-a);opacity:.55}
 .card .alinks{display:flex;gap:16px;margin-top:auto}
 .card .alinks a{margin-top:0}
 @media (max-width:760px){.anslist.cards li.card{padding:9px 16px 6px;gap:3px}.anslist.cards .card .at{line-height:1.4}.anslist.cards .card .an{line-height:1.25}}
+.qcard dd .src a,.pwdrawer .src a{text-decoration:underline}
