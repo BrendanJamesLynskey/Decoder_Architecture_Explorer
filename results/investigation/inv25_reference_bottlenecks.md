@@ -11,7 +11,7 @@ Viewpoint: a new entrant to the agentic inference market choosing its first chip
 - Software: INV-06's best stack (prefix caching, chunked prefill, FP8 KV cache, adaptive tool-wait KV policy) with the parked KV going to host DRAM over each GPU's own PCIe Gen5 x16; BF16 weights.
 - The task budget is the critical path of finished tasks (queueing, prefill, decode, host-link stall, tool wait); prefill and decode shares of mixed chunked steps are an attribution by the time each part would take alone. Energy: dynamic joules of the steps in the steady window split the same way, host-link joules from bytes moved, static power over busy and idle time.
 - Binding limit, measured: at the first burst that misses the target, one resource is doubled in a re-run (HBM capacity, HBM bandwidth, compute) and the doubling that regains 90% names the limit. Derived: utilisation-law ceilings on the capacity run.
-- Reused, not re-run: INV-12's scheduling result (the 200 us host case is re-run once per cell at its capacity count), INV-08's parked-KV cost (+3% median), INV-04b's idle share (45% to 73% of task energy on an L4).
+- Reused, not re-run: INV-12's scheduling result (the 200 µs host case is re-run once per cell at its capacity count), INV-08's parked-KV cost (+3% median), INV-04b's idle share (45% to 73% of task energy on an L4).
 
 ## Parameters
 
@@ -126,27 +126,27 @@ At capacity the device is 100% busy by construction of the probe (a burst keeps 
 
 ## Limits that do not bind, with thresholds
 
-| model | workload | system | host link: share of task wall time | host link: bytes per GPU at capacity | host link binds at (sessions per node, derived) | scale-up link: share of device time | host scheduler, 200 us: exposed share of device time | mean step | host decision time that costs 5% of a step | board power at capacity |
+| model | workload | system | host link: share of task wall time | host link: bytes per GPU at capacity | host link binds at (sessions per node, derived) | scale-up link: share of device time | host scheduler, 200 µs: exposed share of device time | mean step | host decision time that costs 5% of a step | board power at capacity |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Llama-3-70B | interactive (author, measured) | B200 | 2.3% | 0.08 GB/s of 64 | 56,172 | 4.8% | 0.88% | 47.4 ms | 2,372 us | 678 of 1000 W |
-| Llama-3-70B | interactive (author, measured) | H100 | 2.1% | 1.04 GB/s of 64 | 786 | 16.0% | 0.66% | 34.8 ms | 1,740 us | 352 of 700 W |
-| Llama-3-70B | public trajectories | B200 | 8.0% | 6.26 GB/s of 64 | 2,383 | 8.2% | 0.95% | 23.7 ms | 1,187 us | 556 of 1000 W |
-| Llama-3-70B | public trajectories | H100 | 3.4% | 2.08 GB/s of 64 | 2,638 | 20.8% | 0.81% | 27.1 ms | 1,355 us | 334 of 700 W |
-| Llama-3-70B | reasoning-heavy shape | B200 | 1.4% | 0.47 GB/s of 64 | 111,981 | 11.0% | 1.17% | 19.8 ms | 991 us | 805 of 1000 W |
-| Llama-3-70B | reasoning-heavy shape | H100 | 0.5% | 0.12 GB/s of 64 | 132,139 | 24.7% | 0.87% | 23.6 ms | 1,180 us | 398 of 700 W |
-| Llama-3-8B | interactive (author, measured) | B200 | 0.5% | 0.00 GB/s of 64 | no KV moved | 0.0% | 1.42% | 36.7 ms | 1,834 us | 685 of 1000 W |
-| Llama-3-8B | interactive (author, measured) | H100 | 4.9% | 2.61 GB/s of 64 | 2,120 | 0.0% | 1.14% | 33.2 ms | 1,660 us | 404 of 700 W |
-| Llama-3-8B | public trajectories | B200 | 16.0% | 11.94 GB/s of 64 | 8,252 | 0.0% | 1.65% | 17.0 ms | 851 us | 551 of 1000 W |
-| Llama-3-8B | public trajectories | H100 | 9.5% | 7.84 GB/s of 64 | 5,216 | 0.0% | 1.15% | 19.6 ms | 979 us | 360 of 700 W |
-| Llama-3-8B | reasoning-heavy shape | B200 | 0.0% | 0.00 GB/s of 64 | no KV moved | 0.0% | 2.25% | 10.1 ms | 505 us | 665 of 1000 W |
-| Llama-3-8B | reasoning-heavy shape | H100 | 1.1% | 0.42 GB/s of 64 | 165,154 | 0.0% | 1.39% | 14.5 ms | 725 us | 410 of 700 W |
-| Mixtral-8x7B | interactive (author, measured) | B200 | 5.6% | 2.05 GB/s of 64 | 4,704 | 0.0% | 1.19% | 34.6 ms | 1,731 us | 581 of 1000 W |
-| Mixtral-8x7B | interactive (author, measured) | H100 | 3.2% | 1.59 GB/s of 64 | 1,900 | 2.7% | 1.08% | 32.2 ms | 1,610 us | 327 of 700 W |
-| Mixtral-8x7B | public trajectories | B200 | 9.8% | 7.28 GB/s of 64 | 6,026 | 0.0% | 1.11% | 23.4 ms | 1,170 us | 496 of 1000 W |
-| Mixtral-8x7B | public trajectories | H100 | 4.7% | 2.74 GB/s of 64 | 6,339 | 3.5% | 1.10% | 25.6 ms | 1,282 us | 315 of 700 W |
+| Llama-3-70B | interactive (author, measured) | B200 | 2.3% | 0.08 GB/s of 64 | 56,172 | 4.8% | 0.88% | 47.4 ms | 2,372 µs | 678 of 1000 W |
+| Llama-3-70B | interactive (author, measured) | H100 | 2.1% | 1.04 GB/s of 64 | 786 | 16.0% | 0.66% | 34.8 ms | 1,740 µs | 352 of 700 W |
+| Llama-3-70B | public trajectories | B200 | 8.0% | 6.26 GB/s of 64 | 2,383 | 8.2% | 0.95% | 23.7 ms | 1,187 µs | 556 of 1000 W |
+| Llama-3-70B | public trajectories | H100 | 3.4% | 2.08 GB/s of 64 | 2,638 | 20.8% | 0.81% | 27.1 ms | 1,355 µs | 334 of 700 W |
+| Llama-3-70B | reasoning-heavy shape | B200 | 1.4% | 0.47 GB/s of 64 | 111,981 | 11.0% | 1.17% | 19.8 ms | 991 µs | 805 of 1000 W |
+| Llama-3-70B | reasoning-heavy shape | H100 | 0.5% | 0.12 GB/s of 64 | 132,139 | 24.7% | 0.87% | 23.6 ms | 1,180 µs | 398 of 700 W |
+| Llama-3-8B | interactive (author, measured) | B200 | 0.5% | 0.00 GB/s of 64 | no KV moved | 0.0% | 1.42% | 36.7 ms | 1,834 µs | 685 of 1000 W |
+| Llama-3-8B | interactive (author, measured) | H100 | 4.9% | 2.61 GB/s of 64 | 2,120 | 0.0% | 1.14% | 33.2 ms | 1,660 µs | 404 of 700 W |
+| Llama-3-8B | public trajectories | B200 | 16.0% | 11.94 GB/s of 64 | 8,252 | 0.0% | 1.65% | 17.0 ms | 851 µs | 551 of 1000 W |
+| Llama-3-8B | public trajectories | H100 | 9.5% | 7.84 GB/s of 64 | 5,216 | 0.0% | 1.15% | 19.6 ms | 979 µs | 360 of 700 W |
+| Llama-3-8B | reasoning-heavy shape | B200 | 0.0% | 0.00 GB/s of 64 | no KV moved | 0.0% | 2.25% | 10.1 ms | 505 µs | 665 of 1000 W |
+| Llama-3-8B | reasoning-heavy shape | H100 | 1.1% | 0.42 GB/s of 64 | 165,154 | 0.0% | 1.39% | 14.5 ms | 725 µs | 410 of 700 W |
+| Mixtral-8x7B | interactive (author, measured) | B200 | 5.6% | 2.05 GB/s of 64 | 4,704 | 0.0% | 1.19% | 34.6 ms | 1,731 µs | 581 of 1000 W |
+| Mixtral-8x7B | interactive (author, measured) | H100 | 3.2% | 1.59 GB/s of 64 | 1,900 | 2.7% | 1.08% | 32.2 ms | 1,610 µs | 327 of 700 W |
+| Mixtral-8x7B | public trajectories | B200 | 9.8% | 7.28 GB/s of 64 | 6,026 | 0.0% | 1.11% | 23.4 ms | 1,170 µs | 496 of 1000 W |
+| Mixtral-8x7B | public trajectories | H100 | 4.7% | 2.74 GB/s of 64 | 6,339 | 3.5% | 1.10% | 25.6 ms | 1,282 µs | 315 of 700 W |
 
 Host link: the largest share of task wall time is 16.0% (Llama-3-8B public trajectories on B200); 5 of 16 cells exceed the 5% line of RQ-17: Llama-3-70B public trajectories on B200 (8.0%), Llama-3-8B public trajectories on B200 (16.0%), Llama-3-8B public trajectories on H100 (9.5%), Mixtral-8x7B interactive (author, measured) on B200 (5.6%), Mixtral-8x7B public trajectories on B200 (9.8%). This is the time KV swaps stalled steps the request was in. In the simulator a swap is added to the next step's time, serial with compute, which is pessimistic against a copy engine that overlaps it. The link itself is lightly used: the busiest is 18.7% of 64 GB/s per GPU (Llama-3-8B public trajectories on B200), so the cost is the serialisation and not the bandwidth. The 'binds at' column is the derived session count at which the link would be 100% busy; it also binds if KV is parked on every tool wait: at a fixed session count the bytes moved scale with the number of parked waits, and the adaptive policy already parks the waits it expects to be long (the counts are in the JSON).
-Scheduling: a host scheduler at INV-12's 200 us base exposes at most 2.25% of device time (Llama-3-8B reasoning-heavy shape on B200). Mean steps are 10 to 47 ms, so the decision time that costs 5% of a step is 0.5 to 2.4 ms (table): above INV-12's 200 us case, below its 2 ms case.
+Scheduling: a host scheduler at INV-12's 200 µs base exposes at most 2.25% of device time (Llama-3-8B reasoning-heavy shape on B200). Mean steps are 10 to 47 ms, so the decision time that costs 5% of a step is 0.5 to 2.4 ms (table): above INV-12's 200 µs case, below its 2 ms case.
 Scale-up link: at most 24.7% of device time (Llama-3-70B reasoning-heavy shape on H100); NVLink does not set the capacity of any cell.
 Board power: at most 81% of the board limit (Llama-3-70B reasoning-heavy shape on B200): power does not bind.
 Tool wait is 3% to 48% of task wall time across the cells (12% to 17% for the interactive preset); a capacity-loaded task is mostly decode (36% to 96%) because decode steps are slow at capacity. At 2 sessions started together the tool share of the whole run is 7% to 86%.
@@ -198,7 +198,7 @@ Parameters both sides hold agree closely: HBM bandwidth within 2.4%, PCIe within
 
 ## Where a GPU plus better software already handles it: nothing to sell
 
-- Scheduling: a host scheduler exposes at most 2.2% of device time at INV-12's 200 us base (R4, re-run at each capacity count): software already handles it (decision 11).
+- Scheduling: a host scheduler exposes at most 2.2% of device time at INV-12's 200 µs base (R4, re-run at each capacity count): software already handles it (decision 11).
 - Scale-up link and board power: at most 25% of device time on NVLink and 81% of the board limit (R4): neither binds (decision 9).
 - Host link bandwidth: at most 19% of a PCIe Gen5 x16 link (R4); the host link costs more than 5% of task wall time in 5 of 16 cells because the swap is serial with compute in the simulator, which an overlapped copy (software) removes; it is not a bandwidth shortage (decisions 4 and 9). INV-08's parked-KV result (+3% median, R4) is the same finding.
 

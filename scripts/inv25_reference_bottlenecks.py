@@ -320,9 +320,9 @@ def render(out):
         t, h = c["thresholds"]["scheduling"], c["thresholds"]["host_link"]
         rows.append([MODEL[c["model"]], LABEL[c["workload"]], c["system"].upper(), pctf(c["task_budget_share"]["host"], 1), f"{h['bytes_per_s_per_gpu'] / 1e9:.2f} GB/s of 64",
                      (numf(h["binds_at_sessions_derived"] * 8 / c["parallelism"]["gpus_simulated"], 0) if h["binds_at_sessions_derived"] else "no KV moved"), pctf(c["utilisation"]["scale_up_share_of_busy"] * (1 - c["device_time_share"]["idle"]), 1),
-                     pctf(t["host_scheduler_200us_exposed_share_of_instance_time"], 2), f"{t['mean_step_s'] * 1e3:.1f} ms", f"{t['host_decision_time_for_5pct_of_step_s'] * 1e6:,.0f} us",
+                     pctf(t["host_scheduler_200us_exposed_share_of_instance_time"], 2), f"{t['mean_step_s'] * 1e3:.1f} ms", f"{t['host_decision_time_for_5pct_of_step_s'] * 1e6:,.0f} µs",
                      f"{c['utilisation']['board_w']:.0f} of {c['utilisation']['tdp_w']:.0f} W"])
-    L += table(["model", "workload", "system", "host link: share of task wall time", "host link: bytes per GPU at capacity", "host link binds at (sessions per node, derived)", "scale-up link: share of device time", "host scheduler, 200 us: exposed share of device time", "mean step", "host decision time that costs 5% of a step", "board power at capacity"], rows)
+    L += table(["model", "workload", "system", "host link: share of task wall time", "host link: bytes per GPU at capacity", "host link binds at (sessions per node, derived)", "scale-up link: share of device time", "host scheduler, 200 µs: exposed share of device time", "mean step", "host decision time that costs 5% of a step", "board power at capacity"], rows)
     L += [""] + out["text"]["negatives_note"]
     # idle power
     L += ["", "## Idle power: simulated H100 and B200 against the measured L4", ""]
@@ -399,9 +399,9 @@ def build_text(cells):
         f"Scale-up link: at most {pctf(nvs(nv_max), 1)} of device time ({name(nv_max)}); NVLink does not set the capacity of any cell.",
         f"Board power: at most {pctf(pw_max['utilisation']['board_w'] / pw_max['utilisation']['tdp_w'], 0)} of the board limit ({name(pw_max)}): power does not bind.",
         f"Tool wait is {rng(tool)} of task wall time across the cells ({rng(tool_int)} for the interactive preset); a capacity-loaded task is mostly decode ({rng(dec)}) because decode steps are slow at capacity. At 2 sessions started together the tool share of the whole run is {rng(light) if light else 'n/a'}."]
-    t["negatives_note"][1] = (f"Scheduling: a host scheduler at INV-12's 200 us base exposes at most {pctf(sched(sched_max), 2)} of device time ({name(sched_max)}). Mean steps are "
+    t["negatives_note"][1] = (f"Scheduling: a host scheduler at INV-12's 200 µs base exposes at most {pctf(sched(sched_max), 2)} of device time ({name(sched_max)}). Mean steps are "
                               f"{min(c['thresholds']['scheduling']['mean_step_s'] for c in cs) * 1e3:.0f} to {max(c['thresholds']['scheduling']['mean_step_s'] for c in cs) * 1e3:.0f} ms, so the decision time that costs 5% of a step is "
-                              f"{min(c['thresholds']['scheduling']['host_decision_time_for_5pct_of_step_s'] for c in cs) * 1e3:.1f} to {max(c['thresholds']['scheduling']['host_decision_time_for_5pct_of_step_s'] for c in cs) * 1e3:.1f} ms (table): above INV-12's 200 us case, below its 2 ms case.")
+                              f"{min(c['thresholds']['scheduling']['host_decision_time_for_5pct_of_step_s'] for c in cs) * 1e3:.1f} to {max(c['thresholds']['scheduling']['host_decision_time_for_5pct_of_step_s'] for c in cs) * 1e3:.1f} ms (table): above INV-12's 200 µs case, below its 2 ms case.")
     ids = idle_rows(cells)
     cw = [c["whole_run"] for c in cs if "c2" in c.get("whole_run", {}) and "c8" in c.get("whole_run", {})]
     sh = [w[k]["static_share_of_energy"] for w in cw for k in ("c2", "c8")]
@@ -422,7 +422,7 @@ def build_text(cells):
         f"Prefill compute on long interactive contexts: compute is the largest gain in {by_w('interactive', 'compute')} of {nw('interactive')} interactive cells; prefill is {rng([c['device_time_share']['prefill'] for c in cs if c['workload']=='interactive'])} of their device time (R4, attribution) (decision 8).",
         f"KV capacity per session: named first in {len(kv)} cells and a close second where doubling HBM capacity alone regains the target ({len(kvcap_restores)} cells: " + (", ".join(name(c) for c in kvcap_restores)) + f" (R4)); one 70B interactive session holds {numf(min(c['context']['kv_gb_per_session_at_median_ctx'] for c in cs if c['model']=='70b' and c['workload']=='interactive'), 1)} to {numf(max(c['context']['kv_gb_per_session_at_median_ctx'] for c in cs if c['model']=='70b' and c['workload']=='interactive'), 1)} GB of FP8 KV at its median longest context (decisions 3 and 4)."]
     t["software"] = [
-        f"Scheduling: a host scheduler exposes at most {pctf(sched(sched_max), 1)} of device time at INV-12's 200 us base (R4, re-run at each capacity count): software already handles it (decision 11).",
+        f"Scheduling: a host scheduler exposes at most {pctf(sched(sched_max), 1)} of device time at INV-12's 200 µs base (R4, re-run at each capacity count): software already handles it (decision 11).",
         f"Scale-up link and board power: at most {pctf(nvs(nv_max), 0)} of device time on NVLink and {pctf(pw_max['utilisation']['board_w'] / pw_max['utilisation']['tdp_w'], 0)} of the board limit (R4): neither binds (decision 9).",
         f"Host link bandwidth: at most {pctf(hl_max['utilisation']['host_link'], 0)} of a PCIe Gen5 x16 link (R4); the host link costs more than 5% of task wall time in {len(over5)} of {n} cells because the swap is serial with compute in the simulator, which an overlapped copy (software) removes; it is not a bandwidth shortage (decisions 4 and 9). INV-08's parked-KV result (+3% median, R4) is the same finding."]
     t["nochip"] = [
@@ -458,7 +458,7 @@ def main():
                         "Software: INV-06's best stack (prefix caching, chunked prefill, FP8 KV cache, adaptive tool-wait KV policy) with the parked KV going to host DRAM over each GPU's own PCIe Gen5 x16; BF16 weights.",
                         "The task budget is the critical path of finished tasks (queueing, prefill, decode, host-link stall, tool wait); prefill and decode shares of mixed chunked steps are an attribution by the time each part would take alone. Energy: dynamic joules of the steps in the steady window split the same way, host-link joules from bytes moved, static power over busy and idle time.",
                         "Binding limit, measured: at the first burst that misses the target, one resource is doubled in a re-run (HBM capacity, HBM bandwidth, compute) and the doubling that regains 90% names the limit. Derived: utilisation-law ceilings on the capacity run.",
-                        "Reused, not re-run: INV-12's scheduling result (the 200 us host case is re-run once per cell at its capacity count), INV-08's parked-KV cost (+3% median), INV-04b's idle share (45% to 73% of task energy on an L4)."],
+                        "Reused, not re-run: INV-12's scheduling result (the 200 µs host case is re-run once per cell at its capacity count), INV-08's parked-KV cost (+3% median), INV-04b's idle share (45% to 73% of task energy on an L4)."],
                     "assumptions": [
                         "Device parameters are the simulator's presets: H100 SXM 989 TFLOP/s BF16, 3.35 TB/s, 80 GB, 700 W limit, 100 W static (assumed); B200 2,250 TFLOP/s BF16, 8 TB/s, 180 GB, 1,000 W, 140 W static (assumed); NVLink 4 450 GB/s and NVLink 5 900 GB/s per direction; PCIe Gen5 x16 64 GB/s (INV-05/INV-08 tables).",
                         "Host memory for parking is unlimited and each GPU has its own link, KV sharded over the instance's GPUs (INV-08's assumption). A KV swap is serial with the step it joins (pessimistic against an overlapped copy engine).",
