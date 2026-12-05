@@ -74,6 +74,10 @@ SWEEP_PRESETS = {
     "colab": {"concurrency": [2, 8], "repeats": 1, "sessions_per_run": 24, "idle_s": 60.0, "warmup_s": 20.0},
     "full": {"concurrency": [1, 8, 32], "repeats": 3, "sessions_per_run": 96, "idle_s": 60.0, "warmup_s": 30.0},
     "smoke": {"concurrency": [2], "repeats": 1, "sessions_per_run": 4, "idle_s": 5.0, "warmup_s": 5.0},
+    # INV-26: the rented DGX Spark (GB10). Concurrency 1, 4, 8, 16; the baseline and prefix_cache configurations; three repeats; 3 x concurrency
+    # sessions per run capped at 48 (the 32k-token context makes a session long). 2 x 4 x 3 = 24 runs of about 4 to 8 minutes per model variant.
+    "gb10": {"concurrency": [1, 4, 8, 16], "repeats": 3, "sessions_per_run": 48, "idle_s": 60.0, "warmup_s": 30.0,
+             "levers": "baseline,prefix_cache"},
     # INV-04b re-run of the two rows the first L4 run left in doubt (spec_ngram, structured) against their baseline, with the
     # version 2 prompt generator: 3 configurations x 1 concurrency x 3 repeats = 9 runs, about 18 minutes on an L4.
     "respec": {"concurrency": [8], "repeats": 3, "sessions_per_run": 24, "idle_s": 20.0, "warmup_s": 10.0,

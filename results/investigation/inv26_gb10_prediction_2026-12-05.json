@@ -1,0 +1,694 @@
+{
+ "schema": "inv26_gb10_prediction_v1",
+ "generated": "2026-12-05",
+ "simulator_commit": "f360314",
+ "rung": "R4 (simulator) on the DATASHEET preset gb10, uncalibrated: kind (a) of the confirmation loop; no measured Spark data was used",
+ "committed_before_any_gpu_run": true,
+ "device": {
+  "preset": "gb10",
+  "source": "NVIDIA DGX Spark page, read 5 Dec 2026: 128 GB LPDDR5x unified, 256-bit, 273 GB/s, GB10 TDP 140 W, 'up to 1 PFLOP FP4' with sparsity",
+  "memory_gb": 128,
+  "bandwidth_gb_s": 273,
+  "tdp_w": 140.0,
+  "bf16_tflops_assumed": 125.0,
+  "fp8_tflops_assumed": 250.0,
+  "static_w_assumed": 25.0,
+  "pj_per_flop_assumed": 0.8,
+  "pj_per_byte_assumed": 40.0,
+  "vllm_gpu_memory_utilization_assumed": 0.8
+ },
+ "workload": {
+  "trace_class": "interactive",
+  "max_steps": 8,
+  "max_output": 160,
+  "wait_cap_s": 5.0,
+  "closed_loop": "concurrency session threads; session j + C starts when session j ends",
+  "sessions_per_run": "max(4, min(48, 3 x concurrency)), seed = concurrency (repeat 0)",
+  "context": "interactive class scaled so a session ends near 60% of max_model_len"
+ },
+ "metrics": [
+  "task_latency_p50_s",
+  "tokens_per_s_per_user",
+  "tokens_per_s_total",
+  "j_per_task",
+  "idle_power_share",
+  "kv_capacity_sessions"
+ ],
+ "assumptions": [
+  "BF16 compute 125 TFLOP/s and FP8 250 TFLOP/s dense: derived from the public 1 PFLOP FP4 (sparse) figure by halving for dense and stepping by 2 per format (ASSUMPTION; NVIDIA lists no FP8 or BF16 rate)",
+  "static power 25 W for the whole SoC (ASSUMPTION, range 15 to 40); J per task and the idle share follow it directly, and the measured GPU-only NVML reading may not include the CPU side",
+  "FP8 weights: vLLM --quantization fp8; the simulator takes 1 byte per weight and FP8 compute; if the Spark runs weight-only FP8 the compute time rises but the bandwidth-bound cells do not change",
+  "memory pool: vLLM --gpu-memory-utilization 0.80 of the 128 GB (ASSUMPTION), minus weights and an activation reserve of 3 GB (8B) or 6 GB (70B)",
+  "the 70B cell uses FP8 weights; a 4-bit model is not in the harness",
+  "no warm-up phase, no network or tokenisation time, tool waits are the capped means the harness replays",
+  "no thermal or power throttling; one repeat, no run-to-run spread is predicted"
+ ],
+ "rows": [
+  {
+   "cell": "8b-bf16",
+   "model": "llama3-8b",
+   "weights": "bf16",
+   "max_model_len": 32768,
+   "config": "baseline",
+   "concurrency": 1,
+   "pred": {
+    "task_latency_p50_s": 35.811856887315955,
+    "tokens_per_s_per_user": 12.86373632907383,
+    "tokens_per_s_total": 7.849862884577618,
+    "j_per_task": 2054.6823468151274,
+    "idle_power_share": 0.5676895260729189,
+    "kv_capacity_sessions": 44.6
+   },
+   "kv": {
+    "pool_gb": 83.3,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 635833,
+    "sessions_at_mean_context": 44.6,
+    "sessions_at_max_len": 19.4
+   },
+   "decode_step_s": {
+    "memory": 0.08208584048840048,
+    "compute": 0.0002335998547781818
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 4,
+   "sessions_finished": 4,
+   "window_s": 186.6274636310196,
+   "rejected": 0,
+   "mean_context_tokens": 14248.333333333334,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-bf16",
+   "model": "llama3-8b",
+   "weights": "bf16",
+   "max_model_len": 32768,
+   "config": "baseline",
+   "concurrency": 4,
+   "pred": {
+    "task_latency_p50_s": 35.92978030996868,
+    "tokens_per_s_per_user": 5.783531201169021,
+    "tokens_per_s_total": 12.919426241596534,
+    "j_per_task": 942.1263678589472,
+    "idle_power_share": 0.4174631802590503,
+    "kv_capacity_sessions": 45.5
+   },
+   "kv": {
+    "pool_gb": 83.3,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 635833,
+    "sessions_at_mean_context": 45.5,
+    "sessions_at_max_len": 19.4
+   },
+   "decode_step_s": {
+    "memory": 0.10707694183150182,
+    "compute": 0.0009343994191127272
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 12,
+   "sessions_finished": 12,
+   "window_s": 188.78547347150592,
+   "rejected": 0,
+   "mean_context_tokens": 13972.5,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-bf16",
+   "model": "llama3-8b",
+   "weights": "bf16",
+   "max_model_len": 32768,
+   "config": "baseline",
+   "concurrency": 8,
+   "pred": {
+    "task_latency_p50_s": 119.8282275092001,
+    "tokens_per_s_per_user": 4.547829598420809,
+    "tokens_per_s_total": 15.013256076657356,
+    "j_per_task": 1397.1725193307136,
+    "idle_power_share": 0.41123173713205463,
+    "kv_capacity_sessions": 44.1
+   },
+   "kv": {
+    "pool_gb": 83.3,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 635833,
+    "sessions_at_mean_context": 44.1,
+    "sessions_at_max_len": 19.4
+   },
+   "decode_step_s": {
+    "memory": 0.14280108793710353,
+    "compute": 0.0018687988382254544
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 24,
+   "sessions_finished": 24,
+   "window_s": 551.5792149096369,
+   "rejected": 0,
+   "mean_context_tokens": 14426.963414634147,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-bf16",
+   "model": "llama3-8b",
+   "weights": "bf16",
+   "max_model_len": 32768,
+   "config": "baseline",
+   "concurrency": 16,
+   "pred": {
+    "task_latency_p50_s": 180.451463861019,
+    "tokens_per_s_per_user": 2.5069622335985167,
+    "tokens_per_s_total": 15.818898384210208,
+    "j_per_task": 1447.3353112368843,
+    "idle_power_share": 0.38217533843578455,
+    "kv_capacity_sessions": 43.1
+   },
+   "kv": {
+    "pool_gb": 83.3,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 635833,
+    "sessions_at_mean_context": 43.1,
+    "sessions_at_max_len": 19.4
+   },
+   "decode_step_s": {
+    "memory": 0.21513601841406263,
+    "compute": 0.003737597676450909
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 48,
+   "sessions_finished": 48,
+   "window_s": 1062.0208558118743,
+   "rejected": 0,
+   "mean_context_tokens": 14746.530726256984,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-bf16",
+   "model": "llama3-8b",
+   "weights": "bf16",
+   "max_model_len": 32768,
+   "config": "prefix_cache",
+   "concurrency": 1,
+   "pred": {
+    "task_latency_p50_s": 28.699497793387216,
+    "tokens_per_s_per_user": 12.863736329073822,
+    "tokens_per_s_total": 9.642639303273414,
+    "j_per_task": 1355.9463878272745,
+    "idle_power_share": 0.7002920593472379,
+    "kv_capacity_sessions": 44.6
+   },
+   "kv": {
+    "pool_gb": 83.3,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 635833,
+    "sessions_at_mean_context": 44.6,
+    "sessions_at_max_len": 19.4
+   },
+   "decode_step_s": {
+    "memory": 0.08208584048840048,
+    "compute": 0.0002335998547781818
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 4,
+   "sessions_finished": 4,
+   "window_s": 151.9293581273617,
+   "rejected": 0,
+   "mean_context_tokens": 14248.333333333334,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-bf16",
+   "model": "llama3-8b",
+   "weights": "bf16",
+   "max_model_len": 32768,
+   "config": "prefix_cache",
+   "concurrency": 4,
+   "pred": {
+    "task_latency_p50_s": 23.024346290857196,
+    "tokens_per_s_per_user": 9.056295895030349,
+    "tokens_per_s_total": 21.411796508696977,
+    "j_per_task": 439.4639767601236,
+    "idle_power_share": 0.5400005152785214,
+    "kv_capacity_sessions": 45.5
+   },
+   "kv": {
+    "pool_gb": 83.3,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 635833,
+    "sessions_at_mean_context": 45.5,
+    "sessions_at_max_len": 19.4
+   },
+   "decode_step_s": {
+    "memory": 0.10707694183150182,
+    "compute": 0.0009343994191127272
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 12,
+   "sessions_finished": 12,
+   "window_s": 113.90917147047118,
+   "rejected": 0,
+   "mean_context_tokens": 13972.5,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-bf16",
+   "model": "llama3-8b",
+   "weights": "bf16",
+   "max_model_len": 32768,
+   "config": "prefix_cache",
+   "concurrency": 8,
+   "pred": {
+    "task_latency_p50_s": 65.49408854173402,
+    "tokens_per_s_per_user": 7.196320298432166,
+    "tokens_per_s_total": 27.953063879894668,
+    "j_per_task": 536.184687670553,
+    "idle_power_share": 0.5755296830285287,
+    "kv_capacity_sessions": 44.1
+   },
+   "kv": {
+    "pool_gb": 83.3,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 635833,
+    "sessions_at_mean_context": 44.1,
+    "sessions_at_max_len": 19.4
+   },
+   "decode_step_s": {
+    "memory": 0.14280108793710353,
+    "compute": 0.0018687988382254544
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 24,
+   "sessions_finished": 24,
+   "window_s": 296.24659520619264,
+   "rejected": 0,
+   "mean_context_tokens": 14426.963414634147,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-bf16",
+   "model": "llama3-8b",
+   "weights": "bf16",
+   "max_model_len": 32768,
+   "config": "prefix_cache",
+   "concurrency": 16,
+   "pred": {
+    "task_latency_p50_s": 77.3572705515179,
+    "tokens_per_s_per_user": 5.008134571851003,
+    "tokens_per_s_total": 35.45929128717799,
+    "j_per_task": 460.13386744738676,
+    "idle_power_share": 0.5362827179163925,
+    "kv_capacity_sessions": 43.1
+   },
+   "kv": {
+    "pool_gb": 83.3,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 635833,
+    "sessions_at_mean_context": 43.1,
+    "sessions_at_max_len": 19.4
+   },
+   "decode_step_s": {
+    "memory": 0.21513601841406263,
+    "compute": 0.003737597676450909
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 48,
+   "sessions_finished": 48,
+   "window_s": 473.78273479692604,
+   "rejected": 0,
+   "mean_context_tokens": 14746.530726256984,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-fp8",
+   "model": "llama3-8b",
+   "weights": "fp8",
+   "max_model_len": 32768,
+   "config": "baseline",
+   "concurrency": 1,
+   "pred": {
+    "task_latency_p50_s": 21.740807702485817,
+    "tokens_per_s_per_user": 23.054761208848156,
+    "tokens_per_s_total": 12.893394160463398,
+    "j_per_task": 1167.9118646150846,
+    "idle_power_share": 0.6080514270741703,
+    "kv_capacity_sessions": 48.9
+   },
+   "kv": {
+    "pool_gb": 91.4,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 697097,
+    "sessions_at_mean_context": 48.9,
+    "sessions_at_max_len": 21.3
+   },
+   "decode_step_s": {
+    "memory": 0.04531846407814407,
+    "compute": 0.0001167999273890909
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 4,
+   "sessions_finished": 4,
+   "window_s": 113.62407615616917,
+   "rejected": 0,
+   "mean_context_tokens": 14248.333333333334,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-fp8",
+   "model": "llama3-8b",
+   "weights": "fp8",
+   "max_model_len": 32768,
+   "config": "baseline",
+   "concurrency": 4,
+   "pred": {
+    "task_latency_p50_s": 20.402745396303043,
+    "tokens_per_s_per_user": 10.721530020156523,
+    "tokens_per_s_total": 22.970561644335152,
+    "j_per_task": 503.7673145569259,
+    "idle_power_share": 0.4391055867476979,
+    "kv_capacity_sessions": 49.9
+   },
+   "kv": {
+    "pool_gb": 91.4,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 697097,
+    "sessions_at_mean_context": 49.9,
+    "sessions_at_max_len": 21.3
+   },
+   "decode_step_s": {
+    "memory": 0.07030956542124542,
+    "compute": 0.0004671997095563636
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 12,
+   "sessions_finished": 12,
+   "window_s": 106.17938027655889,
+   "rejected": 0,
+   "mean_context_tokens": 13972.5,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-fp8",
+   "model": "llama3-8b",
+   "weights": "fp8",
+   "max_model_len": 32768,
+   "config": "baseline",
+   "concurrency": 8,
+   "pred": {
+    "task_latency_p50_s": 68.09205420618295,
+    "tokens_per_s_per_user": 7.581891152725048,
+    "tokens_per_s_total": 25.93395077700819,
+    "j_per_task": 757.0961622862047,
+    "idle_power_share": 0.43933097539196275,
+    "kv_capacity_sessions": 48.3
+   },
+   "kv": {
+    "pool_gb": 91.4,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 697097,
+    "sessions_at_mean_context": 48.3,
+    "sessions_at_max_len": 21.3
+   },
+   "decode_step_s": {
+    "memory": 0.10603371152684714,
+    "compute": 0.0009343994191127272
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 24,
+   "sessions_finished": 24,
+   "window_s": 319.31116362500165,
+   "rejected": 0,
+   "mean_context_tokens": 14426.963414634147,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-fp8",
+   "model": "llama3-8b",
+   "weights": "fp8",
+   "max_model_len": 32768,
+   "config": "baseline",
+   "concurrency": 16,
+   "pred": {
+    "task_latency_p50_s": 101.07947711092586,
+    "tokens_per_s_per_user": 4.234829682160867,
+    "tokens_per_s_total": 27.400618958493975,
+    "j_per_task": 780.415091745661,
+    "idle_power_share": 0.40918718174671875,
+    "kv_capacity_sessions": 47.3
+   },
+   "kv": {
+    "pool_gb": 91.4,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 697097,
+    "sessions_at_mean_context": 47.3,
+    "sessions_at_max_len": 21.3
+   },
+   "decode_step_s": {
+    "memory": 0.17836864200380623,
+    "compute": 0.0018687988382254544
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 48,
+   "sessions_finished": 48,
+   "window_s": 613.1248358093069,
+   "rejected": 0,
+   "mean_context_tokens": 14746.530726256984,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-fp8",
+   "model": "llama3-8b",
+   "weights": "fp8",
+   "max_model_len": 32768,
+   "config": "prefix_cache",
+   "concurrency": 1,
+   "pred": {
+    "task_latency_p50_s": 18.187050124151366,
+    "tokens_per_s_per_user": 23.05476120884815,
+    "tokens_per_s_total": 15.213342822469825,
+    "j_per_task": 818.6815371942333,
+    "idle_power_share": 0.7351534400212204,
+    "kv_capacity_sessions": 48.9
+   },
+   "kv": {
+    "pool_gb": 91.4,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 697097,
+    "sessions_at_mean_context": 48.9,
+    "sessions_at_max_len": 21.3
+   },
+   "decode_step_s": {
+    "memory": 0.04531846407814407,
+    "compute": 0.0001167999273890909
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 4,
+   "sessions_finished": 4,
+   "window_s": 96.29704773603223,
+   "rejected": 0,
+   "mean_context_tokens": 14248.333333333334,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-fp8",
+   "model": "llama3-8b",
+   "weights": "fp8",
+   "max_model_len": 32768,
+   "config": "prefix_cache",
+   "concurrency": 4,
+   "pred": {
+    "task_latency_p50_s": 13.37719845795608,
+    "tokens_per_s_per_user": 14.914162248896652,
+    "tokens_per_s_total": 35.19091003736855,
+    "j_per_task": 254.316639827817,
+    "idle_power_share": 0.5677606485213136,
+    "kv_capacity_sessions": 49.9
+   },
+   "kv": {
+    "pool_gb": 91.4,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 697097,
+    "sessions_at_mean_context": 49.9,
+    "sessions_at_max_len": 21.3
+   },
+   "decode_step_s": {
+    "memory": 0.07030956542124542,
+    "compute": 0.0004671997095563636
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 12,
+   "sessions_finished": 12,
+   "window_s": 69.3076705720333,
+   "rejected": 0,
+   "mean_context_tokens": 13972.5,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-fp8",
+   "model": "llama3-8b",
+   "weights": "fp8",
+   "max_model_len": 32768,
+   "config": "prefix_cache",
+   "concurrency": 8,
+   "pred": {
+    "task_latency_p50_s": 40.875269572130804,
+    "tokens_per_s_per_user": 11.138778035374942,
+    "tokens_per_s_total": 42.69199356129882,
+    "j_per_task": 329.53792190501406,
+    "idle_power_share": 0.6131400961943789,
+    "kv_capacity_sessions": 48.3
+   },
+   "kv": {
+    "pool_gb": 91.4,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 697097,
+    "sessions_at_mean_context": 48.3,
+    "sessions_at_max_len": 21.3
+   },
+   "decode_step_s": {
+    "memory": 0.10603371152684714,
+    "compute": 0.0009343994191127272
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 24,
+   "sessions_finished": 24,
+   "window_s": 193.9707966110746,
+   "rejected": 0,
+   "mean_context_tokens": 14426.963414634147,
+   "scale": 0.20976
+  },
+  {
+   "cell": "8b-fp8",
+   "model": "llama3-8b",
+   "weights": "fp8",
+   "max_model_len": 32768,
+   "config": "prefix_cache",
+   "concurrency": 16,
+   "pred": {
+    "task_latency_p50_s": 50.84192321958226,
+    "tokens_per_s_per_user": 7.407228018752041,
+    "tokens_per_s_total": 52.651676571992226,
+    "j_per_task": 287.09597080731487,
+    "idle_power_share": 0.5788536160681176,
+    "kv_capacity_sessions": 47.3
+   },
+   "kv": {
+    "pool_gb": 91.4,
+    "kv_bytes_per_token": 131072.0,
+    "tokens": 697097,
+    "sessions_at_mean_context": 47.3,
+    "sessions_at_max_len": 21.3
+   },
+   "decode_step_s": {
+    "memory": 0.17836864200380623,
+    "compute": 0.0018687988382254544
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 48,
+   "sessions_finished": 48,
+   "window_s": 319.0781584519698,
+   "rejected": 0,
+   "mean_context_tokens": 14746.530726256984,
+   "scale": 0.20976
+  },
+  {
+   "cell": "70b-fp8",
+   "model": "llama3-70b",
+   "weights": "fp8",
+   "max_model_len": 16384,
+   "config": "kv_fp8",
+   "concurrency": 1,
+   "pred": {
+    "task_latency_p50_s": 119.47023183229169,
+    "tokens_per_s_per_user": 3.081945187959723,
+    "tokens_per_s_total": 2.2775926368640813,
+    "j_per_task": 5894.065361246023,
+    "idle_power_share": 0.5628793554899929,
+    "kv_capacity_sessions": 20.5
+   },
+   "kv": {
+    "pool_gb": 25.8,
+    "kv_bytes_per_token": 163840.0,
+    "tokens": 157761,
+    "sessions_at_mean_context": 20.5,
+    "sessions_at_max_len": 9.6
+   },
+   "decode_step_s": {
+    "memory": 0.32881172630036626,
+    "compute": 0.0010262165466763636
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 4,
+   "sessions_finished": 4,
+   "window_s": 530.8236338806486,
+   "rejected": 0,
+   "mean_context_tokens": 7691,
+   "scale": 0.10488
+  },
+  {
+   "cell": "70b-fp8",
+   "model": "llama3-70b",
+   "weights": "fp8",
+   "max_model_len": 16384,
+   "config": "kv_fp8",
+   "concurrency": 4,
+   "pred": {
+    "task_latency_p50_s": 128.73958530425708,
+    "tokens_per_s_per_user": 2.0351025521757107,
+    "tokens_per_s_total": 4.001701765333958,
+    "j_per_task": 3253.505106442129,
+    "idle_power_share": 0.44708381983495243,
+    "kv_capacity_sessions": 19.2
+   },
+   "kv": {
+    "pool_gb": 25.8,
+    "kv_bytes_per_token": 163840.0,
+    "tokens": 157761,
+    "sessions_at_mean_context": 19.2,
+    "sessions_at_max_len": 9.6
+   },
+   "decode_step_s": {
+    "memory": 0.34772033590337587,
+    "compute": 0.0041048661867054545
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 12,
+   "sessions_finished": 12,
+   "window_s": 698.2029556035218,
+   "rejected": 0,
+   "mean_context_tokens": 8224.081081081082,
+   "scale": 0.10488
+  },
+  {
+   "cell": "70b-fp8",
+   "model": "llama3-70b",
+   "weights": "fp8",
+   "max_model_len": 16384,
+   "config": "kv_fp8",
+   "concurrency": 8,
+   "pred": {
+    "task_latency_p50_s": 152.0523117611931,
+    "tokens_per_s_per_user": 1.4786117094649254,
+    "tokens_per_s_total": 5.856427536659232,
+    "j_per_task": 2381.5732504766033,
+    "idle_power_share": 0.40621046530183663,
+    "kv_capacity_sessions": 21.9
+   },
+   "kv": {
+    "pool_gb": 25.8,
+    "kv_bytes_per_token": 163840.0,
+    "tokens": 157761,
+    "sessions_at_mean_context": 21.9,
+    "sessions_at_max_len": 9.6
+   },
+   "decode_step_s": {
+    "memory": 0.3663608125718412,
+    "compute": 0.008209732373410909
+   },
+   "expected_binding_limit": "memory bandwidth",
+   "sessions": 24,
+   "sessions_finished": 24,
+   "window_s": 928.7231790974483,
+   "rejected": 0,
+   "mean_context_tokens": 7218.028169014085,
+   "scale": 0.10488
+  }
+ ]
+}
