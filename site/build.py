@@ -31,6 +31,7 @@ import r4  # noqa: E402
 import sections  # noqa: E402
 import lab  # noqa: E402
 import arch  # noqa: E402
+import drawers  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -47,7 +48,7 @@ SOURCES = ["docs/*.md", "docs/decisions.yaml", "results/*.md", "results/*.json",
 LEAD_Q = "Which improvements make agent workloads faster and cheaper, and where does each stop paying?"   # quoted on the landing card: byte for byte
 HOME_DESC = (LEAD_Q + " Each is screened in a system simulation driven by real agent traces, checked on real GPUs against predictions committed in advance, "
              "and, where the hardware design decides the answer, measured as a mechanism on a test engine.")
-H1 = "Making agentic inference faster and cheaper"
+H1 = "Optimising for agentic inference"
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 
 
@@ -181,7 +182,7 @@ def build():
     sections.agents_consistency()
     layout = read("site/src/layout.html")
     bodies = {
-        "index.html": ("Making agentic inference faster and cheaper: Inference Architecture Lab", HOME_DESC,
+        "index.html": ("Optimising for agentic inference: Inference Architecture Lab", HOME_DESC,
                        fill(read("site/src/home.html"), {**lab.home(doc), **arch.parts(doc)}), False),
         "method.html": ("Method and glossary: Inference Architecture Lab", "How each figure is obtained: metrics, workload, the evidence ladder, calibration of the engine model, research questions, and a glossary of every term.",
                         fill(read("site/src/method.html"), {**lab.method(doc), **arch.method_parts()}), False),
@@ -198,6 +199,11 @@ def build():
     r3json = json.dumps(r3, sort_keys=True, separators=(",", ":"))
     pages = {}
     for path, (title, desc, body, script) in bodies.items():
+        if path == "index.html":
+            body = body.replace("{{answers}}", drawers.answers(body))
+        body = drawers.drawerise(body)
+        if path in ("method.html", "instrument.html"):
+            body = drawers.fold_sections(body)
         scr = '<script src="/app.js"></script>'
         if script:
             scr = f'<script type="application/json" id="r3">{html.escape(r3json, quote=False)}</script>\n<script src="/lab.js"></script>\n' + scr

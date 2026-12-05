@@ -433,3 +433,25 @@ svg.limits text.ptitle{fill:var(--fg);font-weight:600;font-size:13px}
 svg.limits text.lab{font-size:12px}
 svg.limits text.val{fill:var(--fg);font-weight:600}
 svg.limits .lbar.capb{fill:var(--c-c)}svg.limits .lbar.spdb{fill:var(--c-a)}
+
+/* brief site-6: quick-read layout. Summary first, detail in drawers; calm, no glow. */
+section{padding:48px 0}
+section.answers{padding:28px 0 36px;border-top:0}
+h2.h-sm{margin-top:0}
+.anslist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.anslist li{display:grid;grid-template-columns:11rem 1fr auto;gap:6px 16px;align-items:baseline;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:12px 16px;background:var(--bg2)}
+.anslist .an{font-weight:650}
+.anslist a{white-space:nowrap}
+@media (max-width:760px){.anslist li{grid-template-columns:1fr}}
+.oneline{border:1px solid var(--line);border-left:4px solid var(--c-warn);border-radius:8px;padding:10px 16px;background:var(--bg2);margin:12px 0 0}
+.oneline+details.drawer{margin-top:6px}
+.wrap>figure.fig,.finding+figure.fig{max-width:100%}
+figure.fig{margin:16px 0}
+.finding .drawer{margin-top:10px}
+li.find>details{margin:8px 0 0}
+details.drawer>summary{font-weight:550}
+.hero .lead{max-width:68ch}
+.anslist{max-width:none}
+section.hero{padding:32px 0 8px}
+section.hero h1{margin-bottom:10px}
+main>.oneline,main>details.drawer{width:calc(100% - 40px);max-width:1040px;margin-left:auto;margin-right:auto}

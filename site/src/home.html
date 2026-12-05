@@ -1,10 +1,13 @@
 <section class="hero" id="top"><div class="wrap">
   <p class="kicker">Inference Architecture Lab · agentic inference</p>
-  <h1>Making agentic inference faster and cheaper</h1>
+  <h1>Optimising for agentic inference</h1>
   <p class="lead">Which improvements make agent workloads faster and cheaper, and where does each stop paying? Each is screened in a system simulation driven by real agent traces, checked on real GPUs against predictions committed in advance, and, where the hardware design decides the answer, measured as a mechanism on a test engine.</p>
+  <details class="drawer" id="status"><summary>Status of the evidence, and how to read the tags</summary>
   <p><span class="badge">STATUS</span> The screen is done, in simulation only: {{screennruns}} runs of the system simulator rank each lever and say whether its gain is robust. No GPU result exists yet; the GPU section shows predictions alone, committed first. The test engine measures mechanisms in RTL simulation; no board result exists yet. This page says so wherever a result would go.</p>
   <p>Every figure carries a tag for its rung and a line for its method. How to read the tags, and the limits of each rung, are on the <a href="/method#read">method page</a>.</p>
+  </details>
 </div></section>
+{{answers}}
 
 <section id="architect" class="keysec"><div class="wrap">
   <h2>What an architect needs to know</h2>
@@ -24,10 +27,10 @@
     <div class="trait"><b>Sub-agents start with a fresh context</b><span>A sub-agent's first step carries about 51k tokens of fresh context (19k of it a warm shared prefix), not the parent's history (INV-03).</span></div>
     <div class="trait"><b>Replies are structured</b><span>80 to 98 percent of steps end in a tool call that must parse (INV-03).</span></div>
   </div>
-  <div class="grid2">
+  <details class="drawer" id="wl-charts"><summary>Charts: cached share of input and tool wait against model time</summary><div class="grid2">
     <figure class="fig"><figcaption><b>Share of each step's input served from the prefix cache</b> (token-weighted)</figcaption>{{wlcached}}<p class="src">Measured from the provider's cache accounting: a lower bound on the reuse a serving stack with its own KV management could get.</p></figure>
     <figure class="fig"><figcaption><b>Total tool wait over total model time</b></figcaption>{{wlwait}}<p class="src">Model time includes the provider's queueing and is measured at the client. Long builds launched in the background do not appear as tool wait in the hardware-design agent.</p></figure>
-  </div>
+  </div></details>
   <details class="drawer" id="inv03-table"><summary>INV-03 by kind of agent: sessions, steps, tokens per step, cached share, tool wait</summary>{{inv03table}}<p class="src">One author's sessions, one provider, 24 October to 3 December 2026: one real workload, not a general one. Source: <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv03_real_traces.md"><code>results/investigation/inv03_real_traces.md</code></a>.</p></details>
   <p class="src">The screen below runs both this measured trace and an assumed one (INV-01's realistic preset, whose lengths, waits and fan-out are assumptions); each result says which.</p>
 </div></section>
@@ -38,12 +41,12 @@
   {{screencaveat}}
   <h3>What the screen found</h3>
   {{screenreadings}}
-  <p class="src">{{screenmethod}}</p>
+  <details class="drawer" id="screen-method"><summary>How the screen was run</summary><p class="src">{{screenmethod}}</p></details>
   <h3>What each lever adds</h3>
-  <p>Marginal gain inside a stack: one minus the stack's remaining cost with the lever, divided by the remaining cost without it, per cell. This is the figure to read first. A lever whose gain against the bare baseline is large but whose marginal gain is near zero is the same saving counted twice.</p>
+  <details class="drawer" id="screen-marginal-how"><summary>How to read the marginal gain</summary><p>Marginal gain inside a stack: one minus the stack's remaining cost with the lever, divided by the remaining cost without it, per cell. This is the figure to read first. A lever whose gain against the bare baseline is large but whose marginal gain is near zero is the same saving counted twice.</p></details>
   {{screenmarginal}}
   <h3>Gain against the bare baseline, with robustness</h3>
-  <p>Ranked by the mean of the three median gains; the rank is shared with the stacks in the drawer below, so the numbers are not consecutive. A lever is <b>robust</b> when its sign holds in every cell and under every moved input; where it is not, the table says which input flips it. Idle gating's saving is an assumption with no source.</p>
+  <details class="drawer" id="screen-rank-how"><summary>How the ranking and robustness are decided</summary><p>Ranked by the mean of the three median gains; the rank is shared with the stacks in the drawer below, so the numbers are not consecutive. A lever is <b>robust</b> when its sign holds in every cell and under every moved input; where it is not, the table says which input flips it. Idle gating's saving is an assumption with no source.</p></details>
   <h4>Single levers</h4>
   {{screensingle}}
   <details class="drawer" id="screen-stacks"><summary>Stacks of levers, run together (never multiplied from single gains)</summary>{{screenstacks}}</details>

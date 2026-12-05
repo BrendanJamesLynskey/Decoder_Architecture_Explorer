@@ -122,6 +122,10 @@ def map_svg(size, metric, compact=False, show_points=True):
     cx = lambda i: L + cw * (i + 0.5)                                  # noqa: E731
     cy = lambda j: T + ch * (nr - 1 - j + 0.5)                         # noqa: E731
     title = {"cost": "Cost per successful task", "latency": "Task latency p50 at light load"}[metric]
+    dots = []
+    if show_points and size == "70b":
+        for p_ in D(size)["presets"].values():
+            dots.append((L + cw * (interp_index(ratios, p_["ratio"], log=True) + 0.5), T + ch * (nr - 1 - interp_index(ss, p_["tool_share_capacity"]) + 0.5)))
     s = [f'<svg class="chart xmap" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(title)}: which design wins at each input-to-output ratio and tool share">']
     for i in range(nc):
         for j, sh in enumerate(ss):
@@ -142,7 +146,14 @@ def map_svg(size, metric, compact=False, show_points=True):
             tip = (f'{PRETTY_W(w)} wins at {ratios[i]:.0f}:1, tool share {sh * 100:.0f}%' if w else "no result")
             s.append(f'<rect class="cell {cls} {sh_cls}" x="{x0:.1f}" y="{y0:.1f}" width="{cw:.1f}" height="{ch:.1f}" data-size="{size}" data-metric="{metric}" data-t="{ts[i]}" data-share="{sh}" data-winner="{w or ""}" data-ratio="{ratio if ratio else ""}"><title>{escape(tip)}</title></rect>')
             if label and not compact:
-                s.append(f'<text class="cellv" x="{x0 + cw / 2:.1f}" y="{y0 + ch / 2 + 4:.1f}" text-anchor="middle">{label}</text>')
+                lx, ly = x0 + cw / 2, y0 + ch / 2 + 4
+                hit = lambda yy: any(abs(dx - lx) < 24 + 8.5 and abs(dy - (yy - 4)) < 12 + 8.5 for dx, dy in dots)   # noqa: E731
+                if hit(ly):                                              # a measured-workload dot sits on the label: move it clear
+                    for yy in (y0 + 14, y0 + ch - 5, y0 + ch / 2 + 4):
+                        if not hit(yy):
+                            ly = yy
+                            break
+                s.append(f'<text class="cellv" x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle">{label}</text>')
     for i in range(nc):
         s.append(f'<text class="lab" x="{cx(i):.1f}" y="{T + ch * nr + 15:.1f}" text-anchor="middle">{calc(f"{ratios[i]:.0f}", "input-to-output ratio of the generated trace, " + M20)}:{calc("1", "ratio denominator")}</text>')
     for j, sh in enumerate(ss):
