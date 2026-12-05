@@ -346,7 +346,8 @@ def trace_rows():
         m = re.search(r"\| " + key + r" [^|]*\|[^|]*\|[^|]*\|[^|]*\| (\d+)[^|]*\|[^|]*\|[^|]*\| ([\d.]+)%[^|]*\|[^|]*\|[^|]*\| ([\d.]+) \|", t)
         if not (m and r):
             raise SystemExit("flow.py: the INV-03 class table or wait ratios were not found in results/investigation/inv03_real_traces.md")
-        rows.append({"name": name, "steps": int(m.group(1)), "cached": m.group(2), "model_s": float(m.group(3)), "ratio": float(r),
+        w = re.search(r"\| " + key + r" [^|]*\|(?:[^|]*\|){8} ([\d.]+) / ([\d.]+) \|", t)
+        rows.append({"wait_p50": w.group(1) if w else "?", "wait_p90": w.group(2) if w else "?", "name": name, "steps": int(m.group(1)), "cached": m.group(2), "model_s": float(m.group(3)), "ratio": float(r),
                      "person_s": float(think.group(1).replace(",", "")) if (think and key == "interactive coding") else 0.0,
                      "person_mean_s": float(think.group(2).replace(",", "")) if (think and key == "interactive coding") else 0.0})
     if not think:
@@ -431,6 +432,10 @@ def hero_graphic(doc):
                'Real waits are uneven: most are under a second and a few long builds and tests make up most of the total.</li>'
                f'<li><b>The person.</b> After the last call of an interactive turn the session waits for the person: a median {i["person_s"]:.0f} s (mean {i["person_mean_s"]:,.0f} s). '
                'It is counted apart from the tool wait. For the hardware it is the longest idle period of all: the session\'s KV must be kept, parked or rebuilt.</li>'
+               f'<li><b>Why the tool share differs so much.</b> Not the same scale: the interactive turn is about {_mins(i["steps"]*i["model_s"]*(1+i["ratio"])+i["person_s"])}, the unattended task about {_mins(u["steps"]*u["model_s"]*(1+u["ratio"]))}. '
+               f'The typical wait is short in both (median {i["wait_p50"]} s interactive, {u["wait_p50"]} s unattended); the difference is the long tail (90th percentile {i["wait_p90"]} s against {u["wait_p90"]} s). '
+               'Unattended agents run builds and tests themselves and sleep while polling long jobs, so a few long waits dominate. A reading: in interactive work the person tends to start long jobs and reply later, '
+               'and that time is the person\'s wait, not a tool wait.</li>'
                f'<li><b>Why unattended calls are shorter.</b> Measured: {u["model_s"]} s against {i["model_s"]} s per call. A reading, not a measurement: almost every '
                'unattended step is a tool call, while interactive steps also carry longer replies written for the person '
                '(<a href="/what-pays#workload">workload detail</a>).</li>'
