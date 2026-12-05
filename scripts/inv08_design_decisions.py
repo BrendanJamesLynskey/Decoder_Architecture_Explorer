@@ -189,6 +189,31 @@ def _inv25():
 
 
 K25 = _inv25()
+def _inv22c():
+    """Figures of INV-22c (natural-stop L4 run, prompt-lookup replay on recorded agent text) for row 8, from `inv22c_lookup_real_text.json`.
+    Empty when the file is not there."""
+    path = os.path.join(ROOT, "results", "investigation", "inv22c_lookup_real_text.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    g, r = o["gpu"], o["replay"]
+    pa, ds = r["pooled"]["all"], r["datasets"]
+    sg = lambda v: f"{v:+.1f}%"                                                                    # noqa: E731
+    lp = g["loops"]["baseline"]["by_n"]["8"]["share_of_requests"]
+    return {"j": sg(g["mean"]["metrics"]["j_per_task_pct"]["change_of_means_pct"]), "stopped": g["repetition"]["baseline"]["requests_stopped_before_planned_length"],
+            "reqs": g["repetition"]["baseline"]["requests"], "loop8": f"{100 * lp:.0f}%", "self": f"{100 * g['repetition']['baseline']['self_share']:.0f}%",
+            "acc_l4": f"{g['mean']['acceptance']['mean_acceptance_length']:.2f}", "turns": f"{pa['turns']:,}",
+            "acc": f"{pa['recent']['mean_acceptance_length']:.2f}", "tps": f"{pa['recent']['tokens_per_step']:.2f}",
+            "acc_rng": f"{min(d['all']['recent']['mean_acceptance_length'] for d in ds.values()):.2f} to {max(d['all']['recent']['mean_acceptance_length'] for d in ds.values()):.2f}",
+            "tps_rng": f"{min(d['all']['recent']['tokens_per_step'] for d in ds.values()):.2f} to {max(d['all']['recent']['tokens_per_step'] for d in ds.values()):.2f}",
+            "look": f"{100 * pa['lookup_share']:.0f}%", "look_l4": f"{100 * g['repetition']['baseline']['lookup_share']:.0f}%",
+            "call_tps": f"{r['pooled']['by_segment']['call']['recent']['tokens_per_step']:.2f}", "text_tps": f"{r['pooled']['by_segment']['text']['recent']['tokens_per_step']:.2f}",
+            "save": f"{100 * (1 - 1 / pa['recent']['tokens_per_step']):.0f}%", "save_l4": f"{100 * (1 - 1 / g['mean']['acceptance']['mean_acceptance_length']):.0f}%",
+            "loops_real": f"{100 * r['pooled']['loops']['all']['8'] / r['pooled']['loops']['all']['turns']:.0f}%",
+            "n_traj": r["pooled"]["trajectories"]}
+
+
+K22C = _inv22c()
 
 
 def _inv23():
@@ -336,10 +361,11 @@ ROWS = [
                            f"On the twelve screen cells at a share of {K22['cen']} (no share was measured on any agent trace) the lookup changes energy per task by {K22['power']} on the calibrated curve and {K22['linear']} on a proportional one, the draft head by {K22['head']}; the lookup is ahead of the head in {K22['beats']} of {K22['n']} cells on the calibrated curve and costs energy in every cell when nothing repeats ({K22['zero']}); its assumed CPU search cost decides the result on the fastest chip." if K22 else "")
                         + (f" INV-22b (R1-GPU, Colab L4, Llama-3.2-1B, vLLM 0.34.0, concurrency 8, 24 sessions, three repeats, version-2 prompts, outputs forced to their planned length): scored against the INV-22 prediction committed before the run, n-gram speculation changed energy per task by {K22B['j']} against a predicted {K22B['j_rng']} (repeats {K22B['j_reps']}; {K22B['j_pp']} points past the range edge, a larger saving than predicted), task latency p50 by {K22B['lat']} against {K22B['lat_rng']} ({K22B['lat_pos']} the range on the mean; per repeat {K22B['lat_reps']}) and tokens/s/user by {K22B['tp']} against {K22B['tp_rng']} ({K22B['tp_pp']} points above). Mean acceptance length was {K22B['acc']} per verify step ({K22B['acc_lines']} as the mean of the server log's lines; {K22B['draft']} of drafted tokens accepted) against a predicted {K22B['acc_rng']}: the acceptance curve of INV-22 is not confirmed and is not re-fitted. "
                            f"The cause is not the prompts: their repeated-4-gram share fell to {K22B['share2']} (from {K22B['share1']} in the first run) while acceptance rose from {K22B['acc1']} to {K22B['acc']}, and the calibrated curve would need a share of {K22B['implied']}. What matched was therefore text outside the prompts as built, probably the model's own forced-length output (a 1B model at temperature 0 past its natural stop loops or copies; the harness builds each later step's context from that output); the run stored no output, so this is not measured. "
-                           "Settled: with outputs forced to length, an n-gram drafter saved energy and time on this GPU by more than the simulator predicted. Not settled: acceptance under natural stops, on real agent context, on a larger model, or on a chip with a slower or faster CPU search; no figure from this run is a figure for an agent." if K22B else "")
+                           "Settled: with outputs forced to length, an n-gram drafter saved energy and time on this GPU by more than the simulator predicted. Not settled: acceptance on a larger model, or on a chip with a slower or faster CPU search; no figure from this run is a figure for an agent." if K22B else "")
+                        + (f" INV-22c (R1-GPU for the first part, trace replay for the second): the natural-stop re-run of the same L4 job changed nothing ({K22C['stopped']} of {K22C['reqs']} baseline requests stopped early; energy per task {K22C['j']}; mean acceptance length {K22C['acc_l4']}), so the early-stop explanation is ruled out; the repetition is the 1B model's own output at temperature 0 ({K22C['self']} of its 4-token windows repeat an earlier window of the same output, and {K22C['loop8']} of requests hold one 4-gram at least 8 times). The L4 n-gram gain therefore came mainly from a 1B model repeating itself on synthetic prompts. Replayed on {K22C['turns']} recorded assistant turns from {K22C['n_traj']:,} public agent trajectories (three datasets, written by other models, software repair only), an n-gram drafter of the vLLM kind (draft 4, match 2 to 4 tokens, most recent occurrence) has a mean acceptance length of {K22C['acc']} on drafting steps ({K22C['acc_rng']} by dataset) against {K22C['acc_l4']} on the L4, and {K22C['tps']} tokens per forward step ({K22C['tps_rng']}), a saving of about {K22C['save']} of the decode steps before verify and search costs against about {K22C['save_l4']} on the L4; lookup share of the output windows {K22C['look']} against {K22C['look_l4']}; only {K22C['loops_real']} of real turns loop in the same sense. For a new entrant: a lookup engine is worth having as a cheap block, not as the reason to choose a chip. The gain sits in the call part of a turn (commands, paths and arguments quoted from earlier text: {K22C['call_tps']} tokens per step) and not in free prose ({K22C['text_tps']}). The INV-22 acceptance curve does not transfer to real text and is not re-fitted: at the real context's repeated-4-gram share the curve gives about 3.8 and the replay 2.7 to 3.1. The replay is exact on recorded text and not a prediction for the serving model's own sampling." if K22C else "")
                         + (" " + K25["r8"] if K25 else ""),
-         sources=["results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv22_ngram_drafter.md", "results/investigation/inv22b_respec_score.md"],
-         confidence="partial", next_step="GPU check of speculative decoding and chunked prefill; INV-08 compares compute-rich and bandwidth-rich chips on the same stack. Next: run the `respec_eos` preset on the L4 (natural stops, output token ids and their self-repetition and context-echo shares stored, baseline and spec_ngram, three repeats) to separate repetition of the model's own output from repetition of the context; then measure the repeated-n-gram share of real agent context. Until then the INV-22 acceptance curve stays unconfirmed.",
+         sources=["results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv22_ngram_drafter.md", "results/investigation/inv22b_respec_score.md", "results/investigation/inv22c_lookup_real_text.md"],
+         confidence="partial", next_step="GPU check of speculative decoding and chunked prefill; INV-08 compares compute-rich and bandwidth-rich chips on the same stack. Next: the replay needs the serving model's own text (a larger model on agent prompts with the harness's outputs stored), tool definitions in the context, and the engine's match rule checked against the vLLM source; a real-agent GPU run would replace the synthetic prompts. Until then the INV-22 acceptance curve stays unconfirmed.",
          rqs=["RQ-7", "RQ-8", "RQ-10", "RQ-12", "RQ-17"]),
     dict(id=9, decision="Scale-out: chips per model, links, host link",
          answers_with="INV-08 capacity rule (smallest tensor x pipeline split whose heaviest stage fits 65% of its chips' weight memory) and the simulator's scale-up link model (all-reduce, stage hops, all-to-all)",
