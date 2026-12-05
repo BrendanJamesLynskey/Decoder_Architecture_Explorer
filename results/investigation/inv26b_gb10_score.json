@@ -1,0 +1,3238 @@
+{
+ "bandwidth_gb_s": 273.0,
+ "cells": [
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 17.884684259555552,
+    "fraction_of_weights_only_ceiling": 0.7450284029023029,
+    "implied_bandwidth_gb_s_upper": 226.50156823376437,
+    "implied_fraction_upper": 0.829676074116353,
+    "measured_tok_s_per_user": 12.664555043108885,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.08208584048840048,
+    "reading": "near the roofline: consistent with memory bandwidth as the binding limit",
+    "status": "read",
+    "weights_gb": 16.06,
+    "weights_only_ceiling_tok_s_per_user": 16.998754669987548
+   },
+   "concurrency": 1,
+   "config": "baseline",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 48.114018618329354,
+     "idle_inclusive_j_per_task": 1726.7509070629796,
+     "idle_inclusive_over_whole_soc_ratio": 0.840397986452524,
+     "label": "lower bound",
+     "measured": 1315.638617275758,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 2055 J, idle share 0.57).",
+     "per_repeat": [
+      1601.3433376683897,
+      1029.9338968831264
+     ],
+     "per_repeat_error_pct": [
+      80.27853075708275,
+      15.949506479575986
+     ],
+     "position": "above",
+     "predicted": 888.2606991212549,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 30.711130329232674,
+      "max": 1601.3433376683897,
+      "mean": 1315.638617275758,
+      "min": 1029.9338968831264,
+      "n": 2,
+      "sd": 404.04749041327267
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 2054.6823468151274
+    },
+    "kv_capacity_sessions": {
+     "error_pct": -2.3739696239597783,
+     "kv_tokens_error_pct": -4.689438893545947,
+     "kv_tokens_logged": 606016,
+     "kv_tokens_predicted": 635833,
+     "label": null,
+     "measured": 43.54120954771394,
+     "note": "logged KV cache 606016 tokens (predicted 635833); mean prompt length per request 14126, 13716 tokens (the prediction's mean context: 14248)",
+     "per_repeat": [
+      42.89999115122556,
+      44.182427944202324
+     ],
+     "per_repeat_error_pct": [
+      -3.811679033126558,
+      -0.9362602147929987
+     ],
+     "position": "inside",
+     "predicted": 44.6,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.082670100754268,
+      "max": 44.182427944202324,
+      "mean": 43.54120954771394,
+      "min": 42.89999115122556,
+      "n": 2,
+      "sd": 0.9068197527570009
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": -12.939412317803324,
+     "label": null,
+     "measured": 31.178013066004496,
+     "note": null,
+     "per_repeat": [
+      34.24087342352141,
+      28.115152708487585
+     ],
+     "per_repeat_error_pct": [
+      -4.386769076894662,
+      -21.492055558711986
+     ],
+     "position": "below",
+     "predicted": 35.811856887315955,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 13.892927198681218,
+      "max": 34.24087342352141,
+      "mean": 31.178013066004496,
+      "min": 28.115152708487585,
+      "n": 2,
+      "sd": 4.331538657255322
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -1.5483937237952239,
+     "label": null,
+     "measured": 12.664555043108885,
+     "note": null,
+     "per_repeat": [
+      12.6443216463669,
+      12.684788439850871
+     ],
+     "per_repeat_error_pct": [
+      -1.705683924903092,
+      -1.391103522687356
+     ],
+     "position": "inside",
+     "predicted": 12.86373632907383,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.22594038233472835,
+      "max": 12.684788439850871,
+      "mean": 12.664555043108885,
+      "min": 12.6443216463669,
+      "n": 2,
+      "sd": 0.028614344085392335
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 3.8961498901700797,
+     "label": null,
+     "measured": 8.155705308733591,
+     "note": null,
+     "per_repeat": [
+      8.160233311226069,
+      8.151177306241111
+     ],
+     "per_repeat_error_pct": [
+      3.953832458121348,
+      3.838467322218789
+     ],
+     "position": "inside",
+     "predicted": 7.849862884577618,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.07851635502897998,
+      "max": 8.160233311226069,
+      "mean": 8.155705308733591,
+      "min": 8.151177306241111,
+      "n": 2,
+      "sd": 0.006403562535322634
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.5676895260729189,
+    "j_per_task": 2054.6823468151274,
+    "kv_capacity_sessions": 44.6,
+    "task_latency_p50_s": 35.811856887315955,
+    "tokens_per_s_per_user": 12.86373632907383,
+    "tokens_per_s_total": 7.849862884577618
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-bf16",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 23.824839105613442,
+    "fraction_of_weights_only_ceiling": 0.36860997058849276,
+    "implied_bandwidth_gb_s_upper": 149.28430853454782,
+    "implied_fraction_upper": 0.5468289689910176,
+    "measured_tok_s_per_user": 6.265910458945114,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.10707694183150182,
+    "reading": "well below the roofline: memory bandwidth alone does not explain the step time; look at tool waits, prefill, scheduling or compute",
+    "status": "read",
+    "weights_gb": 16.06,
+    "weights_only_ceiling_tok_s_per_user": 16.998754669987548
+   },
+   "concurrency": 4,
+   "config": "baseline",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 65.01125667617077,
+     "idle_inclusive_j_per_task": 1097.2640783074228,
+     "idle_inclusive_over_whole_soc_ratio": 1.1646676239420384,
+     "label": "lower bound",
+     "measured": 905.6202211703811,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 942 J, idle share 0.42).",
+     "per_repeat": [
+      752.7692236955504,
+      1058.4712186452118
+     ],
+     "per_repeat_error_pct": [
+      37.16058087640548,
+      92.86193247593606
+     ],
+     "position": "above",
+     "predicted": 548.8232981266432,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 23.8691615533718,
+      "max": 1058.4712186452118,
+      "mean": 905.6202211703811,
+      "min": 752.7692236955504,
+      "n": 2,
+      "sd": 216.16395365116128
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 942.1263678589472
+    },
+    "kv_capacity_sessions": {
+     "error_pct": -9.716773476559876,
+     "kv_tokens_error_pct": -4.689438893545947,
+     "kv_tokens_logged": 606016,
+     "kv_tokens_predicted": 635833,
+     "label": null,
+     "measured": 41.07886806816526,
+     "note": "logged KV cache 606016 tokens (predicted 635833); mean prompt length per request 13885, 15735 tokens (the prediction's mean context: 13972)",
+     "per_repeat": [
+      43.64413785298528,
+      38.51359828334523
+     ],
+     "per_repeat_error_pct": [
+      -4.078817905526854,
+      -15.354729047592897
+     ],
+     "position": "inside",
+     "predicted": 45.5,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 8.831400404749331,
+      "max": 43.64413785298528,
+      "mean": 41.07886806816526,
+      "min": 38.51359828334523,
+      "n": 2,
+      "sd": 3.6278393208383903
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": 3.0047592629582085,
+     "label": null,
+     "measured": 37.009383711992996,
+     "note": null,
+     "per_repeat": [
+      34.70789804949891,
+      39.31086937448708
+     ],
+     "per_repeat_error_pct": [
+      -3.400750714110989,
+      9.410269240027406
+     ],
+     "position": "inside",
+     "predicted": 35.92978030996868,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 8.794505368787433,
+      "max": 39.31086937448708,
+      "mean": 37.009383711992996,
+      "min": 34.70789804949891,
+      "n": 2,
+      "sd": 3.2547922375063663
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": 8.340566359849323,
+     "label": null,
+     "measured": 6.265910458945114,
+     "note": null,
+     "per_repeat": [
+      6.609992053413458,
+      5.92182886447677
+     ],
+     "per_repeat_error_pct": [
+      14.289900469066112,
+      2.3912322506325348
+     ],
+     "position": "inside",
+     "predicted": 5.783531201169021,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 7.765908253052388,
+      "max": 6.609992053413458,
+      "mean": 6.265910458945114,
+      "min": 5.92182886447677,
+      "n": 2,
+      "sd": 0.48660485746009136
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 16.572950034164737,
+     "label": null,
+     "measured": 15.060556297317095,
+     "note": null,
+     "per_repeat": [
+      15.792513365884368,
+      14.328599228749825
+     ],
+     "per_repeat_error_pct": [
+      22.238504021466422,
+      10.90739604686307
+     ],
+     "position": "above",
+     "predicted": 12.919426241596534,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 6.8732096810201515,
+      "max": 15.792513365884368,
+      "mean": 15.060556297317095,
+      "min": 14.328599228749825,
+      "n": 2,
+      "sd": 1.0351436134426886
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.4174631802590503,
+    "j_per_task": 942.1263678589472,
+    "kv_capacity_sessions": 45.5,
+    "task_latency_p50_s": 35.92978030996868,
+    "tokens_per_s_per_user": 5.783531201169021,
+    "tokens_per_s_total": 12.919426241596534
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-bf16",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 30.995843592291084,
+    "fraction_of_weights_only_ceiling": 0.24806687199351488,
+    "implied_bandwidth_gb_s_upper": 130.7041380058523,
+    "implied_fraction_upper": 0.47876973628517316,
+    "measured_tok_s_per_user": 4.2168278987689645,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.14280108793710353,
+    "reading": "well below the roofline: memory bandwidth alone does not explain the step time; look at tool waits, prefill, scheduling or compute",
+    "status": "read",
+    "weights_gb": 16.06,
+    "weights_only_ceiling_tok_s_per_user": 16.998754669987548
+   },
+   "concurrency": 8,
+   "config": "baseline",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 16.22056091711044,
+     "idle_inclusive_j_per_task": 1148.493284221393,
+     "idle_inclusive_over_whole_soc_ratio": 0.8220125062090076,
+     "label": "lower bound",
+     "measured": 956.0429290811139,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 1397 J, idle share 0.41).",
+     "per_repeat": [
+      1116.7721657936902,
+      795.3136923685375
+     ],
+     "per_repeat_error_pct": [
+      35.75947645981381,
+      -3.3183546255929435
+     ],
+     "position": "above",
+     "predicted": 822.6108371331751,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 23.775654786472003,
+      "max": 1116.7721657936902,
+      "mean": 956.0429290811139,
+      "min": 795.3136923685375,
+      "n": 2,
+      "sd": 227.30546642880103
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 1397.1725193307136
+    },
+    "kv_capacity_sessions": {
+     "error_pct": -3.5216057907070355,
+     "kv_tokens_error_pct": -4.689438893545947,
+     "kv_tokens_logged": 606016,
+     "kv_tokens_predicted": 635833,
+     "label": null,
+     "measured": 42.5469718462982,
+     "note": "logged KV cache 606016 tokens (predicted 635833); mean prompt length per request 14326, 14162 tokens (the prediction's mean context: 14427)",
+     "per_repeat": [
+      42.301900862325816,
+      42.79204283027058
+     ],
+     "per_repeat_error_pct": [
+      -4.077322307651214,
+      -2.9658892737628566
+     ],
+     "position": "inside",
+     "predicted": 44.1,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.814588428360778,
+      "max": 42.79204283027058,
+      "mean": 42.5469718462982,
+      "min": 42.301900862325816,
+      "n": 2,
+      "sd": 0.34658270927786317
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": -33.16876078289862,
+     "label": null,
+     "measured": 80.082689376286,
+     "note": null,
+     "per_repeat": [
+      106.0114602195099,
+      54.1539185330621
+     ],
+     "per_repeat_error_pct": [
+      -11.530477898982015,
+      -54.80704366681524
+     ],
+     "position": "below",
+     "predicted": 119.8282275092001,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 45.788696243522566,
+      "max": 106.0114602195099,
+      "mean": 80.082689376286,
+      "min": 54.1539185330621,
+      "n": 2,
+      "sd": 36.66881938215131
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -7.27823443004069,
+     "label": null,
+     "measured": 4.2168278987689645,
+     "note": null,
+     "per_repeat": [
+      4.208415187330299,
+      4.22524061020763
+     ],
+     "per_repeat_error_pct": [
+      -7.463217425920447,
+      -7.0932514341609325
+     ],
+     "position": "inside",
+     "predicted": 4.547829598420809,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.282140293569126,
+      "max": 4.22524061020763,
+      "mean": 4.2168278987689645,
+      "min": 4.208415187330299,
+      "n": 2,
+      "sd": 0.011897370612891565
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 26.96664242271379,
+     "label": null,
+     "measured": 19.061827158855895,
+     "note": null,
+     "per_repeat": [
+      19.11734547087216,
+      19.00630884683963
+     ],
+     "per_repeat_error_pct": [
+      27.336437700518882,
+      26.5968471449087
+     ],
+     "position": "above",
+     "predicted": 15.013256076657356,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.41189519325268625,
+      "max": 19.11734547087216,
+      "mean": 19.061827158855895,
+      "min": 19.00630884683963,
+      "n": 2,
+      "sd": 0.07851474981346251
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.41123173713205463,
+    "j_per_task": 1397.1725193307136,
+    "kv_capacity_sessions": 44.1,
+    "task_latency_p50_s": 119.8282275092001,
+    "tokens_per_s_per_user": 4.547829598420809,
+    "tokens_per_s_total": 15.013256076657356
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-bf16",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 46.2984137861346,
+    "fraction_of_weights_only_ceiling": 0.136466349856555,
+    "implied_bandwidth_gb_s_upper": 107.40111585660145,
+    "implied_fraction_upper": 0.3934106807934119,
+    "measured_tok_s_per_user": 2.319758001920269,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.21513601841406263,
+    "reading": "well below the roofline: memory bandwidth alone does not explain the step time; look at tool waits, prefill, scheduling or compute",
+    "status": "read",
+    "weights_gb": 16.06,
+    "weights_only_ceiling_tok_s_per_user": 16.998754669987548
+   },
+   "concurrency": 16,
+   "config": "baseline",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 29.96768212888243,
+     "idle_inclusive_j_per_task": 1380.606546833952,
+     "idle_inclusive_over_whole_soc_ratio": 0.9538954353667318,
+     "label": "lower bound",
+     "measured": 1162.170297259918,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 1447 J, idle share 0.38).",
+     "per_repeat": [
+      1218.5014978044333,
+      1105.8390967154028
+     ],
+     "per_repeat_error_pct": [
+      36.26730584458861,
+      23.668058413176247
+     ],
+     "position": "above",
+     "predicted": 894.1994488348665,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 6.854791245537683,
+      "max": 1218.5014978044333,
+      "mean": 1162.170297259918,
+      "min": 1105.8390967154028,
+      "n": 2,
+      "sd": 79.66434779481213
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 1447.3353112368843
+    },
+    "kv_capacity_sessions": {
+     "error_pct": -2.45792272289874,
+     "kv_tokens_error_pct": -4.689438893545947,
+     "kv_tokens_logged": 606016,
+     "kv_tokens_predicted": 635833,
+     "label": null,
+     "measured": 42.040635306430644,
+     "note": "logged KV cache 606016 tokens (predicted 635833); mean prompt length per request 14653, 14185 tokens (the prediction's mean context: 14747)",
+     "per_repeat": [
+      41.35872525429603,
+      42.72254535856525
+     ],
+     "per_repeat_error_pct": [
+      -4.040080616482525,
+      -0.8757648293149712
+     ],
+     "position": "inside",
+     "predicted": 43.1,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.2938912245690894,
+      "max": 42.72254535856525,
+      "mean": 42.040635306430644,
+      "min": 41.35872525429603,
+      "n": 2,
+      "sd": 0.9643664440473069
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": -3.156943899962722,
+     "label": null,
+     "measured": 174.75471238026512,
+     "note": null,
+     "per_repeat": [
+      175.26264090952463,
+      174.2467838510056
+     ],
+     "per_repeat_error_pct": [
+      -2.8754673641720703,
+      -3.4384204357533736
+     ],
+     "position": "inside",
+     "predicted": 180.451463861019,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.41104437471875915,
+      "max": 175.26264090952463,
+      "mean": 174.75471238026512,
+      "min": 174.2467838510056,
+      "n": 2,
+      "sd": 0.7183194147950268
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -7.467373427861055,
+     "label": null,
+     "measured": 2.319758001920269,
+     "note": null,
+     "per_repeat": [
+      2.391412271950982,
+      2.248103731889556
+     ],
+     "per_repeat_error_pct": [
+      -4.60916243966201,
+      -10.3255844160601
+     ],
+     "position": "inside",
+     "predicted": 2.5069622335985167,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 4.368319471060984,
+      "max": 2.391412271950982,
+      "mean": 2.319758001920269,
+      "min": 2.248103731889556,
+      "n": 2,
+      "sd": 0.10133444047937834
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 35.10059241812904,
+     "label": null,
+     "measured": 21.371425431089833,
+     "note": null,
+     "per_repeat": [
+      18.791020925267855,
+      23.951829936911814
+     ],
+     "per_repeat_error_pct": [
+      18.788429313284553,
+      51.41275552297355
+     ],
+     "position": "above",
+     "predicted": 15.818898384210208,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 17.075337629250473,
+      "max": 23.951829936911814,
+      "mean": 21.371425431089833,
+      "min": 18.791020925267855,
+      "n": 2,
+      "sd": 3.6492430485420875
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.38217533843578455,
+    "j_per_task": 1447.3353112368843,
+    "kv_capacity_sessions": 43.1,
+    "task_latency_p50_s": 180.451463861019,
+    "tokens_per_s_per_user": 2.5069622335985167,
+    "tokens_per_s_total": 15.818898384210208
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-bf16",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 17.884684259555552,
+    "fraction_of_weights_only_ceiling": 0.7284175897184905,
+    "implied_bandwidth_gb_s_upper": 221.45159266086674,
+    "implied_fraction_upper": 0.81117799509475,
+    "measured_tok_s_per_user": 12.382191904928264,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.08208584048840048,
+    "reading": "near the roofline: consistent with memory bandwidth as the binding limit",
+    "status": "read",
+    "weights_gb": 16.06,
+    "weights_only_ceiling_tok_s_per_user": 16.998754669987548
+   },
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 73.1018754578274,
+     "idle_inclusive_j_per_task": 1059.464379578995,
+     "idle_inclusive_over_whole_soc_ratio": 0.7813468062528985,
+     "label": "lower bound",
+     "measured": 703.4650757222892,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 1356 J, idle share 0.70).",
+     "per_repeat": [
+      950.4962725140738,
+      456.4338789305046
+     ],
+     "per_repeat_error_pct": [
+      133.88892080950137,
+      12.314830106153446
+     ],
+     "position": "above",
+     "predicted": 406.3878995312639,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 49.66200610222128,
+      "max": 950.4962725140738,
+      "mean": 703.4650757222892,
+      "min": 456.4338789305046,
+      "n": 2,
+      "sd": 349.3548688321988
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 1355.9463878272745
+    },
+    "kv_capacity_sessions": {
+     "error_pct": 2.2088554369917293,
+     "kv_tokens_error_pct": -0.21530810763203545,
+     "kv_tokens_logged": 634464,
+     "kv_tokens_predicted": 635833,
+     "label": null,
+     "measured": 45.58514952489831,
+     "note": "logged KV cache 634464 tokens (predicted 635833); mean prompt length per request 14126, 13716 tokens (the prediction's mean context: 14248)",
+     "per_repeat": [
+      44.91383063445713,
+      46.2564684153395
+     ],
+     "per_repeat_error_pct": [
+      0.7036561310697897,
+      3.7140547429136688
+     ],
+     "position": "inside",
+     "predicted": 44.6,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.0826701007542647,
+      "max": 46.2564684153395,
+      "mean": 45.58514952489831,
+      "min": 44.91383063445713,
+      "n": 2,
+      "sd": 0.9493882795391819
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": -9.29641012041999,
+     "label": null,
+     "measured": 26.031474776013056,
+     "note": null,
+     "per_repeat": [
+      29.259547779569402,
+      22.80340177245671
+     ],
+     "per_repeat_error_pct": [
+      1.951427827114207,
+      -20.544248067954186
+     ],
+     "position": "inside",
+     "predicted": 28.699497793387216,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 17.537172446973575,
+      "max": 29.259547779569402,
+      "mean": 26.031474776013056,
+      "min": 22.80340177245671,
+      "n": 2,
+      "sd": 4.565184621959838
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -3.74342579657203,
+     "label": null,
+     "measured": 12.382191904928264,
+     "note": null,
+     "per_repeat": [
+      12.356392369354294,
+      12.407991440502235
+     ],
+     "per_repeat_error_pct": [
+      -3.943985998631362,
+      -3.5428655945126977
+     ],
+     "position": "inside",
+     "predicted": 12.863736329073822,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.29466554380500176,
+      "max": 12.407991440502235,
+      "mean": 12.382191904928264,
+      "min": 12.356392369354294,
+      "n": 2,
+      "sd": 0.036486053111635774
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 3.6079242425839544,
+     "label": null,
+     "measured": 9.990538424321144,
+     "note": null,
+     "per_repeat": [
+      9.50154146403506,
+      10.47953538460723
+     ],
+     "per_repeat_error_pct": [
+      -1.463269907757048,
+      8.679118392924975
+     ],
+     "position": "inside",
+     "predicted": 9.642639303273414,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 6.922010644714468,
+      "max": 10.47953538460723,
+      "mean": 9.990538424321144,
+      "min": 9.50154146403506,
+      "n": 2,
+      "sd": 0.6915461331957986
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.7002920593472379,
+    "j_per_task": 1355.9463878272745,
+    "kv_capacity_sessions": 44.6,
+    "task_latency_p50_s": 28.699497793387216,
+    "tokens_per_s_per_user": 12.863736329073822,
+    "tokens_per_s_total": 9.642639303273414
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-bf16",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 23.824839105613442,
+    "fraction_of_weights_only_ceiling": 0.5937241189413823,
+    "implied_bandwidth_gb_s_upper": 240.4538716490564,
+    "implied_fraction_upper": 0.8807834126339062,
+    "measured_tok_s_per_user": 10.092570639539066,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.10707694183150182,
+    "reading": "near the roofline: consistent with memory bandwidth as the binding limit",
+    "status": "read",
+    "weights_gb": 16.06,
+    "weights_only_ceiling_tok_s_per_user": 16.998754669987548
+   },
+   "concurrency": 4,
+   "config": "prefix_cache",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 25.99555041639359,
+     "idle_inclusive_j_per_task": 353.95115666269214,
+     "idle_inclusive_over_whole_soc_ratio": 0.8054156321802284,
+     "label": "lower bound",
+     "measured": 254.7040406319945,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 439 J, idle share 0.54).",
+     "per_repeat": [
+      259.40037433670926,
+      250.00770692727974
+     ],
+     "per_repeat_error_pct": [
+      28.318706140960725,
+      23.67239469182646
+     ],
+     "position": "above",
+     "predicted": 202.15320286330868,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.6075828252106703,
+      "max": 259.40037433670926,
+      "mean": 254.7040406319945,
+      "min": 250.00770692727974,
+      "n": 2,
+      "sd": 6.641618818637497
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 439.4639767601236
+    },
+    "kv_capacity_sessions": {
+     "error_pct": -5.478639123442428,
+     "kv_tokens_error_pct": -0.21530810763203545,
+     "kv_tokens_logged": 634464,
+     "kv_tokens_predicted": 635833,
+     "label": null,
+     "measured": 43.007219198833695,
+     "note": "logged KV cache 634464 tokens (predicted 635833); mean prompt length per request 13885, 15735 tokens (the prediction's mean context: 13972)",
+     "per_repeat": [
+      45.69290955809162,
+      40.32152883957577
+     ],
+     "per_repeat_error_pct": [
+      0.4239770507508157,
+      -11.381255297635672
+     ],
+     "position": "inside",
+     "predicted": 45.5,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 8.831400404749326,
+      "max": 45.69290955809162,
+      "mean": 43.007219198833695,
+      "min": 40.32152883957577,
+      "n": 2,
+      "sd": 3.798139730397229
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": -19.105505924203236,
+     "label": null,
+     "measured": 18.625428446248407,
+     "note": null,
+     "per_repeat": [
+      20.172367178020068,
+      17.078489714476746
+     ],
+     "per_repeat_error_pct": [
+      -12.386797335347708,
+      -25.824214513058756
+     ],
+     "position": "below",
+     "predicted": 23.024346290857196,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 11.745779384056918,
+      "max": 20.172367178020068,
+      "mean": 18.625428446248407,
+      "min": 17.078489714476746,
+      "n": 2,
+      "sd": 2.1877017346317182
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": 11.442589293900758,
+     "label": null,
+     "measured": 10.092570639539066,
+     "note": null,
+     "per_repeat": [
+      9.918107386760644,
+      10.267033892317489
+     ],
+     "per_repeat_error_pct": [
+      9.516158722278663,
+      13.369019865522874
+     ],
+     "position": "above",
+     "predicted": 9.056295895030349,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 2.444652675983042,
+      "max": 10.267033892317489,
+      "mean": 10.092570639539066,
+      "min": 9.918107386760644,
+      "n": 2,
+      "sd": 0.24672829821497058
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 31.787400209573217,
+     "label": null,
+     "measured": 28.21804995697591,
+     "note": null,
+     "per_repeat": [
+      27.67181873971314,
+      28.76428117423868
+     ],
+     "per_repeat_error_pct": [
+      29.236324137834423,
+      34.338476281312
+     ],
+     "position": "above",
+     "predicted": 21.411796508696977,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.7375654831655156,
+      "max": 28.76428117423868,
+      "mean": 28.21804995697591,
+      "min": 27.67181873971314,
+      "n": 2,
+      "sd": 0.7724875956445741
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.5400005152785214,
+    "j_per_task": 439.4639767601236,
+    "kv_capacity_sessions": 45.5,
+    "task_latency_p50_s": 23.024346290857196,
+    "tokens_per_s_per_user": 9.056295895030349,
+    "tokens_per_s_total": 21.411796508696977
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-bf16",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 30.995843592291084,
+    "fraction_of_weights_only_ceiling": 0.484811203205996,
+    "implied_bandwidth_gb_s_upper": 255.44253410941695,
+    "implied_fraction_upper": 0.9356869381297325,
+    "measured_tok_s_per_user": 8.241186704560207,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.14280108793710353,
+    "reading": "near the roofline: consistent with memory bandwidth as the binding limit",
+    "status": "read",
+    "weights_gb": 16.06,
+    "weights_only_ceiling_tok_s_per_user": 16.998754669987548
+   },
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": -4.650896643795693,
+     "idle_inclusive_j_per_task": 300.35108665647743,
+     "idle_inclusive_over_whole_soc_ratio": 0.5601634913547208,
+     "label": "lower bound",
+     "measured": 217.00930009756513,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 536 J, idle share 0.58).",
+     "per_repeat": [
+      296.8992886336152,
+      137.11931156151508
+     ],
+     "per_repeat_error_pct": [
+      30.45100346198361,
+      -39.75279674957499
+     ],
+     "position": "inside",
+     "predicted": 227.59448433076898,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 52.06297851507643,
+      "max": 296.8992886336152,
+      "mean": 217.00930009756513,
+      "min": 137.11931156151508,
+      "n": 2,
+      "sd": 112.98150528551307
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 536.184687670553
+    },
+    "kv_capacity_sessions": {
+     "error_pct": 1.0073461816269726,
+     "kv_tokens_error_pct": -0.21530810763203545,
+     "kv_tokens_logged": 634464,
+     "kv_tokens_predicted": 635833,
+     "label": null,
+     "measured": 44.544239666097496,
+     "note": "logged KV cache 634464 tokens (predicted 635833); mean prompt length per request 14326, 14162 tokens (the prediction's mean context: 14427)",
+     "per_repeat": [
+      44.287664399479034,
+      44.80081493271596
+     ],
+     "per_repeat_error_pct": [
+      0.4255428559615256,
+      1.5891495072924198
+     ],
+     "position": "inside",
+     "predicted": 44.1,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.8145884283607785,
+      "max": 44.80081493271596,
+      "mean": 44.544239666097496,
+      "min": 44.287664399479034,
+      "n": 2,
+      "sd": 0.3628522218213221
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": -58.695347837383814,
+     "label": null,
+     "measured": 27.0521054592391,
+     "note": null,
+     "per_repeat": [
+      37.04560570651665,
+      17.05860521196155
+     ],
+     "per_repeat_error_pct": [
+      -43.436718440763514,
+      -73.95397723400411
+     ],
+     "position": "below",
+     "predicted": 65.49408854173402,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 52.243414497158746,
+      "max": 37.04560570651665,
+      "mean": 27.0521054592391,
+      "min": 17.05860521196155,
+      "n": 2,
+      "sd": 14.132943585278793
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": 14.519453870830086,
+     "label": null,
+     "measured": 8.241186704560207,
+     "note": null,
+     "per_repeat": [
+      7.882614020247073,
+      8.599759388873341
+     ],
+     "per_repeat_error_pct": [
+      9.536731181412625,
+      19.50217656024756
+     ],
+     "position": "above",
+     "predicted": 7.196320298432166,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 6.153220057149794,
+      "max": 8.599759388873341,
+      "mean": 8.241186704560207,
+      "min": 7.882614020247073,
+      "n": 2,
+      "sd": 0.5070983532521608
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 58.043094208626385,
+     "label": null,
+     "measured": 44.17788708189944,
+     "note": null,
+     "per_repeat": [
+      40.04077803044346,
+      48.314996133355415
+     ],
+     "per_repeat_error_pct": [
+      43.242895313679455,
+      72.84329310357329
+     ],
+     "position": "above",
+     "predicted": 27.953063879894668,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 13.243629598534381,
+      "max": 48.314996133355415,
+      "mean": 44.17788708189944,
+      "min": 40.04077803044346,
+      "n": 2,
+      "sd": 5.850755729585532
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.5755296830285287,
+    "j_per_task": 536.184687670553,
+    "kv_capacity_sessions": 44.1,
+    "task_latency_p50_s": 65.49408854173402,
+    "tokens_per_s_per_user": 7.196320298432166,
+    "tokens_per_s_total": 27.953063879894668
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-bf16",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 46.2984137861346,
+    "fraction_of_weights_only_ceiling": 0.34054811620235054,
+    "implied_bandwidth_gb_s_upper": 268.016604250364,
+    "implied_fraction_upper": 0.9817458031148865,
+    "measured_tok_s_per_user": 5.788893880650169,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.21513601841406263,
+    "reading": "near the roofline: consistent with memory bandwidth as the binding limit",
+    "status": "read",
+    "weights_gb": 16.06,
+    "weights_only_ceiling_tok_s_per_user": 16.998754669987548
+   },
+   "concurrency": 16,
+   "config": "prefix_cache",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 9.037315351848495,
+     "idle_inclusive_j_per_task": 311.3300927083176,
+     "idle_inclusive_over_whole_soc_ratio": 0.6766076455867838,
+     "label": "lower bound",
+     "measured": 232.6551293063802,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 460 J, idle share 0.54).",
+     "per_repeat": [
+      291.46642256521994,
+      173.84383604754044
+     ],
+     "per_repeat_error_pct": [
+      36.600109898576314,
+      -18.525479194879324
+     ],
+     "position": "inside",
+     "predicted": 213.37202640732113,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 35.74893396733364,
+      "max": 291.46642256521994,
+      "mean": 232.6551293063802,
+      "min": 173.84383604754044,
+      "n": 2,
+      "sd": 83.17172854735256
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 460.13386744738676
+    },
+    "kv_capacity_sessions": {
+     "error_pct": 2.1209613566948162,
+     "kv_tokens_error_pct": -0.21530810763203545,
+     "kv_tokens_logged": 634464,
+     "kv_tokens_predicted": 635833,
+     "label": null,
+     "measured": 44.01413434473547,
+     "note": "logged KV cache 634464 tokens (predicted 635833); mean prompt length per request 14653, 14185 tokens (the prediction's mean context: 14747)",
+     "per_repeat": [
+      43.30021362429651,
+      44.728055065174416
+     ],
+     "per_repeat_error_pct": [
+      0.46453277098958085,
+      3.777389942400035
+     ],
+     "position": "inside",
+     "predicted": 43.1,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.2938912245690926,
+      "max": 44.728055065174416,
+      "mean": 44.01413434473547,
+      "min": 43.30021362429651,
+      "n": 2,
+      "sd": 1.009636365303938
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": -30.16880921524362,
+     "label": null,
+     "measured": 54.01950318471063,
+     "note": null,
+     "per_repeat": [
+      51.62951202044496,
+      56.409494348976295
+     ],
+     "per_repeat_error_pct": [
+      -33.25835871359878,
+      -27.07925971688846
+     ],
+     "position": "below",
+     "predicted": 77.3572705515179,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 6.256921517584435,
+      "max": 56.409494348976295,
+      "mean": 54.01950318471063,
+      "min": 51.62951202044496,
+      "n": 2,
+      "sd": 3.379957918456369
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": 15.589822869128643,
+     "label": null,
+     "measured": 5.788893880650169,
+     "note": null,
+     "per_repeat": [
+      5.401431132481479,
+      6.1763566288188585
+     ],
+     "per_repeat_error_pct": [
+      7.853154802210387,
+      23.3264909360469
+     ],
+     "position": "above",
+     "predicted": 5.008134571851003,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 9.465626502605188,
+      "max": 6.1763566288188585,
+      "mean": 5.788893880650169,
+      "min": 5.401431132481479,
+      "n": 2,
+      "sd": 0.5479550733745123
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 67.41981325780424,
+     "label": null,
+     "measured": 59.36587925553424,
+     "note": null,
+     "per_repeat": [
+      45.67190024380387,
+      73.0598582672646
+     ],
+     "per_repeat_error_pct": [
+      28.800939290963036,
+      106.03868722464541
+     ],
+     "position": "above",
+     "predicted": 35.45929128717799,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 32.62178726921867,
+      "max": 73.0598582672646,
+      "mean": 59.36587925553424,
+      "min": 45.67190024380387,
+      "n": 2,
+      "sd": 19.366210841241596
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.5362827179163925,
+    "j_per_task": 460.13386744738676,
+    "kv_capacity_sessions": 43.1,
+    "task_latency_p50_s": 77.3572705515179,
+    "tokens_per_s_per_user": 5.008134571851003,
+    "tokens_per_s_total": 35.45929128717799
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-bf16",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 9.854684259555555,
+    "fraction_of_weights_only_ceiling": 0.6052277832393503,
+    "implied_bandwidth_gb_s_upper": 202.7723209886832,
+    "implied_fraction_upper": 0.7427557545373011,
+    "measured_tok_s_per_user": 20.576237213492234,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.04531846407814407,
+    "reading": "near the roofline: consistent with memory bandwidth as the binding limit",
+    "status": "read",
+    "weights_gb": 8.03,
+    "weights_only_ceiling_tok_s_per_user": 33.997509339975096
+   },
+   "concurrency": 1,
+   "config": "baseline",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 94.73419746533226,
+     "idle_inclusive_j_per_task": 1247.5232485393258,
+     "idle_inclusive_over_whole_soc_ratio": 1.0681655751056858,
+     "label": "lower bound",
+     "measured": 891.4179664723705,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 1168 J, idle share 0.61).",
+     "per_repeat": [
+      1065.5523965108687,
+      717.2835364338723
+     ],
+     "per_repeat_error_pct": [
+      132.77463389362478,
+      56.693761037039756
+     ],
+     "position": "above",
+     "predicted": 457.7613886390273,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 27.62601629077508,
+      "max": 1065.5523965108687,
+      "mean": 891.4179664723705,
+      "min": 717.2835364338723,
+      "n": 2,
+      "sd": 246.263272636553
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 1167.9118646150846
+    },
+    "kv_capacity_sessions": {
+     "error_pct": -0.03655711383394477,
+     "kv_tokens_error_pct": -2.402104728610222,
+     "kv_tokens_logged": 680352,
+     "kv_tokens_predicted": 697097,
+     "label": null,
+     "measured": 48.8821235713352,
+     "note": "logged KV cache 680352 tokens (predicted 697097); mean prompt length per request 14126, 13716 tokens (the prediction's mean context: 14248)",
+     "per_repeat": [
+      48.16225112821874,
+      49.601996014451665
+     ],
+     "per_repeat_error_pct": [
+      -1.5086888993481735,
+      1.4355746716802984
+     ],
+     "position": "inside",
+     "predicted": 48.9,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.082670100754271,
+      "max": 49.601996014451665,
+      "mean": 48.8821235713352,
+      "min": 48.16225112821874,
+      "n": 2,
+      "sd": 1.018053372233954
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": 24.41050688126127,
+     "label": null,
+     "measured": 27.0478490627429,
+     "note": null,
+     "per_repeat": [
+      29.82833940401906,
+      24.267358721466735
+     ],
+     "per_repeat_error_pct": [
+      37.1997757038646,
+      11.621238058657935
+     ],
+     "position": "above",
+     "predicted": 21.740807702485817,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 14.53796618562387,
+      "max": 29.82833940401906,
+      "mean": 27.0478490627429,
+      "min": 24.267358721466735,
+      "n": 2,
+      "sd": 3.9322071506801457
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -10.750594954783969,
+     "label": null,
+     "measured": 20.576237213492234,
+     "note": null,
+     "per_repeat": [
+      20.505271108184374,
+      20.64720331880009
+     ],
+     "per_repeat_error_pct": [
+      -11.058410354236575,
+      -10.442779555331377
+     ],
+     "position": "below",
+     "predicted": 23.054761208848156,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.48775306949398084,
+      "max": 20.64720331880009,
+      "mean": 20.576237213492234,
+      "min": 20.505271108184374,
+      "n": 2,
+      "sd": 0.10036122859517112
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": -26.58400709506413,
+     "label": null,
+     "measured": 9.465813342051224,
+     "note": null,
+     "per_repeat": [
+      9.566834486016628,
+      9.36479219808582
+     ],
+     "per_repeat_error_pct": [
+      -25.800496231220553,
+      -27.36751795890771
+     ],
+     "position": "below",
+     "predicted": 12.893394160463398,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 1.5092783548525055,
+      "max": 9.566834486016628,
+      "mean": 9.465813342051224,
+      "min": 9.36479219808582,
+      "n": 2,
+      "sd": 0.14286547188231968
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.6080514270741703,
+    "j_per_task": 1167.9118646150846,
+    "kv_capacity_sessions": 48.9,
+    "task_latency_p50_s": 21.740807702485817,
+    "tokens_per_s_per_user": 23.054761208848156,
+    "tokens_per_s_total": 12.893394160463398
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-fp8",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 15.794839105613445,
+    "fraction_of_weights_only_ceiling": 0.1992230776362383,
+    "implied_bandwidth_gb_s_upper": 106.97984220016676,
+    "implied_fraction_upper": 0.3918675538467647,
+    "measured_tok_s_per_user": 6.773088442676595,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.07030956542124542,
+    "reading": "well below the roofline: memory bandwidth alone does not explain the step time; look at tool waits, prefill, scheduling or compute",
+    "status": "read",
+    "weights_gb": 8.03,
+    "weights_only_ceiling_tok_s_per_user": 33.997509339975096
+   },
+   "concurrency": 4,
+   "config": "baseline",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 171.57669517529047,
+     "idle_inclusive_j_per_task": 990.9800871764705,
+     "idle_inclusive_over_whole_soc_ratio": 1.9671385152251466,
+     "label": "lower bound",
+     "measured": 767.3678494289202,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 504 J, idle share 0.44).",
+     "per_repeat": [
+      629.4182910987377,
+      905.3174077591028
+     ],
+     "per_repeat_error_pct": [
+      122.75540929514474,
+      220.39798105543622
+     ],
+     "position": "above",
+     "predicted": 282.5602723140949,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 25.423287730794282,
+      "max": 905.3174077591028,
+      "mean": 767.3678494289202,
+      "min": 629.4182910987377,
+      "n": 2,
+      "sd": 195.09013631392259
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 503.7673145569259
+    },
+    "kv_capacity_sessions": {
+     "error_pct": -7.579673657457314,
+     "kv_tokens_error_pct": -2.402104728610222,
+     "kv_tokens_logged": 680352,
+     "kv_tokens_predicted": 697097,
+     "label": null,
+     "measured": 46.1177428449288,
+     "note": "logged KV cache 680352 tokens (predicted 697097); mean prompt length per request 13885, 15735 tokens (the prediction's mean context: 13972)",
+     "per_repeat": [
+      48.99767741537227,
+      43.237808274485324
+     ],
+     "per_repeat_error_pct": [
+      -1.8082616926407329,
+      -13.351085622273896
+     ],
+     "position": "inside",
+     "predicted": 49.9,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 8.831400404749324,
+      "max": 48.99767741537227,
+      "mean": 46.1177428449288,
+      "min": 43.237808274485324,
+      "n": 2,
+      "sd": 4.0728425282682945
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": 115.43211406725563,
+     "label": null,
+     "measured": 43.95406573501532,
+     "note": null,
+     "per_repeat": [
+      42.51323622051859,
+      45.39489524951205
+     ],
+     "per_repeat_error_pct": [
+      108.37017467375713,
+      122.49405346075413
+     ],
+     "position": "above",
+     "predicted": 20.402745396303043,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 4.635841090908364,
+      "max": 45.39489524951205,
+      "mean": 43.95406573501532,
+      "min": 42.51323622051859,
+      "n": 2,
+      "sd": 2.0376406404687133
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -36.82722120869727,
+     "label": null,
+     "measured": 6.773088442676595,
+     "note": null,
+     "per_repeat": [
+      6.962133158028834,
+      6.5840437273243575
+     ],
+     "per_repeat_error_pct": [
+      -35.06399604403482,
+      -38.59044637335971
+     ],
+     "position": "below",
+     "predicted": 10.721530020156523,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 3.9472332689700593,
+      "max": 6.962133158028834,
+      "mean": 6.773088442676595,
+      "min": 6.5840437273243575,
+      "n": 2,
+      "sd": 0.26734960034609667
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": -43.631505488910534,
+     "label": null,
+     "measured": 12.948159779653482,
+     "note": null,
+     "per_repeat": [
+      13.262924795865258,
+      12.633394763441705
+     ],
+     "per_repeat_error_pct": [
+      -42.26120805741782,
+      -45.00180292040326
+     ],
+     "position": "below",
+     "predicted": 22.970561644335152,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 3.4379013115576043,
+      "max": 13.262924795865258,
+      "mean": 12.948159779653482,
+      "min": 12.633394763441705,
+      "n": 2,
+      "sd": 0.44514495488728123
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.4391055867476979,
+    "j_per_task": 503.7673145569259,
+    "kv_capacity_sessions": 49.9,
+    "task_latency_p50_s": 20.402745396303043,
+    "tokens_per_s_per_user": 10.721530020156523,
+    "tokens_per_s_total": 22.970561644335152
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-fp8",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 22.965843592291083,
+    "fraction_of_weights_only_ceiling": 0.12878609266154556,
+    "implied_bandwidth_gb_s_upper": 100.5537962930473,
+    "implied_fraction_upper": 0.3683289241503564,
+    "measured_tok_s_per_user": 4.378406388119793,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.10603371152684714,
+    "reading": "well below the roofline: memory bandwidth alone does not explain the step time; look at tool waits, prefill, scheduling or compute",
+    "status": "read",
+    "weights_gb": 8.03,
+    "weights_only_ceiling_tok_s_per_user": 33.997509339975096
+   },
+   "concurrency": 8,
+   "config": "baseline",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 90.41885719152899,
+     "idle_inclusive_j_per_task": 1035.799182942237,
+     "idle_inclusive_over_whole_soc_ratio": 1.3681210320950936,
+     "label": "lower bound",
+     "measured": 808.2906635457924,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 757 J, idle share 0.44).",
+     "per_repeat": [
+      937.5813728326028,
+      678.999954258982
+     ],
+     "per_repeat_error_pct": [
+      120.87744123588357,
+      59.96027314717441
+     ],
+     "position": "above",
+     "predicted": 424.48036684349466,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 22.621153850787433,
+      "max": 937.5813728326028,
+      "mean": 808.2906635457924,
+      "min": 678.999954258982,
+      "n": 2,
+      "sd": 182.84467456224434
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 757.0961622862047
+    },
+    "kv_capacity_sessions": {
+     "error_pct": -1.1057365109962038,
+     "kv_tokens_error_pct": -2.402104728610222,
+     "kv_tokens_logged": 680352,
+     "kv_tokens_predicted": 697097,
+     "label": null,
+     "measured": 47.76592926518883,
+     "note": "logged KV cache 680352 tokens (predicted 697097); mean prompt length per request 14326, 14162 tokens (the prediction's mean context: 14427)",
+     "per_repeat": [
+      47.49079703421212,
+      48.04106149616553
+     ],
+     "per_repeat_error_pct": [
+      -1.675368459188148,
+      -0.5361045628042743
+     ],
+     "position": "inside",
+     "predicted": 48.3,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.8145884283607806,
+      "max": 48.04106149616553,
+      "mean": 47.76592926518883,
+      "min": 47.49079703421212,
+      "n": 2,
+      "sd": 0.3890957324932239
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": 55.413089994073246,
+     "label": null,
+     "measured": 105.82396548226825,
+     "note": null,
+     "per_repeat": [
+      135.81742237351136,
+      75.83050859102514
+     ],
+     "per_repeat_error_pct": [
+      99.46148483383361,
+      11.364695154312898
+     ],
+     "position": "above",
+     "predicted": 68.09205420618295,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 40.082748104120284,
+      "max": 135.81742237351136,
+      "mean": 105.82396548226825,
+      "min": 75.83050859102514,
+      "n": 2,
+      "sd": 42.41715351804878
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -42.25179048440801,
+     "label": null,
+     "measured": 4.378406388119793,
+     "note": null,
+     "per_repeat": [
+      4.326104805665136,
+      4.43070797057445
+     ],
+     "per_repeat_error_pct": [
+      -42.94161287042128,
+      -41.56196809839475
+     ],
+     "position": "below",
+     "predicted": 7.581891152725048,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 1.6893271360476274,
+      "max": 4.43070797057445,
+      "mean": 4.378406388119793,
+      "min": 4.326104805665136,
+      "n": 2,
+      "sd": 0.07396560724095047
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": -38.99408932862999,
+     "label": null,
+     "measured": 15.821242844578684,
+     "note": null,
+     "per_repeat": [
+      16.17299132738477,
+      15.469494361772595
+     ],
+     "per_repeat_error_pct": [
+      -37.63776500369169,
+      -40.350413653568296
+     ],
+     "position": "below",
+     "predicted": 25.93395077700819,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 3.144174448336623,
+      "max": 16.17299132738477,
+      "mean": 15.821242844578684,
+      "min": 15.469494361772595,
+      "n": 2,
+      "sd": 0.4974474749285293
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.43933097539196275,
+    "j_per_task": 757.0961622862047,
+    "kv_capacity_sessions": 48.3,
+    "task_latency_p50_s": 68.09205420618295,
+    "tokens_per_s_per_user": 7.581891152725048,
+    "tokens_per_s_total": 25.93395077700819
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-fp8",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 38.26841378613461,
+    "fraction_of_weights_only_ceiling": 0.06152705345272729,
+    "implied_bandwidth_gb_s_upper": 80.0485888139192,
+    "implied_fraction_upper": 0.29321827404366,
+    "measured_tok_s_per_user": 2.091766574420243,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.17836864200380623,
+    "reading": "well below the roofline: memory bandwidth alone does not explain the step time; look at tool waits, prefill, scheduling or compute",
+    "status": "read",
+    "weights_gb": 8.03,
+    "weights_only_ceiling_tok_s_per_user": 33.997509339975096
+   },
+   "concurrency": 16,
+   "config": "baseline",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 118.53796011083081,
+     "idle_inclusive_j_per_task": 1291.3998101066522,
+     "idle_inclusive_over_whole_soc_ratio": 1.654760170280667,
+     "label": "lower bound",
+     "measured": 1007.6331650696302,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 780 J, idle share 0.41).",
+     "per_repeat": [
+      1055.8556136522138,
+      959.4107164870467
+     ],
+     "per_repeat_error_pct": [
+      128.99656341023592,
+      108.07935681142573
+     ],
+     "position": "above",
+     "predicted": 461.07923976164705,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 6.7680226455841535,
+      "max": 1055.8556136522138,
+      "mean": 1007.6331650696302,
+      "min": 959.4107164870467,
+      "n": 2,
+      "sd": 68.19684079632893
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 780.415091745661
+    },
+    "kv_capacity_sessions": {
+     "error_pct": -0.21673625876294011,
+     "kv_tokens_error_pct": -2.402104728610222,
+     "kv_tokens_logged": 680352,
+     "kv_tokens_predicted": 697097,
+     "label": null,
+     "measured": 47.19748374960513,
+     "note": "logged KV cache 680352 tokens (predicted 697097); mean prompt length per request 14653, 14185 tokens (the prediction's mean context: 14747)",
+     "per_repeat": [
+      46.431928272868724,
+      47.96303922634152
+     ],
+     "per_repeat_error_pct": [
+      -1.8352467804043828,
+      1.4017742628784875
+     ],
+     "position": "inside",
+     "predicted": 47.3,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.293891224569093,
+      "max": 47.96303922634152,
+      "mean": 47.19748374960513,
+      "min": 46.431928272868724,
+      "n": 2,
+      "sd": 1.0826589379496157
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": 153.45450399075975,
+     "label": null,
+     "measured": 256.1904873479507,
+     "note": null,
+     "per_repeat": [
+      271.6039041004842,
+      240.77707059541717
+     ],
+     "per_repeat_error_pct": [
+      168.70331333671496,
+      138.20569464480454
+     ],
+     "position": "above",
+     "predicted": 101.07947711092586,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 8.50845917020187,
+      "max": 271.6039041004842,
+      "mean": 256.1904873479507,
+      "min": 240.77707059541717,
+      "n": 2,
+      "sd": 21.797863013941573
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -50.60565048857179,
+     "label": null,
+     "measured": 2.091766574420243,
+     "note": null,
+     "per_repeat": [
+      2.2648775101760075,
+      1.9186556386644789
+     ],
+     "per_repeat_error_pct": [
+      -46.517860689492245,
+      -54.69344028765132
+     ],
+     "position": "below",
+     "predicted": 4.234829682160867,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 11.703783593002147,
+      "max": 2.2648775101760075,
+      "mean": 2.091766574420243,
+      "min": 1.9186556386644789,
+      "n": 2,
+      "sd": 0.24481583314089944
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": -42.02621697333062,
+     "label": null,
+     "measured": 15.885175382961734,
+     "note": null,
+     "per_repeat": [
+      14.288744081641264,
+      17.4816066842822
+     ],
+     "per_repeat_error_pct": [
+      -47.852476970371995,
+      -36.19995697628925
+     ],
+     "position": "below",
+     "predicted": 27.400618958493975,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 14.21258968374951,
+      "max": 17.4816066842822,
+      "mean": 15.885175382961734,
+      "min": 14.288744081641264,
+      "n": 2,
+      "sd": 2.2576947977243362
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.40918718174671875,
+    "j_per_task": 780.415091745661,
+    "kv_capacity_sessions": 47.3,
+    "task_latency_p50_s": 101.07947711092586,
+    "tokens_per_s_per_user": 4.234829682160867,
+    "tokens_per_s_total": 27.400618958493975
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-fp8",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 9.854684259555555,
+    "fraction_of_weights_only_ceiling": 0.6054810239943806,
+    "implied_bandwidth_gb_s_upper": 202.85716543417706,
+    "implied_fraction_upper": 0.7430665400519306,
+    "measured_tok_s_per_user": 20.58484676842664,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.04531846407814407,
+    "reading": "near the roofline: consistent with memory bandwidth as the binding limit",
+    "status": "read",
+    "weights_gb": 8.03,
+    "weights_only_ceiling_tok_s_per_user": 33.997509339975096
+   },
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 79.18507664773153,
+     "idle_inclusive_j_per_task": 628.6870899145422,
+     "idle_inclusive_over_whole_soc_ratio": 0.7679263075470887,
+     "label": "lower bound",
+     "measured": 388.51802245161406,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 819 J, idle share 0.74).",
+     "per_repeat": [
+      539.6040245180714,
+      237.43202038515673
+     ],
+     "per_repeat_error_pct": [
+      148.86616039732533,
+      9.503992898137739
+     ],
+     "position": "above",
+     "predicted": 216.824988844032,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 54.99561432410089,
+      "max": 539.6040245180714,
+      "mean": 388.51802245161406,
+      "min": 237.43202038515673,
+      "n": 2,
+      "sd": 213.6678732071134
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 818.6815371942333
+    },
+    "kv_capacity_sessions": {
+     "error_pct": 1.3551544281586725,
+     "kv_tokens_error_pct": -1.0433268253915882,
+     "kv_tokens_logged": 689824,
+     "kv_tokens_predicted": 697097,
+     "label": null,
+     "measured": 49.56267051536959,
+     "note": "logged KV cache 689824 tokens (predicted 697097); mean prompt length per request 14126, 13716 tokens (the prediction's mean context: 14248)",
+     "per_repeat": [
+      48.832775860543315,
+      50.29256517019587
+     ],
+     "per_repeat_error_pct": [
+      -0.13747267782552952,
+      2.8477815341428894
+     ],
+     "position": "inside",
+     "predicted": 48.9,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.082670100754264,
+      "max": 50.29256517019587,
+      "mean": 49.56267051536959,
+      "min": 48.832775860543315,
+      "n": 2,
+      "sd": 1.0322269199589518
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": 1.3985032941782027,
+     "label": null,
+     "measured": 18.441396619251464,
+     "note": null,
+     "per_repeat": [
+      21.227885516011156,
+      15.654907722491771
+     ],
+     "per_repeat_error_pct": [
+      16.71978342338065,
+      -13.922776835024248
+     ],
+     "position": "inside",
+     "predicted": 18.187050124151366,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 21.368719899911532,
+      "max": 21.227885516011156,
+      "mean": 18.441396619251464,
+      "min": 15.654907722491771,
+      "n": 2,
+      "sd": 3.9406903891996
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -10.713251020242986,
+     "label": null,
+     "measured": 20.58484676842664,
+     "note": null,
+     "per_repeat": [
+      20.50370123959356,
+      20.66599229725972
+     ],
+     "per_repeat_error_pct": [
+      -11.065219657428162,
+      -10.361282383057809
+     ],
+     "position": "below",
+     "predicted": 23.05476120884815,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.5574834182282801,
+      "max": 20.66599229725972,
+      "mean": 20.58484676842664,
+      "min": 20.50370123959356,
+      "n": 2,
+      "sd": 0.11475710740167848
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": -4.268956309664797,
+     "label": null,
+     "measured": 14.563891864139062,
+     "note": null,
+     "per_repeat": [
+      13.323588323674283,
+      15.804195404603844
+     ],
+     "per_repeat_error_pct": [
+      -12.421691411596992,
+      3.8837787922674094
+     ],
+     "position": "inside",
+     "predicted": 15.213342822469825,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 12.043855480029338,
+      "max": 15.804195404603844,
+      "mean": 14.563891864139062,
+      "min": 13.323588323674283,
+      "n": 2,
+      "sd": 1.7540540883846594
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.7351534400212204,
+    "j_per_task": 818.6815371942333,
+    "kv_capacity_sessions": 48.9,
+    "task_latency_p50_s": 18.187050124151366,
+    "tokens_per_s_per_user": 23.05476120884815,
+    "tokens_per_s_total": 15.213342822469825
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-fp8",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 15.794839105613445,
+    "fraction_of_weights_only_ceiling": 0.43151596578152146,
+    "implied_bandwidth_gb_s_upper": 231.7176828803425,
+    "implied_fraction_upper": 0.8487827211734158,
+    "measured_tok_s_per_user": 14.67046807700565,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.07030956542124542,
+    "reading": "near the roofline: consistent with memory bandwidth as the binding limit",
+    "status": "read",
+    "weights_gb": 8.03,
+    "weights_only_ceiling_tok_s_per_user": 33.997509339975096
+   },
+   "concurrency": 4,
+   "config": "prefix_cache",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 76.02560666943097,
+     "idle_inclusive_j_per_task": 269.7351617160821,
+     "idle_inclusive_over_whole_soc_ratio": 1.0606272633151494,
+     "label": "lower bound",
+     "measured": 193.49730896640932,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 254 J, idle share 0.57).",
+     "per_repeat": [
+      199.96133979867588,
+      187.03327813414276
+     ],
+     "per_repeat_error_pct": [
+      81.90597242158287,
+      70.14524091727908
+     ],
+     "position": "above",
+     "predicted": 109.9256594694143,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 4.724365480543277,
+      "max": 199.96133979867588,
+      "mean": 193.49730896640932,
+      "min": 187.03327813414276,
+      "n": 2,
+      "sd": 9.141520070589213
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 254.316639827817
+    },
+    "kv_capacity_sessions": {
+     "error_pct": -6.292978930144749,
+     "kv_tokens_error_pct": -1.0433268253915882,
+     "kv_tokens_logged": 689824,
+     "kv_tokens_predicted": 697097,
+     "label": null,
+     "measured": 46.75980351385777,
+     "note": "logged KV cache 689824 tokens (predicted 697097); mean prompt length per request 13885, 15735 tokens (the prediction's mean context: 13972)",
+     "per_repeat": [
+      49.67983312370914,
+      43.8397739040064
+     ],
+     "per_repeat_error_pct": [
+      -0.4412161849516254,
+      -12.144741675337873
+     ],
+     "position": "inside",
+     "predicted": 49.9,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 8.831400404749322,
+      "max": 49.67983312370914,
+      "mean": 46.75980351385777,
+      "min": 43.8397739040064,
+      "n": 2,
+      "sd": 4.129545476782823
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": 9.563952654408867,
+     "label": null,
+     "measured": 14.656587384961313,
+     "note": null,
+     "per_repeat": [
+      17.818820725486148,
+      11.494354044436477
+     ],
+     "per_repeat_error_pct": [
+      33.20293319628831,
+      -14.075027887470583
+     ],
+     "position": "inside",
+     "predicted": 13.37719845795608,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 30.512377541222595,
+      "max": 17.818820725486148,
+      "mean": 14.656587384961313,
+      "min": 11.494354044436477,
+      "n": 2,
+      "sd": 4.4720732775586
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -1.6339782806709835,
+     "label": null,
+     "measured": 14.67046807700565,
+     "note": null,
+     "per_repeat": [
+      14.224485594324744,
+      15.116450559686555
+     ],
+     "per_repeat_error_pct": [
+      -4.624307038251045,
+      1.356350476909078
+     ],
+     "position": "inside",
+     "predicted": 14.914162248896652,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 4.299211669849422,
+      "max": 15.116450559686555,
+      "mean": 14.67046807700565,
+      "min": 14.224485594324744,
+      "n": 2,
+      "sd": 0.630714475588161
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 2.277581435266387,
+     "label": null,
+     "measured": 35.992411671280955,
+     "note": null,
+     "per_repeat": [
+      34.298956960747695,
+      37.685866381814215
+     ],
+     "per_repeat_error_pct": [
+      -2.534612136127512,
+      7.089775006660286
+     ],
+     "position": "inside",
+     "predicted": 35.19091003736855,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 6.653920945263255,
+      "max": 37.685866381814215,
+      "mean": 35.992411671280955,
+      "min": 34.298956960747695,
+      "n": 2,
+      "sd": 2.3949066189007397
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.5677606485213136,
+    "j_per_task": 254.316639827817,
+    "kv_capacity_sessions": 49.9,
+    "task_latency_p50_s": 13.37719845795608,
+    "tokens_per_s_per_user": 14.914162248896652,
+    "tokens_per_s_total": 35.19091003736855
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-fp8",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 22.965843592291083,
+    "fraction_of_weights_only_ceiling": 0.32859031397013316,
+    "implied_bandwidth_gb_s_upper": 256.55723232208123,
+    "implied_fraction_upper": 0.9397700817658653,
+    "measured_tok_s_per_user": 11.17125226822495,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.10603371152684714,
+    "reading": "near the roofline: consistent with memory bandwidth as the binding limit",
+    "status": "read",
+    "weights_gb": 8.03,
+    "weights_only_ceiling_tok_s_per_user": 33.997509339975096
+   },
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 31.112224836129915,
+     "idle_inclusive_j_per_task": 231.5464770365287,
+     "idle_inclusive_over_whole_soc_ratio": 0.7026398530948726,
+     "label": "lower bound",
+     "measured": 167.14843132888683,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 330 J, idle share 0.61).",
+     "per_repeat": [
+      230.25632316638277,
+      104.0405394913909
+     ],
+     "per_repeat_error_pct": [
+      80.61443097560192,
+      -18.389981303342076
+     ],
+     "position": "above",
+     "predicted": 127.48500876847801,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 53.3944804745153,
+      "max": 230.25632316638277,
+      "mean": 167.14843132888683,
+      "min": 104.0405394913909,
+      "n": 2,
+      "sd": 89.24803652936109
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 329.53792190501406
+    },
+    "kv_capacity_sessions": {
+     "error_pct": 0.2710896962727445,
+     "kv_tokens_error_pct": -1.0433268253915882,
+     "kv_tokens_logged": 689824,
+     "kv_tokens_predicted": 697097,
+     "label": null,
+     "measured": 48.43093632329973,
+     "note": "logged KV cache 689824 tokens (predicted 697097); mean prompt length per request 14326, 14162 tokens (the prediction's mean context: 14427)",
+     "per_repeat": [
+      48.15197364500779,
+      48.709899001591666
+     ],
+     "per_repeat_error_pct": [
+      -0.30647278466294886,
+      0.8486521772084231
+     ],
+     "position": "inside",
+     "predicted": 48.3,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 0.8145884283607832,
+      "max": 48.709899001591666,
+      "mean": 48.43093632329973,
+      "min": 48.15197364500779,
+      "n": 2,
+      "sd": 0.3945128030363789
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": -45.078858696230974,
+     "label": null,
+     "measured": 22.449164560006466,
+     "note": null,
+     "per_repeat": [
+      32.21981344051892,
+      12.678515679494012
+     ],
+     "per_repeat_error_pct": [
+      -21.175288193116327,
+      -68.98242919934562
+     ],
+     "position": "below",
+     "predicted": 40.875269572130804,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 61.55144046929393,
+      "max": 32.21981344051892,
+      "mean": 22.449164560006466,
+      "min": 12.678515679494012,
+      "n": 2,
+      "sd": 13.81778416000621
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": 0.29154214894017466,
+     "label": null,
+     "measured": 11.17125226822495,
+     "note": null,
+     "per_repeat": [
+      10.445416380918278,
+      11.897088155531623
+     ],
+     "per_repeat_error_pct": [
+      -6.224755105583942,
+      6.80783940346429
+     ],
+     "position": "inside",
+     "predicted": 11.138778035374942,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 9.188647174371873,
+      "max": 11.897088155531623,
+      "mean": 11.17125226822495,
+      "min": 10.445416380918278,
+      "n": 2,
+      "sd": 1.0264869558862058
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 33.690800414622984,
+     "label": null,
+     "measured": 57.075267905059704,
+     "note": null,
+     "per_repeat": [
+      49.443810443860464,
+      64.70672536625894
+     ],
+     "per_repeat_error_pct": [
+      15.815182940255811,
+      51.56641788899014
+     ],
+     "position": "above",
+     "predicted": 42.69199356129882,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 18.909259716929956,
+      "max": 64.70672536625894,
+      "mean": 57.075267905059704,
+      "min": 49.443810443860464,
+      "n": 2,
+      "sd": 10.792510642301307
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.6131400961943789,
+    "j_per_task": 329.53792190501406,
+    "kv_capacity_sessions": 48.3,
+    "task_latency_p50_s": 40.875269572130804,
+    "tokens_per_s_per_user": 11.138778035374942,
+    "tokens_per_s_total": 42.69199356129882
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-fp8",
+   "state": "scored"
+  },
+  {
+   "binding": {
+    "bandwidth_gb_s": 273.0,
+    "bytes_per_step_gb_upper": 38.26841378613461,
+    "fraction_of_weights_only_ceiling": 0.2125425516950002,
+    "implied_bandwidth_gb_s_upper": 276.52439652690816,
+    "implied_fraction_upper": 1.012909877387942,
+    "measured_tok_s_per_user": 7.225917386392909,
+    "predicted_binding_limit": "memory bandwidth",
+    "predicted_step_memory_s": 0.17836864200380623,
+    "reading": "near the roofline: consistent with memory bandwidth as the binding limit",
+    "status": "read",
+    "weights_gb": 8.03,
+    "weights_only_ceiling_tok_s_per_user": 33.997509339975096
+   },
+   "concurrency": 16,
+   "config": "prefix_cache",
+   "issues": [],
+   "metrics": {
+    "j_per_task_gpu_dynamic": {
+     "error_pct": 57.01218945597846,
+     "idle_inclusive_j_per_task": 255.79576934506815,
+     "idle_inclusive_over_whole_soc_ratio": 0.8909765212857901,
+     "label": "lower bound",
+     "measured": 189.84254321839205,
+     "note": "GPU domain only (nvidia-smi power.draw at 1 Hz, integrated): a lower bound on the box. Predicted value = the prediction's j_per_task x (1 - idle_power_share), its dynamic compute and memory part (whole-SoC j_per_task 287 J, idle share 0.58).",
+     "per_repeat": [
+      235.01341672631463,
+      144.67166971046947
+     ],
+     "per_repeat_error_pct": [
+      94.3714537646061,
+      19.652925147350793
+     ],
+     "position": "above",
+     "predicted": 120.90942994691393,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 33.64960290573836,
+      "max": 235.01341672631463,
+      "mean": 189.84254321839205,
+      "min": 144.67166971046947,
+      "n": 2,
+      "sd": 63.881261939143656
+     },
+     "status": "scored",
+     "whole_soc_predicted_j_per_task": 287.09597080731487
+    },
+    "kv_capacity_sessions": {
+     "error_pct": 1.1724667922415328,
+     "kv_tokens_error_pct": -1.0433268253915882,
+     "kv_tokens_logged": 689824,
+     "kv_tokens_predicted": 697097,
+     "label": null,
+     "measured": 47.85457679273024,
+     "note": "logged KV cache 689824 tokens (predicted 697097); mean prompt length per request 14653, 14185 tokens (the prediction's mean context: 14747)",
+     "per_repeat": [
+      47.078363095726026,
+      48.63079048973445
+     ],
+     "per_repeat_error_pct": [
+      -0.4685769646384174,
+      2.813510549121468
+     ],
+     "position": "inside",
+     "predicted": 47.3,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.2938912245690957,
+      "max": 48.63079048973445,
+      "mean": 47.85457679273024,
+      "min": 47.078363095726026,
+      "n": 2,
+      "sd": 1.097731937603118
+     },
+     "status": "scored"
+    },
+    "task_latency_p50_s": {
+     "error_pct": -6.925936655447632,
+     "label": null,
+     "measured": 47.320643822982674,
+     "note": null,
+     "per_repeat": [
+      48.008227808983065,
+      46.633059836982284
+     ],
+     "per_repeat_error_pct": [
+      -5.5735409503702105,
+      -8.278332360525054
+     ],
+     "position": "inside",
+     "predicted": 50.84192321958226,
+     "repeats_agree": true,
+     "spread": {
+      "cv_pct": 2.0548972281734565,
+      "max": 48.008227808983065,
+      "mean": 47.320643822982674,
+      "min": 46.633059836982284,
+      "n": 2,
+      "sd": 0.9723905982723049
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_per_user": {
+     "error_pct": -2.4477528152249186,
+     "label": null,
+     "measured": 7.225917386392909,
+     "note": null,
+     "per_repeat": [
+      6.569316001615553,
+      7.882518771170265
+     ],
+     "per_repeat_error_pct": [
+      -11.312086181433068,
+      6.416580550983231
+     ],
+     "position": "inside",
+     "predicted": 7.407228018752041,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 12.850611676984936,
+      "max": 7.882518771170265,
+      "mean": 7.225917386392909,
+      "min": 6.569316001615553,
+      "n": 2,
+      "sd": 0.9285745834250919
+     },
+     "status": "scored"
+    },
+    "tokens_per_s_total": {
+     "error_pct": 37.89413202089465,
+     "label": null,
+     "measured": 72.60357240339742,
+     "note": null,
+     "per_repeat": [
+      54.31707249377505,
+      90.8900723130198
+     ],
+     "per_repeat_error_pct": [
+      3.163044427475502,
+      72.62521961431382
+     ],
+     "position": "above",
+     "predicted": 52.651676571992226,
+     "repeats_agree": false,
+     "spread": {
+      "cv_pct": 35.619481692766115,
+      "max": 90.8900723130198,
+      "mean": 72.60357240339742,
+      "min": 54.31707249377505,
+      "n": 2,
+      "sd": 25.861016180522338
+     },
+     "status": "scored"
+    }
+   },
+   "predicted": {
+    "idle_power_share": 0.5788536160681176,
+    "j_per_task": 287.09597080731487,
+    "kv_capacity_sessions": 47.3,
+    "task_latency_p50_s": 50.84192321958226,
+    "tokens_per_s_per_user": 7.407228018752041,
+    "tokens_per_s_total": 52.651676571992226
+   },
+   "repeats_found": 2,
+   "repeats_used": 2,
+   "stage": "8b-fp8",
+   "state": "scored"
+  },
+  {
+   "concurrency": 1,
+   "config": "kv_fp8",
+   "issues": [
+    "stage 70b-fp8 is not in the zip (not run, or the zip is partial)"
+   ],
+   "metrics": {},
+   "predicted": {
+    "idle_power_share": 0.5628793554899929,
+    "j_per_task": 5894.065361246023,
+    "kv_capacity_sessions": 20.5,
+    "task_latency_p50_s": 119.47023183229169,
+    "tokens_per_s_per_user": 3.081945187959723,
+    "tokens_per_s_total": 2.2775926368640813
+   },
+   "stage": "70b-fp8",
+   "state": "missing"
+  },
+  {
+   "concurrency": 4,
+   "config": "kv_fp8",
+   "issues": [
+    "stage 70b-fp8 is not in the zip (not run, or the zip is partial)"
+   ],
+   "metrics": {},
+   "predicted": {
+    "idle_power_share": 0.44708381983495243,
+    "j_per_task": 3253.505106442129,
+    "kv_capacity_sessions": 19.2,
+    "task_latency_p50_s": 128.73958530425708,
+    "tokens_per_s_per_user": 2.0351025521757107,
+    "tokens_per_s_total": 4.001701765333958
+   },
+   "stage": "70b-fp8",
+   "state": "missing"
+  },
+  {
+   "concurrency": 8,
+   "config": "kv_fp8",
+   "issues": [
+    "stage 70b-fp8 is not in the zip (not run, or the zip is partial)"
+   ],
+   "metrics": {},
+   "predicted": {
+    "idle_power_share": 0.40621046530183663,
+    "j_per_task": 2381.5732504766033,
+    "kv_capacity_sessions": 21.9,
+    "task_latency_p50_s": 152.0523117611931,
+    "tokens_per_s_per_user": 1.4786117094649254,
+    "tokens_per_s_total": 5.856427536659232
+   },
+   "stage": "70b-fp8",
+   "state": "missing"
+  }
+ ],
+ "chart": "inv26b_gb10_tokens_per_user.png",
+ "concurrency_curves": [
+  {
+   "config": "baseline",
+   "points": [
+    {
+     "concurrency": 1,
+     "measured_total": 8.155705308733591,
+     "measured_vs_c1": 1.0,
+     "predicted_total": 7.849862884577618,
+     "predicted_vs_c1": 1.0
+    },
+    {
+     "concurrency": 4,
+     "measured_total": 15.060556297317095,
+     "measured_vs_c1": 1.8466283083069956,
+     "predicted_total": 12.919426241596534,
+     "predicted_vs_c1": 1.6458155297182235
+    },
+    {
+     "concurrency": 8,
+     "measured_total": 19.061827158855895,
+     "measured_vs_c1": 2.337238342641367,
+     "predicted_total": 15.013256076657356,
+     "predicted_vs_c1": 1.9125501040474775
+    },
+    {
+     "concurrency": 16,
+     "measured_total": 21.371425431089833,
+     "measured_vs_c1": 2.620426391351353,
+     "predicted_total": 15.818898384210208,
+     "predicted_vs_c1": 2.015181490021833
+    }
+   ],
+   "stage": "8b-bf16"
+  },
+  {
+   "config": "prefix_cache",
+   "points": [
+    {
+     "concurrency": 1,
+     "measured_total": 9.990538424321144,
+     "measured_vs_c1": 1.0,
+     "predicted_total": 9.642639303273414,
+     "predicted_vs_c1": 1.0
+    },
+    {
+     "concurrency": 4,
+     "measured_total": 28.21804995697591,
+     "measured_vs_c1": 2.82447739636148,
+     "predicted_total": 21.411796508696977,
+     "predicted_vs_c1": 2.220532764450523
+    },
+    {
+     "concurrency": 8,
+     "measured_total": 44.17788708189944,
+     "measured_vs_c1": 4.421972591021922,
+     "predicted_total": 27.953063879894668,
+     "predicted_vs_c1": 2.8989017426385906
+    },
+    {
+     "concurrency": 16,
+     "measured_total": 59.36587925553424,
+     "measured_vs_c1": 5.942210192697211,
+     "predicted_total": 35.45929128717799,
+     "predicted_vs_c1": 3.6773429112027993
+    }
+   ],
+   "stage": "8b-bf16"
+  },
+  {
+   "config": "baseline",
+   "points": [
+    {
+     "concurrency": 1,
+     "measured_total": 9.465813342051224,
+     "measured_vs_c1": 1.0,
+     "predicted_total": 12.893394160463398,
+     "predicted_vs_c1": 1.0
+    },
+    {
+     "concurrency": 4,
+     "measured_total": 12.948159779653482,
+     "measured_vs_c1": 1.3678866582052884,
+     "predicted_total": 22.970561644335152,
+     "predicted_vs_c1": 1.7815760038402155
+    },
+    {
+     "concurrency": 8,
+     "measured_total": 15.821242844578684,
+     "measured_vs_c1": 1.6714087076166928,
+     "predicted_total": 25.93395077700819,
+     "predicted_vs_c1": 2.011413787110663
+    },
+    {
+     "concurrency": 16,
+     "measured_total": 15.885175382961734,
+     "measured_vs_c1": 1.678162753579023,
+     "predicted_total": 27.400618958493975,
+     "predicted_vs_c1": 2.125167245915421
+    }
+   ],
+   "stage": "8b-fp8"
+  },
+  {
+   "config": "prefix_cache",
+   "points": [
+    {
+     "concurrency": 1,
+     "measured_total": 14.563891864139062,
+     "measured_vs_c1": 1.0,
+     "predicted_total": 15.213342822469825,
+     "predicted_vs_c1": 1.0
+    },
+    {
+     "concurrency": 4,
+     "measured_total": 35.992411671280955,
+     "measured_vs_c1": 2.471345709446369,
+     "predicted_total": 35.19091003736855,
+     "predicted_vs_c1": 2.313160917230645
+    },
+    {
+     "concurrency": 8,
+     "measured_total": 57.075267905059704,
+     "measured_vs_c1": 3.918957132989787,
+     "predicted_total": 42.69199356129882,
+     "predicted_vs_c1": 2.8062204381698113
+    },
+    {
+     "concurrency": 16,
+     "measured_total": 72.60357240339742,
+     "measured_vs_c1": 4.985176564114056,
+     "predicted_total": 52.651676571992226,
+     "predicted_vs_c1": 3.4608880629592256
+    }
+   ],
+   "stage": "8b-fp8"
+  }
+ ],
+ "generated_utc": "2026-12-05T19:51:33Z",
+ "inputs": {
+  "prediction_generated": "2026-12-05",
+  "prediction_schema": "inv26_gb10_prediction_v1",
+  "results": "gb10_results_2026-12-05.zip",
+  "run_manifest": {
+   "date": "2026-12-05",
+   "image": "nvcr.io/nvidia/vllm:26.11-py3",
+   "image_digest": "nvcr.io/nvidia/vllm@sha256:d773319054eae41f5eea626da6fd72bbdb747b39deaabcae36f62cae9453a0ae",
+   "repeats": 2,
+   "repo_commit": "c62c3d6",
+   "stages": "8b-bf16 8b-fp8"
+  },
+  "simulator_commit": "f360314"
+ },
+ "max_cv_pct": 10.0,
+ "not_scorable": [
+  {
+   "quantity": "j_per_task (box level)",
+   "reason": "the prediction is the whole SoC with a static 25 W assumed; the machine reports GPU-domain power only (nvidia-smi power.draw at 1 Hz), so CPU, memory and board energy are not measured; the GPU-domain figure is a lower bound"
+  },
+  {
+   "quantity": "idle_power_share",
+   "reason": "the idle share of the box cannot be measured here; the GPU-domain idle power is reported as such (about 4 W on the smoke check), which is a different quantity"
+  }
+ ],
+ "position_counts": {
+  "j_per_task_gpu_dynamic": {
+   "above": 14,
+   "below": 0,
+   "inside": 2
+  },
+  "kv_capacity_sessions": {
+   "above": 0,
+   "below": 0,
+   "inside": 16
+  },
+  "task_latency_p50_s": {
+   "above": 4,
+   "below": 6,
+   "inside": 6
+  },
+  "tokens_per_s_per_user": {
+   "above": 3,
+   "below": 5,
+   "inside": 8
+  },
+  "tokens_per_s_total": {
+   "above": 8,
+   "below": 4,
+   "inside": 4
+  }
+ },
+ "repeats_disagree": [
+  {
+   "concurrency": 1,
+   "config": "baseline",
+   "metric": "task_latency_p50_s",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 1,
+   "config": "baseline",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 4,
+   "config": "baseline",
+   "metric": "tokens_per_s_per_user",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 4,
+   "config": "baseline",
+   "metric": "kv_capacity_sessions",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 4,
+   "config": "baseline",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 8,
+   "config": "baseline",
+   "metric": "task_latency_p50_s",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 8,
+   "config": "baseline",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 16,
+   "config": "baseline",
+   "metric": "tokens_per_s_per_user",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 16,
+   "config": "baseline",
+   "metric": "tokens_per_s_total",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "metric": "task_latency_p50_s",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 4,
+   "config": "prefix_cache",
+   "metric": "tokens_per_s_per_user",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 4,
+   "config": "prefix_cache",
+   "metric": "task_latency_p50_s",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 4,
+   "config": "prefix_cache",
+   "metric": "kv_capacity_sessions",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "metric": "tokens_per_s_per_user",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "metric": "tokens_per_s_total",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "metric": "task_latency_p50_s",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 16,
+   "config": "prefix_cache",
+   "metric": "tokens_per_s_per_user",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 16,
+   "config": "prefix_cache",
+   "metric": "tokens_per_s_total",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 16,
+   "config": "prefix_cache",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-bf16"
+  },
+  {
+   "concurrency": 1,
+   "config": "baseline",
+   "metric": "task_latency_p50_s",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 1,
+   "config": "baseline",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 4,
+   "config": "baseline",
+   "metric": "kv_capacity_sessions",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 4,
+   "config": "baseline",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 8,
+   "config": "baseline",
+   "metric": "task_latency_p50_s",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 8,
+   "config": "baseline",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 16,
+   "config": "baseline",
+   "metric": "tokens_per_s_per_user",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 16,
+   "config": "baseline",
+   "metric": "tokens_per_s_total",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "metric": "tokens_per_s_total",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "metric": "task_latency_p50_s",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 1,
+   "config": "prefix_cache",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 4,
+   "config": "prefix_cache",
+   "metric": "task_latency_p50_s",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 4,
+   "config": "prefix_cache",
+   "metric": "kv_capacity_sessions",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "metric": "tokens_per_s_total",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "metric": "task_latency_p50_s",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 8,
+   "config": "prefix_cache",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 16,
+   "config": "prefix_cache",
+   "metric": "tokens_per_s_per_user",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 16,
+   "config": "prefix_cache",
+   "metric": "tokens_per_s_total",
+   "stage": "8b-fp8"
+  },
+  {
+   "concurrency": 16,
+   "config": "prefix_cache",
+   "metric": "j_per_task_gpu_dynamic",
+   "stage": "8b-fp8"
+  }
+ ],
+ "schema": "inv26b_gb10_score_v1",
+ "stages": [
+  {
+   "cells_predicted": 8,
+   "cells_scored": 8,
+   "env": {
+    "gpu": "NVIDIA GB10",
+    "platform": "Linux-6.17.0-1022-nvidia-aarch64-with-glibc2.39",
+    "vllm": "0.33.0+121396e7.nv26.11.81930723"
+   },
+   "idle_gpu_w_mean": 12.138959763531645,
+   "present": true,
+   "stage": "8b-bf16",
+   "why_absent": null
+  },
+  {
+   "cells_predicted": 8,
+   "cells_scored": 8,
+   "env": {
+    "gpu": "NVIDIA GB10",
+    "platform": "Linux-6.17.0-1022-nvidia-aarch64-with-glibc2.39",
+    "vllm": "0.33.0+121396e7.nv26.11.81930723"
+   },
+   "idle_gpu_w_mean": 12.003000443249817,
+   "present": true,
+   "stage": "8b-fp8",
+   "why_absent": null
+  },
+  {
+   "cells_predicted": 3,
+   "cells_scored": 0,
+   "env": null,
+   "idle_gpu_w_mean": null,
+   "present": false,
+   "stage": "70b-fp8",
+   "why_absent": "not in the zip (70b-fp8 runs only with WITH_70B=1)"
+  }
+ ],
+ "synthetic": false,
+ "tolerance_pct": 10.0,
+ "warnings": []
+}
