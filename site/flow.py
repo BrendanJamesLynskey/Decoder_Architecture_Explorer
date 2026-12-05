@@ -503,7 +503,7 @@ def hero_graphic(doc):
     if not pub:
         raise SystemExit("flow.py: the INV-11 prefix share was not found in results/investigation/inv11_public_traces.md")
     sh = {k: v["ratio"] / (1 + v["ratio"]) * 100 for k, v in src.items()}
-    intro = ('<p class="hero-intro">Two separate figures, each as shares of one task\'s time.</p>')
+    intro = ('<p class="hero-intro">Where one task\'s time goes, for each way agents are used. Each figure stands alone; the two kinds of task differ in length.</p>')
     method = ('Method: calls × model time per call; tool wait = measured ratio × model time; person = median gap (indicative).')
 
     def cell(m, w, f):
@@ -543,8 +543,8 @@ def hero_graphic(doc):
                '<li><b>Source.</b> INV-03 (<code class="brk">results/investigation/inv03_real_traces.md</code>, <a href="/what-pays#workload">workload detail</a>) and INV-23 (<code class="brk">results/investigation/inv23_timed_public_traces.json</code>).</li></ul></details>')
     figs = ""
     for mode, title in (("interactive", "Interactive use (a person reads and replies between turns)"), ("unattended", "Unattended use (one brief, no person)")):
-        cap = ("One human turn, Claude Code class. " if mode == "interactive" else
-               "One session, Claude class, 50+ steps. ") + method
+        cap = ("One human turn, Claude Code class. " + method if mode == "interactive" else
+               "One session, Claude class, 50+ steps. " + method.replace("; person = median gap (indicative)", ""))
         figs += (f'<figure class="fig hero-fig"><h3 class="sub">{title}</h3><div class="only-wide">' + hero_svg(mode, False) + '</div><div class="only-narrow">' + hero_svg(mode, True) + f'</div><figcaption>{cap}</figcaption></figure>')
     return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">An agent task over time, and where each lever acts</h2>' + intro + '<div class="hero-pair">' + figs + '</div>'
             + reading +
