@@ -727,3 +727,20 @@ def test_run_one_stores_outputs_and_repetition_when_asked(tmp_path, fake_server)
     run2 = harness.run_one(client, tok, fake_sampler(), str(d2), "baseline", common.Levers(), 2, 0, params, info,
                            {k: v for k, v in cfg.items() if k not in ("natural_stop", "output_stats")}, {"gpu": {"name": "fake"}, "model": {"model": "fake"}})
     assert "output_repetition" not in run2 and not os.path.exists(d2 / "runs" / "baseline_c2_r0_outputs.json") and run2["workload"]["natural_stop"] is False
+
+
+def test_outputs_sidecar_is_not_loaded_as_a_run(tmp_path):
+    """runs/<run>_outputs.json (INV-22b `--output-stats`) holds token ids, not a run record; the loaders skip it."""
+    import diagnose
+    z = str(tmp_path / "f.zip")
+    make_fixture_zip(z, repeats=1)
+    n_runs = len(analyse.load_zip(z)[0])
+    with zipfile.ZipFile(z, "a") as zf:
+        zf.writestr("runs/baseline_c1_r0_outputs.json", json.dumps({"schema": "gpu_power_outputs_v1", "run": "baseline_c1_r0",
+                                                                    "natural_stop": True, "requests": []}))
+    runs, _, _ = analyse.load_zip(z)
+    assert len(runs) == n_runs and all("config" in r for r in runs)
+    res = analyse.analyse(z, str(tmp_path / "out"), use_sim=False, allow_synthetic=True)
+    assert res["aggregate"]
+    diagnose.main([z, "--json", str(tmp_path / "d.json")])
+    assert json.load(open(tmp_path / "d.json"))["tokens_per_task"]

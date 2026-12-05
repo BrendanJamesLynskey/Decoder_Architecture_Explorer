@@ -1,0 +1,578 @@
+{
+ "aggregate": [
+  {
+   "concurrency": 8,
+   "config": "baseline",
+   "energy_method": [
+    "energy_counter"
+   ],
+   "failed_requests": 0,
+   "idle_power_w": {
+    "max": 32.155155335258776,
+    "mean": 30.285508763251904,
+    "min": 28.217296918435853,
+    "n": 3,
+    "sd": 1.9764243859581685
+   },
+   "j_per_task": {
+    "max": 179.32183696380596,
+    "mean": 168.592553646531,
+    "min": 147.77329778701127,
+    "n": 3,
+    "sd": 18.032837837536203
+   },
+   "j_per_token_active": {
+    "max": 0.37912945235733664,
+    "mean": 0.3557289045488289,
+    "min": 0.3283213245313989,
+    "n": 3,
+    "sd": 0.025639982325202804
+   },
+   "j_per_token_incl_idle": {
+    "max": 0.6520608837816273,
+    "mean": 0.6446037784227896,
+    "min": 0.6332731146455773,
+    "n": 3,
+    "sd": 0.009974888891250778
+   },
+   "levers": {
+    "chunked_prefill": false,
+    "kv_fp8": false,
+    "prefix_caching": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   "mean_power_w": {
+    "max": 68.46344563427007,
+    "mean": 67.55063504211064,
+    "min": 66.77447396995925,
+    "n": 3,
+    "sd": 0.8527374386058344
+   },
+   "output_tokens_per_task": {
+    "max": 283.1666666666667,
+    "mean": 261.77777777777777,
+    "min": 226.625,
+    "n": 3,
+    "sd": 30.68099567110512
+   },
+   "prefix_cache_hit_rate": null,
+   "repeats": 3,
+   "sessions_done": [
+    24,
+    24,
+    24
+   ],
+   "task_latency_p50_s": {
+    "max": 14.285737005000044,
+    "mean": 11.687491629833366,
+    "min": 6.835860483500028,
+    "n": 3,
+    "sd": 4.205172484176073
+   },
+   "tokens_per_s_per_gpu": {
+    "max": 105.57569516271204,
+    "mean": 104.80171000835774,
+    "min": 103.38602912527921,
+    "n": 3,
+    "sd": 1.227798597111469
+   },
+   "tokens_per_s_per_user": {
+    "max": 39.32295127295803,
+    "mean": 38.576696268595285,
+    "min": 37.45825903829463,
+    "n": 3,
+    "sd": 0.986488210513217
+   },
+   "tpot_p50_s": {
+    "max": 0.03336053369000069,
+    "mean": 0.032817580676820036,
+    "min": 0.03235846793101037,
+    "n": 3,
+    "sd": 0.0005062665692694347
+   },
+   "tpot_p95_s": {
+    "max": 0.05599337899999834,
+    "mean": 0.053854144039620744,
+    "min": 0.05076049282353124,
+    "n": 3,
+    "sd": 0.0027438945362095214
+   },
+   "ttft_p50_s": {
+    "max": 0.43888194700002714,
+    "mean": 0.42761962566669354,
+    "min": 0.41739922800002205,
+    "n": 3,
+    "sd": 0.010779193272395569
+   },
+   "ttft_p95_s": {
+    "max": 1.7429441779999706,
+    "mean": 1.6748690255333114,
+    "min": 1.60993053059997,
+    "n": 3,
+    "sd": 0.06656227583266597
+   },
+   "window_s": {
+    "max": 64.45163595100007,
+    "mean": 59.8992714093334,
+    "min": 52.60865559900003,
+    "n": 3,
+    "sd": 6.3786801857618505
+   }
+  },
+  {
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "energy_method": [
+    "energy_counter"
+   ],
+   "failed_requests": 0,
+   "idle_power_w": {
+    "max": 31.955677003201107,
+    "mean": 31.298226910251778,
+    "min": 30.57409540044603,
+    "n": 3,
+    "sd": 0.6932003604898848
+   },
+   "j_per_task": {
+    "max": 138.0972841909053,
+    "mean": 125.19698165713365,
+    "min": 110.79763870986272,
+    "n": 3,
+    "sd": 13.711418689130245
+   },
+   "j_per_token_active": {
+    "max": 0.2581415466234895,
+    "mean": 0.24765504976105346,
+    "min": 0.22850974965669898,
+    "n": 3,
+    "sd": 0.016605481114889957
+   },
+   "j_per_token_incl_idle": {
+    "max": 0.5011847604085479,
+    "mean": 0.47917112220531877,
+    "min": 0.4474256223801046,
+    "n": 3,
+    "sd": 0.02816989666935971
+   },
+   "levers": {
+    "chunked_prefill": false,
+    "kv_fp8": false,
+    "prefix_caching": false,
+    "spec_ngram": true,
+    "structured": false
+   },
+   "mean_power_w": {
+    "max": 65.31179532056923,
+    "mean": 64.76105095497934,
+    "min": 64.19551522762822,
+    "n": 3,
+    "sd": 0.5582870227411362
+   },
+   "output_tokens_per_task": {
+    "max": 283.1666666666667,
+    "mean": 261.77777777777777,
+    "min": 226.625,
+    "n": 3,
+    "sd": 30.68099567110512
+   },
+   "prefix_cache_hit_rate": null,
+   "repeats": 3,
+   "sessions_done": [
+    24,
+    24,
+    24
+   ],
+   "task_latency_p50_s": {
+    "max": 11.32774950999999,
+    "mean": 9.209026273499907,
+    "min": 5.149976073999824,
+    "n": 3,
+    "sd": 3.5163720933862965
+   },
+   "tokens_per_s_per_gpu": {
+    "max": 145.97240759959084,
+    "mean": 135.51738442580353,
+    "min": 128.0875243997809,
+    "n": 3,
+    "sd": 9.318313732680187
+   },
+   "tokens_per_s_per_user": {
+    "max": 104.34126316937957,
+    "mean": 100.1497021329337,
+    "min": 93.60666148827157,
+    "n": 3,
+    "sd": 5.740645484081417
+   },
+   "tpot_p50_s": {
+    "max": 0.017763905005154686,
+    "mean": 0.016181206734940095,
+    "min": 0.015320688936508448,
+    "n": 3,
+    "sd": 0.001372401058324887
+   },
+   "tpot_p95_s": {
+    "max": 0.0565972753190448,
+    "mean": 0.04966832969343733,
+    "min": 0.044588174264388124,
+    "n": 3,
+    "sd": 0.006214350000475228
+   },
+   "ttft_p50_s": {
+    "max": 0.65054302249996,
+    "mean": 0.6339862668332898,
+    "min": 0.6127410530000361,
+    "n": 3,
+    "sd": 0.019332187007763683
+   },
+   "ttft_p95_s": {
+    "max": 1.7609028190001028,
+    "mean": 1.7221499071333255,
+    "min": 1.699353839999958,
+    "n": 3,
+    "sd": 0.033734772481442334
+   },
+   "window_s": {
+    "max": 51.628759560999924,
+    "mean": 46.4123233689999,
+    "min": 41.051466625999865,
+    "n": 3,
+    "sd": 5.290125180925675
+   }
+  }
+ ],
+ "counter_vs_integral": {
+  "max": 1.004515051543752,
+  "mean": 1.0013300234764497,
+  "min": 0.9989637662785917,
+  "n": 6,
+  "sd": 0.0023887644416838156
+ },
+ "counter_vs_integral_text": "-0.1% to 0.5% over runs",
+ "deltas": [
+  {
+   "concurrency": 8,
+   "config": "spec_ngram",
+   "j_per_task": {
+    "beyond_spread": true,
+    "pct": -25.739910245609046
+   },
+   "j_per_token_active": {
+    "beyond_spread": true,
+    "pct": -30.38095960316903
+   },
+   "j_per_token_incl_idle": {
+    "beyond_spread": true,
+    "pct": -25.664239297859822
+   },
+   "mean_power_w": {
+    "beyond_spread": true,
+    "pct": -4.129619337245747
+   },
+   "output_tokens_per_task": {
+    "beyond_spread": false,
+    "pct": 0.0
+   },
+   "task_latency_p50_s": {
+    "beyond_spread": false,
+    "pct": -21.206135882972138
+   },
+   "tokens_per_s_per_gpu": {
+    "beyond_spread": true,
+    "pct": 29.30837141397432
+   },
+   "tokens_per_s_per_user": {
+    "beyond_spread": true,
+    "pct": 159.61192071925578
+   },
+   "tpot_p50_s": {
+    "beyond_spread": true,
+    "pct": -50.69348074652764
+   },
+   "ttft_p50_s": {
+    "beyond_spread": true,
+    "pct": 48.259394279402876
+   }
+  }
+ ],
+ "energy_methods": [
+  "energy_counter"
+ ],
+ "env": {
+  "choice": {
+   "dtype": "bfloat16",
+   "gated": true,
+   "max_model_len": 16384,
+   "model": "meta-llama/Llama-3.2-1B-Instruct",
+   "sim_model": "llama3.2-1b"
+  },
+  "cuda_runtime": "13.0",
+  "gpu": {
+   "compute_capability": 8.9,
+   "cuda_driver_version": 13000,
+   "driver": "580.82.07",
+   "energy_counter": true,
+   "memory_gb": 22.49,
+   "mig_enabled": false,
+   "name": "NVIDIA L4",
+   "power_limit_w": 72.0
+  },
+  "nvidia_smi_header": "Sat Dec  5 13:56:08 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.82.07              Driver Version: 580.82.07      CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|===============",
+  "nvml_pin": "nvidia-ml-py==13.615.71",
+  "packages": {
+   "numpy": "2.4.6",
+   "nvidia-ml-py": "13.615.71",
+   "torch": "2.14.0",
+   "transformers": "5.22.2",
+   "vllm": "0.34.0"
+  },
+  "plan": [
+   {
+    "chunked_prefill": false,
+    "kv_fp8": false,
+    "name": "baseline",
+    "prefix_caching": false,
+    "spec_ngram": false,
+    "structured": false
+   },
+   {
+    "chunked_prefill": false,
+    "kv_fp8": false,
+    "name": "spec_ngram",
+    "prefix_caching": false,
+    "spec_ngram": true,
+    "structured": false
+   }
+  ],
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "prompt_generator": {
+   "note": "loadgen.py: 1 = legacy (4 Dec 2026 Colab L4 run), 2 = seeded Zipf lexicon, no doubling",
+   "version": 2
+  },
+  "python": "3.13.16",
+  "skipped_levers": [],
+  "sweep": {
+   "concurrency": [
+    8
+   ],
+   "hz": 20.0,
+   "idle_s": 20.0,
+   "levers": "baseline,spec_ngram",
+   "natural_stop": true,
+   "output_stats": true,
+   "repeats": 3,
+   "sessions_per_run": 24,
+   "warmup_s": 10.0
+  },
+  "vllm_pin": "vllm==0.34.0"
+ },
+ "gpu": {
+  "compute_capability": 8.9,
+  "cuda_driver_version": 13000,
+  "driver": "580.82.07",
+  "energy_counter": true,
+  "memory_gb": 22.49,
+  "mig_enabled": false,
+  "name": "NVIDIA L4",
+  "power_limit_w": 72.0
+ },
+ "headline": [
+  "At concurrency 8 the largest change in energy per task is `spec_ngram`: -25.7% against the baseline (beyond the repeat spread).",
+  "No simulator comparison for this device and model: --no-sim.",
+  "Predicted against measured change in task latency p50 (datasheet-preset simulator, predictions written before the run): median absolute error 28.7 percentage points over 1 configurations.",
+  "Predicted against measured change in tok/s/user (datasheet-preset simulator, predictions written before the run): median absolute error 165.4 percentage points over 1 configurations.",
+  "Predicted against measured change in tok/s/GPU (datasheet-preset simulator, predictions written before the run): median absolute error 34.6 percentage points over 1 configurations.",
+  "Predicted against measured change in J/task (datasheet-preset simulator, predictions written before the run): median absolute error 35.9 percentage points over 1 configurations."
+ ],
+ "hz": 20.0,
+ "metric_units": {
+  "idle_power_w": "W",
+  "j_per_task": "J/task",
+  "j_per_token_active": "J/token",
+  "j_per_token_incl_idle": "J/token",
+  "mean_power_w": "W",
+  "output_tokens_per_task": "tokens",
+  "prefix_cache_hit_rate": "fraction",
+  "task_latency_p50_s": "s",
+  "tokens_per_s_per_gpu": "tok/s",
+  "tokens_per_s_per_user": "tok/s",
+  "tpot_p50_s": "s",
+  "tpot_p95_s": "s",
+  "ttft_p50_s": "s",
+  "ttft_p95_s": "s",
+  "window_s": "s"
+ },
+ "model": {
+  "dtype": "bfloat16",
+  "gated": true,
+  "max_model_len": 16384,
+  "model": "meta-llama/Llama-3.2-1B-Instruct",
+  "sim_model": "llama3.2-1b"
+ },
+ "prediction_check": {
+  "file": "/home/brendan/wt_inv22c/results/investigation/inv06_gpu_predictions.json",
+  "gpu": "l4",
+  "method": "Change from the baseline at the same concurrency, predicted by the simulator on the datasheet preset (predict.py; written before the run) against measured. error_pp = predicted - measured, in percentage points. sign_agrees is left empty when either change is under 0.5%.",
+  "model_measured": "meta-llama/Llama-3.2-1B-Instruct",
+  "model_predicted_for": "meta-llama/Llama-3.2-1B-Instruct",
+  "rows": [
+   {
+    "concurrency": 8,
+    "config": "spec_ngram",
+    "j_per_task": {
+     "beyond_spread": true,
+     "error_pp": 35.87541780943715,
+     "measured_pct": -25.739910245609046,
+     "predicted_pct": 10.135507563828105,
+     "predicted_range_pct": [
+      -1.0108644084900598,
+      16.66045282409704
+     ],
+     "sign_agrees": false
+    },
+    "note": "n-gram speculation: the simulator's one-layer `mtp` drafter stands in for a near-free drafter, gamma 4, acceptance 0.5 is an ASSUMPTION (range 0.3 to 0.7 rows)",
+    "task_latency_p50_s": {
+     "beyond_spread": false,
+     "error_pp": 28.73999362517547,
+     "measured_pct": -21.206135882972138,
+     "predicted_pct": 7.533857742203332,
+     "predicted_range_pct": [
+      5.030477005094517,
+      14.68148689278347
+     ],
+     "sign_agrees": false
+    },
+    "tokens_per_s_per_gpu": {
+     "beyond_spread": true,
+     "error_pp": -34.57634836005625,
+     "measured_pct": 29.30837141397432,
+     "predicted_pct": -5.267976946081929,
+     "predicted_range_pct": [
+      -8.927555648089367,
+      3.0832398918629202
+     ],
+     "sign_agrees": false
+    },
+    "tokens_per_s_per_user": {
+     "beyond_spread": true,
+     "error_pp": -165.4102816743982,
+     "measured_pct": 159.61192071925578,
+     "predicted_pct": -5.798360955142425,
+     "predicted_range_pct": [
+      -24.049596123365497,
+      36.872342842301755
+     ],
+     "sign_agrees": false
+    }
+   }
+  ],
+  "rung": "R4 (simulator) on DATASHEET presets, uncalibrated: kind (a) of the confirmation loop; no measured data was used",
+  "simulator_commit": "e963e96",
+  "summary": {
+   "j_per_task": {
+    "max_abs_error_pp": 35.87541780943715,
+    "median_abs_error_pp": 35.87541780943715,
+    "rows": 1,
+    "sign_agrees": 0,
+    "sign_compared": 1
+   },
+   "task_latency_p50_s": {
+    "max_abs_error_pp": 28.73999362517547,
+    "median_abs_error_pp": 28.73999362517547,
+    "rows": 1,
+    "sign_agrees": 0,
+    "sign_compared": 1
+   },
+   "tokens_per_s_per_gpu": {
+    "max_abs_error_pp": 34.57634836005625,
+    "median_abs_error_pp": 34.57634836005625,
+    "rows": 1,
+    "sign_agrees": 0,
+    "sign_compared": 1
+   },
+   "tokens_per_s_per_user": {
+    "max_abs_error_pp": 165.4102816743982,
+    "median_abs_error_pp": 165.4102816743982,
+    "rows": 1,
+    "sign_agrees": 0,
+    "sign_compared": 1
+   }
+  },
+  "unavailable": []
+ },
+ "repeats": 3,
+ "scaling": {
+  "context_fraction": 0.6,
+  "fan_out": "off (sub-agent tasks are not replayed)",
+  "fit": {
+   "fanout_prob": 0.0276,
+   "fanout_steps": 2,
+   "fanout_width": 1.19,
+   "growth_mean": 1859.4,
+   "growth_sigma": 2.005,
+   "long_out_mean": 540.3,
+   "long_out_sigma": 1.008,
+   "max_context": 128,
+   "p_short": 0.803,
+   "short_out": [
+    176,
+    1471
+   ],
+   "steps_max": 106,
+   "steps_mean": 11.0,
+   "system_tokens": 27525,
+   "tool_def_tokens": 0,
+   "user_tokens": 37306,
+   "wait_median_ms": 1091.8,
+   "wait_sigma": 1.73
+  },
+  "max_model_len": 16384,
+  "max_output": 160,
+  "max_steps": 8,
+  "prompt_generator": 2,
+  "scale": 0.10488,
+  "scaled": {
+   "fanout_prob": 0.0,
+   "fanout_steps": 2,
+   "fanout_width": 1.19,
+   "growth_mean": 195.0154772249558,
+   "growth_sigma": 2.005,
+   "long_out_mean": 56.667130442424224,
+   "long_out_sigma": 1.008,
+   "max_context": 16320,
+   "p_short": 0.803,
+   "short_out": [
+    18,
+    154
+   ],
+   "steps_max": 8,
+   "steps_mean": 4.0,
+   "system_tokens": 2887,
+   "tool_def_tokens": 0,
+   "user_tokens": 3913,
+   "wait_median_ms": 1091.8,
+   "wait_sigma": 1.73
+  },
+  "trace_class": "interactive"
+ },
+ "schema": "inv04_gpu_energy_v1",
+ "sim": {
+  "reason": "--no-sim",
+  "rows": [],
+  "unavailable": []
+ },
+ "source_zip": "gpu_power_results.zip",
+ "status": [
+  {
+   "config": "baseline",
+   "status": "ok"
+  },
+  {
+   "config": "spec_ngram",
+   "status": "ok"
+  }
+ ],
+ "synthetic": false,
+ "tool_wait_cap_s": 5.0,
+ "trace_class": "interactive"
+}

@@ -60,7 +60,7 @@ def load_zip(path):
     runs, env, status = [], None, None
     with zipfile.ZipFile(path) as z:
         for n in sorted(z.namelist()):
-            if n.startswith("runs/") and n.endswith(".json"):
+            if n.startswith("runs/") and n.endswith(".json") and not n.endswith("_outputs.json"):
                 runs.append(json.loads(z.read(n)))
             elif n == "env.json":
                 env = json.loads(z.read("env.json"))

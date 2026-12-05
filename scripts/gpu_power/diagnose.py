@@ -87,7 +87,7 @@ def main(argv=None):
     runs, logs, scaling = [], {}, None
     with zipfile.ZipFile(a.zip) as z:
         for n in sorted(z.namelist()):
-            if n.startswith("runs/") and n.endswith(".json"):
+            if n.startswith("runs/") and n.endswith(".json") and not n.endswith("_outputs.json"):
                 runs.append(json.loads(z.read(n)))
             elif n.startswith("logs/") and n.endswith(".server.log"):
                 logs[os.path.basename(n)[:-len(".server.log")]] = z.read(n).decode("utf-8", "replace")
