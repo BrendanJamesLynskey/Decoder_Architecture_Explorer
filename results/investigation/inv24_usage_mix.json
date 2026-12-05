@@ -1,0 +1,2641 @@
+{
+ "capacity_vs_speed": {
+  "70b": {
+   "agent-measured": {
+    "all_bracketed": true,
+    "cost_ratio": 1.5180692446108388,
+    "cost_ratio_max": 1.5191400838145717,
+    "cost_ratio_min": 1.5169991602397987,
+    "dominates_seeds": 0,
+    "in_flight_capacity": 19.11708733773404,
+    "in_flight_speed": 610.264778181405,
+    "lat_capacity_s": 189.20888300661596,
+    "lat_ratio": 0.6378808653021216,
+    "lat_speed_s": 120.68577412425492,
+    "n_seeds": 2,
+    "preset": "agent-measured",
+    "seeds": [
+     {
+      "bracket_capacity": [
+       20,
+       22
+      ],
+      "bracket_speed": [
+       640,
+       680
+      ],
+      "cost_capacity": 0.07260240267476276,
+      "cost_speed": 0.11013778388900682,
+      "devices_capacity": 6,
+      "devices_speed": 560,
+      "dominates": false,
+      "in_flight_capacity": 19.14869313819858,
+      "in_flight_speed": 610.2262192912875,
+      "lat_capacity_s": 191.28269485926364,
+      "lat_ratio": 0.632330497687394,
+      "lat_saved_frac": 0.367669502312606,
+      "lat_speed_s": 120.9538816393441,
+      "ratio": 1.5169991602397987,
+      "seed": 1,
+      "status": [
+       "bracketed",
+       "bracketed"
+      ],
+      "tool_share_light_capacity": 0.17917710580265742,
+      "tool_share_light_speed": 0.27896070594020417,
+      "v_star": 1.9213657416446477
+     },
+     {
+      "bracket_capacity": [
+       20,
+       22
+      ],
+      "bracket_speed": [
+       640,
+       680
+      ],
+      "cost_capacity": 0.07252582227735524,
+      "cost_speed": 0.11017688373314218,
+      "devices_capacity": 6,
+      "devices_speed": 560,
+      "dominates": false,
+      "in_flight_capacity": 19.0854815372695,
+      "in_flight_speed": 610.3033370715224,
+      "lat_capacity_s": 187.13507115396828,
+      "lat_ratio": 0.6434799520293566,
+      "lat_saved_frac": 0.3565200479706434,
+      "lat_speed_s": 120.41766660916574,
+      "ratio": 1.5191400838145717,
+      "seed": 2,
+      "status": [
+       "bracketed",
+       "bracketed"
+      ],
+      "tool_share_light_capacity": 0.1810683483915628,
+      "tool_share_light_speed": 0.2789270684464537,
+      "v_star": 2.031611124048023
+     }
+    ],
+    "size": "70b",
+    "tool_share_light_capacity": 0.1801227270971101,
+    "tool_share_light_speed": 0.27894388719332897,
+    "usd_capacity": 0.07256410237368631,
+    "usd_speed": 0.11015733207628556,
+    "v_star": 1.9764884328463352,
+    "v_star_max": 2.031611124048023,
+    "v_star_min": 1.9213657416446477,
+    "winner_cost": "capacity-first"
+   },
+   "agent-measured-subagent": {
+    "all_bracketed": true,
+    "cost_ratio": 1.4282161571650753,
+    "cost_ratio_max": 1.4282161571650753,
+    "cost_ratio_min": 1.4282161571650753,
+    "dominates_seeds": 0,
+    "in_flight_capacity": 26.971092042577148,
+    "in_flight_speed": 1317.5677894481444,
+    "lat_capacity_s": 1364.1763421460403,
+    "lat_ratio": 0.7828049181448906,
+    "lat_speed_s": 1067.8839498488273,
+    "n_seeds": 1,
+    "preset": "agent-measured-subagent",
+    "seeds": [
+     {
+      "bracket_capacity": [
+       30,
+       32
+      ],
+      "bracket_speed": [
+       1440,
+       1520
+      ],
+      "cost_capacity": 0.19521693552230426,
+      "cost_speed": 0.2788119814652077,
+      "devices_capacity": 6,
+      "devices_speed": 560,
+      "dominates": false,
+      "in_flight_capacity": 26.971092042577148,
+      "in_flight_speed": 1317.5677894481444,
+      "lat_capacity_s": 1364.1763421460403,
+      "lat_ratio": 0.7828049181448906,
+      "lat_saved_frac": 0.21719508185510938,
+      "lat_speed_s": 1067.8839498488273,
+      "ratio": 1.4282161571650753,
+      "seed": 1,
+      "status": [
+       "bracketed",
+       "bracketed"
+      ],
+      "tool_share_light_capacity": 0.6097930500294182,
+      "tool_share_light_speed": 0.7255868670516735,
+      "v_star": 1.0156931909766187
+     }
+    ],
+    "size": "70b",
+    "tool_share_light_capacity": 0.6097930500294182,
+    "tool_share_light_speed": 0.7255868670516735,
+    "usd_capacity": 0.19521693552230426,
+    "usd_speed": 0.2788119814652077,
+    "v_star": 1.0156931909766187,
+    "v_star_max": 1.0156931909766187,
+    "v_star_min": 1.0156931909766187,
+    "winner_cost": "capacity-first"
+   },
+   "agent-timed-public-interactive": {
+    "capacity_status": [
+     "no-pass",
+     "no-pass"
+    ],
+    "in_flight_speed": 292.3026117359584,
+    "lat_capacity_s": 97.16551408317889,
+    "lat_speed_s": 57.20981029319691,
+    "no_pair": true,
+    "preset": "agent-timed-public-interactive",
+    "size": "70b",
+    "speed_status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.23143014921938143,
+    "tool_share_light_speed": 0.35149789687774746,
+    "usd_speed": 0.09426803356791856
+   },
+   "agent-timed-public-interactive-first10": {
+    "all_bracketed": true,
+    "cost_ratio": 0.8205617075423568,
+    "cost_ratio_max": 0.8232473235168113,
+    "cost_ratio_min": 0.817884852644867,
+    "dominates_seeds": 2,
+    "in_flight_capacity": 4.7550474666479055,
+    "in_flight_speed": 456.6142806680621,
+    "lat_capacity_s": 97.16551408317889,
+    "lat_ratio": 0.5887849763039742,
+    "lat_speed_s": 57.20981029319691,
+    "n_seeds": 2,
+    "preset": "agent-timed-public-interactive-first10",
+    "seeds": [
+     {
+      "bracket_capacity": [
+       13,
+       15
+      ],
+      "bracket_speed": [
+       520,
+       560
+      ],
+      "cost_capacity": 0.07893157539515312,
+      "cost_speed": 0.0649802081850252,
+      "devices_capacity": 6,
+      "devices_speed": 560,
+      "dominates": true,
+      "in_flight_capacity": 4.776893460980353,
+      "in_flight_speed": 455.7272675447458,
+      "lat_capacity_s": 97.6490322223342,
+      "lat_ratio": 0.5892010564878247,
+      "lat_saved_frac": 0.4107989435121753,
+      "lat_speed_s": 57.534912950412945,
+      "ratio": 0.8232473235168113,
+      "seed": 1,
+      "status": [
+       "bracketed",
+       "bracketed"
+      ],
+      "tool_share_light_capacity": 0.2307085914175406,
+      "tool_share_light_speed": 0.35149511032183106,
+      "v_star": null
+     },
+     {
+      "bracket_capacity": [
+       13,
+       15
+      ],
+      "bracket_speed": [
+       520,
+       560
+      ],
+      "cost_capacity": 0.07888744026388844,
+      "cost_speed": 0.06452084245576115,
+      "devices_capacity": 6,
+      "devices_speed": 560,
+      "dominates": true,
+      "in_flight_capacity": 4.733201472315458,
+      "in_flight_speed": 457.50129379137843,
+      "lat_capacity_s": 96.68199594402358,
+      "lat_ratio": 0.588369189946344,
+      "lat_saved_frac": 0.411630810053656,
+      "lat_speed_s": 56.884707635980874,
+      "ratio": 0.817884852644867,
+      "seed": 2,
+      "status": [
+       "bracketed",
+       "bracketed"
+      ],
+      "tool_share_light_capacity": 0.23215170702122223,
+      "tool_share_light_speed": 0.3515006834336639,
+      "v_star": null
+     }
+    ],
+    "size": "70b",
+    "tool_share_light_capacity": 0.23143014921938143,
+    "tool_share_light_speed": 0.35149789687774746,
+    "usd_capacity": 0.0789095047438504,
+    "usd_speed": 0.0647501179539356,
+    "v_star": null,
+    "v_star_max": null,
+    "v_star_min": null,
+    "winner_cost": "speed-first"
+   },
+   "agent-timed-public-unattended": {
+    "all_bracketed": true,
+    "cost_ratio": 2.0509019045690464,
+    "cost_ratio_max": 2.0599377311861233,
+    "cost_ratio_min": 2.0419057132095886,
+    "dominates_seeds": 0,
+    "in_flight_capacity": 30.433833328319622,
+    "in_flight_speed": 872.0877461027295,
+    "lat_capacity_s": 853.1995551188634,
+    "lat_ratio": 0.7511190071603849,
+    "lat_speed_s": 640.8537251474595,
+    "n_seeds": 2,
+    "preset": "agent-timed-public-unattended",
+    "seeds": [
+     {
+      "bracket_capacity": [
+       32,
+       35
+      ],
+      "bracket_speed": [
+       960,
+       1040
+      ],
+      "cost_capacity": 0.12048048249795508,
+      "cost_speed": 0.24600978554282232,
+      "devices_capacity": 6,
+      "devices_speed": 560,
+      "dominates": false,
+      "in_flight_capacity": 30.433820412471718,
+      "in_flight_speed": 872.0383751649908,
+      "lat_capacity_s": 851.8368982633592,
+      "lat_ratio": 0.751822944079725,
+      "lat_saved_frac": 0.24817705592027495,
+      "lat_speed_s": 640.4305247281,
+      "ratio": 2.0419057132095886,
+      "seed": 1,
+      "status": [
+       "bracketed",
+       "bracketed"
+      ],
+      "tool_share_light_capacity": 0.4521686920729506,
+      "tool_share_light_speed": 0.5559038167474399,
+      "v_star": 2.137615263932198
+     },
+     {
+      "bracket_capacity": [
+       32,
+       35
+      ],
+      "bracket_speed": [
+       960,
+       1040
+      ],
+      "cost_capacity": 0.11937226307301456,
+      "cost_speed": 0.24589942876117865,
+      "devices_capacity": 6,
+      "devices_speed": 560,
+      "dominates": false,
+      "in_flight_capacity": 30.433846244167526,
+      "in_flight_speed": 872.1371170404682,
+      "lat_capacity_s": 854.5622119743675,
+      "lat_ratio": 0.7504157293419547,
+      "lat_saved_frac": 0.24958427065804534,
+      "lat_speed_s": 641.276925566819,
+      "ratio": 2.0599377311861233,
+      "seed": 2,
+      "status": [
+       "bracketed",
+       "bracketed"
+      ],
+      "tool_share_light_capacity": 0.4522770246069879,
+      "tool_share_light_speed": 0.5558604031902978,
+      "v_star": 2.1356269068041533
+     }
+    ],
+    "size": "70b",
+    "tool_share_light_capacity": 0.4522228583399692,
+    "tool_share_light_speed": 0.5558821099688689,
+    "usd_capacity": 0.11992509267000637,
+    "usd_speed": 0.24595460096253552,
+    "v_star": 2.1366210853681755,
+    "v_star_max": 2.137615263932198,
+    "v_star_min": 2.1356269068041533,
+    "winner_cost": "capacity-first"
+   }
+  },
+  "8b": {
+   "agent-timed-public-interactive": {
+    "all_bracketed": true,
+    "cost_ratio": 2.0466014518145306,
+    "cost_ratio_max": 2.0466014518145306,
+    "cost_ratio_min": 2.0466014518145306,
+    "dominates_seeds": 0,
+    "in_flight_capacity": 37.480788385435034,
+    "in_flight_speed": 342.4374034888376,
+    "lat_capacity_s": 32.76911007941828,
+    "lat_ratio": 0.731193183140628,
+    "lat_speed_s": 23.96054990765549,
+    "n_seeds": 1,
+    "preset": "agent-timed-public-interactive",
+    "seeds": [
+     {
+      "bracket_capacity": [
+       42,
+       45
+      ],
+      "bracket_speed": [
+       400,
+       440
+      ],
+      "cost_capacity": 0.0032706089329215303,
+      "cost_speed": 0.006693632990434777,
+      "devices_capacity": 2,
+      "devices_speed": 48,
+      "dominates": false,
+      "in_flight_capacity": 37.480788385435034,
+      "in_flight_speed": 342.4374034888376,
+      "lat_capacity_s": 32.76911007941828,
+      "lat_ratio": 0.731193183140628,
+      "lat_saved_frac": 0.268806816859372,
+      "lat_speed_s": 23.96054990765549,
+      "ratio": 2.0466014518145306,
+      "seed": 1,
+      "status": [
+       "bracketed",
+       "bracketed"
+      ],
+      "tool_share_light_capacity": 0.48936324070977516,
+      "tool_share_light_speed": 0.5929593439217329,
+      "v_star": 1.3989671826901537
+     }
+    ],
+    "size": "8b",
+    "tool_share_light_capacity": 0.48936324070977516,
+    "tool_share_light_speed": 0.5929593439217329,
+    "usd_capacity": 0.00327060893292153,
+    "usd_speed": 0.006693632990434779,
+    "v_star": 1.3989671826901537,
+    "v_star_max": 1.3989671826901537,
+    "v_star_min": 1.3989671826901537,
+    "winner_cost": "capacity-first"
+   },
+   "agent-timed-public-interactive-first10": {
+    "all_bracketed": true,
+    "cost_ratio": 2.0174142312802976,
+    "cost_ratio_max": 2.0174142312802976,
+    "cost_ratio_min": 2.0174142312802976,
+    "dominates_seeds": 0,
+    "in_flight_capacity": 54.2418223927675,
+    "in_flight_speed": 448.0085484315137,
+    "lat_capacity_s": 32.76911007941828,
+    "lat_ratio": 0.731193183140628,
+    "lat_speed_s": 23.96054990765549,
+    "n_seeds": 1,
+    "preset": "agent-timed-public-interactive-first10",
+    "seeds": [
+     {
+      "bracket_capacity": [
+       60,
+       65
+      ],
+      "bracket_speed": [
+       520,
+       560
+      ],
+      "cost_capacity": 0.0029273333411042714,
+      "cost_speed": 0.0059056439420450595,
+      "devices_capacity": 2,
+      "devices_speed": 48,
+      "dominates": false,
+      "in_flight_capacity": 54.2418223927675,
+      "in_flight_speed": 448.0085484315137,
+      "lat_capacity_s": 32.76911007941828,
+      "lat_ratio": 0.731193183140628,
+      "lat_saved_frac": 0.268806816859372,
+      "lat_speed_s": 23.96054990765549,
+      "ratio": 2.0174142312802976,
+      "seed": 1,
+      "status": [
+       "bracketed",
+       "bracketed"
+      ],
+      "tool_share_light_capacity": 0.48936324070977516,
+      "tool_share_light_speed": 0.5929593439217329,
+      "v_star": 1.217215748580297
+     }
+    ],
+    "size": "8b",
+    "tool_share_light_capacity": 0.48936324070977516,
+    "tool_share_light_speed": 0.5929593439217329,
+    "usd_capacity": 0.00292733334110427,
+    "usd_speed": 0.0059056439420450595,
+    "v_star": 1.217215748580297,
+    "v_star_max": 1.217215748580297,
+    "v_star_min": 1.217215748580297,
+    "winner_cost": "capacity-first"
+   },
+   "agent-timed-public-unattended": {
+    "all_bracketed": true,
+    "cost_ratio": 2.2252365532522345,
+    "cost_ratio_max": 2.2252365532522345,
+    "cost_ratio_min": 2.2252365532522345,
+    "dominates_seeds": 0,
+    "in_flight_capacity": 54.12267365552593,
+    "in_flight_speed": 428.8329575012118,
+    "lat_capacity_s": 444.4527246889538,
+    "lat_ratio": 0.9384067232826883,
+    "lat_speed_s": 417.0774250294239,
+    "n_seeds": 1,
+    "preset": "agent-timed-public-unattended",
+    "seeds": [
+     {
+      "bracket_capacity": [
+       60,
+       65
+      ],
+      "bracket_speed": [
+       480,
+       520
+      ],
+      "cost_capacity": 0.01977330921253244,
+      "cost_speed": 0.04400029043848634,
+      "devices_capacity": 2,
+      "devices_speed": 48,
+      "dominates": false,
+      "in_flight_capacity": 54.12267365552593,
+      "in_flight_speed": 428.8329575012118,
+      "lat_capacity_s": 444.4527246889538,
+      "lat_ratio": 0.9384067232826883,
+      "lat_saved_frac": 0.06159327671731174,
+      "lat_speed_s": 417.0774250294239,
+      "ratio": 2.2252365532522345,
+      "seed": 1,
+      "status": [
+       "bracketed",
+       "bracketed"
+      ],
+      "tool_share_light_capacity": 0.7108014895366332,
+      "tool_share_light_speed": 0.7693296145826518,
+      "v_star": 3.185979094225987
+     }
+    ],
+    "size": "8b",
+    "tool_share_light_capacity": 0.7108014895366332,
+    "tool_share_light_speed": 0.7693296145826518,
+    "usd_capacity": 0.01977330921253244,
+    "usd_speed": 0.04400029043848634,
+    "v_star": 3.185979094225987,
+    "v_star_max": 3.185979094225987,
+    "v_star_min": 3.185979094225987,
+    "winner_cost": "capacity-first"
+   }
+  }
+ },
+ "decisive": {
+  "heavy_tail": "agent-measured-subagent",
+  "rows": [
+   {
+    "finding": "prefix caching cuts latency p50",
+    "kind": "sign",
+    "lever": "prefix",
+    "metric": "latency_p50",
+    "sub_agent": 0.17095945127888293,
+    "survives": true,
+    "values": {
+     "agent": 0.37829664177388844,
+     "agent-measured": 0.5042730075959574,
+     "agent-public": 0.029040035704424098,
+     "agent-timed-public-interactive": 0.19817871367339984,
+     "agent-timed-public-unattended": 0.5850999018030417
+    }
+   },
+   {
+    "finding": "prefix caching cuts energy per task",
+    "kind": "sign",
+    "lever": "prefix",
+    "metric": "energy_per_task",
+    "sub_agent": 0.42716285321420533,
+    "survives": true,
+    "values": {
+     "agent": 0.598949942261437,
+     "agent-measured": 0.5455349176973396,
+     "agent-public": 0.20087218204837828,
+     "agent-timed-public-interactive": 0.20578449528716108,
+     "agent-timed-public-unattended": 0.7041794948675493
+    }
+   },
+   {
+    "finding": "prefix caching cuts cost per success",
+    "kind": "sign",
+    "lever": "prefix",
+    "metric": "cost_per_success",
+    "sub_agent": 0.30359239042198405,
+    "survives": true,
+    "values": {
+     "agent": 0.6286070401079571,
+     "agent-measured": 0.41807296823377127,
+     "agent-public": 0.2909510213983943,
+     "agent-timed-public-interactive": 0.1431007480235318,
+     "agent-timed-public-unattended": 0.5317935557420316
+    }
+   },
+   {
+    "finding": "speculative decoding cuts latency p50",
+    "kind": "sign",
+    "lever": "spec",
+    "metric": "latency_p50",
+    "sub_agent": 0.14842571543744756,
+    "survives": true,
+    "values": {
+     "agent": 0.16054067369196923,
+     "agent-measured": 0.29949640693341756,
+     "agent-public": 0.10129214919645184,
+     "agent-timed-public-interactive": 0.3563164435657967,
+     "agent-timed-public-unattended": 0.15223408395107518
+    }
+   },
+   {
+    "finding": "speculative decoding cuts energy per task",
+    "kind": "sign",
+    "lever": "spec",
+    "metric": "energy_per_task",
+    "sub_agent": 0.10941448347776231,
+    "survives": true,
+    "values": {
+     "agent": 0.06968229755530081,
+     "agent-measured": 0.09581840443282667,
+     "agent-public": 0.16283718331755295,
+     "agent-timed-public-interactive": 0.1338795597429666,
+     "agent-timed-public-unattended": 0.04704154087506997
+    }
+   },
+   {
+    "finding": "speculative decoding cuts cost per success",
+    "kind": "sign",
+    "lever": "spec",
+    "metric": "cost_per_success",
+    "sub_agent": 0.2687973703307656,
+    "survives": true,
+    "values": {
+     "agent": 0.10177781358082043,
+     "agent-measured": 0.20606519415834346,
+     "agent-public": 0.2884700358462581,
+     "agent-timed-public-interactive": 0.33998911356022676,
+     "agent-timed-public-unattended": 0.14309367426566721
+    }
+   },
+   {
+    "finding": "FP8 KV cuts latency p50",
+    "kind": "sign",
+    "lever": "kv-fp8",
+    "metric": "latency_p50",
+    "sub_agent": 0.05836908038485012,
+    "survives": true,
+    "values": {
+     "agent": 0.042530564334224474,
+     "agent-measured": 0.19279621502743027,
+     "agent-public": 0.00839722870852333,
+     "agent-timed-public-interactive": 0.05576422313196501,
+     "agent-timed-public-unattended": 0.08248015129632981
+    }
+   },
+   {
+    "finding": "FP8 KV cuts energy per task",
+    "kind": "sign",
+    "lever": "kv-fp8",
+    "metric": "energy_per_task",
+    "sub_agent": 0.054325721061595666,
+    "survives": true,
+    "values": {
+     "agent": 0.02598918894885243,
+     "agent-measured": 0.08385901702129386,
+     "agent-public": 0.007765276596706649,
+     "agent-timed-public-interactive": 0.04965104715028036,
+     "agent-timed-public-unattended": 0.04309861013282204
+    }
+   },
+   {
+    "finding": "FP8 KV cuts cost per success",
+    "kind": "sign",
+    "lever": "kv-fp8",
+    "metric": "cost_per_success",
+    "sub_agent": 0.10681300047407077,
+    "survives": true,
+    "values": {
+     "agent": 0.05551474620814849,
+     "agent-measured": 0.11827969666008051,
+     "agent-public": 0.04452512556743196,
+     "agent-timed-public-interactive": 0.06275852160753922,
+     "agent-timed-public-unattended": 0.08222409779488267
+    }
+   },
+   {
+    "finding": "the `all` stack cuts latency p50",
+    "kind": "sign",
+    "lever": "all",
+    "metric": "latency_p50",
+    "sub_agent": 0.31905212461611554,
+    "survives": true,
+    "values": {
+     "agent": 0.5062432680499385,
+     "agent-measured": 0.8536308816040361,
+     "agent-public": 0.1309796466155569,
+     "agent-timed-public-interactive": 0.5340924650018558,
+     "agent-timed-public-unattended": 0.7479329153373246
+    }
+   },
+   {
+    "finding": "the `all` stack cuts energy per task",
+    "kind": "sign",
+    "lever": "all",
+    "metric": "energy_per_task",
+    "sub_agent": 0.6587656097841161,
+    "survives": true,
+    "values": {
+     "agent": 0.7167643832901409,
+     "agent-measured": 0.797552410361261,
+     "agent-public": 0.38422487495335744,
+     "agent-timed-public-interactive": 0.43927632536785316,
+     "agent-timed-public-unattended": 0.8530646546293362
+    }
+   },
+   {
+    "finding": "the `all` stack cuts cost per success",
+    "kind": "sign",
+    "lever": "all",
+    "metric": "cost_per_success",
+    "sub_agent": 0.706497362097263,
+    "survives": true,
+    "values": {
+     "agent": 0.7904543831176707,
+     "agent-measured": 0.7370378753383406,
+     "agent-public": 0.6386178745323174,
+     "agent-timed-public-interactive": 0.5454008683997208,
+     "agent-timed-public-unattended": 0.7648661774694342
+    }
+   },
+   {
+    "finding": "idle gating on energy per task",
+    "kind": "sign",
+    "lever": "idle-gate",
+    "metric": "energy_per_task",
+    "sub_agent": 0.04173173770347551,
+    "survives": true,
+    "values": {
+     "agent": 0.025361358017601268,
+     "agent-measured": 0.01092053601370161,
+     "agent-public": 0.12411308597288698,
+     "agent-timed-public-interactive": 0.0897959239886445,
+     "agent-timed-public-unattended": 0.015990159138549072
+    }
+   },
+   {
+    "finding": "idle gating on cost per success",
+    "kind": "sign",
+    "lever": "idle-gate",
+    "metric": "cost_per_success",
+    "sub_agent": 0.0,
+    "survives": true,
+    "values": {
+     "agent": 0.0,
+     "agent-measured": 0.0,
+     "agent-public": 0.0,
+     "agent-timed-public-interactive": 0.0,
+     "agent-timed-public-unattended": 0.0
+    }
+   },
+   {
+    "finding": "the single lever with the largest cost gain",
+    "kind": "winner",
+    "sub_agent": {
+     "winner": "keep"
+    },
+    "survives": false,
+    "values": {
+     "agent": {
+      "gain": 0.6286070401079571,
+      "winner": "prefix"
+     },
+     "agent-measured": {
+      "gain": 0.45564999238315457,
+      "winner": "adaptive"
+     },
+     "agent-public": {
+      "gain": 0.35942985134231786,
+      "winner": "keep"
+     },
+     "agent-timed-public-interactive": {
+      "gain": 0.33998911356022676,
+      "winner": "spec"
+     },
+     "agent-timed-public-unattended": {
+      "gain": 0.5650630097371546,
+      "winner": "keep"
+     }
+    }
+   },
+   {
+    "finding": "the tool-wait KV policy with the largest cost gain alone",
+    "kind": "winner",
+    "sub_agent": {
+     "winner": "keep"
+    },
+    "survives": false,
+    "values": {
+     "agent": {
+      "gain": 0.6020162513276373,
+      "winner": "keep"
+     },
+     "agent-measured": {
+      "gain": 0.45564999238315457,
+      "winner": "adaptive"
+     },
+     "agent-public": {
+      "gain": 0.35942985134231786,
+      "winner": "keep"
+     },
+     "agent-timed-public-interactive": {
+      "gain": 0.1637540612912684,
+      "winner": "keep"
+     },
+     "agent-timed-public-unattended": {
+      "gain": 0.5650630097371546,
+      "winner": "keep"
+     }
+    }
+   },
+   {
+    "finding": "swapping KV to the host over tool waits loses on cost per successful task on the illustrative SRAM ASIC with Llama-3-70B (negative result)",
+    "kind": "sign",
+    "sub_agent": -0.038269605684949075,
+    "survives": true,
+    "values": {
+     "agent": -0.21380998507362722,
+     "agent-measured": -0.04134390213717799,
+     "agent-public": -0.10354467956168593,
+     "agent-timed-public-interactive": -0.026938348583326898,
+     "agent-timed-public-unattended": -0.10919163492882526
+    }
+   },
+   {
+    "finding": "adaptive over a prefix cache adds under 10% of energy per task",
+    "kind": "threshold10",
+    "sub_agent": null,
+    "survives": false,
+    "values": {
+     "agent": 0.05364885461973745,
+     "agent-measured": 0.21618777609677176,
+     "agent-public": 0.052093212330009186,
+     "agent-timed-public-interactive": 0.014921976398690528,
+     "agent-timed-public-unattended": 0.15416423092876053
+    }
+   },
+   {
+    "finding": "keep over a prefix cache adds under 10% of energy per task",
+    "kind": "threshold10",
+    "sub_agent": null,
+    "survives": false,
+    "values": {
+     "agent": 0.057980962226158894,
+     "agent-measured": 0.2046656329767782,
+     "agent-public": 0.05929754742635429,
+     "agent-timed-public-interactive": 0.022920967056864416,
+     "agent-timed-public-unattended": 0.1679004769628175
+    }
+   },
+   {
+    "finding": "swap over a prefix cache adds under 10% of energy per task",
+    "kind": "threshold10",
+    "sub_agent": null,
+    "survives": false,
+    "values": {
+     "agent": 0.03276823325476674,
+     "agent-measured": 0.20284854137955682,
+     "agent-public": 0.06667693395230972,
+     "agent-timed-public-interactive": 0.014921976398690528,
+     "agent-timed-public-unattended": 0.16565025673461758
+    }
+   },
+   {
+    "finding": "idle gating adds energy on top of the `all` stack",
+    "kind": "sign",
+    "sub_agent": null,
+    "survives": true,
+    "values": {
+     "agent": 0.12875029857362202,
+     "agent-measured": 0.060344602374586165,
+     "agent-public": 0.3023565444930615,
+     "agent-timed-public-interactive": 0.17760996664672235,
+     "agent-timed-public-unattended": 0.13216778945099433
+    }
+   },
+   {
+    "finding": "idle gating saves most energy on the SRAM ASIC and least on the GPUs",
+    "kind": "idle_by_system",
+    "survives": true,
+    "values": {
+     "agent": {
+      "b200": 0.024202976677831646,
+      "h100": 0.016822101523475297,
+      "sram-asic": 0.11408869265753689
+     },
+     "agent-measured": {
+      "b200": 0.008423170804602805,
+      "h100": 0.009431049677189177,
+      "sram-asic": 0.06297383793176273
+     },
+     "agent-measured-subagent": {
+      "b200": 0.039221660378466194,
+      "h100": 0.014312525490145087,
+      "sram-asic": 0.22547622039916482
+     },
+     "agent-public": {
+      "b200": 0.1051273652163603,
+      "h100": 0.06658847084941813,
+      "sram-asic": 0.3496475582842821
+     },
+     "agent-timed-public-interactive": {
+      "b200": 0.07958746644745524,
+      "h100": 0.03990026910939413,
+      "sram-asic": 0.27546414451223433
+     },
+     "agent-timed-public-unattended": {
+      "b200": 0.014865984090360771,
+      "h100": 0.010639765374981982,
+      "sram-asic": 0.09047524837588178
+     }
+    }
+   }
+  ],
+  "workloads": [
+   "agent",
+   "agent-measured",
+   "agent-public",
+   "agent-timed-public-interactive",
+   "agent-timed-public-unattended"
+  ]
+ },
+ "measured": {
+  "shares": {
+   "agent-measured": 0.5296331138287864,
+   "agent-measured-subagent": 0.8359041680341319,
+   "agent-timed-public-interactive": 0.4571118349619978,
+   "agent-timed-public-unattended": 0.4791666666666667
+  },
+  "tracelab": {
+   "calls": {
+    "interactive": 232699,
+    "unattended": 72004
+   },
+   "sessions": {
+    "interactive": 1273,
+    "unattended": 4030
+   }
+  }
+ },
+ "meta": {
+  "designs": {
+   "70b": {
+    "b200": {
+     "kv": "native",
+     "placement": "b200",
+     "sram_gib": 0.0
+    },
+    "capacity": {
+     "kv": "native",
+     "placement": "hbm-4",
+     "sram_gib": 0.0
+    },
+    "h100": {
+     "kv": "native",
+     "placement": "h100",
+     "sram_gib": 0.0
+    },
+    "speed": {
+     "kv": "native",
+     "placement": "sram+hbm-kv",
+     "pp_mb": 40,
+     "sram_gib": 1.0
+    }
+   },
+   "8b": {
+    "b200": {
+     "kv": "native",
+     "placement": "b200",
+     "sram_gib": 0.0
+    },
+    "capacity": {
+     "kv": "native",
+     "placement": "hbm-4",
+     "sram_gib": 0.0
+    },
+    "h100": {
+     "kv": "native",
+     "placement": "h100",
+     "sram_gib": 0.0
+    },
+    "speed": {
+     "kv": "native",
+     "placement": "sram+hbm-kv",
+     "pp_mb": 4,
+     "sram_gib": 1.0
+    }
+   }
+  },
+  "light": {
+   "calls_per_s": 0.24,
+   "n": 100,
+   "rate": 0.05
+  },
+  "mix_len": 200,
+  "n_brackets": 44,
+  "n_not_bracketed": 3,
+  "probe": "bracketing probe (capacity_bisect)",
+  "rung": "R4 (system-level simulation; nothing measured on hardware)",
+  "runs_in_cache": 595,
+  "seeds_70b": [
+   1,
+   2
+  ],
+  "stack": "prefix+adaptive+chunked+kv-fp8",
+  "tracelab": {
+   "calls": {
+    "interactive": 232699,
+    "unattended": 72004
+   },
+   "sessions": {
+    "interactive": 1273,
+    "unattended": 4030
+   }
+  }
+ },
+ "mix_endpoints": {
+  "agent-measured-subagent": {
+   "capacity": {
+    "bracket": [
+     30,
+     32
+    ],
+    "busy_frac": 0.733825880818717,
+    "devices": 6,
+    "idle_frac": 0.266174119181283,
+    "idle_gate_saving": 0.050898516521112866,
+    "kv_active_gb_per_100_sessions": 516.3182442694508,
+    "kv_gb_per_active_request": 9.72879435998634,
+    "kv_gb_per_waiting_session": 9.893438996501496,
+    "kv_in_use_gb_per_100_sessions": 708.0756822842826,
+    "kv_in_use_tokens_per_session": 43217.50990504655,
+    "kv_parked_gb_per_100_sessions": 17.382824064483064,
+    "kv_parked_share_of_in_use": 0.02454938716212556,
+    "kv_peak_frac": 0.9948500521654199,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 464.28777620385836,
+    "kv_waiting_share_of_demand": 0.4734702485099577,
+    "sessions_in_flight": 26.971092042577148,
+    "sessions_waiting_share": 0.4692885622158677,
+    "static_share_of_energy": 0.38244527061962397,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.55702358190252,
+    "usd_per_task": 0.19521693552230426,
+    "window": "steady"
+   },
+   "pair": {
+    "bracket_capacity": [
+     30,
+     32
+    ],
+    "bracket_speed": [
+     1440,
+     1520
+    ],
+    "cost_capacity": 0.19521693552230426,
+    "cost_speed": 0.2788119814652077,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": false,
+    "in_flight_capacity": 26.971092042577148,
+    "in_flight_speed": 1317.5677894481444,
+    "lat_capacity_s": 1364.1763421460403,
+    "lat_ratio": 0.7828049181448906,
+    "lat_saved_frac": 0.21719508185510938,
+    "lat_speed_s": 1067.8839498488273,
+    "ratio": 1.4282161571650753,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.6097930500294182,
+    "tool_share_light_speed": 0.7255868670516735,
+    "v_star": 1.0156931909766187
+   },
+   "speed": {
+    "bracket": [
+     1440,
+     1520
+    ],
+    "busy_frac": 0.9040324739864148,
+    "devices": 560,
+    "idle_frac": 0.09596752601358516,
+    "idle_gate_saving": 0.0981896577037449,
+    "kv_active_gb_per_100_sessions": 558.9835251841952,
+    "kv_gb_per_active_request": 9.503210365434674,
+    "kv_gb_per_waiting_session": 10.029564564098854,
+    "kv_in_use_gb_per_100_sessions": 636.3850779443293,
+    "kv_in_use_tokens_per_session": 38841.862667500565,
+    "kv_parked_gb_per_100_sessions": 31.417120167663477,
+    "kv_parked_share_of_in_use": 0.049368096859134444,
+    "kv_peak_frac": 0.9906775870259474,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 413.0125174128061,
+    "kv_waiting_share_of_demand": 0.42491172732484567,
+    "sessions_in_flight": 1317.5677894481444,
+    "sessions_waiting_share": 0.4117950632584765,
+    "static_share_of_energy": 0.7514634236276507,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.5690172396133337,
+    "usd_per_task": 0.2788119814652077,
+    "window": "steady"
+   }
+  },
+  "agent-timed-public-interactive": {
+   "capacity": null,
+   "pair": null,
+   "speed": {
+    "bracket": [
+     340,
+     360
+    ],
+    "busy_frac": 0.5860764595364675,
+    "devices": 560,
+    "idle_frac": 0.4139235404635325,
+    "idle_gate_saving": 0.3891582385390443,
+    "kv_active_gb_per_100_sessions": 449.368209216468,
+    "kv_gb_per_active_request": 4.975176644538974,
+    "kv_gb_per_waiting_session": 5.00866421627309,
+    "kv_in_use_gb_per_100_sessions": 286.8150019492531,
+    "kv_in_use_tokens_per_session": 17505.798458816713,
+    "kv_parked_gb_per_100_sessions": 8.112563287044562,
+    "kv_parked_share_of_in_use": 0.028285003336331545,
+    "kv_peak_frac": 0.1654888675444102,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 48.47354590825897,
+    "kv_waiting_share_of_demand": 0.09736737710181548,
+    "sessions_in_flight": 291.85582381682343,
+    "sessions_waiting_share": 0.09677938830630531,
+    "static_share_of_energy": 0.9486050019081355,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.35870743722946036,
+    "usd_per_task": 0.09462919420408786,
+    "window": "steady"
+   }
+  },
+  "agent-timed-public-unattended": {
+   "capacity": {
+    "bracket": [
+     32,
+     35
+    ],
+    "busy_frac": 0.922297602747421,
+    "devices": 6,
+    "idle_frac": 0.07770239725257899,
+    "idle_gate_saving": 0.01260764194735239,
+    "kv_active_gb_per_100_sessions": 360.5522826675602,
+    "kv_gb_per_active_request": 4.53537537937086,
+    "kv_gb_per_waiting_session": 3.988086200775238,
+    "kv_in_use_gb_per_100_sessions": 335.5089711497648,
+    "kv_in_use_tokens_per_session": 20477.84247740264,
+    "kv_parked_gb_per_100_sessions": 3.6225396139025374,
+    "kv_parked_share_of_in_use": 0.01079714679905088,
+    "kv_peak_frac": 0.9925858509622855,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 87.67318537826526,
+    "kv_waiting_share_of_demand": 0.19560063322707438,
+    "sessions_in_flight": 30.433820412471718,
+    "sessions_waiting_share": 0.21983773911712992,
+    "static_share_of_energy": 0.3245110162140833,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.3772353701960428,
+    "usd_per_task": 0.12048048249795508,
+    "window": "steady"
+   },
+   "pair": {
+    "bracket_capacity": [
+     32,
+     35
+    ],
+    "bracket_speed": [
+     960,
+     1040
+    ],
+    "cost_capacity": 0.12048048249795508,
+    "cost_speed": 0.24600978554282232,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": false,
+    "in_flight_capacity": 30.433820412471718,
+    "in_flight_speed": 872.0383751649908,
+    "lat_capacity_s": 851.8368982633592,
+    "lat_ratio": 0.751822944079725,
+    "lat_saved_frac": 0.24817705592027495,
+    "lat_speed_s": 640.4305247281,
+    "ratio": 2.0419057132095886,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.4521686920729506,
+    "tool_share_light_speed": 0.5559038167474399,
+    "v_star": 2.137615263932198
+   },
+   "speed": {
+    "bracket": [
+     960,
+     1040
+    ],
+    "busy_frac": 0.9945601674452397,
+    "devices": 560,
+    "idle_frac": 0.0054398325547603266,
+    "idle_gate_saving": 0.073822328448379,
+    "kv_active_gb_per_100_sessions": 399.19101018265815,
+    "kv_gb_per_active_request": 5.748975837256843,
+    "kv_gb_per_waiting_session": 5.220170045411728,
+    "kv_in_use_gb_per_100_sessions": 473.5947604122561,
+    "kv_in_use_tokens_per_session": 28905.93020094337,
+    "kv_parked_gb_per_100_sessions": 5.525214103137014,
+    "kv_parked_share_of_in_use": 0.011666543984412768,
+    "kv_peak_frac": 0.9900863757884262,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 162.7973644174248,
+    "kv_waiting_share_of_demand": 0.28968101792723594,
+    "sessions_in_flight": 872.0383751649908,
+    "sessions_waiting_share": 0.3118621864828247,
+    "static_share_of_energy": 0.7515562353609458,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.45857048382869403,
+    "usd_per_task": 0.24600978554282232,
+    "window": "steady"
+   }
+  }
+ },
+ "mixes": {
+  "mix-calls": {
+   "capacity": null,
+   "capacity_status": "no-pass",
+   "interactive_call_share": 0.7636912009399324,
+   "interactive_calls_per_session": 4.820833333333334,
+   "interactive_session_share": 0.9748305683694894,
+   "label": "today by model calls: 76% of calls interactive (timed unattended)",
+   "light_tool_share_capacity": 0.2552593481104587,
+   "light_tool_share_speed": 0.3750971269631458,
+   "mix": "mix-calls",
+   "pair": null,
+   "speed": {
+    "bracket": [
+     340,
+     360
+    ],
+    "busy_frac": 0.7490851591655466,
+    "devices": 560,
+    "idle_frac": 0.25091484083445337,
+    "idle_gate_saving": 0.38705369349455,
+    "kv_active_gb_per_100_sessions": 445.26939354550325,
+    "kv_gb_per_active_request": 4.85166173144582,
+    "kv_gb_per_waiting_session": 4.754546467969722,
+    "kv_in_use_gb_per_100_sessions": 312.14159275177553,
+    "kv_in_use_tokens_per_session": 19051.610885728485,
+    "kv_parked_gb_per_100_sessions": 8.398383376871264,
+    "kv_parked_share_of_in_use": 0.0269056850220852,
+    "kv_peak_frac": 0.20069064221837712,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 39.0981694574231,
+    "kv_waiting_share_of_demand": 0.08072004081988224,
+    "sessions_in_flight": 295.9714835812388,
+    "sessions_waiting_share": 0.08223322607280928,
+    "static_share_of_energy": 0.9488473332063189,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.3553369791209381,
+    "usd_per_task": 0.10494315503085251,
+    "window": "steady"
+   },
+   "speed_status": "bracketed",
+   "unattended_calls_per_session": 57.775,
+   "unattended_preset": "agent-timed-public-unattended"
+  },
+  "mix-calls-first10": {
+   "capacity": {
+    "bracket": [
+     12,
+     13
+    ],
+    "busy_frac": 0.7353939665497149,
+    "devices": 6,
+    "idle_frac": 0.2646060334502851,
+    "idle_gate_saving": 0.05274163309622249,
+    "kv_active_gb_per_100_sessions": 418.3518402064212,
+    "kv_gb_per_active_request": 5.411351082954511,
+    "kv_gb_per_waiting_session": 4.864356033093397,
+    "kv_in_use_gb_per_100_sessions": 973.8678012390743,
+    "kv_in_use_tokens_per_session": 59440.17341547085,
+    "kv_parked_gb_per_100_sessions": 70.8546538398296,
+    "kv_parked_share_of_in_use": 0.0727559261633659,
+    "kv_peak_frac": 0.2020688583542365,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 110.37197951785826,
+    "kv_waiting_share_of_demand": 0.20875166845219004,
+    "sessions_in_flight": 4.14422267854959,
+    "sessions_waiting_share": 0.22689946781644035,
+    "static_share_of_energy": 0.3986427097561379,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.2268994678164404,
+    "usd_per_task": 0.08497462087055657,
+    "window": "whole run"
+   },
+   "capacity_status": "bracketed",
+   "interactive_call_share": 0.7636912009399324,
+   "interactive_calls_per_session": 4.820833333333334,
+   "interactive_session_share": 0.9748305683694894,
+   "label": "today by model calls: 76% of calls interactive (timed unattended); 10 s for a session's first call",
+   "light_tool_share_capacity": 0.2552593481104587,
+   "light_tool_share_speed": 0.3750971269631458,
+   "mix": "mix-calls-first10",
+   "pair": {
+    "bracket_capacity": [
+     12,
+     13
+    ],
+    "bracket_speed": [
+     520,
+     560
+    ],
+    "cost_capacity": 0.08497462087055657,
+    "cost_speed": 0.0735344029789312,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": true,
+    "in_flight_capacity": 4.14422267854959,
+    "in_flight_speed": 460.90859393063255,
+    "lat_capacity_s": 88.5418866246888,
+    "lat_ratio": 0.6395998887451031,
+    "lat_saved_frac": 0.3604001112548969,
+    "lat_speed_s": 56.63138083443249,
+    "ratio": 0.8653690034221809,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.2552593481104587,
+    "tool_share_light_speed": 0.3750971269631458,
+    "v_star": null
+   },
+   "speed": {
+    "bracket": [
+     520,
+     560
+    ],
+    "busy_frac": 0.781128551100149,
+    "devices": 560,
+    "idle_frac": 0.218871448899851,
+    "idle_gate_saving": 0.3542298730262521,
+    "kv_active_gb_per_100_sessions": 448.08489400682873,
+    "kv_gb_per_active_request": 4.807699259773108,
+    "kv_gb_per_waiting_session": 4.830236214498202,
+    "kv_in_use_gb_per_100_sessions": 274.2994069114342,
+    "kv_in_use_tokens_per_session": 16741.90716012172,
+    "kv_parked_gb_per_100_sessions": 8.166358143224056,
+    "kv_parked_share_of_in_use": 0.029771694496812415,
+    "kv_peak_frac": 0.30501125208484314,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 32.83824893475287,
+    "kv_waiting_share_of_demand": 0.06828169826450166,
+    "sessions_in_flight": 460.90859393063255,
+    "sessions_waiting_share": 0.0679847681903986,
+    "static_share_of_energy": 0.9280064504820751,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.3296679845954346,
+    "usd_per_task": 0.0735344029789312,
+    "window": "steady"
+   },
+   "speed_status": "bracketed",
+   "steady_check": {
+    "cost_capacity": 0.07169285263120176,
+    "in_flight": 8.575344818157737,
+    "ratio": 1.0256866658271033
+   },
+   "unattended_calls_per_session": 57.775,
+   "unattended_preset": "agent-timed-public-unattended"
+  },
+  "mix-int80": {
+   "capacity": {
+    "bracket": [
+     55,
+     60
+    ],
+    "busy_frac": 0.7744171505253068,
+    "devices": 6,
+    "idle_frac": 0.2255828494746932,
+    "idle_gate_saving": 0.04197659826552783,
+    "kv_active_gb_per_100_sessions": 428.4743532404411,
+    "kv_gb_per_active_request": 4.442077249802236,
+    "kv_gb_per_waiting_session": 4.432953406048244,
+    "kv_in_use_gb_per_100_sessions": 243.25731102476777,
+    "kv_in_use_tokens_per_session": 14847.24798735155,
+    "kv_parked_gb_per_100_sessions": 4.4787467808635855,
+    "kv_parked_share_of_in_use": 0.018411560836531535,
+    "kv_peak_frac": 0.9919199094319519,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 15.701056042102241,
+    "kv_waiting_share_of_demand": 0.03534877373662683,
+    "sessions_in_flight": 51.48688371498033,
+    "sessions_waiting_share": 0.0354189512136085,
+    "static_share_of_energy": 0.37216125572735004,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.24405261918407994,
+    "usd_per_task": 0.02520746852133555,
+    "window": "steady"
+   },
+   "capacity_status": "bracketed",
+   "interactive_call_share": 0.25024332215853795,
+   "interactive_calls_per_session": 4.820833333333334,
+   "interactive_session_share": 0.8,
+   "label": "mostly interactive: 80% interactive (timed unattended)",
+   "light_tool_share_capacity": 0.3556680913791633,
+   "light_tool_share_speed": 0.47079404692753407,
+   "mix": "mix-int80",
+   "pair": {
+    "bracket_capacity": [
+     55,
+     60
+    ],
+    "bracket_speed": [
+     1040,
+     1120
+    ],
+    "cost_capacity": 0.02520746852133555,
+    "cost_speed": 0.07504969678748165,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": false,
+    "in_flight_capacity": 51.48688371498033,
+    "in_flight_speed": 933.3995714161766,
+    "lat_capacity_s": 119.94003893537223,
+    "lat_ratio": 0.6756226871550881,
+    "lat_saved_frac": 0.3243773128449119,
+    "lat_speed_s": 81.03421140300208,
+    "ratio": 2.9772801947152976,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.3556680913791633,
+    "tool_share_light_speed": 0.47079404692753407,
+    "v_star": 4.611957465982086
+   },
+   "speed": {
+    "bracket": [
+     1040,
+     1120
+    ],
+    "busy_frac": 0.9620290699069562,
+    "devices": 560,
+    "idle_frac": 0.03797093009304375,
+    "idle_gate_saving": 0.24489499674734908,
+    "kv_active_gb_per_100_sessions": 427.66462589200813,
+    "kv_gb_per_active_request": 4.536311564872893,
+    "kv_gb_per_waiting_session": 4.400319335113331,
+    "kv_in_use_gb_per_100_sessions": 214.14641549479433,
+    "kv_in_use_tokens_per_session": 13070.459930102194,
+    "kv_parked_gb_per_100_sessions": 6.425935186855147,
+    "kv_parked_share_of_in_use": 0.03000720405245987,
+    "kv_peak_frac": 0.7103450697143808,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 25.357093018903626,
+    "kv_waiting_share_of_demand": 0.05597323916359556,
+    "sessions_in_flight": 933.3995714161766,
+    "sessions_waiting_share": 0.057625574618098814,
+    "static_share_of_energy": 0.8715372145658645,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.38648870005766,
+    "usd_per_task": 0.07504969678748165,
+    "window": "steady"
+   },
+   "speed_status": "bracketed",
+   "unattended_calls_per_session": 57.775,
+   "unattended_preset": "agent-timed-public-unattended"
+  },
+  "mix-int80-first10": {
+   "capacity": {
+    "bracket": [
+     55,
+     60
+    ],
+    "busy_frac": 0.7744171505253068,
+    "devices": 6,
+    "idle_frac": 0.2255828494746932,
+    "idle_gate_saving": 0.04197659826552783,
+    "kv_active_gb_per_100_sessions": 428.4743532404411,
+    "kv_gb_per_active_request": 4.442077249802236,
+    "kv_gb_per_waiting_session": 4.432953406048244,
+    "kv_in_use_gb_per_100_sessions": 243.25731102476777,
+    "kv_in_use_tokens_per_session": 14847.24798735155,
+    "kv_parked_gb_per_100_sessions": 4.4787467808635855,
+    "kv_parked_share_of_in_use": 0.018411560836531535,
+    "kv_peak_frac": 0.9919199094319519,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 15.701056042102241,
+    "kv_waiting_share_of_demand": 0.03534877373662683,
+    "sessions_in_flight": 51.48688371498033,
+    "sessions_waiting_share": 0.0354189512136085,
+    "static_share_of_energy": 0.37216125572735004,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.24405261918407994,
+    "usd_per_task": 0.02520746852133555,
+    "window": "steady"
+   },
+   "capacity_status": "bracketed",
+   "interactive_call_share": 0.25024332215853795,
+   "interactive_calls_per_session": 4.820833333333334,
+   "interactive_session_share": 0.8,
+   "label": "mostly interactive: 80% interactive (timed unattended); 10 s for a session's first call",
+   "light_tool_share_capacity": 0.3556680913791633,
+   "light_tool_share_speed": 0.47079404692753407,
+   "mix": "mix-int80-first10",
+   "pair": {
+    "bracket_capacity": [
+     55,
+     60
+    ],
+    "bracket_speed": [
+     1040,
+     1120
+    ],
+    "cost_capacity": 0.02520746852133555,
+    "cost_speed": 0.07504969678748165,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": false,
+    "in_flight_capacity": 51.48688371498033,
+    "in_flight_speed": 933.3995714161766,
+    "lat_capacity_s": 119.94003893537223,
+    "lat_ratio": 0.6756226871550881,
+    "lat_saved_frac": 0.3243773128449119,
+    "lat_speed_s": 81.03421140300208,
+    "ratio": 2.9772801947152976,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.3556680913791633,
+    "tool_share_light_speed": 0.47079404692753407,
+    "v_star": 4.611957465982086
+   },
+   "speed": {
+    "bracket": [
+     1040,
+     1120
+    ],
+    "busy_frac": 0.9620290699069562,
+    "devices": 560,
+    "idle_frac": 0.03797093009304375,
+    "idle_gate_saving": 0.24489499674734908,
+    "kv_active_gb_per_100_sessions": 427.66462589200813,
+    "kv_gb_per_active_request": 4.536311564872893,
+    "kv_gb_per_waiting_session": 4.400319335113331,
+    "kv_in_use_gb_per_100_sessions": 214.14641549479433,
+    "kv_in_use_tokens_per_session": 13070.459930102194,
+    "kv_parked_gb_per_100_sessions": 6.425935186855147,
+    "kv_parked_share_of_in_use": 0.03000720405245987,
+    "kv_peak_frac": 0.7103450697143808,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 25.357093018903626,
+    "kv_waiting_share_of_demand": 0.05597323916359556,
+    "sessions_in_flight": 933.3995714161766,
+    "sessions_waiting_share": 0.057625574618098814,
+    "static_share_of_energy": 0.8715372145658645,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.38648870005766,
+    "usd_per_task": 0.07504969678748165,
+    "window": "steady"
+   },
+   "speed_status": "bracketed",
+   "unattended_calls_per_session": 57.775,
+   "unattended_preset": "agent-timed-public-unattended"
+  },
+  "mix-int80-sub": {
+   "capacity": {
+    "bracket": [
+     13,
+     15
+    ],
+    "busy_frac": 0.3148511176886418,
+    "devices": 6,
+    "idle_frac": 0.6851488823113582,
+    "idle_gate_saving": 0.208721920195707,
+    "kv_active_gb_per_100_sessions": 512.2673615105521,
+    "kv_gb_per_active_request": 11.107308923183503,
+    "kv_gb_per_waiting_session": 14.41750100663383,
+    "kv_in_use_gb_per_100_sessions": 3232.055494745233,
+    "kv_in_use_tokens_per_session": 197269.01213044635,
+    "kv_parked_gb_per_100_sessions": 15.99389196819331,
+    "kv_parked_share_of_in_use": 0.0049485202200879996,
+    "kv_peak_frac": 0.3412728362449777,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 776.8171946533079,
+    "kv_waiting_share_of_demand": 0.6026115129057243,
+    "sessions_in_flight": 2.065242379488211,
+    "sessions_waiting_share": 0.5388015539557626,
+    "static_share_of_energy": 0.6092746425903258,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.5388015539557629,
+    "usd_per_task": 0.5689214155359464,
+    "window": "whole run"
+   },
+   "capacity_status": "bracketed",
+   "interactive_call_share": 0.4401750047555641,
+   "interactive_calls_per_session": 4.820833333333334,
+   "interactive_session_share": 0.8,
+   "label": "mostly interactive: 80% interactive (sub-agent as the unattended part)",
+   "light_tool_share_capacity": 0.4972345628516932,
+   "light_tool_share_speed": 0.6280876282306843,
+   "mix": "mix-int80-sub",
+   "pair": {
+    "bracket_capacity": [
+     13,
+     15
+    ],
+    "bracket_speed": [
+     720,
+     760
+    ],
+    "cost_capacity": 0.5689214155359464,
+    "cost_speed": 0.13184190648816974,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": true,
+    "in_flight_capacity": 2.065242379488211,
+    "in_flight_speed": 645.2156788069044,
+    "lat_capacity_s": 128.91666986214125,
+    "lat_ratio": 0.6015615835073133,
+    "lat_saved_frac": 0.39843841649268674,
+    "lat_speed_s": 77.55131606275921,
+    "ratio": 0.23174010133538295,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.4972345628516932,
+    "tool_share_light_speed": 0.6280876282306843,
+    "v_star": null
+   },
+   "speed": {
+    "bracket": [
+     720,
+     760
+    ],
+    "busy_frac": 0.7974958285925065,
+    "devices": 560,
+    "idle_frac": 0.20250417140749355,
+    "idle_gate_saving": 0.35186897502843567,
+    "kv_active_gb_per_100_sessions": 519.2112216840549,
+    "kv_gb_per_active_request": 5.668796357520422,
+    "kv_gb_per_waiting_session": 6.584536687392939,
+    "kv_in_use_gb_per_100_sessions": 257.1006001232014,
+    "kv_in_use_tokens_per_session": 15692.175300488365,
+    "kv_parked_gb_per_100_sessions": 8.8608028630566,
+    "kv_parked_share_of_in_use": 0.03446434142437064,
+    "kv_peak_frac": 0.45191077391458123,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 55.43097664108247,
+    "kv_waiting_share_of_demand": 0.0964617231429272,
+    "sessions_in_flight": 645.2156788069044,
+    "sessions_waiting_share": 0.08418356411805435,
+    "static_share_of_energy": 0.9323802028458165,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.5731751937741659,
+    "usd_per_task": 0.13184190648816974,
+    "window": "steady"
+   },
+   "speed_status": "bracketed",
+   "steady_check": {
+    "cost_capacity": 0.14942600113634055,
+    "in_flight": 9.312962379025237,
+    "ratio": 0.8823223902503649
+   },
+   "unattended_calls_per_session": 24.525,
+   "unattended_preset": "agent-measured-subagent"
+  },
+  "mix-int80-sub-first10": {
+   "capacity": {
+    "bracket": [
+     13,
+     15
+    ],
+    "busy_frac": 0.3148511176886418,
+    "devices": 6,
+    "idle_frac": 0.6851488823113582,
+    "idle_gate_saving": 0.208721920195707,
+    "kv_active_gb_per_100_sessions": 512.2673615105521,
+    "kv_gb_per_active_request": 11.107308923183503,
+    "kv_gb_per_waiting_session": 14.41750100663383,
+    "kv_in_use_gb_per_100_sessions": 3232.055494745233,
+    "kv_in_use_tokens_per_session": 197269.01213044635,
+    "kv_parked_gb_per_100_sessions": 15.99389196819331,
+    "kv_parked_share_of_in_use": 0.0049485202200879996,
+    "kv_peak_frac": 0.3412728362449777,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 776.8171946533079,
+    "kv_waiting_share_of_demand": 0.6026115129057243,
+    "sessions_in_flight": 2.065242379488211,
+    "sessions_waiting_share": 0.5388015539557626,
+    "static_share_of_energy": 0.6092746425903258,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.5388015539557629,
+    "usd_per_task": 0.5689214155359464,
+    "window": "whole run"
+   },
+   "capacity_status": "bracketed",
+   "interactive_call_share": 0.4401750047555641,
+   "interactive_calls_per_session": 4.820833333333334,
+   "interactive_session_share": 0.8,
+   "label": "mostly interactive: 80% interactive (sub-agent as the unattended part); 10 s for a session's first call",
+   "light_tool_share_capacity": 0.4972345628516932,
+   "light_tool_share_speed": 0.6280876282306843,
+   "mix": "mix-int80-sub-first10",
+   "pair": {
+    "bracket_capacity": [
+     13,
+     15
+    ],
+    "bracket_speed": [
+     720,
+     760
+    ],
+    "cost_capacity": 0.5689214155359464,
+    "cost_speed": 0.13184190648816974,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": true,
+    "in_flight_capacity": 2.065242379488211,
+    "in_flight_speed": 645.2156788069044,
+    "lat_capacity_s": 128.91666986214125,
+    "lat_ratio": 0.6015615835073133,
+    "lat_saved_frac": 0.39843841649268674,
+    "lat_speed_s": 77.55131606275921,
+    "ratio": 0.23174010133538295,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.4972345628516932,
+    "tool_share_light_speed": 0.6280876282306843,
+    "v_star": null
+   },
+   "speed": {
+    "bracket": [
+     720,
+     760
+    ],
+    "busy_frac": 0.7974958285925065,
+    "devices": 560,
+    "idle_frac": 0.20250417140749355,
+    "idle_gate_saving": 0.35186897502843567,
+    "kv_active_gb_per_100_sessions": 519.2112216840549,
+    "kv_gb_per_active_request": 5.668796357520422,
+    "kv_gb_per_waiting_session": 6.584536687392939,
+    "kv_in_use_gb_per_100_sessions": 257.1006001232014,
+    "kv_in_use_tokens_per_session": 15692.175300488365,
+    "kv_parked_gb_per_100_sessions": 8.8608028630566,
+    "kv_parked_share_of_in_use": 0.03446434142437064,
+    "kv_peak_frac": 0.45191077391458123,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 55.43097664108247,
+    "kv_waiting_share_of_demand": 0.0964617231429272,
+    "sessions_in_flight": 645.2156788069044,
+    "sessions_waiting_share": 0.08418356411805435,
+    "static_share_of_energy": 0.9323802028458165,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.5731751937741659,
+    "usd_per_task": 0.13184190648816974,
+    "window": "steady"
+   },
+   "speed_status": "bracketed",
+   "steady_check": {
+    "cost_capacity": 0.08962545060597676,
+    "in_flight": 16.354199773080556,
+    "ratio": 1.4710320070555687
+   },
+   "unattended_calls_per_session": 24.525,
+   "unattended_preset": "agent-measured-subagent"
+  },
+  "mix-today": {
+   "capacity": {
+    "bracket": [
+     42,
+     45
+    ],
+    "busy_frac": 0.9148191370373969,
+    "devices": 6,
+    "idle_frac": 0.08518086296260308,
+    "idle_gate_saving": 0.013818706482859102,
+    "kv_active_gb_per_100_sessions": 316.3869074656969,
+    "kv_gb_per_active_request": 3.758276881496274,
+    "kv_gb_per_waiting_session": 3.5286481575533073,
+    "kv_in_use_gb_per_100_sessions": 280.0763967153639,
+    "kv_in_use_tokens_per_session": 17094.506635459224,
+    "kv_parked_gb_per_100_sessions": 3.9967239829250745,
+    "kv_parked_share_of_in_use": 0.014270120687773866,
+    "kv_peak_frac": 0.9929632178294746,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 56.014864545552115,
+    "kv_waiting_share_of_demand": 0.15041513965690823,
+    "sessions_in_flight": 37.70630416028682,
+    "sessions_waiting_share": 0.15874312780561176,
+    "static_share_of_energy": 0.3244556582838534,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.36020579375435846,
+    "usd_per_task": 0.079427204354906,
+    "window": "steady"
+   },
+   "capacity_status": "bracketed",
+   "interactive_call_share": 0.025680698188952838,
+   "interactive_calls_per_session": 4.820833333333334,
+   "interactive_session_share": 0.240052800301716,
+   "label": "today: TraceLab's own session ratio, 24% interactive (timed unattended)",
+   "light_tool_share_capacity": 0.44015728937226273,
+   "light_tool_share_speed": 0.5461070801122889,
+   "mix": "mix-today",
+   "pair": {
+    "bracket_capacity": [
+     42,
+     45
+    ],
+    "bracket_speed": [
+     1120,
+     1200
+    ],
+    "cost_capacity": 0.079427204354906,
+    "cost_speed": 0.17165773599723436,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": false,
+    "in_flight_capacity": 37.70630416028682,
+    "in_flight_speed": 1002.5548748570657,
+    "lat_capacity_s": 571.6052870998456,
+    "lat_ratio": 0.7174652491574633,
+    "lat_saved_frac": 0.28253475084253665,
+    "lat_speed_s": 410.10692972881407,
+    "ratio": 2.1611957438437974,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.44015728937226273,
+    "tool_share_light_speed": 0.5461070801122889,
+    "v_star": 2.055933690703528
+   },
+   "speed": {
+    "bracket": [
+     1120,
+     1200
+    ],
+    "busy_frac": 0.9989300213610838,
+    "devices": 560,
+    "idle_frac": 0.0010699786389162247,
+    "idle_gate_saving": 0.08412073919743937,
+    "kv_active_gb_per_100_sessions": 334.7290212901218,
+    "kv_gb_per_active_request": 4.092102895212787,
+    "kv_gb_per_waiting_session": 3.889152189992634,
+    "kv_in_use_gb_per_100_sessions": 303.2460123678038,
+    "kv_in_use_tokens_per_session": 18508.667747058338,
+    "kv_parked_gb_per_100_sessions": 6.536184195206149,
+    "kv_parked_share_of_in_use": 0.021554064781166792,
+    "kv_peak_frac": 0.9900907101816631,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 72.85589647823622,
+    "kv_waiting_share_of_demand": 0.17875022676781743,
+    "sessions_in_flight": 1002.5548748570657,
+    "sessions_waiting_share": 0.18733105036543765,
+    "static_share_of_energy": 0.7628610680534864,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.4412747466287513,
+    "usd_per_task": 0.17165773599723436,
+    "window": "steady"
+   },
+   "speed_status": "bracketed",
+   "unattended_calls_per_session": 57.775,
+   "unattended_preset": "agent-timed-public-unattended"
+  },
+  "mix-today-sub": {
+   "capacity": {
+    "bracket": [
+     37,
+     40
+    ],
+    "busy_frac": 0.7180638443952829,
+    "devices": 6,
+    "idle_frac": 0.2819361556047171,
+    "idle_gate_saving": 0.054679640737514905,
+    "kv_active_gb_per_100_sessions": 666.0476324632103,
+    "kv_gb_per_active_request": 7.88945255250073,
+    "kv_gb_per_waiting_session": 8.283808489131287,
+    "kv_in_use_gb_per_100_sessions": 437.9224412704321,
+    "kv_in_use_tokens_per_session": 26728.66462832227,
+    "kv_parked_gb_per_100_sessions": 13.832500413768564,
+    "kv_parked_share_of_in_use": 0.03158664436935426,
+    "kv_peak_frac": 0.9968478767564208,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 129.04068617703714,
+    "kv_waiting_share_of_demand": 0.16229729849096677,
+    "sessions_in_flight": 34.178707488009884,
+    "sessions_waiting_share": 0.15577458888184592,
+    "static_share_of_energy": 0.3878866874681897,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.5451930680370838,
+    "usd_per_task": 0.1218251236394331,
+    "window": "steady"
+   },
+   "capacity_status": "bracketed",
+   "interactive_call_share": 0.05846208146001175,
+   "interactive_calls_per_session": 4.820833333333334,
+   "interactive_session_share": 0.240052800301716,
+   "label": "today: TraceLab's own session ratio, 24% interactive (sub-agent as the unattended part)",
+   "light_tool_share_capacity": 0.5984351349893604,
+   "light_tool_share_speed": 0.7181730715019451,
+   "mix": "mix-today-sub",
+   "pair": {
+    "bracket_capacity": [
+     37,
+     40
+    ],
+    "bracket_speed": [
+     1600,
+     1760
+    ],
+    "cost_capacity": 0.1218251236394331,
+    "cost_speed": 0.19347035215081068,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": false,
+    "in_flight_capacity": 34.178707488009884,
+    "in_flight_speed": 1467.68069044533,
+    "lat_capacity_s": 923.5640289896401,
+    "lat_ratio": 0.8616420932726272,
+    "lat_saved_frac": 0.1383579067273728,
+    "lat_speed_s": 795.7816432099348,
+    "ratio": 1.5880989599766515,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.5984351349893604,
+    "tool_share_light_speed": 0.7181730715019451,
+    "v_star": 2.0184536473251806
+   },
+   "speed": {
+    "bracket": [
+     1600,
+     1760
+    ],
+    "busy_frac": 0.9043770091061445,
+    "devices": 560,
+    "idle_frac": 0.09562299089385551,
+    "idle_gate_saving": 0.10982367474729547,
+    "kv_active_gb_per_100_sessions": 664.1815473629005,
+    "kv_gb_per_active_request": 8.01444982283228,
+    "kv_gb_per_waiting_session": 8.415085249124887,
+    "kv_in_use_gb_per_100_sessions": 398.04473043209737,
+    "kv_in_use_tokens_per_session": 24294.72231641219,
+    "kv_parked_gb_per_100_sessions": 24.18644607256466,
+    "kv_parked_share_of_in_use": 0.0607631359578836,
+    "kv_peak_frac": 0.9902428473842804,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 144.12511550718457,
+    "kv_waiting_share_of_demand": 0.17830499503175454,
+    "sessions_in_flight": 1467.68069044533,
+    "sessions_waiting_share": 0.17126994111220994,
+    "static_share_of_energy": 0.7694216536033613,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.5605603085392328,
+    "usd_per_task": 0.19347035215081068,
+    "window": "steady"
+   },
+   "speed_status": "bracketed",
+   "unattended_calls_per_session": 24.525,
+   "unattended_preset": "agent-measured-subagent"
+  },
+  "mix-unatt80": {
+   "capacity": {
+    "bracket": [
+     42,
+     45
+    ],
+    "busy_frac": 0.8999065271997837,
+    "devices": 6,
+    "idle_frac": 0.1000934728002163,
+    "idle_gate_saving": 0.016312504385759312,
+    "kv_active_gb_per_100_sessions": 330.7390467769696,
+    "kv_gb_per_active_request": 4.013234549341303,
+    "kv_gb_per_waiting_session": 3.752889002420799,
+    "kv_in_use_gb_per_100_sessions": 309.09803882593434,
+    "kv_in_use_tokens_per_session": 18865.84709630947,
+    "kv_parked_gb_per_100_sessions": 4.067696668498501,
+    "kv_parked_share_of_in_use": 0.013159891547513783,
+    "kv_peak_frac": 0.9925192568092521,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 69.41844957654317,
+    "kv_waiting_share_of_demand": 0.17347781863173328,
+    "sessions_in_flight": 37.66229827192976,
+    "sessions_waiting_share": 0.18497336194000097,
+    "static_share_of_energy": 0.3259454174063602,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.349459072747942,
+    "usd_per_task": 0.08402278626549374,
+    "window": "steady"
+   },
+   "capacity_status": "bracketed",
+   "interactive_call_share": 0.020434114551138277,
+   "interactive_calls_per_session": 4.820833333333334,
+   "interactive_session_share": 0.2,
+   "label": "mostly unattended: 80% unattended (timed unattended)",
+   "light_tool_share_capacity": 0.4506170146784965,
+   "light_tool_share_speed": 0.5565609106804906,
+   "mix": "mix-unatt80",
+   "pair": {
+    "bracket_capacity": [
+     42,
+     45
+    ],
+    "bracket_speed": [
+     1040,
+     1120
+    ],
+    "cost_capacity": 0.08402278626549374,
+    "cost_speed": 0.1868872540810419,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": false,
+    "in_flight_capacity": 37.66229827192976,
+    "in_flight_speed": 942.84956123604,
+    "lat_capacity_s": 612.5596439476185,
+    "lat_ratio": 0.7680364206366959,
+    "lat_saved_frac": 0.23196357936330414,
+    "lat_speed_s": 470.46811636401776,
+    "ratio": 2.224244902930484,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.4506170146784965,
+    "tool_share_light_speed": 0.5565609106804906,
+    "v_star": 2.606151756079173
+   },
+   "speed": {
+    "bracket": [
+     1040,
+     1120
+    ],
+    "busy_frac": 0.9984880205231178,
+    "devices": 560,
+    "idle_frac": 0.001511979476882197,
+    "idle_gate_saving": 0.08884095123429121,
+    "kv_active_gb_per_100_sessions": 328.6110554609459,
+    "kv_gb_per_active_request": 4.133927614497943,
+    "kv_gb_per_waiting_session": 3.928996169799362,
+    "kv_in_use_gb_per_100_sessions": 306.05473490609165,
+    "kv_in_use_tokens_per_session": 18680.09856604563,
+    "kv_parked_gb_per_100_sessions": 6.1447631546432335,
+    "kv_parked_share_of_in_use": 0.0200773340642113,
+    "kv_peak_frac": 0.9900521340818541,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 83.23888104982633,
+    "kv_waiting_share_of_demand": 0.20210973383906095,
+    "sessions_in_flight": 942.84956123604,
+    "sessions_waiting_share": 0.21185788291078178,
+    "static_share_of_energy": 0.7672797311727741,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.454767711435245,
+    "usd_per_task": 0.1868872540810419,
+    "window": "steady"
+   },
+   "speed_status": "bracketed",
+   "unattended_calls_per_session": 57.775,
+   "unattended_preset": "agent-timed-public-unattended"
+  },
+  "mix-unatt80-sub": {
+   "capacity": {
+    "bracket": [
+     40,
+     42
+    ],
+    "busy_frac": 0.740660891933702,
+    "devices": 6,
+    "idle_frac": 0.259339108066298,
+    "idle_gate_saving": 0.049012828916914594,
+    "kv_active_gb_per_100_sessions": 661.2550831340279,
+    "kv_gb_per_active_request": 7.933014295422769,
+    "kv_gb_per_waiting_session": 8.337024837013896,
+    "kv_in_use_gb_per_100_sessions": 439.6160289855416,
+    "kv_in_use_tokens_per_session": 26832.033019137063,
+    "kv_parked_gb_per_100_sessions": 13.510191529159313,
+    "kv_parked_share_of_in_use": 0.03073179920289859,
+    "kv_peak_frac": 0.9960487469200204,
+    "kv_total_gb": 236.18650112,
+    "kv_waiting_gb_per_100_sessions": 138.7711692739169,
+    "kv_waiting_share_of_demand": 0.1734582694708317,
+    "sessions_in_flight": 37.301850876084366,
+    "sessions_waiting_share": 0.16645166829516259,
+    "static_share_of_energy": 0.3779825517436798,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.5432301009121797,
+    "usd_per_task": 0.11687107829247591,
+    "window": "steady"
+   },
+   "capacity_status": "bracketed",
+   "interactive_call_share": 0.04684020889842517,
+   "interactive_calls_per_session": 4.820833333333334,
+   "interactive_session_share": 0.2,
+   "label": "mostly unattended: 80% unattended (sub-agent as the unattended part)",
+   "light_tool_share_capacity": 0.6049772826950899,
+   "light_tool_share_speed": 0.7222896360770212,
+   "mix": "mix-unatt80-sub",
+   "pair": {
+    "bracket_capacity": [
+     40,
+     42
+    ],
+    "bracket_speed": [
+     1600,
+     1760
+    ],
+    "cost_capacity": 0.11687107829247591,
+    "cost_speed": 0.20573694486614344,
+    "devices_capacity": 6,
+    "devices_speed": 560,
+    "dominates": false,
+    "in_flight_capacity": 37.301850876084366,
+    "in_flight_speed": 1465.1691632013567,
+    "lat_capacity_s": 1112.8827230147513,
+    "lat_ratio": 0.7740257480670736,
+    "lat_saved_frac": 0.22597425193292642,
+    "lat_speed_s": 861.3998821924147,
+    "ratio": 1.760375174696995,
+    "status": [
+     "bracketed",
+     "bracketed"
+    ],
+    "tool_share_light_capacity": 0.6049772826950899,
+    "tool_share_light_speed": 0.7222896360770212,
+    "v_star": 1.2721230546747833
+   },
+   "speed": {
+    "bracket": [
+     1600,
+     1760
+    ],
+    "busy_frac": 0.9070679823415695,
+    "devices": 560,
+    "idle_frac": 0.09293201765843051,
+    "idle_gate_saving": 0.10478908057388321,
+    "kv_active_gb_per_100_sessions": 659.5510837920933,
+    "kv_gb_per_active_request": 8.27368198722806,
+    "kv_gb_per_waiting_session": 8.65417842408531,
+    "kv_in_use_gb_per_100_sessions": 433.702486774826,
+    "kv_in_use_tokens_per_session": 26471.099046315067,
+    "kv_parked_gb_per_100_sessions": 25.87316387093468,
+    "kv_parked_share_of_in_use": 0.059656480329032015,
+    "kv_peak_frac": 0.9903871826790711,
+    "kv_total_gb": 12095.99524864,
+    "kv_waiting_gb_per_100_sessions": 175.5348172032178,
+    "kv_waiting_share_of_demand": 0.21019971357917033,
+    "sessions_in_flight": 1465.1691632013567,
+    "sessions_waiting_share": 0.20283244532454933,
+    "static_share_of_energy": 0.7628152335287965,
+    "status": "bracketed",
+    "tool_share_at_probe": 0.5600482162779076,
+    "usd_per_task": 0.20573694486614344,
+    "window": "steady"
+   },
+   "speed_status": "bracketed",
+   "unattended_calls_per_session": 24.525,
+   "unattended_preset": "agent-measured-subagent"
+  }
+ },
+ "presets": {
+  "agent-measured": {
+   "gap_points": -23.468932187018993,
+   "gap_points_all_cells_median": -5.590439621715038,
+   "measured_tool_share": 0.5296331138287864,
+   "name": "author, interactive (`agent-measured`)",
+   "sim_light_tool_share_capacity_70b": 0.1801227270971101,
+   "sim_light_tool_share_speed_70b": 0.27894388719332897,
+   "sim_tool_share_70b_gpu": [
+    0.2720060023594218,
+    0.3178815815577712
+   ],
+   "sim_tool_share_all_stack_median": 0.47372871761163604,
+   "sim_tool_share_all_stack_per_cell": {
+    "llama3-70b|b200": 0.3178815815577712,
+    "llama3-70b|h100": 0.2720060023594218,
+    "llama3-70b|sram-asic": 0.7310256978139109,
+    "llama3-8b|b200": 0.5997545624709802,
+    "llama3-8b|h100": 0.3477028727522918,
+    "llama3-8b|sram-asic": 0.708559326084034
+   },
+   "sim_tool_share_all_stack_range": [
+    0.2720060023594218,
+    0.7310256978139109
+   ],
+   "within_5_points": false
+  },
+  "agent-measured-subagent": {
+   "gap_points": -2.3736879263252852,
+   "gap_points_all_cells_median": 6.303014368979431,
+   "measured_tool_share": 0.8359041680341319,
+   "name": "author, sub-agent",
+   "sim_light_tool_share_capacity_70b": 0.6097930500294182,
+   "sim_light_tool_share_speed_70b": 0.7255868670516735,
+   "sim_tool_share_70b_gpu": [
+    0.799307855223064,
+    0.825026722318694
+   ],
+   "sim_tool_share_all_stack_median": 0.8989343117239262,
+   "sim_tool_share_all_stack_per_cell": {
+    "llama3-70b|b200": 0.825026722318694,
+    "llama3-70b|h100": 0.799307855223064,
+    "llama3-70b|sram-asic": 0.9513965119285319,
+    "llama3-8b|b200": 0.932726474156749,
+    "llama3-8b|h100": 0.8651421492911034,
+    "llama3-8b|sram-asic": 0.9527628116215605
+   },
+   "sim_tool_share_all_stack_range": [
+    0.799307855223064,
+    0.9527628116215605
+   ],
+   "within_5_points": true
+  },
+  "agent-timed-public-interactive": {
+   "gap_points": 7.647442148630179,
+   "gap_points_all_cells_median": 27.411009008795318,
+   "measured_tool_share": 0.4571118349619978,
+   "name": "TraceLab, interactive",
+   "sim_light_tool_share_capacity_70b": 0.23143014921938143,
+   "sim_light_tool_share_speed_70b": 0.35149789687774746,
+   "sim_tool_share_70b_gpu": [
+    0.5110907158153635,
+    0.5560817970812356
+   ],
+   "sim_tool_share_all_stack_median": 0.731221925049951,
+   "sim_tool_share_all_stack_per_cell": {
+    "llama3-70b|b200": 0.5560817970812356,
+    "llama3-70b|h100": 0.5110907158153635,
+    "llama3-70b|sram-asic": 0.8792700598672157,
+    "llama3-8b|b200": 0.8097219944445416,
+    "llama3-8b|h100": 0.6527218556553603,
+    "llama3-8b|sram-asic": 0.8805925221842621
+   },
+   "sim_tool_share_all_stack_range": [
+    0.5110907158153635,
+    0.8805925221842621
+   ],
+   "within_5_points": false
+  },
+  "agent-timed-public-unattended": {
+   "gap_points": 8.54936996041133,
+   "gap_points_all_cells_median": 26.788119398394766,
+   "measured_tool_share": 0.4791666666666667,
+   "name": "TraceLab, unattended (50+ steps)",
+   "sim_light_tool_share_capacity_70b": 0.4522228583399692,
+   "sim_light_tool_share_speed_70b": 0.5558821099688689,
+   "sim_tool_share_70b_gpu": [
+    0.5410159588104044,
+    0.5883047737311555
+   ],
+   "sim_tool_share_all_stack_median": 0.7470478606506143,
+   "sim_tool_share_all_stack_per_cell": {
+    "llama3-70b|b200": 0.5883047737311555,
+    "llama3-70b|h100": 0.5410159588104044,
+    "llama3-70b|sram-asic": 0.8730142936125687,
+    "llama3-8b|b200": 0.8182459433098864,
+    "llama3-8b|h100": 0.6758497779913424,
+    "llama3-8b|sram-asic": 0.8576512153255761
+   },
+   "sim_tool_share_all_stack_range": [
+    0.5410159588104044,
+    0.8730142936125687
+   ],
+   "within_5_points": false
+  }
+ },
+ "rung": "R4 (system-level simulation; nothing measured on hardware)",
+ "steady_checks": [
+  {
+   "bracket_cost": 0.07893157539515312,
+   "bracket_in_flight": 4.776893460980353,
+   "bracket_lo": 13,
+   "bracket_window": "whole run",
+   "n": 200,
+   "preset": "agent-timed-public-interactive-first10",
+   "ratio_bracket": 0.8232473235168113,
+   "ratio_steady": 0.606850027962468,
+   "runs": [
+    {
+     "in_progress": 0.897517169594407,
+     "rate": 0.005,
+     "slo": 0.9139784946236559,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1.7246626052695242,
+     "rate": 0.01,
+     "slo": 0.9151732377538829,
+     "window": "steady"
+    },
+    {
+     "in_progress": 3.6014820682448483,
+     "rate": 0.02,
+     "slo": 0.9080047789725209,
+     "window": "steady"
+    },
+    {
+     "in_progress": 7.66338372409214,
+     "rate": 0.04,
+     "slo": 0.8984468339307049,
+     "window": "steady"
+    },
+    {
+     "in_progress": 5.01040720947533,
+     "rate": 0.028284,
+     "slo": 0.8984468339307049,
+     "window": "steady"
+    },
+    {
+     "in_progress": 4.36474624613462,
+     "rate": 0.023784,
+     "slo": 0.9032258064516129,
+     "window": "steady"
+    },
+    {
+     "in_progress": 4.767091390132229,
+     "rate": 0.025937,
+     "slo": 0.9008363201911589,
+     "window": "steady"
+    },
+    {
+     "in_progress": 4.800135895553188,
+     "rate": 0.027085,
+     "slo": 0.9044205495818399,
+     "window": "steady"
+    }
+   ],
+   "seed": 1,
+   "size": "70b",
+   "speed_cost": 0.0649802081850252,
+   "steady_cost": 0.10707786963971937,
+   "steady_in_flight": 4.800135895553188,
+   "steady_rate_fail": 0.0282842712474619,
+   "steady_rate_pass": 0.027085110938737854
+  },
+  {
+   "bracket_cost": 0.07888744026388844,
+   "bracket_in_flight": 4.733201472315458,
+   "bracket_lo": 13,
+   "bracket_window": "whole run",
+   "n": 200,
+   "preset": "agent-timed-public-interactive-first10",
+   "ratio_bracket": 0.817884852644867,
+   "ratio_steady": 0.6996998030210112,
+   "runs": [
+    {
+     "in_progress": 0.848041941854328,
+     "rate": 0.005,
+     "slo": 0.9127837514934289,
+     "window": "steady"
+    },
+    {
+     "in_progress": 1.832695407154858,
+     "rate": 0.01,
+     "slo": 0.9115890083632019,
+     "window": "steady"
+    },
+    {
+     "in_progress": 3.9060991083224024,
+     "rate": 0.02,
+     "slo": 0.9056152927120669,
+     "window": "steady"
+    },
+    {
+     "in_progress": 8.67706000047592,
+     "rate": 0.04,
+     "slo": 0.8948626045400239,
+     "window": "steady"
+    },
+    {
+     "in_progress": 5.737505243305176,
+     "rate": 0.028284,
+     "slo": 0.8936678614097969,
+     "window": "steady"
+    },
+    {
+     "in_progress": 4.867780127265101,
+     "rate": 0.023784,
+     "slo": 0.9020310633213859,
+     "window": "steady"
+    },
+    {
+     "in_progress": 5.139634983717232,
+     "rate": 0.025937,
+     "slo": 0.9020310633213859,
+     "window": "steady"
+    },
+    {
+     "in_progress": 5.484977315619501,
+     "rate": 0.027085,
+     "slo": 0.9020310633213859,
+     "window": "steady"
+    }
+   ],
+   "seed": 2,
+   "size": "70b",
+   "speed_cost": 0.06452084245576115,
+   "steady_cost": 0.09221217753268919,
+   "steady_in_flight": 5.484977315619501,
+   "steady_rate_fail": 0.0282842712474619,
+   "steady_rate_pass": 0.027085110938737854
+  },
+  {
+   "bracket_cost": 0.08497462087055657,
+   "bracket_in_flight": 4.14422267854959,
+   "bracket_lo": 12,
+   "bracket_window": "whole run",
+   "n": 200,
+   "preset": "mix-calls-first10",
+   "ratio_bracket": 0.8653690034221809,
+   "ratio_steady": 1.0256866658271033,
+   "runs": [
+    {
+     "in_progress": 0.9585790403662071,
+     "rate": 0.005,
+     "slo": 0.935771632471008,
+     "window": "steady"
+    },
+    {
+     "in_progress": 2.0063041245480053,
+     "rate": 0.01,
+     "slo": 0.9330954504906334,
+     "window": "steady"
+    },
+    {
+     "in_progress": 4.135405761145006,
+     "rate": 0.02,
+     "slo": 0.9250669045495094,
+     "window": "steady"
+    },
+    {
+     "in_progress": 9.688320411730563,
+     "rate": 0.04,
+     "slo": 0.8929527207850134,
+     "window": "steady"
+    },
+    {
+     "in_progress": 6.088856725316915,
+     "rate": 0.028284,
+     "slo": 0.9250669045495094,
+     "window": "steady"
+    },
+    {
+     "in_progress": 7.345877038399142,
+     "rate": 0.033636,
+     "slo": 0.9143621766280107,
+     "window": "steady"
+    },
+    {
+     "in_progress": 8.785872415227239,
+     "rate": 0.03668,
+     "slo": 0.9045495093666369,
+     "window": "steady"
+    },
+    {
+     "in_progress": 8.575344818157737,
+     "rate": 0.038304,
+     "slo": 0.9063336306868867,
+     "window": "steady"
+    }
+   ],
+   "seed": 1,
+   "size": "70b",
+   "speed_cost": 0.0735344029789312,
+   "steady_cost": 0.07169285263120176,
+   "steady_in_flight": 8.575344818157737,
+   "steady_rate_fail": 0.04,
+   "steady_rate_pass": 0.03830413122794295
+  },
+  {
+   "bracket_cost": 0.5689214155359464,
+   "bracket_in_flight": 2.065242379488211,
+   "bracket_lo": 13,
+   "bracket_window": "whole run",
+   "n": 200,
+   "preset": "mix-int80-sub",
+   "ratio_bracket": 0.23174010133538295,
+   "ratio_steady": 0.8823223902503649,
+   "runs": [
+    {
+     "in_progress": 2.3246808101965435,
+     "rate": 0.005,
+     "slo": 0.9206451612903226,
+     "window": "steady"
+    },
+    {
+     "in_progress": 5.135207262103895,
+     "rate": 0.01,
+     "slo": 0.912258064516129,
+     "window": "steady"
+    },
+    {
+     "in_progress": 9.929297348547843,
+     "rate": 0.02,
+     "slo": 0.8987096774193548,
+     "window": "steady"
+    },
+    {
+     "in_progress": 6.914341382762399,
+     "rate": 0.014142,
+     "slo": 0.9051612903225806,
+     "window": "steady"
+    },
+    {
+     "in_progress": 8.304883221015713,
+     "rate": 0.016818,
+     "slo": 0.9058064516129032,
+     "window": "steady"
+    },
+    {
+     "in_progress": 9.312962379025237,
+     "rate": 0.01834,
+     "slo": 0.9012903225806451,
+     "window": "steady"
+    },
+    {
+     "in_progress": 9.473032376770531,
+     "rate": 0.019152,
+     "slo": 0.8993548387096775,
+     "window": "steady"
+    }
+   ],
+   "seed": 1,
+   "size": "70b",
+   "speed_cost": 0.13184190648816974,
+   "steady_cost": 0.14942600113634055,
+   "steady_in_flight": 9.312962379025237,
+   "steady_rate_fail": 0.019152065613971474,
+   "steady_rate_pass": 0.018340080864093423
+  },
+  {
+   "bracket_cost": 0.5689214155359464,
+   "bracket_in_flight": 2.065242379488211,
+   "bracket_lo": 13,
+   "bracket_window": "whole run",
+   "n": 200,
+   "preset": "mix-int80-sub-first10",
+   "ratio_bracket": 0.23174010133538295,
+   "ratio_steady": 1.4710320070555687,
+   "runs": [
+    {
+     "in_progress": 2.3246808101965435,
+     "rate": 0.005,
+     "slo": 0.9438709677419355,
+     "window": "steady"
+    },
+    {
+     "in_progress": 5.135207262103895,
+     "rate": 0.01,
+     "slo": 0.9374193548387096,
+     "window": "steady"
+    },
+    {
+     "in_progress": 9.929297348547843,
+     "rate": 0.02,
+     "slo": 0.9258064516129032,
+     "window": "steady"
+    },
+    {
+     "in_progress": 23.13823774607269,
+     "rate": 0.04,
+     "slo": 0.8161290322580645,
+     "window": "steady"
+    },
+    {
+     "in_progress": 15.279047160384577,
+     "rate": 0.028284,
+     "slo": 0.9012903225806451,
+     "window": "steady"
+    },
+    {
+     "in_progress": 19.35409921883092,
+     "rate": 0.033636,
+     "slo": 0.86,
+     "window": "steady"
+    },
+    {
+     "in_progress": 17.25265345406185,
+     "rate": 0.030844,
+     "slo": 0.8948387096774194,
+     "window": "steady"
+    },
+    {
+     "in_progress": 16.354199773080556,
+     "rate": 0.029537,
+     "slo": 0.9096774193548387,
+     "window": "steady"
+    }
+   ],
+   "seed": 1,
+   "size": "70b",
+   "speed_cost": 0.13184190648816974,
+   "steady_cost": 0.08962545060597676,
+   "steady_in_flight": 16.354199773080556,
+   "steady_rate_fail": 0.030844216508158818,
+   "steady_rate_pass": 0.029536522918789988
+  }
+ ],
+ "title": "INV-24: what a new entrant should build for, given independently timed workloads and a changing usage mix",
+ "tool_share_band_20_48": {
+  "cells": [
+   {
+    "cell": "70B shape t=0, 30% tool share",
+    "cost_ratio": 1.6839958046317045,
+    "cost_ratio_max": 1.778532532594529,
+    "cost_ratio_min": 1.5944841143165633,
+    "source": "INV-20 map",
+    "tool_share": 0.3024066465899636
+   },
+   {
+    "cell": "70B shape t=0.2, 30% tool share",
+    "cost_ratio": 4.505395494099578,
+    "cost_ratio_max": 4.777984259321614,
+    "cost_ratio_min": 4.248358189680352,
+    "source": "INV-20 map",
+    "tool_share": 0.30061447225592935
+   },
+   {
+    "cell": "70B shape t=0.4, 30% tool share",
+    "cost_ratio": 7.244865463493227,
+    "cost_ratio_max": 7.817519911843584,
+    "cost_ratio_min": 6.714159500201235,
+    "source": "INV-20 map",
+    "tool_share": 0.3000980344734656
+   },
+   {
+    "cell": "70B shape t=0.6, 30% tool share",
+    "cost_ratio": 11.476254401193023,
+    "cost_ratio_max": 12.186543646715336,
+    "cost_ratio_min": 10.807364163209702,
+    "source": "INV-20 map",
+    "tool_share": 0.3013043466675569
+   },
+   {
+    "cell": "70B shape t=0.8, 30% tool share",
+    "cost_ratio": 13.616423814087993,
+    "cost_ratio_max": 13.75086478221802,
+    "cost_ratio_min": 13.48329726321084,
+    "source": "INV-20 map",
+    "tool_share": 0.30052333881583787
+   },
+   {
+    "cell": "70B shape t=1, 30% tool share",
+    "cost_ratio": 17.64669808431515,
+    "cost_ratio_max": 18.867565103515442,
+    "cost_ratio_min": 16.50482993276914,
+    "source": "INV-20 map",
+    "tool_share": 0.30067511927042734
+   },
+   {
+    "cell": "TraceLab, interactive (10 s for a session's first call)",
+    "cost_ratio": 0.8205617075423568,
+    "cost_ratio_max": 0.8232473235168113,
+    "cost_ratio_min": 0.817884852644867,
+    "source": "INV-24",
+    "tool_share": 0.23143014921938143
+   },
+   {
+    "cell": "TraceLab, unattended (50+ steps)",
+    "cost_ratio": 2.0509019045690464,
+    "cost_ratio_max": 2.0599377311861233,
+    "cost_ratio_min": 2.0419057132095886,
+    "source": "INV-24",
+    "tool_share": 0.4522228583399692
+   }
+  ],
+  "max_ratio": 18.867565103515442,
+  "min_ratio": 0.817884852644867,
+  "n": 8,
+  "speed_cheaper_cells": 1
+ }
+}

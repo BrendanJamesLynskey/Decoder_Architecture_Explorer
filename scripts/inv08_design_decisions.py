@@ -248,6 +248,45 @@ def _inv23():
 K23 = _inv23()
 
 
+def _inv24():
+    """Figures of INV-24 (usage mix and the independently timed workloads) for rows 1, 3, 4, 6 and 12, read from `inv24_usage_mix.json`. Empty when the file is not there."""
+    path = os.path.join(ROOT, "results", "investigation", "inv24_usage_mix.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    INT, UNA, SUB = "agent-timed-public-interactive", "agent-timed-public-unattended", "agent-measured-subagent"
+    cs, M, P = o["capacity_vs_speed"], o["mixes"], o["presets"]
+    x = lambda v: f"{v:.1f}x" if v < 10 else f"{v:.0f}x"                                           # noqa: E731
+    p = lambda v: f"{v * 100:.0f}%"                                                                # noqa: E731
+    d = lambda v: f"${v:.2f}"                                                                      # noqa: E731
+    dec = {r["finding"]: r for r in o["decisive"]["rows"]}
+    n_ok, n = sum(1 for r in o["decisive"]["rows"] if r["survives"]), len(o["decisive"]["rows"])
+    ig = dec["idle gating on energy per task"]["values"]
+    sram = {w: v["sram-asic"] for w, v in next(r for r in o["decisive"]["rows"] if r["kind"] == "idle_by_system")["values"].items()}
+    ie, un, sub = cs["70b"][INT + "-first10"], cs["70b"][UNA], cs["70b"][SUB]
+    r = lambda k: M[k]["pair"]["ratio"]                                                            # noqa: E731
+    kw = {k: M[k]["capacity"]["kv_waiting_gb_per_100_sessions"] for k in ("mix-int80", "mix-today", "mix-unatt80")}
+    sh = lambda q: f"{p(P[q]['measured_tool_share'])} measured, {p(sum(P[q]['sim_tool_share_70b_gpu']) / 2)} simulated (70B on H100 and B200)"   # noqa: E731
+    K = {}
+    K["r1"] = (f" INV-24 (R4, decisive cells of INV-13 on TraceLab's timed presets, {sh(INT)} for interactive and {sh(UNA)} for unattended 50+ steps; the author's sub-agent class as the heavy tail): "
+               f"{n_ok} of {n} decisive findings keep their sign on all five workloads (prefix caching, speculation, FP8 KV, idle gating and the `all` stack gain on every one); "
+               f"the best single lever, the best tool-wait KV policy and the claim that a KV policy adds under 10% of energy over a prefix cache do not hold at 20% to 48% tool share (they differ by workload), so those were checked only at 55% to 88% and are narrowed. "
+               f"The simulated tool shares sit 8 to 9 points above the measured ones for TraceLab and the author's interactive preset sits 23 points below; they are not within 5 points.")
+    K["r3"] = (f" INV-24 (R4, bracketing probe, 70B two seeds): on TraceLab unattended the capacity-first design is {x(un['cost_ratio'])} cheaper per successful task ({d(un['usd_capacity'])} against {d(un['usd_speed'])}) and {x(sub['cost_ratio'])} on the author's sub-agent class, so the winner holds there. "
+               f"On TraceLab interactive turns the winner changes: the capacity-first design misses a 2 s first token on every cold first call at any load, and with 10 s allowed for a session's first call (an assumption) it holds about {ie['in_flight_capacity']:.0f} sessions and the speed-first design is cheaper ({x(ie['cost_ratio'])}; {x(o['steady_checks'][0]['ratio_steady'])} to {x(o['steady_checks'][1]['ratio_steady'])} at steady arrivals); at 8B capacity-first still wins ({x(cs['8b'][INT + '-first10']['cost_ratio'])}). "
+               f"The cause is first-call prefill and the first-token target, not tool share.")
+    K["r4"] = (f" INV-24 (R4, 70B, FP8 KV, capacity-first design at its capacity point): the KV demand of sessions waiting for a tool rises from {kw['mix-int80']:.0f} GB per 100 sessions in flight at 80% interactive sessions to {kw['mix-today']:.0f} (today's TraceLab ratio) and {kw['mix-unatt80']:.0f} at 80% unattended; "
+               f"keeping KV over tool waits is the best single policy on both timed presets (the best alone on the earlier workloads varied).")
+    K["r6"] = (f" INV-24 (R4, median cell, tool shares 46% and 48%): idle gating saves {p(ig[INT])} of energy per task on TraceLab interactive and {p(ig[UNA])} on unattended, against 12% on the public preset at 87%, and {p(sram[INT])} and {p(sram[UNA])} on the SRAM chip ({p(sram['agent-public'])} there); "
+               f"the saving follows utilisation at 0.1 sessions a second rather than tool share, so it falls from the 87% preset as expected but not in the order of tool share. Still an assumed 50% of static power.")
+    K["r12"] = (f" INV-24 (R4): the cost ratio speed-first over capacity-first is {x(r('mix-int80'))} at 80% interactive sessions, {x(r('mix-today'))} at TraceLab's session ratio and {x(r('mix-unatt80'))} at 80% unattended (sub-agent as the unattended part {x(r('mix-today-sub'))} to {x(r('mix-unatt80-sub'))}): the lead narrows, not widens, with unattended share, and v* is {d(M['mix-int80']['pair']['v_star'])}, {d(M['mix-today']['pair']['v_star'])} and {d(M['mix-unatt80']['pair']['v_star'])} an hour. "
+                f"In an interactive-dominated mix (76% of calls) the speed-first design is at parity or cheaper, so the build case for a capacity-first chip rests on the share of unattended work.")
+    return K
+
+
+K24 = _inv24()
+
+
 ROWS = [
     dict(id=1, decision="What the workload looks like to the chip",
          answers_with="INV-01 trace generator; INV-03 statistics of recorded sessions (measured interactive, sub-agent, unattended and hardware-design classes); INV-11 statistics of three published trajectory datasets (second source); INV-23 statistics of TraceLab, a timed public corpus (third source)",
@@ -275,15 +314,16 @@ ROWS = [
                            "interactive model time is longer ({mti} s against {mta} s) and sub-agent calls are rarer ({fan}% of interactive steps against {afan}%). Call length by model: the author's 3.2 s against 4.8 s gap is the model "
                            "(Opus 5.5 sub-agent against interactive calls: model time {opus_sub_mt}, output {opus_sub_out}; Sonnet 5.5 sub-agent against one-brief: {son_mt}; Opus against Sonnet in the same unattended class: {tier_mt} on model time), "
                            "while in TraceLab unattended Opus calls have {tl_out} output and {tl_mt} model time against interactive ones (Sonnet {tl_son}, Codex gpt-5.5 {tl_cx} on output): unattended calls are somewhat simpler there for Opus, not for every model. "
-                           "No simulation has used the new timed presets (`agent-timed-public*`) yet.".format(**K23) if K23 else ""),
-         sources=["results/investigation/inv03_real_traces.md", "results/investigation/inv03_trace_stats.json", "model/agent_traces.py (INV-01)",
+                           "No simulation has used the new timed presets (`agent-timed-public*`) yet.".format(**K23) if K23 else "")
+                        + K24.get("r1", ""),
+         sources=["results/investigation/inv24_usage_mix.md", "results/investigation/inv03_real_traces.md", "results/investigation/inv03_trace_stats.json", "model/agent_traces.py (INV-01)",
                   "results/investigation/inv11_public_traces.md", "results/investigation/inv11_public_traces.json (preset fit_params.agent_public)",
                   "results/investigation/inv23_timed_public_traces.md", "results/investigation/inv23_timed_public_traces.json (presets agent-timed-public*)",
                   "results/investigation/inv15_speed_vs_capacity.md"],
          confidence="partial", next_step="Re-run INV-13's decisive cells on the timed presets (`agent-timed-public-interactive` and `-unattended`, with the author's `interactive` and `subagent` presets as the heavier-tail bracket) in INV-24 (usage mix) and the bottleneck analysis (RQ-17): "
                    "the public preset ran in INV-13 on borrowed waits (0.25x to 4x moves no sign) and a measured source now exists. Fan-out is still one author's measurement, and the unattended class is two populations that disagree (TraceLab's 4,030 unattended Claude sessions mix sub-agent files, headless runs and short tasks; "
                    "p90 tool wait 4 s against 170 s for the author's 783 sub-agent files): a source that labels sub-agent sessions would settle it.",
-         rqs=["RQ-5", "RQ-13", "RQ-14", "RQ-16"]),
+         rqs=["RQ-5", "RQ-13", "RQ-14", "RQ-15", "RQ-16"]),
     dict(id=2, decision="The metric: cost and energy per successful task",
          answers_with="Per-task metrics of the system simulator (`agent_metrics.py`): latency split into model, queue and tool time; energy per task with static power shared by latency; "
                       "cost per successful task from device-seconds and an assumed price per device-hour; success from an assumed parse-failure and retry model",
@@ -305,21 +345,21 @@ ROWS = [
                         "The generic chip's lead rests on an assumed price rule and reverses when DRAM cost doubles. "
                         "INV-13 (R4) re-ran the screen on a third workload, the public-trace preset: the four-stack chip is cheapest in all three models (8B $0.0047 against $0.0081 for B200, 70B $0.0317 against $0.0405), the best SRAM placement costs 1.1 to 37 times the best GPU, and the lead reverses at DRAM cost x2 as before; "
                         "on the measured workload the 8B winner is B200, so the 8B answer depends on the workload while 70B and Mixtral do not."
-                        + " " + K["r3"],
-         sources=["results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json",
+                        + " " + K["r3"] + K24.get("r3", ""),
+         sources=["results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "Disaggregated_Inference_Sim examples/memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md", "results/investigation/inv10_pipeline_overlap.json",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv16_model_churn.md"],
          confidence="assumed", next_step="Measure a pipelined multi-chip system, or saturation runs with many more sessions, to settle whether the pipeline bubbles can be filled; replace the price rule with quotes; run FP8 weights (not run here).",
-         rqs=["RQ-11"]),
+         rqs=["RQ-11", "RQ-15"]),
     dict(id=4, decision="Where the KV lives, and how much per session",
          answers_with="INV-08 memory-hierarchy sweep (KV in SRAM, in the DRAM tier of the weights, parked to host DRAM or a local LPDDR5X pool for tool waits); INV-02 and INV-06 KV policies",
          rungs=["R4"],
          current_answer="KV per token at FP8 is 65.5 kB (Llama-3-8B, Mixtral-8x7B) and 164 kB (Llama-3-70B): a 65,000-token context is 4.3 GB and 10.7 GB. Sessions per chip at the latency target (capacity estimate, R4, INV-08): Llama-3-8B 14.8 per H100 on the assumed trace and 6.3 on the 65,000-token trace; 70B 1.4 per H100 (4 H100 per instance) and 7.1 per B200 (2 B200 per instance) on the assumed trace. "
                         "Where KV is parked during a tool wait barely changes cost: host DRAM over PCIe Gen5 +3% (median) and a local LPDDR5X pool +0.5% against keeping it in device memory (41 matched pairs; range -64% to +18%). "
                         "KV in SRAM limits the all-SRAM placements: Llama-3-8B costs $0.62 per task with KV in SRAM against $0.165 with KV in attached HBM. Host memory for parking is assumed unlimited and each chip has its own link. "
-                        + K["r4"],
-         sources=["results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv06_screening.md", "results/investigation/inv16_model_churn.md"],
+                        + K["r4"] + K24.get("r4", ""),
+         sources=["results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv06_screening.md", "results/investigation/inv16_model_churn.md"],
          confidence="partial", next_step="Saturation runs with more than 60 sessions in place of the utilisation-law extrapolation; a finite parking tier with eviction.",
-         rqs=["RQ-2", "RQ-5", "RQ-6"]),
+         rqs=["RQ-2", "RQ-5", "RQ-6", "RQ-15"]),
     dict(id=5, decision="Which levers go in silicon and which stay in software",
          answers_with="INV-06 screening: every simulator lever ranked, sensitivity to the uncertain inputs, routed to the rung that verifies it",
          rungs=["R4"],
@@ -338,10 +378,11 @@ ROWS = [
                         "never worse and save 1% of energy per task on H100 and B200 but 5% to 12% on the SRAM chip and up to 31% with tool waits x4 (R4, INV-06). The saving rests on an assumed "
                         "50% of static power while idle (range 25% to 75%, no source); wake latency is not modelled. "
                         "On the public-trace workload (INV-13, R4, tool waits borrowed from the measured author) the saving is larger: 12% of energy per task in the median cell, 35% on the SRAM chip, 7% on H100 and 11% on B200, because tool waits are a larger share of the task there."
-                        " INV-04b (R1-GPU): First measurement (R1-GPU, L4, one repeat, tool waits capped at 5 s): the GPU idles at 28.8 to 32.9 W with the model loaded (40% to 46% of its 72 W limit, 60 s with no request in flight), and idle power is 45% to 73% of the energy of a task (energy of the window minus active energy, active meaning the measured idle power subtracted over the window): 45% to 51% for the baseline at concurrency 8 and 2, 65% to 73% with all levers on. The pool that gating could draw on is large on a real GPU too, as the simulator found for the SRAM chip (89%). The 50% saving of that pool when gated is still an assumption: no gating was applied, and idle power was not measured between the steps of a busy session.",
-         sources=["results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md"],
+                        " INV-04b (R1-GPU): First measurement (R1-GPU, L4, one repeat, tool waits capped at 5 s): the GPU idles at 28.8 to 32.9 W with the model loaded (40% to 46% of its 72 W limit, 60 s with no request in flight), and idle power is 45% to 73% of the energy of a task (energy of the window minus active energy, active meaning the measured idle power subtracted over the window): 45% to 51% for the baseline at concurrency 8 and 2, 65% to 73% with all levers on. The pool that gating could draw on is large on a real GPU too, as the simulator found for the SRAM chip (89%). The 50% saving of that pool when gated is still an assumption: no gating was applied, and idle power was not measured between the steps of a busy session."
+                        + K24.get("r6", ""),
+         sources=["results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv24_usage_mix.md"],
          confidence="assumed", next_step="Measure the engine's idle power with and without clock and block-RAM enables on the board (R1), including the wake cost; sweep static power in INV-08's cost chart. Next: measure idle power in the gaps between a session's steps while other sessions run (the 20 Hz power log against request timestamps).",
-         rqs=["RQ-9"]),
+         rqs=["RQ-9", "RQ-15"]),
     dict(id=7, decision="Number formats and accuracy",
          answers_with="Weight and activation precision on the engine (Q8.8, w8a8: R2/R3); KV format in the system simulator (R4); accuracy by next-token agreement (not simulated at system level)",
          rungs=["R4"],
@@ -406,11 +447,11 @@ ROWS = [
          current_answer="As modelled, a four-HBM3e-stack chip with a 350 mm2 logic allowance is 19% to 36% cheaper per successful task than the best of H100 and B200 in 5 of 6 cells and 63% dearer in the sixth (8B, 65,000-token trace); no SRAM-based placement beats the GPUs as simulated, and INV-10's pipeline-overlap model did not change that (the best SRAM placement per cell is still 3.7 to 31 times the best GPU; R4; only under an assumed bubble-filling upper estimate does SRAM plus attached HBM undercut the GPUs in two long-context cells, and the four-stack chip still wins at M = pp). "
                         "The margin is smaller than the assumptions' range: with DRAM cost x2 the chip is 9% to 39% dearer, priced as an H100 it wins 11% for 8B and loses 6% and 13% for 70B and Mixtral, and with the logic allowance doubled its lead falls to 2% to 8% for 70B and Mixtral. Not a basis for a build decision. R4, INV-08. "
                         + K["r12a"]
-                        + K["r12b"],
-         sources=["results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md",
+                        + K["r12b"] + K24.get("r12", ""),
+         sources=["results/investigation/inv24_usage_mix.md", "results/investigation/inv08_memory_hierarchy.md", "results/investigation/inv08_memory_hierarchy.json", "results/investigation/inv10_pipeline_overlap.md",
                   "results/investigation/inv15_speed_vs_capacity.md", "results/investigation/inv17_value_of_latency.md", "results/investigation/inv20_corrected_crossover.md"],
          confidence="assumed", next_step="Quotes or published prices for die, HBM and LPDDR; a measured cost basis; a measured value of an agent-hour (INV-17 brackets it at $5 to $200 an hour, assumed); measure the sessions in progress a speed-first cluster holds at the latency target (the cost per task assumes it is kept that full) before reopening SRAM placements.",
-         rqs=[]),
+         rqs=["RQ-15"]),
     dict(id=13, decision="Verification and bring-up",
          answers_with="Bit-exact engine against the golden model (R2); cycles per stage in simulation (R2); the engine on the board (R1); the confirmation loop and device calibration (INV-07)",
          rungs=["R2"],
