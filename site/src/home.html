@@ -85,7 +85,8 @@
   <details class="drawer" id="gpu-vs-idle"><summary>Idle power</summary>{{gpuvsidle}}</details>
   <details class="drawer" id="gpu-vs-caveats"><summary>Caveats: one repeat, a small model, structured output changes the workload</summary>{{gpuvscaveats}}</details>
   <p>The levers a serving stack implements are checked on real GPUs through a harness over vLLM: prefix caching, speculative decoding, FP8 KV cache, chunked prefill, structured output and concurrency. Each result appears beside its prediction, with whether the sign agreed. The levers that need hardware no serving stack offers (a park-and-resume datapath, idle gating) go to the test engine instead.</p>
-  <details class="drawer" id="gpu-preds"><summary>Predictions for all four GPUs, committed on {{predwhen}}, before the run and not regenerated after it</summary>
+  <details class="drawer" id="gpu-preds"><summary>Predictions for all four GPUs, committed on {{predwhendate}}, before the run</summary>
+  <p>Committed on {{predwhen}}, before the run, and not regenerated after it.</p>
   <h3>Predicted change from each GPU's own baseline, at 8 concurrent sessions</h3>
   {{gputable}}
   {{gpumethod}}

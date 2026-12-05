@@ -537,6 +537,7 @@ def home_parts():
             "screenstacks": ranking_table("Stacks"), "screensens": plain_table("Sensitivity", "Sensitivity of each gain", "Lever"),
             "screensys": plain_table("Energy-per-task gain by system", "Gain by system", "Lever"),
             "predwhen": f'{PRED_WHEN} (commit <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/commit/{PRED_COMMIT}"><code>{PRED_COMMIT}</code></a>)',
+            "predwhendate": PRED_WHEN,
             "gputable": gpu_table(), "gpumethod": gpu_method_html(), "gpuassume": gpu_assumptions_html(),
             "gpuvslead": gpu_vs_lead(), "gpuvstable": gpu_vs_table(), "gpuvsread": gpu_vs_read(), "gpuvsmethod": gpu_vs_method_html(), "gpuvsidle": gpu_vs_idle_html(), "gpuvscaveats": gpu_vs_caveats_html(),
             "screenmethodshort": f'INV-06, {lab.mtag("R4")} median [lowest, highest] over twelve cells, simulator commit <code>{m["simulator_commit"]}</code>, sweep of 4 December 2026. Source: {src}.', **hw_cells()}
