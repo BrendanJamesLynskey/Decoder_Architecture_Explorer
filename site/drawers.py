@@ -89,7 +89,7 @@ def drawerise(body):
     return "".join(out)
 
 
-FINDS = [("screen", "Screen", "r4", "R4 system sim", "li"), ("tools", "Tool calls", "r4", "R4 system sim", "h3"),
+FINDS = [("screen", "Biggest win", "r4", "R4 system sim", "li"), ("tools", "Tool calls", "r4", "R4 system sim", "h3"),
          ("memory", "Memory hierarchy", "r4", "R4 system sim", "h3"), ("speed-capacity", "Speed-first or capacity-first", "r4", "R4 system sim", "h3")]
 
 
