@@ -335,53 +335,77 @@ def plain_labels(page):
 
 # ---- 6. home: hero graphic and key-number cards -------------------------------------------------------------------------
 def trace_rows():
+    """Per-class figures from INV-03: median steps per task, median model time per step, the ratio of total tool wait to
+    total model time, the token-weighted cached share, and (interactive only) the median gap before the person replies."""
     t = read("results/investigation/inv03_real_traces.md")
     ratio = re.search(r"interactive ([\d.]+); unattended ([\d.]+)", t)
-    cached = {}
-    for key in ("interactive coding", "unattended coding"):
-        m = re.search(r"\| " + key + r"[^|]*\|[^|]*\|[^|]*\|[^|]*\|[^|]*\|[^|]*\|[^|]*\| ([\d.]+)%", t)
-        cached[key] = m.group(1) if m else None
-    if not ratio or not all(cached.values()):
-        raise SystemExit("flow.py: the INV-03 wait ratios or cached shares were not found in results/investigation/inv03_real_traces.md")
-    return [("Interactive coding", float(ratio.group(1)), cached["interactive coding"]), ("Unattended coding", float(ratio.group(2)), cached["unattended coding"])]
+    think = re.search(r"Human think time\*\* \(interactive\): median gap ([\d,]+) s, mean ([\d,]+) s", t)
+    rows = []
+    for key, name, r in (("interactive coding", "Interactive coding", ratio and ratio.group(1)),
+                         ("unattended coding", "Unattended coding", ratio and ratio.group(2))):
+        m = re.search(r"\| " + key + r" [^|]*\|[^|]*\|[^|]*\|[^|]*\| (\d+)[^|]*\|[^|]*\|[^|]*\| ([\d.]+)%[^|]*\|[^|]*\|[^|]*\| ([\d.]+) \|", t)
+        if not (m and r):
+            raise SystemExit("flow.py: the INV-03 class table or wait ratios were not found in results/investigation/inv03_real_traces.md")
+        rows.append({"name": name, "steps": int(m.group(1)), "cached": m.group(2), "model_s": float(m.group(3)), "ratio": float(r),
+                     "person_s": float(think.group(1).replace(",", "")) if (think and key == "interactive coding") else 0.0,
+                     "person_mean_s": float(think.group(2).replace(",", "")) if (think and key == "interactive coding") else 0.0})
+    if not think:
+        raise SystemExit("flow.py: the INV-03 human think time was not found")
+    return rows
+
+
+def _mins(sec):
+    return f"{sec / 60:.0f} min" if sec >= 600 else f"{sec / 60:.1f} min"
 
 
 def hero_svg(narrow):
     W = 360 if narrow else 720
-    pad, calls = (16, 4)
+    pad = 16
     rows = trace_rows()
-    rh = 104 if narrow else 90
-    H = 40 + rh * len(rows) + 26
-    fs = 13 if narrow else 13
-    out = [f'<svg class="herochart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="hg-t hg-d{"n" if narrow else "w"}"><title id="hg-t">One agent task over time</title>'
-           f'<desc id="hg-d{"n" if narrow else "w"}">Two tasks, each four model calls separated by tool waits, drawn to scale: total tool wait is {rows[0][1]} times the model time for interactive coding and {rows[1][1]} times for unattended coding (INV-03). Most of each call\'s input is a prefix already in the cache.</desc>']
+    rh = 104 if narrow else 92
+    H = 14 + rh * len(rows) + 40
+    fs = 13
+    did = "n" if narrow else "w"
+    out = [f'<svg class="herochart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="hg-t hg-d{did}"><title id="hg-t">One agent task of each kind</title>'
+           f'<desc id="hg-d{did}">Two tasks, each bar on its own time scale. Interactive coding: {rows[0]["steps"]} model calls separated by tool waits, then the wait for the person to reply. '
+           f'Unattended coding: {rows[1]["steps"]} model calls separated by tool waits. Most of each call\'s input is a prefix already in the cache (INV-03).</desc>']
     y = 14
     n = 0
-    for name, ratio, cached in rows:
-        usable = W - 2 * pad
-        unit = usable / (1 + ratio)            # model time = 1 unit, tool wait = ratio units
-        mseg, wseg = unit / calls, unit * ratio / calls
-        out.append(f'<text x="{pad}" y="{y + 12}" font-size="{fs}" font-weight="650" fill="currentColor">{name}</text>')
-        out.append(f'<text x="{W - pad}" y="{y + 12}" font-size="{fs}" text-anchor="end" fill="currentColor" class="mut">wait {ratio} times model time</text>')
+    usable = W - 2 * pad
+    for r in rows:
+        model = r["steps"] * r["model_s"]
+        tool = model * r["ratio"]
+        total = model + tool + r["person_s"]
+        k = usable / total
+        mseg, wseg = r["model_s"] * k, tool / r["steps"] * k
+        out.append(f'<text x="{pad}" y="{y + 12}" font-size="{fs}" font-weight="650" fill="currentColor">{r["name"]}</text>')
+        out.append(f'<text x="{W - pad}" y="{y + 12}" font-size="{fs}" text-anchor="end" fill="currentColor" class="mut">about {_mins(total)} a task</text>')
         x = pad
-        for c in range(calls):
-            ym = y + 22
-            out.append(f'<g class="hseg" style="--i:{n}"><rect x="{x:.1f}" y="{ym}" width="{mseg:.1f}" height="22" rx="3" class="hm"><title>Model call: prefill, then decode</title></rect></g>')
-            n += 1
+        ym = y + 22
+        for c in range(r["steps"]):
+            out.append(f'<g class="hseg" style="--i:{min(n, 40)}"><rect x="{x:.1f}" y="{ym}" width="{max(mseg, 0.8):.1f}" height="22" rx="{2 if mseg > 4 else 0}" class="hm"><title>One model call: prefill, then decode</title></rect></g>')
             x += mseg
-            if c < calls - 1 or True:
-                out.append(f'<g class="hseg" style="--i:{n}"><rect x="{x:.1f}" y="{ym}" width="{wseg:.1f}" height="22" rx="3" class="hw"><title>Tool wait: the model is idle, its KV is kept or parked</title></rect></g>')
-                n += 1
-                x += wseg
-        kept = float(cached)
-        out.append(f'<g class="hseg" style="--i:{n}"><rect x="{pad}" y="{y + 50}" width="{usable * kept / 100:.1f}" height="9" rx="2" class="hk"/><rect x="{pad + usable * kept / 100:.1f}" y="{y + 50}" width="{usable * (100 - kept) / 100:.1f}" height="9" rx="2" class="hn"/></g>')
-        out.append(f'<text x="{pad}" y="{y + 74}" font-size="{fs - 1}" fill="currentColor" class="mut">{cached}% of input already cached (token-weighted)</text>')
+            n += 1
+            out.append(f'<g class="hseg" style="--i:{min(n, 40)}"><rect x="{x:.1f}" y="{ym}" width="{wseg:.1f}" height="22" rx="{2 if wseg > 4 else 0}" class="hw"><title>Tool wait: the model is idle, its KV is kept or parked</title></rect></g>')
+            x += wseg
+            n += 1
+        if r["person_s"]:
+            out.append(f'<g class="hseg" style="--i:{min(n, 40)}"><rect x="{x:.1f}" y="{ym}" width="{r["person_s"] * k:.1f}" height="22" rx="3" class="hp"><title>Waiting for the person to read and reply (median gap)</title></rect></g>')
+            n += 1
+        kept = float(r["cached"])
+        out.append(f'<g class="hseg" style="--i:{min(n, 40)}"><rect x="{pad}" y="{y + 50}" width="{usable * kept / 100:.1f}" height="9" rx="2" class="hk"/><rect x="{pad + usable * kept / 100:.1f}" y="{y + 50}" width="{usable * (100 - kept) / 100:.1f}" height="9" rx="2" class="hn"/></g>')
+        out.append(f'<text x="{pad}" y="{y + 74}" font-size="{fs - 1}" fill="currentColor" class="mut">{r["cached"]}% of input already cached (token-weighted)</text>')
         n += 1
         y += rh
-    lx = pad
-    out.append(f'<g font-size="{fs - 1}" fill="currentColor"><rect x="{lx}" y="{H - 17}" width="12" height="10" class="hm"/><text x="{lx + 16}" y="{H - 8}">model call</text>'
-               f'<rect x="{lx + 96}" y="{H - 17}" width="12" height="10" class="hw"/><text x="{lx + 112}" y="{H - 8}">tool wait</text>'
-               f'<rect x="{lx + 190}" y="{H - 17}" width="12" height="10" class="hk"/><text x="{lx + 206}" y="{H - 8}">input already cached</text><rect x="{lx + 340}" y="{H - 17}" width="12" height="10" class="hn"/><text x="{lx + 356}" y="{H - 8}">new input</text></g>')
+    items = [("hm", "model call (one block each)"), ("hw", "tool wait"), ("hp", "waiting for the person"), ("hk", "input already cached"), ("hn", "new input")]
+    lx, ly, out_l = pad, 14 + rh * len(rows) - 6, []
+    for cls, label in items:
+        wlab = 16 + (5.6 if narrow else 6.4) * len(label) + 12
+        if lx + wlab > W - pad:
+            lx, ly = pad, ly + 18
+        out_l.append(f'<rect x="{lx:.0f}" y="{ly}" width="12" height="10" class="{cls}"/><text x="{lx + 16:.0f}" y="{ly + 9}">{label}</text>')
+        lx += wlab
+    out.append(f'<g font-size="{fs - 1}" fill="currentColor">{"".join(out_l)}</g>')
     out.append("</svg>")
     return "".join(out)
 
@@ -395,9 +419,26 @@ def hero_graphic(doc):
     acts = "".join(
         f'<div class="acts"><h3 class="sub">{t}</h3><p class="src">{d}</p><ul class="chips">'
         + "".join(f'<li><a href="/levers/{s}">{html.escape(re.sub(r" [(].*$", "", names[s]))}</a></li>' for s in sl if s in names) + "</ul></div>" for t, d, sl in ACTS)
-    return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">An agent task over time, and where each lever acts</h2>'
+    rows = trace_rows()
+    i, u = rows
+    intro = ('<p class="hero-intro">Agents are used in two ways: interactively, with a person reading and replying between turns, '
+             'or unattended, working through one brief alone. One task of each, from the author\'s own sessions:</p>')
+    reading = ('<details class="drawer" id="hero-reading"><summary>How to read the chart</summary>'
+               '<p class="inshort"><b>In short:</b> each blue block is one model call; each bar has its own time scale.</p><ul>'
+               f'<li><b>A task.</b> Interactive: one human turn, a median {i["steps"]} model calls. Unattended: the whole brief, a median {u["steps"]} calls.</li>'
+               f'<li><b>Lengths.</b> Each call is drawn at the median model time per call ({i["model_s"]} s interactive, {u["model_s"]} s unattended); '
+               f'the tool wait is spread evenly between calls so that its total is {i["ratio"]} times the model time (interactive) and {u["ratio"]} times (unattended). '
+               'Real waits are uneven: most are under a second and a few long builds and tests make up most of the total.</li>'
+               f'<li><b>The person.</b> After the last call of an interactive turn the session waits for the person: a median {i["person_s"]:.0f} s (mean {i["person_mean_s"]:,.0f} s). '
+               'It is counted apart from the tool wait. For the hardware it is the longest idle period of all: the session\'s KV must be kept, parked or rebuilt.</li>'
+               f'<li><b>Why unattended calls are shorter.</b> Measured: {u["model_s"]} s against {i["model_s"]} s per call. A reading, not a measurement: almost every '
+               'unattended step is a tool call, while interactive steps also carry longer replies written for the person '
+               '(<a href="/what-pays#workload">workload detail</a>).</li>'
+               '<li><b>Source.</b> INV-03 (<code class="brk">results/investigation/inv03_real_traces.md</code>); one author\'s sessions, one provider.</li></ul></details>')
+    return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">An agent task over time, and where each lever acts</h2>' + intro +
             '<figure class="fig hero-fig"><div class="only-wide">' + hero_svg(False) + '</div><div class="only-narrow">' + hero_svg(True) + "</div>"
-            '<figcaption>Measured on the author\'s own agent sessions (INV-03): each bar is one call or one wait, drawn to scale from the total tool wait over total model time.</figcaption></figure>'
+            '<figcaption>Measured on the author\'s own agent sessions (INV-03). Each blue block is one model call; each bar is drawn to its own time scale.</figcaption></figure>'
+            + reading +
             f'<details class="drawer" id="where-levers"><summary>Which levers act on the model call, and which on the tool wait</summary><div class="actrow">{acts}</div></details></div></section>')
 
 

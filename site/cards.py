@@ -59,8 +59,8 @@ def spark_screen():
 
 def spark_workload():
     r = flow.trace_rows()
-    top = max(x[1] for x in r)
-    return hbar([("Interactive", r[0][1], top, "sb"), ("Unattended", r[1][1], top, "sb-hi")], f"Tool wait over model time, interactive {r[0][1]}, unattended {r[1][1]}")
+    top = max(x["ratio"] for x in r)
+    return hbar([("Interactive", r[0]["ratio"], top, "sb"), ("Unattended", r[1]["ratio"], top, "sb-hi")], f"Tool wait over model time, interactive {r[0]["ratio"]}, unattended {r[1]["ratio"]}")
 
 
 def spark_tools():
@@ -145,8 +145,8 @@ def topic_cards(approaches):
     en_big = re.match(r"\+?(\d+%)", en_prefix).group(1)
     tn, _ = arch.tool_numbers()
     cs = [
-        card("workload", "Tool waits outlast the model, and most input is a reused prefix", f"{r[1][1]} times",
-             f"the model's time is spent waiting for tools in unattended coding ({r[0][1]} times in interactive coding)", tg("r1","R1 measured traces"), spark_workload(), "/what-pays#workload", "The measured workload"),
+        card("workload", "Tool waits outlast the model, and most input is a reused prefix", f"{r[1]["ratio"]} times",
+             f"the model's time is spent waiting for tools in unattended coding ({r[0]["ratio"]} times in interactive coding)", tg("r1","R1 measured traces"), spark_workload(), "/what-pays#workload", "The measured workload"),
         card("pays", esc(screen_title), en_big, "less energy per task from prefix caching alone, median of twelve cells", lab.mtag("R4"), spark_screen(), "/what-pays#screen", "The simulation study"),
         card("tools", esc(h_tools), f'{round(tn["tool_share"] * 100, 1)}%', "of a task's time is the tool running, on the best software stack", lab.mtag("R4"), spark_tools(), "/levers/tool-calls", "Tool calls"),
         card("memory", esc(h_mem), "5 of 6", "cells where the four-stack HBM chip is the cheapest, on an assumed price rule", lab.mtag("R4"), spark_memory(), "/levers/memory-hierarchy", "Memory hierarchy"),
