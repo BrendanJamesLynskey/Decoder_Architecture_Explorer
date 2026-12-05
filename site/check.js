@@ -105,6 +105,7 @@ const tagOf = (u) => (u === "/" ? "home" : u.slice(1).replace(/\//g, "_"));
       await page.goto(base + u, { waitUntil: "load" });
       const A = "#" + aid;
       await page.$eval(A, (e) => e.scrollIntoView({ block: "center" })); await wait(900);
+      await page.waitForFunction(() => new Promise((r) => { const y = scrollY; setTimeout(() => r(scrollY === y), 250); }), { timeout: 10000 }); await wait(300);  // smooth scroll settled, so a late in-view event cannot restart play after Reset
       if ((await attr(page, A, "data-playing")) !== "1") bad(`${tag}: did not start playing when scrolled into view`);
       await page.click(A + " .controls button:last-of-type");                                   // Reset
       if ((await attr(page, A, "data-frame")) !== "0" || (await attr(page, A, "data-playing")) === "1") bad(`${tag}: reset did not go to frame 0 and pause`);

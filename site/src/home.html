@@ -3,7 +3,7 @@
   <h1>Optimising for agentic inference</h1>
   <p class="lead">Which improvements make agent workloads faster and cheaper, and where does each stop paying? Each is screened in a system simulation driven by real agent traces, checked on real GPUs against predictions committed in advance, and, where the hardware design decides the answer, measured as a mechanism on a test engine.</p>
   <details class="drawer" id="status"><summary>Status of the evidence, and how to read the tags</summary>
-  <p><span class="badge">STATUS</span> The screen is done, in simulation only: {{screennruns}} runs of the system simulator rank each lever and say whether its gain is robust. No GPU result exists yet; the GPU section shows predictions alone, committed first. The test engine measures mechanisms in RTL simulation; no board result exists yet. This page says so wherever a result would go.</p>
+  <p><span class="badge">STATUS</span> The screen is done, in simulation only: {{screennruns}} runs of the system simulator rank each lever and say whether its gain is robust. A first GPU run is in (a small model on one cloud GPU); the GPU section shows the predictions committed before it, and the <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv04_gpu_energy_l4.md">INV-04 write-up</a> sets them against what was measured. The test engine measures mechanisms in RTL simulation; no board result exists yet. This page says so wherever a result would go.</p>
   <p>Every figure carries a tag for its rung and a line for its method. How to read the tags, and the limits of each rung, are on the <a href="/method#read">method page</a>.</p>
   </details>
 </div></section>
@@ -77,7 +77,7 @@
 
 <section id="gpus"><div class="wrap">
   <h2>Verified on GPUs</h2>
-  <p class="lead">No GPU result exists yet. The predictions below were committed on {{predwhen}}, before any GPU run, and are not regenerated after one.</p>
+  <p class="lead">The predictions below were committed on {{predwhen}}, before the first GPU run, and are not regenerated after it. That run, a small model on one cloud GPU, is set against them in the <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv04_gpu_energy_l4.md">INV-04 write-up</a>.</p>
   <p>The levers a serving stack implements are checked on real GPUs through a harness over vLLM: prefix caching, speculative decoding, FP8 KV cache, chunked prefill, structured output and concurrency. When the runs exist, each result appears beside its prediction with the error in percentage points and whether the sign agreed. The levers that need hardware no serving stack offers (a park-and-resume datapath, idle gating) go to the test engine instead.</p>
   <h3>Predicted change from each GPU's own baseline, at 8 concurrent sessions</h3>
   {{gputable}}

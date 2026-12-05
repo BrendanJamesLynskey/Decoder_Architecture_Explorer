@@ -319,10 +319,10 @@ def lever_screen(slug):
         out.append('<p class="nym">Not in the INV-06 screen: the simulator has no model of this lever.</p>')
     cfgs = LEVER_GPU.get(slug)
     if cfgs:
-        out.append(f'<h3>On real GPUs: prediction, not yet measured</h3><p>No GPU result exists yet. The predictions below were committed before any GPU run.</p>{gpu_table(cfgs)}{gpu_method_html()}')
+        out.append(f'<h3>On real GPUs: prediction, committed first</h3><p>The predictions below were committed before the first GPU run; that run is set against them in the <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv04_gpu_energy_l4.md">INV-04 write-up</a>.</p>{gpu_table(cfgs)}{gpu_method_html()}')
     elif slug == "concurrency":
         out.append('<h3>On real GPUs</h3><p>Concurrency is an axis of the GPU harness (1, 2, 8 and 32 concurrent sessions in the predictions); tokens per second per GPU against latency is the first thing a real GPU shows. '
-                   'No GPU result exists yet; every predicted change in the <a href="/#gpus">GPU section</a> is for a given concurrency.</p>')
+                   'Every predicted change in the <a href="/#gpus">GPU section</a> is for a given concurrency.</p>')
     return "".join(out)
 
 
