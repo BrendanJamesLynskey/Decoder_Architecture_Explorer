@@ -36,7 +36,8 @@ S9 = f"{INV}/inv09_tool_call_stats.json"
 M9MD = f"{INV}/inv09_tool_calling.md"
 M15 = f"{INV}/inv15_speed_vs_capacity.json"
 M20 = f"{INV}/inv20_corrected_crossover.json"
-JSONS = [DD, M8, T9, S9, M15, M20]
+M21 = f"{INV}/inv21_coding_corner.json"
+JSONS = [DD, M8, T9, S9, M15, M20, M21]
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 CALC = {}          # number text -> how it is computed from the four files
 LIFTED = []        # (name, html, md source) blocks that are the write-up's own text
@@ -651,7 +652,7 @@ def trace_check(index_html):
     for name, h in PARTS:
         for t in {norm(t) for t in NUM.findall(visible(h))}:
             if t not in ok:
-                errs.append(f"{name}: number {t} traces to no figure in design_decisions.json, inv08_*.json, inv09_*.json, inv15_*.json or inv20_*.json (add it to site/arch_allow.txt with a reason if it is structural)")
+                errs.append(f"{name}: number {t} traces to no figure in design_decisions.json, inv08_*.json, inv09_*.json, inv15_*.json, inv20_*.json or inv21_*.json (add it to site/arch_allow.txt with a reason if it is structural)")
             seen.add(t)
     for name, h, md in LIFTED:
         okmd = raw_numbers([md]) | ok
