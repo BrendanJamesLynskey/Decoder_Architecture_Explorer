@@ -453,7 +453,7 @@ def test_the_committed_predictions_cover_the_plan():
     assert set(d["gpus"]) == {"t4", "l4", "a100-40g", "h100"}
     for g in d["gpus"]:
         for preset, pc in common.SWEEP_PRESETS.items():
-            if preset in ("smoke", "respec", "respec_eos"):      # respec's one concurrency (8, 24 sessions) is the colab preset's row
+            if preset in ("smoke", "respec", "respec_eos", "gb10"):      # gb10 has its own prediction file (inv26_gb10_prediction_*.json); respec's one concurrency (8, 24 sessions) is the colab preset's row
                 continue
             for conc in pc["concurrency"]:
                 have = {r["config"] for r in d["rows"] if r["gpu"] == g and r["sweep_preset"] == preset and r["concurrency"] == conc}
@@ -744,3 +744,89 @@ def test_outputs_sidecar_is_not_loaded_as_a_run(tmp_path):
     assert res["aggregate"]
     diagnose.main([z, "--json", str(tmp_path / "d.json")])
     assert json.load(open(tmp_path / "d.json"))["tokens_per_task"]
+
+
+# ------------------------------------------------------------------------------------------------ INV-26: DGX Spark (GB10)
+class _Done:
+    def __init__(self, out, code=0, err=""):
+        self.stdout, self.returncode, self.stderr = out, code, err
+
+
+class _FakeProc:
+    def __init__(self, lines):
+        self.stdout = iter(lines)
+
+    def poll(self):
+        return None
+
+    def terminate(self):
+        pass
+
+
+def test_parse_smi_line_reads_floats_and_marks_unavailable_fields():
+    r = power.parse_smi_line("38.52, 2411, 8533, 97, 61")
+    assert r == {"power_w": 38.52, "sm_mhz": 2411.0, "mem_mhz": 8533.0, "util_gpu": 97.0, "temp_c": 61.0}
+    r = power.parse_smi_line("[N/A], 2411, [N/A], Not Supported, 61")
+    assert r["power_w"] is None and r["mem_mhz"] is None and r["util_gpu"] is None and r["temp_c"] == 61.0
+
+
+def test_smi_sampler_reads_the_latest_line_and_has_no_energy_counter():
+    s = power.SmiSampler(runner=lambda cmd: _Done("30.0, 1000, 8533, 5, 40\n"), popen=lambda cmd: _FakeProc(["31.5, 1100, 8533, 6, 41\n", "32.5, 1100, 8533, 6, 41\n"]))
+    s._thread.join(2)
+    row = s()
+    assert row["power_w"] == 32.5 and row["energy_mj"] is None and row["mem_used_mb"] > 0 and s.unified and not s.has_counter
+
+
+def test_smi_sampler_refuses_to_start_without_a_power_reading():
+    with pytest.raises(RuntimeError, match="no power reading"):
+        power.SmiSampler(runner=lambda cmd: _Done("[N/A], 2411, 8533, 0, 40\n"), popen=lambda cmd: _FakeProc([]))
+    with pytest.raises(RuntimeError, match="no power reading"):
+        power.SmiSampler(runner=lambda cmd: _Done("", 9, "NVIDIA-SMI has failed"), popen=lambda cmd: _FakeProc([]))
+
+    def boom(cmd):
+        raise FileNotFoundError("nvidia-smi")
+    with pytest.raises(RuntimeError, match="no power reading"):
+        power.SmiSampler(runner=boom, popen=lambda cmd: _FakeProc([]))
+
+
+def test_smi_samples_feed_window_energy_by_integration():
+    rows = [{"t_s": 0.1 * i, "power_w": 40.0, "energy_mj": None} for i in range(31)]
+    e = power.window_energy(rows, 0.5, 2.5)
+    assert e["method"] == "integrated_power" and e["joules"] == pytest.approx(80.0)
+
+
+def test_gb10_preset_plans_four_concurrencies_and_two_configurations(capsys):
+    harness.main(["plan", "--preset", "gb10"])
+    d = json.loads(capsys.readouterr().out)
+    assert d["configs"] == ["baseline", "prefix_cache"] and d["sweep"]["concurrency"] == [1, 4, 8, 16] and d["runs"] == 2 * 4 * 3
+
+
+def test_harness_sampler_flag_defaults_to_nvml_and_accepts_smi():
+    import argparse
+    assert harness.make_sampler.__name__ == "make_sampler"
+    with pytest.raises(SystemExit):
+        harness.main(["plan", "--sampler", "bogus"])
+    ns = argparse.Namespace(sampler="smi", gpu=0)
+    with pytest.raises(RuntimeError):                     # no nvidia-smi here: the sampler refuses, which is the point
+        import shutil
+        if shutil.which("nvidia-smi"):
+            pytest.skip("this machine has nvidia-smi")
+        harness.make_sampler(ns)
+
+
+def test_run_gb10_script_dry_run_starts_nothing_and_names_the_container():
+    import subprocess
+    r = subprocess.run(["bash", os.path.join(HERE, "run_gb10.sh"), "--dry-run"], capture_output=True, text=True, timeout=60,
+                       env=dict(os.environ, OUT="/nonexistent_inv26_out"))
+    assert r.returncode == 0, r.stderr
+    assert "nvcr.io/nvidia/vllm:26.11-py3" in r.stdout and "--sampler smi" in r.stdout and "--host=127.0.0.1" in r.stdout
+    assert "[dry-run] docker pull" in r.stdout and not os.path.exists("/nonexistent_inv26_out")
+    assert subprocess.run(["bash", "-n", os.path.join(HERE, "run_gb10.sh")]).returncode == 0
+
+
+def test_run_gb10_script_stops_without_a_token_or_on_a_different_architecture():
+    import platform
+    import subprocess
+    r = subprocess.run(["bash", os.path.join(HERE, "run_gb10.sh")], capture_output=True, text=True, timeout=60, env=dict(os.environ, HF_TOKEN=""))
+    assert r.returncode != 0
+    assert ("not aarch64" in r.stderr) if platform.machine() != "aarch64" else ("HF_TOKEN" in r.stderr)

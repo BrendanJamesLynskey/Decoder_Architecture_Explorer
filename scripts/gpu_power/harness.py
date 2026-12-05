@@ -191,6 +191,13 @@ def wait_healthy(client, proc, timeout):
     return False
 
 
+def make_sampler(args):
+    """NVML through pynvml (default) or, with --sampler smi (INV-26: the DGX Spark's unified memory), nvidia-smi at 10 Hz."""
+    if getattr(args, "sampler", "nvml") == "smi":
+        return power.SmiSampler(args.gpu)
+    return power.NvmlSampler(args.gpu)
+
+
 def stop_server(proc, sampler=None):
     if proc.poll() is None:
         proc.send_signal(signal.SIGINT)
@@ -199,6 +206,9 @@ def stop_server(proc, sampler=None):
         except subprocess.TimeoutExpired:
             proc.kill()
             proc.wait()
+    if sampler and getattr(sampler, "unified", False):      # unified memory: no separate GPU memory to wait on
+        time.sleep(10)
+        return
     if sampler:                                 # wait for the GPU memory to be released before the next server
         for _ in range(30):
             if sampler()["mem_used_mb"] < 800:
@@ -257,7 +267,7 @@ def cmd_plan(args):
 
 
 def cmd_sweep(args):
-    sampler = power.NvmlSampler(args.gpu)
+    sampler = make_sampler(args)
     gpu = sampler.info()
     if gpu["mig_enabled"] and not args.allow_mig:
         sys.exit("MIG is enabled on this GPU: a MIG slice shares the board and its power reading. Use a whole GPU "
@@ -348,7 +358,7 @@ def cmd_sweep(args):
 
 def cmd_run(args):
     """One configuration against a server that is already running (started by the owner with the matching flags)."""
-    sampler = power.NvmlSampler(args.gpu)
+    sampler = make_sampler(args)
     lev = common.Levers.from_dict({k: True for k in (args.levers.split(",") if args.levers else [])})
     client = loadgen.Client(args.url, args.model)
     tok = get_tokenizer(args.model, generator=args.prompt_generator)
@@ -403,6 +413,8 @@ def main(argv=None):
                        help="store each run's output token ids and their repetition shares (runs/<run>_outputs.json); preset respec_eos sets it")
         a.add_argument("--hz", type=float, default=20.0)
         a.add_argument("--gpu", type=int, default=0)
+        a.add_argument("--sampler", choices=("nvml", "smi"), default="nvml",
+                       help="power source: nvml (pynvml, the default) or smi (nvidia-smi at 10 Hz, for unified-memory machines such as the DGX Spark)")
         a.add_argument("--out", default="gpu_power_out")
     p = sub.add_parser("plan", help="print the sweep and start nothing")
     common_args(p)

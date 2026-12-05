@@ -63,6 +63,98 @@ class NvmlSampler:
         return row
 
 
+SMI_FIELDS = "power.draw,clocks.sm,clocks.mem,utilization.gpu,temperature.gpu"
+
+
+def parse_smi_line(line):
+    """One CSV line of `nvidia-smi --query-gpu=power.draw,clocks.sm,clocks.mem,utilization.gpu,temperature.gpu --format=csv,noheader,nounits`
+    as a dict of floats; a field that reads "[N/A]", "N/A" or "Not Supported" is None (the GB10 reports some fields that way)."""
+    out = []
+    for v in [x.strip() for x in line.strip().split(",")]:
+        try:
+            out.append(float(v))
+        except ValueError:
+            out.append(None)
+    out += [None] * (5 - len(out))
+    return {"power_w": out[0], "sm_mhz": out[1], "mem_mhz": out[2], "util_gpu": out[3], "temp_c": out[4]}
+
+
+class SmiSampler:
+    """INV-26: board power from `nvidia-smi` for a GPU that NVML's Python binding cannot read in full (the DGX Spark's GB10 has unified
+    memory, so the memory-info calls are not supported there). One long-running `nvidia-smi -lms 100` process is read by a thread, and a
+    call returns the latest reading (10 Hz). No energy counter: the harness integrates power (trapezoid), and says so in every run record.
+    Fails at construction with a clear message when `nvidia-smi` gives no power reading, so a run never starts without one.
+    Memory used is the system's (MemTotal minus MemAvailable): on a unified-memory machine the GPU and the CPU share the pool."""
+
+    unified = True
+    has_counter = False
+
+    def __init__(self, index=0, period_ms=100, runner=None, popen=None):
+        import subprocess
+        self.index, self.period_ms = index, period_ms
+        self._run = runner or (lambda cmd: subprocess.run(cmd, capture_output=True, text=True, timeout=30))
+        self._popen = popen or (lambda cmd: subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True))
+        self.last = None
+        self._proc = None
+        self._probe()
+        self._start()
+
+    def _q(self, fields):
+        return ["nvidia-smi", "-i", str(self.index), "--query-gpu=" + fields, "--format=csv,noheader,nounits"]
+
+    def _probe(self):
+        try:
+            r = self._run(self._q(SMI_FIELDS))
+        except (OSError, Exception) as e:
+            raise RuntimeError("no power reading: nvidia-smi could not be run (%s: %s)" % (type(e).__name__, e))
+        if getattr(r, "returncode", 1) != 0 or not (r.stdout or "").strip():
+            raise RuntimeError("no power reading: nvidia-smi failed (exit %s): %s" % (getattr(r, "returncode", "?"), (getattr(r, "stderr", "") or "").strip()[:200]))
+        first = parse_smi_line(r.stdout.splitlines()[0])
+        if first["power_w"] is None:
+            raise RuntimeError("no power reading: nvidia-smi reports power.draw as unavailable on this machine (%r). The run needs board power "
+                               "to measure energy; it will not start." % r.stdout.splitlines()[0])
+        self.last = first
+
+    def _start(self):
+        import threading
+        self._proc = self._popen(self._q(SMI_FIELDS) + ["-lms", str(self.period_ms)])
+
+        def read():
+            for line in self._proc.stdout:
+                row = parse_smi_line(line)
+                if row["power_w"] is not None:
+                    self.last = row
+        self._thread = threading.Thread(target=read, daemon=True)
+        self._thread.start()
+
+    def info(self):
+        r = self._run(self._q("name,driver_version,compute_cap,power.limit"))
+        parts = [x.strip() for x in (r.stdout.splitlines() or [""])[0].split(",")]
+        parts += [""] * (4 - len(parts))
+
+        def num(v):
+            try:
+                return float(v)
+            except ValueError:
+                return None
+        mem_kb = int([l for l in open("/proc/meminfo") if l.startswith("MemTotal:")][0].split()[1])
+        return {"name": parts[0], "memory_gb": round(mem_kb / 2**20, 2), "memory_note": "unified: system MemTotal shared with the CPU",
+                "compute_capability": num(parts[2]) or 0.0, "energy_counter": False, "driver": parts[1], "power_limit_w": num(parts[3]),
+                "mig_enabled": False, "cuda_driver_version": None, "sampler": "nvidia-smi -lms %d" % self.period_ms}
+
+    def __call__(self):
+        row = dict(self.last)
+        row["energy_mj"] = None
+        kv = {l.split(":")[0]: int(l.split()[1]) for l in open("/proc/meminfo") if l.split(":")[0] in ("MemTotal", "MemAvailable")}
+        row["mem_used_mb"] = (kv["MemTotal"] - kv["MemAvailable"]) / 1024.0
+        row["util_mem"] = None
+        return row
+
+    def close(self):
+        if self._proc is not None and self._proc.poll() is None:
+            self._proc.terminate()
+
+
 def _s(x):
     return x.decode() if isinstance(x, bytes) else x
 
