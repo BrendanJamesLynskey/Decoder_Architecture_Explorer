@@ -81,7 +81,7 @@ side_studies:
   - id: INV-04
     what: GPU power under agent sessions (vLLM with NVML power logging), for an R4 reference point
     status: in progress
-    note: Harness and notebook prepared and tested on a synthetic fixture; no GPU measurement yet
+    note: First GPU run measured 4 December 2026 (Llama-3.2-1B, vLLM, one L4) and set against the committed predictions; the re-run of n-gram speculation and structured output is pending
     source: scripts/gpu_power/
   - id: INV-05
     what: Energy per operation at modern process nodes (published tables and node scaling), for the SRAM-heavy ASIC reference system

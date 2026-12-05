@@ -15,6 +15,8 @@ from mdlite import ROOT, blob_url, inline, read, sections, table_html, tables
 INV = "results/investigation"
 SCREEN_MD = f"{INV}/inv06_screening.md"
 PRED = f"{INV}/inv06_gpu_predictions.json"
+VS = f"{INV}/inv04_gpu_vs_prediction.json"
+WRITEUP = f"{INV}/inv04_gpu_energy_l4.md"
 PRED_COMMIT = "941fe21"
 PRED_WHEN = "4 December 2026 at 08:41 UTC"
 
@@ -244,14 +246,178 @@ def gpu_table(configs=None, caption=True):
     rows = _rows()
     configs = configs or [c for c, _ in CONF]
     names = dict(CONF)
-    h = ['<div class="tw" tabindex="0" role="region" aria-label="GPU predictions, not yet measured, scrolls sideways"><table class="screen pred"><thead><tr><th scope="col">Lever</th>']
+    h = ['<div class="tw" tabindex="0" role="region" aria-label="GPU predictions on four GPUs, scrolls sideways"><table class="screen pred"><thead><tr><th scope="col">Lever</th>']
     h += [f'<th scope="col">{n}</th>' for _, n in GPUS]
     h.append('<th scope="col">Status</th></tr></thead><tbody>')
     for c in configs:
         h.append(f'<tr><th scope="row">{names[c]}</th>' + "".join(f"<td>{_cell(rows.get((g, c)))}</td>" for g, _ in GPUS)
-                 + '<td><span class="badge pending">prediction, not yet measured</span></td></tr>')
+                 + '<td><span class="badge pending">L4 measured above; the other three not yet measured</span></td></tr>')
     h.append("</tbody></table></div>")
     return "".join(h)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# The first measured GPU run against the committed predictions (INV-04b), from inv04_gpu_vs_prediction.json
+# ----------------------------------------------------------------------------------------------------------------------
+TAG_MEAS = '<span class="mtag rn">R1-GPU measured</span>'
+TAG_PRED = '<span class="mtag r4">R4 prediction</span>'
+VS_WHY = "GPU run against its committed prediction (inv04_gpu_vs_prediction.json), rounded"
+READING_TEXT = {"like for like": "Like for like", "different mechanism": "Different mechanism: the prediction used a draft head that costs compute, the run n-gram lookup that costs none",
+                "workload changed": "Workload changed: the task asked for less output", "contaminated": "Contaminated: contains structured output, so the task asked for less output"}
+
+
+def vs():
+    return json.load(open(f"{ROOT}/{VS}"))
+
+
+def _vs_rows(configs=None):
+    return [r for r in vs()["rows"] if configs is None or r["config"] in configs]
+
+
+def _p(v, why=VS_WHY):
+    return lab.pct(v, 1, why)
+
+
+def _pp(v):
+    return _p(v) if v else "no change"
+
+
+def _pred_cell(r):
+    t = _p(r["j_per_task_predicted_pct"]) if r["j_per_task_predicted_pct"] else "No change (no model of it in the simulator)"
+    rg = r["j_per_task_predicted_range_pct"]
+    if rg:
+        t += f' <span class="asm">[{_p(rg[0])}, {_p(rg[1])} for acceptance 0.7 to 0.3]</span>'
+    return t
+
+
+def _out_cell(r):
+    o = r["output_tokens_per_task_vs_baseline_pct"]
+    return "Same as the baseline" if abs(o) < 0.05 else f'{_p(o)} against the baseline'
+
+
+def _sign_cell(r):
+    if r["sign"] == "differs":
+        return '<span class="badge neg">differs</span>'
+    return {"agrees": "Agrees", "not compared": "Not compared"}[r["sign"]]
+
+
+def _reading_cell(r):
+    t = READING_TEXT[r["reading"]]
+    return escape(t + ("; harness artefact suspected, re-run pending" if r["rerun_pending"] else ""))
+
+
+def gpu_vs_table(configs=None):
+    names = dict(CONF)
+    h = ['<div class="tw" tabindex="0" role="region" aria-label="First GPU run against its committed predictions, scrolls sideways"><table class="screen pred"><thead><tr>'
+         f'<th scope="col">Lever</th><th scope="col">Concurrent sessions</th><th scope="col">Predicted, energy per task {TAG_PRED}</th><th scope="col">Measured, energy per task {TAG_MEAS}</th>'
+         '<th scope="col">Sign</th><th scope="col">Output tokens per task</th><th scope="col">Reading</th></tr></thead><tbody>']
+    for r in _vs_rows(configs):
+        nm = escape(names[r["config"]])
+        h.append(f'<tr><th scope="row">{nm}</th><td>{r["concurrency"]}</td><td>{_pred_cell(r)}</td><td>{_p(r["j_per_task_measured_pct"])}</td><td>{_sign_cell(r)}</td>'
+                 f'<td>{_out_cell(r)}</td><td>{_reading_cell(r)}</td></tr>')
+    h.append("</tbody></table></div>")
+    return "".join(h)
+
+
+def gpu_vs_lead():
+    """The one-sentence reading that opens the GPU section."""
+    d = vs()
+    s = d["summary"]
+    rows = {(r["config"], r["concurrency"]): r for r in d["rows"]}
+    sp2, sp8 = rows[("spec_ngram", 2)], rows[("spec_ngram", 8)]
+    assert s["sign_differs"] == ["spec_ngram@2", "spec_ngram@8"]
+    num = lambda v: lab.fnum(v, 0, VS_WHY)
+    return (f'{TAG_MEAS} against {TAG_PRED}: on the first GPU run the sign of the change in energy per task agreed with the prediction in {s["sign_agrees"]} of {s["sign_compared"]} comparable rows. '
+            f'The two that differed are the n-gram speculation rows: the run measured a saving of {lab.fnum(abs(sp2["j_per_task_measured_pct"]), 1, VS_WHY)}% at 2 concurrent sessions and {lab.fnum(abs(sp8["j_per_task_measured_pct"]), 1, VS_WHY)}% at 8, '
+            f'and the prediction was a rise of {lab.fnum(sp2["j_per_task_predicted_pct"], 1, VS_WHY)}% and {lab.fnum(sp8["j_per_task_predicted_pct"], 1, VS_WHY)}%.')
+
+
+def gpu_vs_read():
+    d = vs()
+    s = d["summary"]
+    rows = {(r["config"], r["concurrency"]): r for r in d["rows"]}
+    pc2, pc8 = rows[("prefix_cache", 2)], rows[("prefix_cache", 8)]
+    return (f'<p>Prefix caching is the one lever the run confirms: measured {_p(pc2["j_per_task_measured_pct"])} and {_p(pc8["j_per_task_measured_pct"])} against {_p(pc2["j_per_task_predicted_pct"])} and {_p(pc8["j_per_task_predicted_pct"])} predicted, '
+            f'with the same output as the baseline. FP8 KV cache and chunked prefill agree in sign at changes too small for one repeat to separate from noise. Structured output and the all-levers row changed the task itself, so they are not a clean test. '
+            f'Median error of the prediction: {lab.fnum(s["median_abs_error_pp_clean_rows"], 1, VS_WHY)} percentage points over the {s["clean_rows"]} prefix-cache, FP8 and chunked-prefill rows, '
+            f'{lab.fnum(s["median_abs_error_pp_all_rows"], 1, VS_WHY)} over all {s["rows"]} rows.</p>')
+
+
+def gpu_vs_method_html():
+    d = vs()
+    return (f'<p class="src">{TAG_MEAS} {TAG_PRED} Predicted: the simulator on the datasheet L4 preset, committed before the run (<code>{PRED}</code>, commit '
+            f'<a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/commit/{PRED_COMMIT}"><code>{PRED_COMMIT}</code></a>, {PRED_WHEN}); n-gram speculation and the all-levers row at an assumed acceptance of 0.5, with the bracket for 0.7 to 0.3. '
+            f'Measured: {escape(d["model"].split("/")[-1])} in bfloat16 under vLLM on one {escape(d["device"])}, 4 December 2026, closed-loop sessions of the interactive class of INV-03 scaled to a tenth, 6 sessions at 2 concurrent and 24 at 8, '
+            f'energy from the GPU\'s cumulative counter (board power only), one repeat per point. Change in joules per task from the baseline at the same concurrency; a sign is compared only when both changes are at least 0.5% in size. '
+            f'Sources: <a href="{blob_url(VS)}"><code>{VS}</code></a>, generated by <code>scripts/gpu_power/vs_prediction.py</code> from the run\'s analysis; write-up <a href="{blob_url(WRITEUP)}"><code>{WRITEUP}</code></a>.</p>')
+
+
+def gpu_vs_idle_html():
+    s = vs()["summary"]
+    f = lambda v, nd=1: lab.fnum(v, nd, VS_WHY)
+    return (f'<p>Idle power: the L4 drew {f(s["idle_power_w_min"])} to {f(s["idle_power_w_max"])} W with the model loaded and no request, against a power limit of {f(s["power_limit_w"], 0)} W, measured for 60 s in each run. '
+            f'Energy per task counts the whole window, tool waits included (capped at 5 s), so a large share of it is idle power; the share, and what it means for idle gating, are in the <a href="{blob_url(WRITEUP)}">write-up</a>. '
+            f'Idle power was measured with no request in flight, not between the steps of a busy session.</p>')
+
+
+def gpu_vs_caveats_html():
+    d = vs()
+    s = d["summary"]
+    rows = {(r["config"], r["concurrency"]): r for r in d["rows"]}
+    f = lambda v, nd=1: lab.fnum(v, nd, VS_WHY)
+    return ('<ul><li>One repeat per configuration and concurrency, so there is no spread; changes of a few per cent cannot be told from noise.</li>'
+            '<li>A 1B-parameter model on one L4, an inference part with a low idle power; a larger model or a larger part would behave differently, and so would a real agent session (the workload is synthetic, fitted to INV-03, with tool waits capped at 5 s).</li>'
+            f'<li>Structured output changes the workload: the model stops when the JSON is complete, so output tokens per task fell by {f(abs(rows[("structured", 2)]["output_tokens_per_task_vs_baseline_pct"]))}% at 2 sessions and {f(abs(rows[("structured", 8)]["output_tokens_per_task_vs_baseline_pct"]))}% at 8. Its energy per task is a different task, not a speed-up, and whether its output was valid JSON was not checked. '
+            'The all-levers row contains it.</li>'
+            f'<li>N-gram speculation: the run measured acceptance of {f(100 * s["ngram_acceptance_measured"])}% of drafted tokens, inside the range assumed for the prediction, so the sign miss is mostly a prediction-model gap (a draft head that costs compute against a lookup that costs none). '
+            'The prompt text of the run repeats more than typical source code, which can raise acceptance; a re-run with less repetitive prompts is pending, and so is a re-run of structured output.</li>'
+            '<li>Negative results are kept: both n-gram speculation rows differ in sign, and the structured prediction of no change missed the change of workload.</li></ul>')
+
+
+def gpu_vs_block(configs):
+    """Lever page: the measured value beside the prediction for the configurations of this lever, then the full prediction table in a drawer."""
+    d = vs()
+    names = dict(CONF)
+    by = {}
+    for r in _vs_rows(configs):
+        by.setdefault(r["config"], []).append(r)
+    out = []
+    for c, rs in by.items():
+        ph = {"agrees": "agrees", "differs": "differs", "not compared": "not compared"}
+        sg = f'{ph[rs[0]["sign"]]} at both' if rs[0]["sign"] == rs[1]["sign"] else " and ".join(f'{ph[r["sign"]]} at {r["concurrency"]}' for r in rs)
+        pr = ("no predicted change" if not (rs[0]["j_per_task_predicted_pct"] or rs[1]["j_per_task_predicted_pct"])
+              else f'{_pp(rs[0]["j_per_task_predicted_pct"])} and {_pp(rs[1]["j_per_task_predicted_pct"])} predicted')
+        out.append(f'<li><b>{escape(names[c])}:</b> measured {_p(rs[0]["j_per_task_measured_pct"])} at 2 concurrent sessions and {_p(rs[1]["j_per_task_measured_pct"])} at 8, against {pr}; sign {sg}. '
+                   f'{escape(rs[0]["reading_note"])}</li>')
+    return (f'<h3>On real GPUs: predicted against measured</h3><ul>{"".join(out)}</ul>{gpu_vs_table(configs)}{gpu_vs_method_html()}'
+            f'<details class="drawer"><summary>Predictions for all four GPUs, committed before the run</summary>{gpu_table(configs)}{gpu_method_html()}</details>')
+
+
+def gpu_answer():
+    """One plain line for the answer panel."""
+    d = vs()
+    s = d["summary"]
+    assert s["sign_differs"] == ["spec_ngram@2", "spec_ngram@8"]
+    return (f'On the first GPU run (a 1B model on one L4), the sign of the change in energy per task agreed with the prediction in {s["sign_agrees"]} of {s["sign_compared"]} comparable rows; '
+            f'the two that differed are the n-gram speculation rows. <a href="{blob_url(WRITEUP)}">INV-04 write-up</a>.')
+
+
+NO_GPU_RUN = {
+    "park-resume": "Not measured on a GPU. A run would switch KV offload to host memory on and off in vLLM at the same concurrency, over the tool waits the harness replays; the first run did not have it. The test engine measures the mechanism.",
+    "prefill-mode": "Not measured on a GPU. Serving stacks already compute the LM head only where a token is sampled (see the screen above), so a run would need a build with the skip switched off. The test engine measures the cycle cost.",
+    "precision": "Not measured on a GPU. A run would serve the same model at two weight precisions at the same concurrency; the first run changed only the precision of the KV cache.",
+    "parallelism": "Not measured on a GPU. A run would serve the same model on one GPU and on two with tensor parallelism, which needs a rented machine with more than one GPU; the first run used one L4.",
+    "weights-placement": "Not measured on a GPU. A run would serve the same model with part of its weights offloaded to host memory and without, at the same concurrency; the first run kept all weights on the GPU.",
+}
+
+
+def gpu_idle_block():
+    s = vs()["summary"]
+    f = lambda v, nd=1: lab.fnum(v, nd, VS_WHY)
+    return (f'<h3>On real GPUs: idle power measured, gating not</h3><p>{TAG_MEAS} The first GPU run measured the quantity the saving multiplies, not the saving: the L4 drew {f(s["idle_power_w_min"])} to {f(s["idle_power_w_max"])} W '
+            f'with the model loaded and no request, against a power limit of {f(s["power_limit_w"], 0)} W. No clock or power gating was applied, and a GPU\'s idle state already reflects whatever gating the vendor built in. '
+            f'The run that would measure the waits themselves samples idle power in the gaps between a session\'s steps while other sessions run, from the existing power log; it has not been run. '
+            f'Detail: <a href="{blob_url(WRITEUP)}">INV-04 write-up</a>.</p>')
 
 
 def gpu_method_html():
@@ -319,10 +485,14 @@ def lever_screen(slug):
         out.append('<p class="nym">Not in the INV-06 screen: the simulator has no model of this lever.</p>')
     cfgs = LEVER_GPU.get(slug)
     if cfgs:
-        out.append(f'<h3>On real GPUs: prediction, committed first</h3><p>The predictions below were committed before the first GPU run; that run is set against them in the <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/blob/main/results/investigation/inv04_gpu_energy_l4.md">INV-04 write-up</a>.</p>{gpu_table(cfgs)}{gpu_method_html()}')
+        out.append(gpu_vs_block(cfgs))
     elif slug == "concurrency":
-        out.append('<h3>On real GPUs</h3><p>Concurrency is an axis of the GPU harness (1, 2, 8 and 32 concurrent sessions in the predictions); tokens per second per GPU against latency is the first thing a real GPU shows. '
-                   'Every predicted change in the <a href="/#gpus">GPU section</a> is for a given concurrency.</p>')
+        out.append('<h3>On real GPUs</h3><p>Concurrency is an axis of the GPU harness: the first run measured 2 and 8 concurrent sessions on one L4, and every row in the <a href="/#gpus">GPU section</a> is for one of them. '
+                   'The predictions also cover 1 and 32; those points were not run. Tokens per second per GPU against latency is the first thing a real GPU shows.</p>')
+    elif slug == "idle-power":
+        out.append(gpu_idle_block())
+    elif slug in NO_GPU_RUN:
+        out.append(f'<h3>On real GPUs</h3><p>{escape(NO_GPU_RUN[slug])}</p>')
     return "".join(out)
 
 
@@ -368,4 +538,5 @@ def home_parts():
             "screensys": plain_table("Energy-per-task gain by system", "Gain by system", "Lever"),
             "predwhen": f'{PRED_WHEN} (commit <a href="https://github.com/BrendanJamesLynskey/Inference_Architecture_Lab/commit/{PRED_COMMIT}"><code>{PRED_COMMIT}</code></a>)',
             "gputable": gpu_table(), "gpumethod": gpu_method_html(), "gpuassume": gpu_assumptions_html(),
+            "gpuvslead": gpu_vs_lead(), "gpuvstable": gpu_vs_table(), "gpuvsread": gpu_vs_read(), "gpuvsmethod": gpu_vs_method_html(), "gpuvsidle": gpu_vs_idle_html(), "gpuvscaveats": gpu_vs_caveats_html(),
             "screenmethodshort": f'INV-06, {lab.mtag("R4")} median [lowest, highest] over twelve cells, simulator commit <code>{m["simulator_commit"]}</code>, sweep of 4 December 2026. Source: {src}.', **hw_cells()}
