@@ -389,7 +389,8 @@ def gpu_vs_block(configs):
               else f'{_pp(rs[0]["j_per_task_predicted_pct"])} and {_pp(rs[1]["j_per_task_predicted_pct"])} predicted')
         out.append(f'<li><b>{escape(names[c])}:</b> measured {_p(rs[0]["j_per_task_measured_pct"])} at 2 concurrent sessions and {_p(rs[1]["j_per_task_measured_pct"])} at 8, against {pr}; sign {sg}. '
                    f'{escape(rs[0]["reading_note"])}</li>')
-    return (f'<h3>On real GPUs: predicted against measured</h3><ul>{"".join(out)}</ul>{gpu_vs_table(configs)}{gpu_vs_method_html()}'
+    return (f'<h3>On real GPUs: predicted against measured</h3><ul>{"".join(out)}</ul>'
+            f'{drawer_("Predicted against measured: the table for 2 and 8 concurrent sessions", gpu_vs_table(configs) + gpu_vs_method_html())}'
             f'<details class="drawer"><summary>Predictions for all four GPUs, committed before the run</summary>{gpu_table(configs)}{gpu_method_html()}</details>')
 
 
@@ -449,6 +450,73 @@ def _marginals(code):
     return [r for r in _tbl("Marginal value inside a stack")[1] if r[0].strip("`").split(" (")[0] == code]
 
 
+def drawer_(title, inner):
+    return f'<details class="drawer"><summary>{escape(title)}</summary>{inner}</details>'
+
+
+def first_sentence(t):
+    t = " ".join(t.split())
+    m = re.search(r"\.(\s|$)", t)
+    return t[:m.start() + 1] if m else t
+
+
+def _gpu_line(slug):
+    cfgs = LEVER_GPU.get(slug)
+    names = dict(CONF)
+    if cfgs:
+        by = {}
+        for r in _vs_rows(cfgs):
+            by.setdefault(r["config"], []).append(r)
+        out = []
+        for c, rs in by.items():
+            sg = rs[0]["sign"] if rs[0]["sign"] == rs[1]["sign"] else " and ".join(f'{r["sign"]} at {r["concurrency"]}' for r in rs)
+            sg = {"agrees": "sign agrees", "differs": "sign differs", "not compared": "sign not compared"}.get(sg, "sign " + sg)
+            pr = ("no change predicted" if not (rs[0]["j_per_task_predicted_pct"] or rs[1]["j_per_task_predicted_pct"])
+                  else f'{_pp(rs[0]["j_per_task_predicted_pct"])} and {_pp(rs[1]["j_per_task_predicted_pct"])} predicted')
+            out.append(f'Energy per task measured {_p(rs[0]["j_per_task_measured_pct"])} at 2 concurrent sessions and {_p(rs[1]["j_per_task_measured_pct"])} at 8 on one L4, against {pr}; {sg}.')
+        return TAG_MEAS, " ".join(out)
+    if slug == "idle-power":
+        sm = vs()["summary"]
+        f = lambda v, nd=1: lab.fnum(v, nd, VS_WHY)
+        return TAG_MEAS, f'Idle power measured ({f(sm["idle_power_w_min"])} to {f(sm["idle_power_w_max"])} W on the L4); the gating saving was not.'
+    if slug == "concurrency":
+        return TAG_MEAS, "Measured at 2 and 8 concurrent sessions on one L4; every row of the GPU section is for one of them."
+    return '<span class="mtag rn">R1-GPU</span>', "Not measured on a GPU yet."
+
+
+def lever_summary(slug, lv, doc):
+    """The short summary box that opens every lever page: what it is, the screen verdict, the GPU result, the test-engine result,
+    each with its rung tag. Every figure is a string the page shows again below (tables, bullets, evidence rows)."""
+    rows = []
+    rows.append(("What it is", "", escape(first_sentence(lv["what"]))))
+    codes = LEVER_CODES.get(slug, [])
+    sr = [_single(c) for c in codes if _single(c)]
+    if sr:
+        lines = []
+        for rank, lever, lat, en, cost, rob, dep, lim, rung in sr:
+            lines.append(f'{name_cell(lever, False)}: energy per task {escape(minus(en))}, task latency {escape(minus(lat))}, cost per successful task {escape(minus(cost))}; '
+                         + ("robust." if rob == "yes" else "not robust."))
+        rows.append(("Screen", lab.mtag("R4"), "<br>".join(lines)))
+    else:
+        rows.append(("Screen", lab.mtag("R4"), "Not in the screen: the simulator has no model of this lever."))
+    tg, tx = _gpu_line(slug)
+    rows.append(("Real GPU", tg, escape(tx) if "<" not in tx else tx))
+    eng = []
+    for e in doc.get("evidence", {}).get(slug, []):
+        if e["rung"] == "R2":
+            eng.append((lab.mtag("R2"), inline(e["result"])))
+    tc, irows = lab.inv01_rows()
+    r3 = [irows[i - 1] for i in doc["inv01_rows"].get(slug, [])]
+    if r3:
+        eng.append((lab.mtag("R3"), "<br>".join(f'{escape(n)}: energy per task {lab.pct(r["d_energy_pct"])} against no levers (tiny agent traces).' for n, r in r3)))
+    if not eng:
+        eng.append((lab.mtag("R2"), "Not yet measured on the test engine."))
+    for tag, tx in eng:
+        rows.append(("Test engine", tag, tx))
+    dl = "".join(f'<div><dt>{k}</dt><dd>{t} {x}</dd></div>' for k, t, x in rows)
+    return f'<section class="lsum" id="summary"><div class="wrap"><h2 class="h-sm">In brief</h2><dl class="sumbox">{dl}</dl></div></section>'
+
+
 def lever_screen(slug):
     codes = LEVER_CODES.get(slug, [])
     out = []
@@ -465,7 +533,7 @@ def lever_screen(slug):
             note = ' <span class="asm">saving assumed: no source</span>' if "idle-gate" in lever else ""
             h.append(f'<tr><th scope="row">{name_cell(lever, False)}{note}</th><td>{escape(minus(en))}</td><td>{escape(minus(lat))}</td><td>{escape(minus(cost))}</td><td>{robust_cell(rob)}</td><td>{escape(lim)}</td><td>{where_cell(rung)}</td></tr>')
         h.append("</tbody></table></div>")
-        out.append("".join(h))
+        out.append(drawer_("This lever in the INV-06 screen: energy, latency, cost, robustness, where it is verified", "".join(h)))
         mg = [m for c in codes for m in _marginals(c)]
         if mg:
             h = ['<p><b>What it adds once other levers are in place</b> (median [lowest, highest] over the twelve cells):</p>'
@@ -474,7 +542,7 @@ def lever_screen(slug):
             for lever, to, lat, en, cost in mg:
                 h.append(f'<tr><th scope="row">{name_cell(lever, False)}</th><td>{escape(stack_name(to.strip("`")))}</td><td>{escape(minus(en))}</td><td>{escape(minus(lat))}</td><td>{escape(minus(cost))}</td></tr>')
             h.append("</tbody></table></div>")
-            out.append("".join(h))
+            out.append(drawer_("What it adds once other levers are in place (marginal value)", "".join(h)))
         else:
             out.append('<p class="src">The screen has no stack in which this lever is added to others, so no marginal value is listed.</p>')
         out.append(f'<p class="src">{method_line()}</p>')

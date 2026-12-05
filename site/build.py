@@ -198,10 +198,13 @@ def build():
     print(f"r4 crosscheck: {n_checked} distinct percentages equal the investigation document's")
     r3json = json.dumps(r3, sort_keys=True, separators=(",", ":"))
     pages = {}
+    LEVER_SLUGS = {lv["slug"] for lv in doc["levers"]}
     for path, (title, desc, body, script) in bodies.items():
         if path == "index.html":
             body = body.replace("{{answers}}", drawers.answers(body))
         body = drawers.drawerise(body)
+        if path.startswith("levers/") and path[7:-5] in LEVER_SLUGS:
+            body = drawers.fold_lever(body)
         if path in ("method.html", "instrument.html"):
             body = drawers.fold_sections(body)
         scr = '<script src="/app.js"></script>'

@@ -485,6 +485,36 @@ def diverging(rows, label, width=560, L=168, nd=1):
     return wrap_svg("".join(s), label)
 
 
+def diverging_groups(groups, label, width=360, nd=0):
+    """Narrow-screen bar chart: groups of (title, [(value %, css class, what)]). The group title sits above its bars, so row labels
+    never share a line with the bars; value labels sit at the bar end. Same data as a one-row-per-bar chart."""
+    T, bh, gap, head, ggap = 26, 16, 4, 16, 12
+    vals = [v for _, bars in groups for v, _, _ in bars]
+    ticks = nice_ticks(min(0, min(vals)), max(0, max(vals)), 4)
+    lo, hi = min(ticks), max(ticks)
+    L, R = 52, 52
+    iw = width - L - R
+    X = lambda v: L + iw * (v - lo) / (hi - lo)
+    gh = head + len(groups[0][1]) * (bh + gap)
+    h = T + len(groups) * (gh + ggap) + 18
+    s = [f'<svg class="chart narrow" viewBox="0 0 {width} {h}" role="img" aria-label="{escape(label)}">']
+    for v in ticks:
+        s.append(f'<line x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{T - 6}" y2="{h - 22}" class="grid"/><text x="{X(v):.1f}" y="{T - 10}" text-anchor="middle" class="lab">{tick_txt(v)}%</text>')
+    s.append(f'<line x1="{X(0):.1f}" x2="{X(0):.1f}" y1="{T - 6}" y2="{h - 22}" class="axis"/>')
+    for i, (title, bars) in enumerate(groups):
+        y0 = T + i * (gh + ggap)
+        s.append(f'<text x="2" y="{y0 + 11}" class="lab glab">{escape(title)}</text>')
+        for j, (v, cls, what) in enumerate(bars):
+            y = y0 + head + j * (bh + gap)
+            a, b = sorted((X(0), X(v)))
+            s.append(f'<rect x="{a:.1f}" y="{y}" width="{max(1.5, b - a):.1f}" height="{bh}" rx="2" class="bar {cls}"><title>{escape(what)}</title></rect>')
+            tx = b + 5 if v >= 0 else a - 5
+            s.append(f'<text x="{tx:.1f}" y="{y + bh / 2 + 4}" text-anchor="{"start" if v >= 0 else "end"}" class="val">{pct(v, nd)}</text>')
+    s.append(f'<text x="{X(0):.1f}" y="{h - 6}" text-anchor="{"end" if hi == 0 else "middle"}" class="lab">change against the baseline</text>')
+    s.append("</svg>")
+    return wrap_svg("".join(s), label)
+
+
 def inv01_rows():
     tc = jload(f"{INV}/inv01_task_costs.json")
     doc = levers_doc()
@@ -768,7 +798,8 @@ def lever_pages(doc, r3):
             assert k in doc["reading"], f"docs/levers.yaml: no reading entry {k!r}"
         head = (f'<section class="hero lhero"><div class="wrap"><p class="kicker"><a href="/#levers">Levers</a> · {status_chip(lv["status"])} {rung_chips(lv["rungs"])}</p>'
                 f'<h1>{escape(lv["name"])}</h1><p class="lead">{escape(lv["short"])}.</p>{lever_nav(doc, lv)}</div></section>')
-        body = full_page(doc, lv, r3) if lv["page"] == "full" else stub_page(doc, lv)
+        import screen
+        body = screen.lever_summary(lv["slug"], lv, doc) + (full_page(doc, lv, r3) if lv["page"] == "full" else stub_page(doc, lv))
         pages[f"levers/{lv['slug']}.html"] = {"title": f"{lv['name']}: Inference Architecture Lab", "desc": f"{lv['short']}: what it is, why agentic workloads care, and the evidence on each rung.",
                                               "body": head + body, "script": lv["page"] == "full"}
     return pages

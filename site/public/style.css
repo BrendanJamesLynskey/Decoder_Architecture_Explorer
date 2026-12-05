@@ -81,6 +81,7 @@ section.keysec .stat{background:var(--bg)}
 /* charts: colour from classes so both themes work */
 svg.chart{display:block;width:100%;min-width:400px;max-width:720px;margin:0 auto;height:auto;overflow:visible}
 svg.chart text{font:12px var(--sans);fill:var(--mut)}
+svg.chart.narrow{min-width:0;max-width:460px}svg.chart text.glab{fill:var(--fg);font-weight:600;font-size:12.5px}
 svg.chart text.val{fill:var(--fg);font-weight:600}
 svg.chart .bar{stroke:var(--bg2);stroke-width:1}
 .bar.c1{fill:var(--c-b)}.bar.c2{fill:var(--c-c)}.bar.c3{fill:var(--c-ok)}
@@ -455,3 +456,12 @@ details.drawer>summary{font-weight:550}
 section.hero{padding:32px 0 8px}
 section.hero h1{margin-bottom:10px}
 main>.oneline,main>details.drawer{width:calc(100% - 40px);max-width:1040px;margin-left:auto;margin-right:auto}
+
+/* lever pages: summary box */
+section.lsum{padding:18px 0 8px;border-top:0}
+dl.sumbox{margin:10px 0 0;display:grid;gap:8px}
+dl.sumbox>div{display:grid;grid-template-columns:8rem 1fr;gap:4px 16px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 14px;background:var(--bg2)}
+dl.sumbox dt{font-weight:650}
+dl.sumbox dd{margin:0}
+dl.sumbox dd .mtag{margin-right:4px}
+@media (max-width:760px){dl.sumbox>div{grid-template-columns:1fr}}

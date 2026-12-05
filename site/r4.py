@@ -221,14 +221,14 @@ def pareto_chart():
 def effect_chart(levers, pairs, metric, label, xlabel="change in median task latency against the baseline"):
     """levers: [(key, short name)]; one bar per lever, model and system, and trace; light bars assumed, dark bars measured."""
     lab = L()
-    rows = []
+    groups = []
     for key, short in levers:
         for model, sysk in pairs:
-            for preset, cls in (("agent", "c1"), ("agent-measured", "c2")):
-                nm = f'{short}, {SMALL[model]} {SYS_SHORT[sysk]}, {"assumed" if preset == "agent" else "measured"}'
-                rows.append((nm, 100 * eff(model, sysk, preset, key, metric), None, cls))
+            title = (f"{short}, " if len(levers) > 1 else "") + f"{SMALL[model]} on {SYS_SHORT[sysk]}"
+            groups.append((title, [(100 * eff(model, sysk, preset, key, metric), cls, f"{title}, {'assumed' if preset == 'agent' else 'measured'} trace")
+                                   for preset, cls in (("agent", "c1"), ("agent-measured", "c2"))]))
     legend = '<div class="legend"><span><i class="sw c1"></i>assumed trace</span><span><i class="sw c2"></i>measured trace (INV-03 fit)</span></div>'
-    return lab.diverging(rows, label, width=700, L=270, nd=0) + legend
+    return lab.diverging_groups(groups, label, nd=0) + legend
 
 
 def flip_chart(model, sysk):

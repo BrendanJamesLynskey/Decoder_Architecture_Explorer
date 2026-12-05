@@ -132,3 +132,61 @@ def fold_sections(body, min_chars=2500):
         tail = rest[p.end():] if p else rest
         return pre + h2 + head + drawer("Detail: " + plain(h2)[:120], tail, "d-" + sid) + post
     return SECT.sub(one, body)
+
+
+SRCP = re.compile(r'<details\b|</details>|<p class="src[^"]*">.*?</p>', re.S)
+
+
+def fold_lever(body):
+    """The twelve lever pages: each section keeps its heading, finding sentence and one figure. Method paragraphs (p.src) of a section
+    move into one drawer named "Method and sources" at its end; a second paragraph and the term list of "What it is" go in a drawer;
+    the evidence table and further reading sit in drawers. Nothing is deleted."""
+    def one(m):
+        pre, sid, inner, post = m.groups()
+        if sid == "summary":
+            return m.group(0)
+        if sid in ("evidence", "reading"):
+            h = re.match(r"\s*(<div class=\"wrap\">\s*<h2[^>]*>.*?</h2>)(.*)$", inner, re.S)
+            if not h:
+                return m.group(0)
+            lead = ('<p>Each rung\'s result, with its method, error or sensitivity, and evidence file.</p>' if sid == "evidence"
+                    else '<p>Papers and background reading for this lever.</p>')
+            title = "Evidence table, rung by rung" if sid == "evidence" else "Papers and background"
+            return pre + h.group(1) + lead + drawer(title, h.group(2), "d-" + sid) + post
+        extra = []
+        if sid == "what":
+            k = re.match(r'(\s*<div class="wrap">\s*<h2[^>]*>.*?</h2>\s*<p>.*?</p>)\s*(<p>.*?</p>)?(.*)$', inner, re.S)
+            if k and k.group(2):
+                extra.append(k.group(2))
+                inner = k.group(1) + k.group(3)
+            t = re.search(r'<p class="terms">.*?</p>', inner, re.S)
+            if t:
+                extra.append(t.group(0))
+                inner = inner.replace(t.group(0), "", 1)
+        out, pos, depth, srcs = [], 0, 0, []
+        while True:
+            q = SRCP.search(inner, pos)
+            if not q:
+                out.append(inner[pos:]); break
+            t = q.group(0)
+            if t.startswith("<details"):
+                depth += 1; out.append(inner[pos:q.end()]); pos = q.end(); continue
+            if t == "</details>":
+                depth -= 1; out.append(inner[pos:q.end()]); pos = q.end(); continue
+            out.append(inner[pos:q.start()])
+            if depth:
+                out.append(t)
+            else:
+                srcs.append(t)
+            pos = q.end()
+        inner = "".join(out)
+        add = ""
+        if extra:
+            add += drawer("More detail and terms", "".join(extra), "d-" + sid)
+        if srcs:
+            add += drawer("Method and sources", "".join(srcs), "m-" + sid)
+        if not add:
+            return m.group(0)
+        # the wrap div closes at the end of inner (post begins with the closing wrap)
+        return pre + inner + add + post
+    return re.sub(r'(<section\b[^>]*\bid="([^"]+)"[^>]*>)(.*?)(</div>\s*</section>)', one, body, flags=re.S)
