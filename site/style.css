@@ -502,3 +502,47 @@ details.drawer.more{margin-top:8px}
 .herochart{min-width:0}
 .herochart text{font:13px var(--sans);fill:var(--fg)}
 .herochart text.mut{fill:var(--mut)}
+
+/* Approaches in the field (site-10): the map of design bets, the task chart, class drawers, vendor questions */
+.cn{display:inline-block;min-width:1.7em;text-align:center;font:600 12px/1.5 var(--mono);border-radius:50%;border:2px solid var(--fg);color:var(--fg);background:var(--bg)}
+.cn.c1{border-color:var(--c-warn)}.cn.c2{border-color:var(--mut);border-style:dashed}.cn.c3{border-color:var(--c-a)}.cn.c4{border-color:var(--c-c)}.cn.c5{border-color:var(--c-ok)}.cn.c6{border-color:var(--c-d);border-style:dashed}
+svg.apmap{min-width:440px;max-width:640px}
+svg.apmap text.lab{font-size:11px}
+svg.apmap text.ax{font-size:11px}
+svg.apmap .mk circle{stroke-width:2.5;fill:var(--bg)}
+svg.apmap .mk text{font:700 12px var(--mono);fill:var(--fg)}
+svg.apmap .mk.solid.c1 circle{fill:var(--c-warn)}svg.apmap .mk.solid.c3 circle{fill:var(--c-a)}svg.apmap .mk.solid.c4 circle{fill:var(--c-c)}svg.apmap .mk.solid.c5 circle{fill:var(--c-ok)}
+svg.apmap .mk.solid text{fill:#0c0c0d}svg.apmap .mk.solid.c4 text{fill:#fff}
+svg.apmap .mk.c1 circle{stroke:var(--c-warn)}svg.apmap .mk.c3 circle{stroke:var(--c-a)}svg.apmap .mk.c4 circle{stroke:var(--c-c)}svg.apmap .mk.c5 circle{stroke:var(--c-ok)}
+svg.apmap text.mlab{font-size:11px;fill:var(--fg);font-weight:600}
+svg.apmap .corr{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+svg.apmap .arrowhead{fill:var(--mut)}
+svg.apmap .nbox{fill:var(--bg);stroke:var(--mut);stroke-dasharray:5 4;stroke-width:1.2}
+svg.apmap text.nt{font-size:11.5px;fill:var(--fg)}
+svg.apmap tspan.cn{font:700 12px var(--mono);fill:var(--fg)}
+.rv-off{opacity:0;pointer-events:none}
+.apmap .mk,.apmap .note,.apmap .corr,.apmap .mlab{transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){.apmap .mk,.apmap .note,.apmap .corr,.apmap .mlab{transition:none}}
+ol.apleg{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:14px;max-width:none}
+ol.apleg li{display:flex;gap:8px;align-items:baseline;padding:6px 8px;border-radius:6px;border:1px solid transparent;color:var(--mut)}
+ol.apleg li.on{border-color:var(--c-c);color:var(--fg);background:var(--bg)}
+.xleg .sw.mks{width:12px;height:12px;border-radius:50%;background:var(--c-c);display:inline-block}
+.xleg .sw.mkh{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--c-c);background:var(--bg);display:inline-block}
+.xleg .sw.arr{width:18px;height:0;border-top:2px dashed var(--mut);display:inline-block}
+svg.aptl{min-width:560px;max-width:760px}
+svg.aptl text.gt{font:600 12.5px var(--sans);fill:var(--fg)}
+svg.aptl text.rl{font-size:12px;fill:var(--fg)}
+svg.aptl text.sub{font:11px var(--mono);fill:var(--mut)}
+svg.aptl text.nt{font-size:11.5px;fill:var(--mut)}
+svg.aptl tspan.cn{font:700 11px var(--mono);fill:var(--fg)}
+svg.aptl .seg.stat{fill:url(#ap-hatch);stroke:none}
+svg.aptl .hbg{fill:var(--bg)}svg.aptl .hln{stroke:var(--c-warn);stroke-width:2.5}
+svg.aptl .nobar{fill:none;stroke:var(--mut);stroke-dasharray:5 4;stroke-width:1.2}
+.sw.seg.stat{background:repeating-linear-gradient(45deg,var(--c-warn) 0 2px,var(--bg) 2px 5px);border:1px solid var(--c-warn)}
+.apctl output{min-width:7em}
+.sr{position:absolute;left:-9999px}
+details.classd summary{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+details.classd .chead{color:var(--mut);font-size:14px}
+.jt{display:inline-block;font:11px/1 var(--mono);padding:3px 5px;border:1px dashed var(--mut);border-radius:4px;color:var(--mut);margin-left:4px;vertical-align:1px}
+ul.qgrid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.qcard b{font-size:15px}

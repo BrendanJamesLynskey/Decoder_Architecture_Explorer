@@ -33,10 +33,12 @@ import lab  # noqa: E402
 import arch  # noqa: E402
 import drawers  # noqa: E402
 import flow  # noqa: E402
+import denylist  # noqa: E402
+import approaches  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
-STATIC = ["style.css", "app.js", "lab.js", "favicon.svg", "vercel.json"]
+STATIC = ["style.css", "app.js", "approaches.js", "lab.js", "favicon.svg", "vercel.json"]
 FORBIDDEN = ["added later", "post hoc", "post-hoc", "posthoc", "labelled as added", "ai coding assistant"]
 # Names that must never appear are checked by hash, so this public file does not spell them out: SHA-256 (first 16 hex
 # digits) of each lower-case word sequence of one to three words. Add one with hashlib.sha256(b"name").hexdigest()[:16].
@@ -114,7 +116,7 @@ def check_page(page):
     return errors
 
 
-NAV = [("answers", "Key results", False), ("screen", "What pays", False), ("gpus", "GPUs", False), ("/method", "Method", False), ("/instrument", "Test engine", False),
+NAV = [("answers", "Key results", False), ("screen", "What pays", False), ("gpus", "GPUs", False), ("/approaches", "Approaches", False), ("/method", "Method", False), ("/instrument", "Test engine", False),
        ("/instrument#spec", "Specification", True), ("/instrument#verification", "Verification", True), ("/decisions", "Decisions", True)]
 
 
@@ -123,7 +125,7 @@ def nav(page):
     for href, lab_, key in NAV:
         if not href.startswith("/"):
             href = ("#" if page == "index.html" else "/#") + href
-        cur = {"method.html": "/method", "instrument.html": "/instrument", "decisions.html": "/decisions"}.get(page)
+        cur = {"method.html": "/method", "instrument.html": "/instrument", "decisions.html": "/decisions", "approaches.html": "/approaches"}.get(page)
         if page.startswith("levers/") and lab_ == "Levers":
             cur = href
         a = ' aria-current="page"' if href == cur else ""
@@ -164,7 +166,7 @@ def link_pass(pages):
                 errors.append(f"{p}: link to #{i}, which is on no page")
             elif href.startswith("/") and not href.startswith("//"):
                 path, _, frag = href.partition("#")
-                if path not in urls and path not in ("/style.css", "/app.js", "/lab.js", "/favicon.svg", "/og.png", "/r3.json"):
+                if path not in urls and path not in ("/style.css", "/app.js", "/lab.js", "/approaches.js", "/favicon.svg", "/og.png", "/r3.json"):
                     errors.append(f"{p}: link to {href}: no such page")
                 elif frag and path in urls and frag not in ids[urls[path]]:
                     errors.append(f"{p}: link to {href}: no id {frag!r} on that page")
@@ -193,6 +195,7 @@ def build():
         "decisions.html": ("Decisions and investigations: Inference Architecture Lab", "What was asked, which options were weighed, what was chosen and by whom, and the evidence.",
                            fill(read("site/src/decisions.html"), parts), False),
     }
+    bodies["approaches.html"] = approaches.entry()
     for path, pg in {**lab.lever_pages(doc, r3), **arch.pages(doc)}.items():
         bodies[path] = (pg["title"], pg["desc"], fill(pg["body"], {}), pg["script"])
     n_checked = r4.crosscheck()
@@ -210,6 +213,8 @@ def build():
             body = drawers.fold_sections(body)
         body = flow.flow(body, path)
         scr = '<script src="/app.js"></script>'
+        if path == "approaches.html":
+            scr += '\n<script src="/approaches.js"></script>'
         if script:
             scr = f'<script type="application/json" id="r3">{html.escape(r3json, quote=False)}</script>\n<script src="/lab.js"></script>\n' + scr
         page = fill(layout, {"title": html.escape(title), "desc": html.escape(desc), "canon": url_of(path) if path != "index.html" else "",
@@ -234,6 +239,13 @@ def main():
         if p.endswith(".html"):
             errs += [f"{p}: {e}" for e in check_page(c)]
             errs += [f"{p}: {e}" for e in flow.check(c, p[len("public/"):])]
+    for p, c in files.items():                              # leak guard: every generated public file, not only the pages
+        if p.startswith("public/") and p.endswith((".html", ".js", ".css", ".svg", ".json")):
+            errs += [f"{p}: {e}" for e in denylist.check(c, p)]
+    if "--check" in sys.argv:                               # and what is on disk in site/public
+        for f in glob.glob(os.path.join(PUBLIC, "**", "*"), recursive=True):
+            if os.path.isfile(f) and f.endswith((".html", ".js", ".css", ".svg", ".json")):
+                errs += [f"{os.path.relpath(f, HERE)}: {e}" for e in denylist.check(open(f, encoding="utf-8", errors="replace").read(), f)]
     idx = files["public/index.html"]
     lead_ok = f'<p class="lead">{LEAD_Q} ' in idx and f"<h1>{H1}</h1>" in idx and f'<meta property="og:description" content="{LEAD_Q} ' in idx
     errs += [f"index.html: {e}" for e in arch.trace_check(idx)]
