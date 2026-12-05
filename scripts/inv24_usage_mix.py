@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""INV-24: what a new entrant should build for, given independently timed workloads and a changing usage mix. Post-processing only; no simulation is run here.
+"""INV-24: what this implies for a chip design, given independently timed workloads and a changing usage mix. Post-processing only; no simulation is run here.
 
 Reads `results/investigation/inv24_usage_mix_raw.json` (a copy of the simulator's `examples/usage_mix.json`, written by
 `examples/usage_mix.py --report`), `inv23_timed_public_traces.json` (measured tool shares and TraceLab session counts), `inv13_raw_tables.json` (the
@@ -281,7 +281,7 @@ def build():
     i23, i03, old, i20 = ld("inv23_timed_public_traces.json"), ld("inv03_trace_stats.json"), ld("inv13_raw_tables.json"), ld("inv20_corrected_crossover.json")
     B = Brk(raw)
     meas = measured_shares(i23, i03)
-    out = {"title": "INV-24: what a new entrant should build for, given independently timed workloads and a changing usage mix",
+    out = {"title": "INV-24: what this implies for a chip design, given independently timed workloads and a changing usage mix",
            "rung": "R4 (system-level simulation; nothing measured on hardware)", "meta": raw["meta"]}
     # 1. presets and tool shares
     pr = {}
@@ -516,7 +516,7 @@ def section_rq15(o):
 
 
 def verdict_and_build(o):
-    """Section 7 (RQ-15 verdict) and 8 (what a new entrant should build for), every figure read from the JSON."""
+    """Section 7 (RQ-15 verdict) and 8 (what this implies for a chip design), every figure read from the JSON."""
     M, cs = o["mixes"], o["capacity_vs_speed"]
     r = lambda k: M[k]["pair"]["ratio"] if M[k]["pair"] else None  # noqa: E731
     pr = o["presets"]
@@ -532,7 +532,7 @@ def verdict_and_build(o):
          f"(3) Value of per-user speed: held, v* falls from {dl(M['mix-int80']['pair']['v_star'])} to {dl(M['mix-today']['pair']['v_star'])} and {dl(M['mix-unatt80']['pair']['v_star'])} an hour. (4) A wider capacity-first lead: not inside the unattended-heavy range. "
          f"The reading under which it held is the whole span: when most calls are interactive turns (`mix-calls`, 76% of calls interactive) the capacity-first design as defined misses the 2 s first-token target at every load and, with 10 s allowed for a session's first call, is at parity or behind (bracket {x_(r('mix-calls-first10'))}, steady-arrival check {x_(st['mix-calls-first10']['ratio']) if st.get('mix-calls-first10') else 'n/a'}), so its lead appears as the interactive share of calls falls and is largest ({x_(r('mix-int80'))}) at about a quarter of calls interactive. "
          f"No unattended-heavy mix moves to speed-first. The two interactive-dominated mixes that do (`mix-calls`, and `mix-int80-sub` at 0.2x from a 2-session burst capacity) are short-burst probes; at steady arrivals `mix-int80-sub` is 0.9x (2 s target) to 1.5x (10 s for a first call) and `mix-calls` 1.0x.", ""]
-    L += ["## 8. What a new entrant should build for", "",
+    L += ["## 8. What this implies for a chip design", "",
           f"- **Build the software stack, not a bet on the tool share.** Independently timed tool shares are {pct(pr[INT]['measured_tool_share'])} (TraceLab interactive) and {pct(pr[UNA]['measured_tool_share'])} (unattended, 50+ steps), below the 55% to 88% INV-06 to INV-20 were checked at; {n_ok} of {len(dec)} decisive findings keep their sign on all five workloads (prefix caching, speculation, FP8 KV, idle gating and the `all` stack all still gain), {n_bad} do not (the best single lever, the best tool-wait KV policy and three marginal-value claims differ by workload). R4, INV-13's grid at 2 models x 3 systems.",
           f"- **For long, tool-heavy unattended sessions, size for capacity.** At 70B the capacity-first design is {x_(una['cost_ratio'])} cheaper per successful task on TraceLab unattended ({usd(una['usd_capacity'])} against {usd(una['usd_speed'])}, {una['in_flight_capacity']:.0f} against {una['in_flight_speed']:,.0f} sessions in flight, v* {dl(una['v_star'])} an hour) and {x_(cs['70b'][SUB]['cost_ratio'])} on the author's sub-agent class (v* {dl(cs['70b'][SUB]['v_star'])}); at 8B {x_(cs['8b'][UNA]['cost_ratio'])}. R4, bracketing probe, two seeds at 70B.",
           f"- **For short interactive turns, first-call prefill and the first-token target set the design, not tool share.** On TraceLab interactive the capacity-first design (3 chips per instance) cannot meet a 2 s first token on a cold first call at any load; allowed 10 s (an assumption) it holds about {inte['in_flight_capacity']:.0f} sessions and the speed-first design is cheaper ({x_(inte['cost_ratio'])}, i.e. {usd(inte['usd_speed'])} against {usd(inte['usd_capacity'])}; two seeds, steady-arrival check {x_(o['steady_checks'][0]['ratio_steady'])} to {x_(o['steady_checks'][1]['ratio_steady'])}). The same shape at 8B favours capacity-first ({x_(cs['8b'][INT + F10]['cost_ratio'])}). Tool share alone does not predict this: cells at the same 20% to 48% tool share on INV-20's map are 1.6x to 19x in favour of capacity-first. R4, one assumed target.",

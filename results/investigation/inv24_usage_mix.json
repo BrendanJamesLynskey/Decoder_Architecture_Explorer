@@ -2565,7 +2565,7 @@
    "steady_rate_pass": 0.029536522918789988
   }
  ],
- "title": "INV-24: what a new entrant should build for, given independently timed workloads and a changing usage mix",
+ "title": "INV-24: what this implies for a chip design, given independently timed workloads and a changing usage mix",
  "tool_share_band_20_48": {
   "cells": [
    {

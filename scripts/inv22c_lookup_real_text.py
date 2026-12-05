@@ -199,7 +199,7 @@ def render(o):
     pa = pool["all"]
     w("# INV-22c: the natural-stop GPU run, and prompt-lookup potential on real agent text")
     w("")
-    w("Viewpoint: a new entrant choosing its first chip. Prompt-lookup (n-gram) speculation needs no draft model, only a match against the "
+    w("Framing: what would make a chip optimal for agentic workloads. Prompt-lookup (n-gram) speculation needs no draft model, only a match against the "
       "context, so a chip that makes the lookup nearly free gains on agent text only if agent text repeats its context. Two measurements, "
       "each with its rung. GPU part: %s, scored beside the forced-length run of INV-22b. Replay part: trace replay (CPU only), the "
       "INV-11 public trajectories replayed through an n-gram drafter of the vLLM kind. Written by `scripts/inv22c_lookup_real_text.py` from "
@@ -401,7 +401,7 @@ def render(o):
       "does not predict how much of the next output a lookup can match, because what matters is whether the *next tokens* copy the context, "
       "which differs between a model looping on its own output (the L4) and an agent quoting a file or a command (the replay).")
     w("")
-    w("## What it means for a new entrant")
+    w("## What it means for a chip design")
     w("")
     w("*(rung: replay of recorded text for the shares and acceptance; the GPU for the L4 numbers; nothing here is a chip measurement, and the "
       "step saving is before verify and search costs.)*")

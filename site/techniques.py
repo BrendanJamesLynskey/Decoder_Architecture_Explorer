@@ -254,7 +254,7 @@ def cards():
              short="Each run is one seeded simulation of sessions arriving at a serving system. The result that matters is per task, because the task is what a user waits for and pays for.",
              how=["Sessions arrive at a set rate; each step queues, prefills and decodes, then waits for its tool while the devices idle.",
                   "Per task: " + quote(DOC, "latency split into model, queue and tool time; energy per task with static power shared by latency; cost per successful task from device-seconds and an assumed price per device-hour; success from an assumed parse-failure and retry model") + ".",
-                  "Devices are rooflines for an H100 and a B200, plus an illustrative new-entrant SRAM chip, not a product."],
+                  "Devices are rooflines for an H100 and a B200, plus an illustrative SRAM chip, not a product."],
              inputs="A workload preset, a device model, the levers switched on, a seed and a session count.",
              limits=[quote(MD2, "each number is one simulated run with one seed") + ".",
                      "The price per device-hour, the idle-power saving and the SRAM chip are assumptions, named wherever they are used."],

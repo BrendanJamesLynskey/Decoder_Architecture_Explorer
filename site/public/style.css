@@ -883,3 +883,4 @@ a.rql{white-space:nowrap}
   .agroups .agh span{display:block;margin-top:4px}
   .agroups .agrp .anslist.cards li.card{flex:0 0 80%}
 }
+.viewpoint a.cite{min-height:0;display:inline;padding:0 1px}.viewpoint .cites{white-space:nowrap}

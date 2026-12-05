@@ -1,6 +1,6 @@
 # INV-22c: the natural-stop GPU run, and prompt-lookup potential on real agent text
 
-Viewpoint: a new entrant choosing its first chip. Prompt-lookup (n-gram) speculation needs no draft model, only a match against the context, so a chip that makes the lookup nearly free gains on agent text only if agent text repeats its context. Two measurements, each with its rung. GPU part: R1-GPU (one Colab L4, Llama-3.2-1B-Instruct, vLLM 0.34.0, concurrency 8, 24 sessions, 3 repeats, natural stops, outputs stored), scored beside the forced-length run of INV-22b. Replay part: trace replay (CPU only), the INV-11 public trajectories replayed through an n-gram drafter of the vLLM kind. Written by `scripts/inv22c_lookup_real_text.py` from `inv22c_lookup_real_text.json`; the replay by `model/lookup_replay.py` (aggregates in `inv22c_replay.json`).
+Framing: what would make a chip optimal for agentic workloads. Prompt-lookup (n-gram) speculation needs no draft model, only a match against the context, so a chip that makes the lookup nearly free gains on agent text only if agent text repeats its context. Two measurements, each with its rung. GPU part: R1-GPU (one Colab L4, Llama-3.2-1B-Instruct, vLLM 0.34.0, concurrency 8, 24 sessions, 3 repeats, natural stops, outputs stored), scored beside the forced-length run of INV-22b. Replay part: trace replay (CPU only), the INV-11 public trajectories replayed through an n-gram drafter of the vLLM kind. Written by `scripts/inv22c_lookup_real_text.py` from `inv22c_lookup_real_text.json`; the replay by `model/lookup_replay.py` (aggregates in `inv22c_replay.json`).
 
 ## Plain headlines
 
@@ -143,7 +143,7 @@ INV-22's curve gives the mean acceptance length from the repeated-4-gram share `
 
 INV-22's acceptance curve stays **unconfirmed**, now with a second kind of evidence against it: the share of the context that repeats a 4-gram does not predict how much of the next output a lookup can match, because what matters is whether the *next tokens* copy the context, which differs between a model looping on its own output (the L4) and an agent quoting a file or a command (the replay).
 
-## What it means for a new entrant
+## What it means for a chip design
 
 *(rung: replay of recorded text for the shares and acceptance; the GPU for the L4 numbers; nothing here is a chip measurement, and the step saving is before verify and search costs.)*
 

@@ -58,9 +58,12 @@ HOME_DESC = (LEAD_Q + " Each is screened in a system simulation driven by real a
              "and, where the hardware design decides the answer, measured as a mechanism on a test engine.")
 H1 = "Optimising for agentic inference"
 # The viewpoint the whole investigation is written from, stated once per page from this one constant (task site-13a).
-VIEWPOINT = ("a new entrant to the agentic inference market, choosing the architecture of its first chip before tape-out; "
-             "the chip designs here are its simulated options, and the GPUs are the incumbent it has to beat.")
-VIEWPOINT_P = f'<p class="viewpoint"><b>Viewpoint:</b> {VIEWPOINT}</p>'
+def viewpoint_p():
+    return (f'<p class="viewpoint"><b>Why this study.</b> Agent workloads load hardware differently from chat '
+            f'{refs.cite(["tracelab", "copilot", "agentchar"])}. '
+            f'<b>The question:</b> what would make a chip, and its system, optimal for them (designs here are simulated; GPUs are measured)?</p>')
+
+
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
 
 
@@ -149,7 +152,7 @@ def add_viewpoint(body):
     m = re.compile(r'<p class="lead">.*?</p>', re.S).search(body, h) if h >= 0 else None
     if not m:
         sys.exit("build.py: no h1 + lead to put the viewpoint line after")
-    return body[:m.end()] + VIEWPOINT_P + body[m.end():]
+    return body[:m.end()] + viewpoint_p() + body[m.end():]
 
 
 def url_of(page):
@@ -213,7 +216,7 @@ def build():
         "instrument.html": ("The test engine, a decoder on an FPGA: Inference Architecture Lab",
                             "A two-layer decoder on an Artix-7 that measures what one mechanism costs in cycles and power: first results, number formats, LayerNorm designs and agent features, with the specification, verification, defects and the evidence behind each figure.",
                             fill(read("site/src/instrument.html"), {**parts, **lab.engine_results(doc)}), False),
-        "decisions.html": ("Decisions a new entrant takes before tape-out: Inference Architecture Lab", "What was asked, which options were weighed, what was chosen and by whom, and the evidence.",
+        "decisions.html": ("Design decisions for a chip optimised for agentic workloads: Inference Architecture Lab", "What was asked, which options were weighed, what was chosen and by whom, and the evidence.",
                            fill(read("site/src/decisions.html"), parts), False),
     }
     bodies["approaches.html"] = approaches.entry()
@@ -292,8 +295,8 @@ def main():
     if not lead_ok:
         errs.append("index.html: the h1, the hero lead's first sentence or og:description differs from the text quoted on the landing card")
     for p, c in files.items():                              # the viewpoint line on the home page and every summary and lever page
-        if p.endswith(".html") and VIEWPOINT_P not in c:
-            errs.append(f"{p}: the viewpoint line is missing")
+        if p.endswith(".html") and viewpoint_p() not in c:
+            errs.append(f"{p}: the framing line is missing")
         if p.endswith(".html"):
             for ph in ("the lab's chip", "our chip", "the lab&#x27;s chip", "the lab&#39;s chip"):
                 if ph in c.lower():

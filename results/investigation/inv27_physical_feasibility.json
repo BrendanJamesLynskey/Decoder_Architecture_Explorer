@@ -141,11 +141,11 @@
    "id": "A20",
    "text": "CoWoS: $10,000 a wafer and about 50 sites of 1,000 mm2 per 300 mm wafer after edge loss gives about $200 a package for the interposer step; HBM3E at $300 to $400 (long-term, 36 GB) to $2,100 (spot) per 36 GB module, scaled by capacity to a 24 GB stack",
    "basis": "S12, S14",
-   "if_wrong": "One secondary source for HBM prices; a new entrant gets neither the long-term price nor the slots by default"
+   "if_wrong": "One secondary source for HBM prices; a small-volume buyer gets neither the long-term price nor the slots by default"
   },
   {
    "id": "A21",
-   "text": "A new entrant at small volume reaches an HBM design only through a packaging partner or a buyer that holds the allocation; public statements say supply is committed to large buyers (judgement from S13 and S14)",
+   "text": "A small-volume programme reaches an HBM design only through a packaging partner or a buyer that holds the allocation; public statements say supply is committed to large buyers (judgement from S13 and S14)",
    "basis": "S13, S14, judgement",
    "if_wrong": "No source says a small buyer cannot buy; none says it can"
   },

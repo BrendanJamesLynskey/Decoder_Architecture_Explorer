@@ -195,7 +195,7 @@ panels:
       verdict: adds
       flags: [sim]
       says: "A near-memory design reports 2.07 times the average throughput and 28% less energy than an H100 in cycle-level simulation. Latent attention and mixture-of-experts weaken the case for attention-only near-memory compute."
-      lab: "The lab models no near-memory compute. The search's own reading, an inference and not a published design, is that an entrant's realistic option is logic in its own memory controller, not third-party memory with compute."
+      lab: "The lab models no near-memory compute. The search's own reading, an inference and not a published design, is that a realistic option is logic in its own memory controller, not third-party memory with compute."
     - refs: [unison]
       verdict: adds
       flags: [sim]

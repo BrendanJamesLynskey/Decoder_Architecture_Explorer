@@ -180,7 +180,7 @@ def findings():
          f'{lab.mtag("R4")} Llama-3-8B on an H100, change in median task latency against the baseline; same simulator, only the trace changes. Caveat: the measured trace is one author\'s sessions on one provider; '
          f'the adaptive policy is a simplification of InferCept that was adjusted twice before the recorded sweep; host memory for swapped KV is unlimited. {ev("park-resume")}.'),
         ("A faster chip does not make a faster agent.",
-         f'The new entrant\'s illustrative SRAM chip design (simulated) decodes about {num(tu_s / tu_g, 1)}× faster per user ({num(tu_s)} against {num(tu_g)} tokens per second per user), but the task is only {num(100 * (1 - lat_s / lat_g))}% faster '
+         f'The illustrative SRAM chip design (simulated) decodes about {num(tu_s / tu_g, 1)}× faster per user ({num(tu_s)} against {num(tu_g)} tokens per second per user), but the task is only {num(100 * (1 - lat_s / lat_g))}% faster '
          f'({num(lat_s)} s against {num(lat_g)} s): model time on the critical path falls from {num(mod_g)} s to {num(mod_s)} s and {num(wait)} s is tool waiting. It costs about {num(cost_s / cost_g, 1)}× more per task '
          f'(${num(cost_s, 3)} against ${num(cost_g, 3)}) because its static power is paid through the waits: {num(100 * static_s)}% of its energy per task is static.',
          f'{lab.mtag("R4")} Llama-3-8B, every lever on, assumed trace; the chip is 8 per instance against 1 H100. Caveat: <b>its static power (60 W per chip) is the least certain number</b>; CACTI\'s leakage spans 0.25 mW to 296 mW per MiB, '

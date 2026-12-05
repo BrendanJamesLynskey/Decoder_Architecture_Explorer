@@ -152,7 +152,7 @@ def method_text():
     m = meta()
     src = f'<a href="{blob_url(SCREEN_MD)}"><code>{SCREEN_MD}</code></a>'
     return (f'Disaggregated_Inference_Sim at commit <code>{m["simulator_commit"]}</code>, sweep of 4 December 2026: {m["jobs"]:,} simulated runs, nothing measured on hardware. '
-            f'Twelve cells: Llama-3-8B and Llama-3-70B on an H100, a B200 and the new entrant\'s illustrative SRAM chip design (simulated, not a product), each under the assumed agent trace (<code>agent</code>, INV-01) and the measured one '
+            f'Twelve cells: Llama-3-8B and Llama-3-70B on an H100, a B200 and the illustrative SRAM chip design (simulated, not a product), each under the assumed agent trace (<code>agent</code>, INV-01) and the measured one '
             f'(<code>agent-measured</code>, INV-03). Two instances at {m["reference_rate_sessions_per_s"]} sessions per second, seed {m["seed"]}. A gain is the change from the baseline of the same scenario '
             f'(paged KV, KV freed at every tool wait, no cache), positive better, shown as the median [lowest, highest] over the twelve cells. <b>Robust</b> means better by more than 0.5% in every cell and in every '
             f'one-at-a-time move of an uncertain input. A screen, not a full factorial: two inputs moved together are not measured. Source: {src}.')

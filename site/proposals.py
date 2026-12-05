@@ -1,9 +1,9 @@
-"""Systems a new entrant could build for agentic inference (site-13e): four proposals, each with what it optimises, why, its
+"""Systems optimised for agentic inference (site-13e): four proposals, each with what it optimises, why, its
 diagram (inline SVG in the site's palette, animated where the animation explains something), its evidence with the rung it rests
 on, and what is not yet known. A terms panel (read from site/glossary.yaml) and a comparison table close the page.
 
 Every figure is read from the lab's result files by this module (nothing is typed in), or is a sentence quoted word for word
-(`quote()` fails the build if the sentence is not in the file it names). The proposals are the entrant's candidate designs, so
+(`quote()` fails the build if the sentence is not in the file it names). The proposals are candidate designs, so
 each is labelled a proposal; a statement that is judgement, not a result, carries the judgement tag. Literature is cited through
 site/references.yaml (`refs.cite`), reused from the site-13d panels, never duplicated.
 
@@ -524,9 +524,9 @@ def body():
     lead = (f'Agent traffic is long cached input, short output, mostly decode, with idle gaps while tools run, and a person waits on only some turns. '
             f'Each of four proposals below names what it optimises and why, shows its evidence with the rung it rests on, and says what is not yet known.')
     hero = ('<section class="hero lhero" id="top"><div class="wrap"><p class="kicker"><a href="/approaches">Approaches in the field</a> · proposals</p>'
-            '<h1>Systems a new entrant could build for agentic inference</h1>'
+            '<h1>Systems optimised for agentic inference</h1>'
             f'<p class="lead">{lead}</p>'
-            '<nav class="lnav" aria-label="On this page"><a href="#terms">Terms used on this page</a><a href="#proposals">The four proposals</a><a href="#compare">Comparison →</a><a href="/questions">Questions a new entrant asks →</a></nav></div></section>')
+            '<nav class="lnav" aria-label="On this page"><a href="#terms">Terms used on this page</a><a href="#proposals">The four proposals</a><a href="#compare">Comparison →</a><a href="/questions">Questions for building a new agentic system →</a></nav></div></section>')
     sec_terms = (f'<section id="terms" data-name="terms used on this page"><div class="wrap"><h2>Terms used on this page</h2>'
                  f'<p>Fourteen terms, each with a small picture. Each is also defined on <a href="/method">the method page</a>.</p>{terms_panel()}</div></section>')
     sec_cards = ('<section id="proposals" data-name="the four proposals"><div class="wrap"><h2>Four proposals, each with its evidence</h2>'
@@ -541,6 +541,6 @@ def body():
 
 
 def entry():
-    return ("Systems a new entrant could build for agentic inference: Inference Architecture Lab",
+    return ("Systems optimised for agentic inference: Inference Architecture Lab",
             "Four candidate systems for agentic inference, each with what it optimises, why, a diagram, its evidence and the rung it rests on, and what is not yet known, with the terms defined and the four compared.",
             body(), False)
