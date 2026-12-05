@@ -156,6 +156,41 @@ def _inv22b():
 K22B = _inv22b()
 
 
+def _inv25():
+    """Figures of INV-25 (bottlenecks of the reference GPU systems, RQ-17) for rows 8, 9 and 11, read from `inv25_reference_bottlenecks.json`, so the
+    row text cannot drift from the data. Empty when the file is not there."""
+    path = os.path.join(ROOT, "results", "investigation", "inv25_reference_bottlenecks.json")
+    if not os.path.exists(path):
+        return {}
+    o = json.load(open(path))
+    cs = [c for c in o["cells"] if c.get("cf_verdict")]
+    allc = o["cells"]
+    p = lambda v, d=0: f"{v * 100:.{d}f}%"                                                          # noqa: E731
+    rg = lambda xs, d=0: f"{p(min(xs), d)} to {p(max(xs), d)}"                                      # noqa: E731
+    prim = lambda k: len([c for c in cs if c["cf_verdict"]["limit"] == k])                          # noqa: E731
+    kvr = len([c for c in cs if c["cf_verdict"]["recovers"]["kvcap"]])
+    hs = lambda c: c["thresholds"]["scheduling"]["host_scheduler_200us_exposed_share_of_instance_time"]   # noqa: E731
+    over = [c for c in allc if c["task_budget_share"]["host"] > 0.05]
+    tool = [c["task_budget_share"]["tool"] for c in allc]
+    dec = [c["task_budget_share"]["decode"] for c in allc]
+    ia = [c for c in cs if c["workload"] == "interactive"]
+    hl = max(c["utilisation"]["host_link"] for c in allc)
+    base = (f"INV-25 (R4, {len(allc)} cells: Llama-3-70B, Llama-3-8B and Mixtral-8x7B on 8 x H100 and 8 x B200 with vLLM-style serving, the author's interactive, the public-trajectory and a reasoning-heavy workload; capacity by INV-19's bracketing probe; "
+            "one seed; results/investigation/inv25_reference_bottlenecks.md): ")
+    r8 = (base + f"where the target is lost, doubling one resource of the device at the first missing burst gives the largest gain from HBM bandwidth in {prim('HBM bandwidth')} of {len(cs)} cells, from KV capacity in {prim('KV capacity')} and from compute (prefill of long contexts) in {prim('compute')} "
+          f"({len([c for c in ia if c['cf_verdict']['limit'] == 'compute'])} of {len(ia)} interactive cells); decode is {rg([c['device_time_share']['decode'] for c in allc])} of device time and {rg(dec)} of task wall time at capacity, prefill {rg([c['device_time_share']['prefill'] for c in allc])} of device time (an attribution).")
+    r9 = (base + f"the host link is not a bandwidth limit (at most {p(hl)} of a PCIe Gen5 x16 link at capacity), the scale-up link at most {p(max(c['utilisation']['scale_up_share_of_busy'] * (1 - c['device_time_share']['idle']) for c in allc))} of device time and board power at most "
+          f"{p(max(c['utilisation']['board_w'] / c['utilisation']['tdp_w'] for c in allc))} of the limit; KV swaps stall steps because the simulator serialises them with compute: that costs more than 5% of task wall time in {len(over)} of {len(allc)} cells (the public-trajectory workload, up to {p(max(c['task_budget_share']['host'] for c in allc))}), and an overlapped copy engine is the software fix.")
+    r11 = (base + f"a host scheduler at INV-12's 200 us base, re-run at each cell's capacity count, exposes {rg([hs(c) for c in allc], 1)} of device time against mean steps of {min(c['thresholds']['scheduling']['mean_step_s'] for c in allc) * 1e3:.0f} to {max(c['thresholds']['scheduling']['mean_step_s'] for c in allc) * 1e3:.0f} ms; "
+            f"a decision of {min(c['thresholds']['scheduling']['host_decision_time_for_5pct_of_step_s'] for c in allc) * 1e3:.1f} ms or more would cost 5% of a step.")
+    r4 = (base + f"KV capacity is the first limit in {prim('KV capacity')} of {len(cs)} cells and the second (its doubling alone regains the target) in {kvr}; the KV pool is 90% or more occupied at most capacity runs, which includes the prefix cache filling free memory, so occupancy alone overstates the limit.")
+    r6 = (base + f"tool wait is {rg(tool)} of a capacity-loaded task's wall time, so it is not the dominant part there (decode is); no chip changes it.")
+    return {"r4": r4, "r6": r6, "r8": r8, "r9": r9, "r11": r11}
+
+
+K25 = _inv25()
+
+
 def _inv23():
     """Figures of INV-23 (timed public traces, TraceLab) for row 1, read from `inv23_timed_public_traces.json`. Empty when the file is not there."""
     path = os.path.join(ROOT, "results", "investigation", "inv23_timed_public_traces.json")
@@ -301,19 +336,21 @@ ROWS = [
                            f"On the twelve screen cells at a share of {K22['cen']} (no share was measured on any agent trace) the lookup changes energy per task by {K22['power']} on the calibrated curve and {K22['linear']} on a proportional one, the draft head by {K22['head']}; the lookup is ahead of the head in {K22['beats']} of {K22['n']} cells on the calibrated curve and costs energy in every cell when nothing repeats ({K22['zero']}); its assumed CPU search cost decides the result on the fastest chip." if K22 else "")
                         + (f" INV-22b (R1-GPU, Colab L4, Llama-3.2-1B, vLLM 0.34.0, concurrency 8, 24 sessions, three repeats, version-2 prompts, outputs forced to their planned length): scored against the INV-22 prediction committed before the run, n-gram speculation changed energy per task by {K22B['j']} against a predicted {K22B['j_rng']} (repeats {K22B['j_reps']}; {K22B['j_pp']} points past the range edge, a larger saving than predicted), task latency p50 by {K22B['lat']} against {K22B['lat_rng']} ({K22B['lat_pos']} the range on the mean; per repeat {K22B['lat_reps']}) and tokens/s/user by {K22B['tp']} against {K22B['tp_rng']} ({K22B['tp_pp']} points above). Mean acceptance length was {K22B['acc']} per verify step ({K22B['acc_lines']} as the mean of the server log's lines; {K22B['draft']} of drafted tokens accepted) against a predicted {K22B['acc_rng']}: the acceptance curve of INV-22 is not confirmed and is not re-fitted. "
                            f"The cause is not the prompts: their repeated-4-gram share fell to {K22B['share2']} (from {K22B['share1']} in the first run) while acceptance rose from {K22B['acc1']} to {K22B['acc']}, and the calibrated curve would need a share of {K22B['implied']}. What matched was therefore text outside the prompts as built, probably the model's own forced-length output (a 1B model at temperature 0 past its natural stop loops or copies; the harness builds each later step's context from that output); the run stored no output, so this is not measured. "
-                           "Settled: with outputs forced to length, an n-gram drafter saved energy and time on this GPU by more than the simulator predicted. Not settled: acceptance under natural stops, on real agent context, on a larger model, or on a chip with a slower or faster CPU search; no figure from this run is a figure for an agent." if K22B else ""),
+                           "Settled: with outputs forced to length, an n-gram drafter saved energy and time on this GPU by more than the simulator predicted. Not settled: acceptance under natural stops, on real agent context, on a larger model, or on a chip with a slower or faster CPU search; no figure from this run is a figure for an agent." if K22B else "")
+                        + (" " + K25["r8"] if K25 else ""),
          sources=["results/investigation/inv06_screening.md", "results/investigation/inv02_system_levers.md", "results/investigation/inv04_gpu_energy_l4.md", "results/investigation/inv22_ngram_drafter.md", "results/investigation/inv22b_respec_score.md"],
          confidence="partial", next_step="GPU check of speculative decoding and chunked prefill; INV-08 compares compute-rich and bandwidth-rich chips on the same stack. Next: run the `respec_eos` preset on the L4 (natural stops, output token ids and their self-repetition and context-echo shares stored, baseline and spec_ngram, three repeats) to separate repetition of the model's own output from repetition of the context; then measure the repeated-n-gram share of real agent context. Until then the INV-22 acceptance curve stays unconfirmed.",
-         rqs=["RQ-7", "RQ-8", "RQ-10", "RQ-12"]),
+         rqs=["RQ-7", "RQ-8", "RQ-10", "RQ-12", "RQ-17"]),
     dict(id=9, decision="Scale-out: chips per model, links, host link",
          answers_with="INV-08 capacity rule (smallest tensor x pipeline split whose heaviest stage fits 65% of its chips' weight memory) and the simulator's scale-up link model (all-reduce, stage hops, all-to-all)",
          rungs=["R4"],
          current_answer="Chips per model from the rule: Llama-3-8B 1 (H100, B200, four-stack chip), 2 (one HBM stack), 24 (1 GiB SRAM per chip, KV in HBM), 32 (SRAM only); 70B 4 H100, 2 B200, 3 four-stack chips, 280 or 560 SRAM chips; Mixtral-8x7B 2, 1, 2, 112 or 192. "
                         "The embedding table (first stage) and LM head (last) set the split, which can double an SRAM placement's chips. The chip-to-chip link is the NVLink 5 preset (900 GB/s one way) and the host link PCIe Gen5 x16 per chip, both illustrative and not varied; link time is not broken out. INV-10 (R4) models the activation hop between stages (tokens per micro-batch x hidden x 2 bytes over the chip-to-chip link) and shows that, with pipelining modelled, the stage count of an all-SRAM instance (4 to 80) sets how many sequences must be in flight to keep its chips busy: the stage busy fraction is 2% to 33% across the re-runs. R4, INV-08 and INV-10. "
-                        + K["r9"],
+                        + K["r9"]
+                        + (" " + K25["r9"] if K25 else ""),
          sources=["results/investigation/inv08_memory_hierarchy.md", "Disaggregated_Inference_Sim examples/memory_hierarchy.json (chips_per_model)", "results/investigation/inv10_pipeline_overlap.md"],
          confidence="assumed", next_step="Vary link bandwidth and latency; report the share of step time in communication (INV-10 charges one activation hop per stage boundary and per-stage busy time, but does not vary the link).",
-         rqs=[]),
+         rqs=["RQ-17"]),
     dict(id=10, decision="Model mix: dense or mixture-of-experts",
          answers_with="INV-08 sweep on Mixtral-8x7B (8 experts, top-2, 46.7B parameters, 12.9B active; arXiv:2401.04088) next to Llama-3-8B and 70B; expert parallelism over the tensor group",
          rungs=["R4"],
@@ -331,11 +368,12 @@ ROWS = [
                         "Break-even: host scheduling costs more than 5% of decode time when the step is shorter than 20 times the decision time (0.5 to 1.4 ms for a 20 to 70 µs decision, 4 to 5 ms for 200 to 250 µs, 40 ms for 2 ms), without overlap. "
                         "The prefix-cache hit check and the KV-policy choice fit inside a tool wait (at most about 2 ms against a 0.04 to 0.9 s median wait, trace INV-03) and can stay on the host; the per-step sampled-token and stop handling, and batch formation if steps fall below that rule, belong on the chip. "
                         "INV-13 (R4) repeated the 200 µs host-base cells on the public-trace workload: the exposed share is 1.1% to 4.3% (median 2.5%) against 1.0% to 3.4% and 0.8% to 3.3% on the other two, still under 5%; one step ahead and on-chip stay under 0.02%. "
-                        "Caveat: step times are the simulator's cost model, host scheduler times and the linear decision-time form are assumptions, one seed, nothing measured on hardware; a decode step under 1 ms moves the answer to on-chip or overlapped.",
+                        "Caveat: step times are the simulator's cost model, host scheduler times and the linear decision-time form are assumptions, one seed, nothing measured on hardware; a decode step under 1 ms moves the answer to on-chip or overlapped."
+                        + (" " + K25["r11"] if K25 else ""),
          sources=["results/investigation/inv12_who_schedules.md", "results/investigation/inv12_who_schedules.json", "results/investigation/inv12_sched_placement_raw.json",
                   "results/investigation/inv02_system_levers.md", "results/investigation/inv03_real_traces.md"],
          confidence="partial", next_step="Time the host-API round trip on the board (REQ-INV-11) to place the 2 to 50 µs range; measure a decode step under 1 ms on the engine; second seed; check on a GPU server that a one-step-ahead scheduler hides the decision at the batch sizes of agent sessions.",
-         rqs=[]),
+         rqs=["RQ-17"]),
     dict(id=12, decision="Is it worth building: cost per successful task against a GPU baseline",
          answers_with="INV-08 cost per successful task at the capacity estimate for the generic chip family against H100 and B200; capital cost by a stated rule (die area, DRAM, package; an H100 set to $3.00 per hour)",
          rungs=["R4"],

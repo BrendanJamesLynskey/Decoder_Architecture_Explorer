@@ -1,0 +1,3426 @@
+{
+ "schema": "inv25_reference_bottlenecks_v1",
+ "meta": {
+  "rung": "Rung R4 (system-level simulation; nothing measured on hardware); figures marked derived are utilisation-law arithmetic on a simulated run",
+  "method": [
+   "Capacity of a cell is INV-19's bracketing probe: the largest burst of sessions in which 90% of model calls meet the preset's first-token (2 s) and per-token (30 ms) targets, a measured run on each side; seed 1; the two simulated instances are scaled to a node of 8 GPUs (derived).",
+   "Systems: A, 8 x H100 SXM (TP 4, two instances per node), B, 8 x B200 (TP 2, four instances per node) for Llama-3-70B; one GPU per instance for Llama-3-8B; Mixtral-8x7B TP 2 (H100) and TP 1 (B200). The simulator's own chips-per-instance rule (smallest TP whose weight shard is at most 65% of 90% of HBM); TP 8 was not run.",
+   "Software: INV-06's best stack (prefix caching, chunked prefill, FP8 KV cache, adaptive tool-wait KV policy) with the parked KV going to host DRAM over each GPU's own PCIe Gen5 x16; BF16 weights.",
+   "The task budget is the critical path of finished tasks (queueing, prefill, decode, host-link stall, tool wait); prefill and decode shares of mixed chunked steps are an attribution by the time each part would take alone. Energy: dynamic joules of the steps in the steady window split the same way, host-link joules from bytes moved, static power over busy and idle time.",
+   "Binding limit, measured: at the first burst that misses the target, one resource is doubled in a re-run (HBM capacity, HBM bandwidth, compute) and the doubling that regains 90% names the limit. Derived: utilisation-law ceilings on the capacity run.",
+   "Reused, not re-run: INV-12's scheduling result (the 200 us host case is re-run once per cell at its capacity count), INV-08's parked-KV cost (+3% median), INV-04b's idle share (45% to 73% of task energy on an L4)."
+  ],
+  "assumptions": [
+   "Device parameters are the simulator's presets: H100 SXM 989 TFLOP/s BF16, 3.35 TB/s, 80 GB, 700 W limit, 100 W static (assumed); B200 2,250 TFLOP/s BF16, 8 TB/s, 180 GB, 1,000 W, 140 W static (assumed); NVLink 4 450 GB/s and NVLink 5 900 GB/s per direction; PCIe Gen5 x16 64 GB/s (INV-05/INV-08 tables).",
+   "Host memory for parking is unlimited and each GPU has its own link, KV sharded over the instance's GPUs (INV-08's assumption). A KV swap is serial with the step it joins (pessimistic against an overlapped copy engine).",
+   "Parameters taken from the author's Hardware System Design Explorer's catalogue are compared, not used: HBM3 5.2 Gb/s x 5 stacks, HBM3E 8 Gb/s x 8, PCIe 5.0 at 32 GT/s with 128b/130b, NVLink 4 at 450 GB/s and 0.90 efficiency, KV per token 80 x 2,048 values."
+  ],
+  "limits": [
+   "One seed, one arrival pattern (a burst), one software stack; nothing measured on hardware (INV-04b's L4 run is the only measurement and is a different device).",
+   "The capacity probe is a burst, so the device is 100% busy at capacity and the utilisation-law ceilings are bounds; the doubling test tests one count just above the capacity.",
+   "The two timed public presets (`agent-timed-public-interactive`, `-unattended`) and the author's sub-agent preset were not on the simulator's main branch when this ran (INV-24 had not pushed them) and are not in the tables.",
+   "The reasoning-heavy shape is INV-15's assumed shape at t = 1.0 with its tool wait set to 10% of task time on the light-load calibration; Mixtral-8x7B has capacity and extras but no doubling test.",
+   "223 simulator runs in all (the brief allowed about 200): the 32 extra runs at concurrency 2 and 8 were added for the idle-power cross-check."
+  ]
+ },
+ "person_wait": {
+  "gap_median_s": 114.2,
+  "gap_mean_s": 2212.691,
+  "gap_p25_s": 23.625,
+  "steps_per_turn_median": 5.0,
+  "steps_per_turn_mean": 11.02,
+  "source": "inv03_trace_stats.json classes.interactive.human_gap_s and steps_per_human_turn (trace statistics, one author)"
+ },
+ "explorer": {
+  "url": "https://hw-system-design-explorer.vercel.app",
+  "repo": "HW_System_Design_Explorer (index.html catalogues; test/golden.json)",
+  "hbm3_5.2Gbps_stack_GBps": 665.6,
+  "h100_stacks": 5,
+  "hbm3e_8.0Gbps_stack_GBps": 1024.0,
+  "b200_stacks": 8,
+  "pcie5_x16_GBps_per_direction": 63.01538461538462,
+  "nvlink4_GBps_per_direction": 450.0,
+  "nvlink4_eff": 0.9,
+  "nvlink5_GBps_per_direction": 900.0,
+  "llama70b": {
+   "layers": 80,
+   "kv_values_per_token_per_layer": 2048,
+   "kv_bytes": 1,
+   "weights_bytes": 1,
+   "params_b": 70.6
+  },
+  "llmdc": {
+   "worst": "Device DRAM",
+   "U": 0.7963462694156803,
+   "maxT_Bps": 23105526712018.145,
+   "demand_Bps": 18400000000000.0,
+   "latency_ms": 19.302482
+  },
+  "llmserve": {
+   "worst": "Accelerator compute",
+   "U": 0.4222616474583123
+  }
+ },
+ "explorer_check": [
+  {
+   "quantity": "H100 HBM bandwidth per GPU",
+   "explorer": "3,328 GB/s (5 x HBM3 at 5.2 Gb/s, from the explorer's catalogue)",
+   "simulator": "3,350 GB/s (H100_SXM)",
+   "difference": "-0.7%",
+   "reason": "the explorer builds it from the stack count and pin rate; the simulator uses the datasheet figure"
+  },
+  {
+   "quantity": "B200 HBM bandwidth per GPU",
+   "explorer": "8,192 GB/s (8 x HBM3E at 8 Gb/s, from the explorer's catalogue)",
+   "simulator": "8,000 GB/s (B200)",
+   "difference": "+2.4%",
+   "reason": "pin rate rounding"
+  },
+  {
+   "quantity": "PCIe Gen5 x16 per direction",
+   "explorer": "63.0 GB/s (32 GT/s, 128b/130b, from the explorer's catalogue)",
+   "simulator": "64 GB/s (pcie5)",
+   "difference": "-1.5%",
+   "reason": "the explorer applies the line coding; it then applies TLP efficiency on top, which the simulator does not (the simulator's link figure is therefore a little optimistic)"
+  },
+  {
+   "quantity": "NVLink 4 per direction",
+   "explorer": "405 GB/s (450 GB/s x 0.90 efficiency, from the explorer's catalogue)",
+   "simulator": "450 GB/s",
+   "difference": "-10%",
+   "reason": "the explorer applies a 0.90 efficiency"
+  },
+  {
+   "quantity": "KV per token, Llama-3-70B, FP8",
+   "explorer": "163,840 B (80 layers x 2,048 values x 1 B)",
+   "simulator": "163,840 B (hardware.py kv_bytes_per_token with FP8)",
+   "difference": "0%",
+   "reason": "same arithmetic"
+  },
+  {
+   "quantity": "70B weights",
+   "explorer": "70.6 GB (FP8 weights in the preset)",
+   "simulator": "about 141 GB (BF16 weights: the simulator's stack quantises the KV only)",
+   "difference": "+100%",
+   "reason": "a stated difference of setup: the simulator's 70B cells hold BF16 weights, so TP 4 on H100 and TP 2 on B200; FP8 weights would halve the weight traffic per step and double the KV room"
+  },
+  {
+   "quantity": "HBM ceiling in decode, 8 x H100 (70B)",
+   "explorer": "2.89 TB/s per GPU = 87% of peak is where the preset's DRAM limit lands (golden.json llmdc: worst Device DRAM, utilisation 0.80 at 2.3 TB/s per GPU)",
+   "simulator": "70B H100 cells: HBM bandwidth used while busy 0.44, 0.47, 0.58 of peak (interactive, public, reasoning), including prefill and swap steps",
+   "difference": "same limit named, different level",
+   "reason": "the explorer's step is pure decode with a peak-fraction ceiling; the simulator's busy time also holds prefill chunks, KV swaps and the all-reduce, none of which is bandwidth-bound at peak"
+  }
+ ],
+ "cells": [
+  {
+   "key": "70b|b200|interactive|park-host",
+   "model": "70b",
+   "system": "b200",
+   "workload": "interactive",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 35,
+    "misses_at_sessions": 37,
+    "runs": 5
+   },
+   "parallelism": {
+    "chips_per_instance": 2,
+    "tp": 2,
+    "instances_simulated": 2,
+    "gpus_simulated": 4,
+    "instances_per_node": 4
+   },
+   "sessions": {
+    "in_progress_simulated": 33.49489786348998,
+    "per_gpu": 8.373724465872495,
+    "per_node_derived": 66.98979572697996,
+    "slo_attainment_at_capacity": 0.9095607235142119,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 33.19943551018067,
+    "prefill": 7.026500008898973,
+    "decode": 249.80411561005994,
+    "host": 7.877695280000004,
+    "tool": 41.86805879999998,
+    "latency": 339.77580520913955,
+    "tasks": 35
+   },
+   "task_budget_share": {
+    "queue": 0.09770982807250116,
+    "prefill": 0.020679812691707128,
+    "decode": 0.7352027771850911,
+    "host": 0.023184980093421036,
+    "tool": 0.12322260195727962
+   },
+   "task_host_plus_sched_share": 0.023184980093421036,
+   "device_time_share": {
+    "prefill": 0.4755399580426774,
+    "decode": 0.5235794096818642,
+    "host_link": 0.0014837310511064395,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.3886514714981855,
+    "hbm_bandwidth_when_busy": 0.38841721754984065,
+    "compute": 0.2950044829672915,
+    "compute_bound_share_of_busy": 0.5156237801294148,
+    "scale_up_share_of_busy": 0.04801166029405335,
+    "host_link": 0.0011925750363681272,
+    "host_link_bytes_per_s_per_gpu": 76324802.32756014,
+    "kv_peak": 0.989665749340672,
+    "board_w": 678.1543216887745,
+    "tdp_w": 1000.0
+   },
+   "energy_share": {
+    "active_prefill": 0.3776389964089123,
+    "active_decode": 0.4157884095091862,
+    "host_link": 5.402296195060184e-06,
+    "static_while_busy": 0.2065671917857064,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.2065671917857064
+   },
+   "energy_per_task_j": {
+    "mean": 41442.693738360664,
+    "dynamic": 28930.631386266272,
+    "static": 12512.062352094388
+   },
+   "limits_sessions": {
+    "KV capacity": 30.460191329470828,
+    "compute": 33.49489786348998,
+    "scale-up link": 697.6408992804319,
+    "host link": 28086.19738133667,
+    "board power": 53.52667627420866
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 30.460191329470828,
+    "next": "compute",
+    "next_binds_at_sessions": 33.49489786348998,
+    "headroom_to_next": 1.0996286103785244,
+    "co_binding": true,
+    "device_time_is": "compute"
+   },
+   "first_miss": {
+    "sessions": 37,
+    "slo_attainment": 0.875,
+    "ttft_miss": 0.11954022988505747,
+    "tpot_miss": 0.167816091954023,
+    "kv_peak": 0.98421912624699,
+    "preemptions": 0,
+    "busy": 1.0,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.047441596540255065,
+     "steps_per_s_per_instance": 21.09126108196249,
+     "host_decision_time_for_5pct_of_step_s": 0.0023720798270127534,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.008842802017590959,
+     "task_latency_p50_change_with_host_scheduler": 0.0032536502792617217,
+     "slo_attainment_with_host_scheduler": 0.896640826873385
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 76324802.32756014,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.0014837310511064395,
+     "binds_at_sessions_derived": 28086.19738133667,
+     "host_link_share_of_task_wall_time": 0.023184980093421036,
+     "waits_parked": 206,
+     "waits_kept": 182,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.4807626412335425,
+     "static_share_of_energy": 0.4884371873024237,
+     "idle_in_waits_share_of_energy": 0.25361483505822796,
+     "tool_share_of_task": 0.1538195218520542,
+     "task_latency_s": 146.358750364945,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.672399933508052,
+     "static_share_of_energy": 0.41833494660063913,
+     "idle_in_waits_share_of_energy": 0.1370465563222749,
+     "tool_share_of_task": 0.2253045131845712,
+     "task_latency_s": 269.3741450943829,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.7686596848147979,
+     "static_share_of_energy": 0.37727543242123684,
+     "idle_in_waits_share_of_energy": 0.08727901744796236,
+     "tool_share_of_task": 0.17694851171352774,
+     "task_latency_s": 271.61850190906284,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9069767441860465,
+    "meets": true,
+    "kv_peak": 0.9891210870313037,
+    "latency_p50_vs_park": -0.03006851428709134,
+    "preemptions": 0
+   },
+   "cf_verdict": {
+    "limit": "compute",
+    "primary": "flops",
+    "regains_target": true,
+    "also_restores": [
+     "HBM bandwidth"
+    ],
+    "gain": {
+     "kvcap": 0.005102040816326481,
+     "bw": 0.06632653061224492,
+     "flops": 0.10204081632653061
+    },
+    "recovers": {
+     "kvcap": false,
+     "bw": true,
+     "flops": true
+    },
+    "base": 0.875,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.8801020408163265,
+    "bw": 0.9413265306122449,
+    "flops": 0.9770408163265306
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.8801020408163265,
+     "kv_peak": 0.42891422956584696,
+     "ttft_miss": 0.11954022988505747,
+     "tpot_miss": 0.1632183908045977
+    },
+    "bw": {
+     "slo": 0.9413265306122449,
+     "kv_peak": 0.9898377479646829,
+     "ttft_miss": 0.135632183908046,
+     "tpot_miss": 0.0735632183908046
+    },
+    "flops": {
+     "slo": 0.9770408163265306,
+     "kv_peak": 0.9872721018231854,
+     "ttft_miss": 0.09655172413793103,
+     "tpot_miss": 0.09195402298850575
+    }
+   },
+   "context": {
+    "task_max_median": 86273,
+    "task_max_p95": 124148,
+    "kv_gb_per_session_at_median_ctx": 14.13496832,
+    "kv_bytes_per_token": 163840.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 45865.4337604279,
+    "output": 494.3049285308974
+   },
+   "tool_share_of_task": 0.12322260195727962,
+   "binding_measured": "compute"
+  },
+  {
+   "key": "70b|b200|public|park-host",
+   "model": "70b",
+   "system": "b200",
+   "workload": "public",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 130,
+    "misses_at_sessions": 140,
+    "runs": 6
+   },
+   "parallelism": {
+    "chips_per_instance": 2,
+    "tp": 2,
+    "instances_simulated": 2,
+    "gpus_simulated": 4,
+    "instances_per_node": 4
+   },
+   "sessions": {
+    "in_progress_simulated": 116.47710581445743,
+    "per_gpu": 29.119276453614358,
+    "per_node_derived": 232.95421162891486,
+    "slo_attainment_at_capacity": 0.9498237049091403,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 1.0964292232366477,
+    "prefill": 2.11431579918827,
+    "decode": 165.668958936184,
+    "host": 28.803592776000002,
+    "tool": 160.45248892307671,
+    "latency": 358.13578565768563,
+    "tasks": 130
+   },
+   "task_budget_share": {
+    "queue": 0.003061490270298316,
+    "prefill": 0.00590367085295738,
+    "decode": 0.46258700071523756,
+    "host": 0.08042645814660682,
+    "tool": 0.4480213800148999
+   },
+   "task_host_plus_sched_share": 0.08042645814660682,
+   "device_time_share": {
+    "prefill": 0.22198366940533665,
+    "decode": 0.6566252872501525,
+    "host_link": 0.12160783522951707,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.47382445203109375,
+    "hbm_bandwidth_when_busy": 0.47372175299929253,
+    "compute": 0.18232357278558098,
+    "compute_bound_share_of_busy": 0.24059537987950247,
+    "scale_up_share_of_busy": 0.0823784579156593,
+    "host_link": 0.09774444527082063,
+    "host_link_bytes_per_s_per_gpu": 6255644497.33252,
+    "kv_peak": 0.9896227496846692,
+    "board_w": 555.6694251124125,
+    "tdp_w": 1000.0
+   },
+   "energy_share": {
+    "active_prefill": 0.18884757224213308,
+    "active_decode": 0.5586090711184696,
+    "host_link": 0.0005403769261035298,
+    "static_while_busy": 0.2520029797132938,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.2520029797132938
+   },
+   "energy_per_task_j": {
+    "mean": 14699.558300563174,
+    "dynamic": 9672.61772708612,
+    "static": 5026.9405734770535
+   },
+   "limits_sessions": {
+    "KV capacity": 105.9286432798905,
+    "HBM bandwidth": 116.47710581445743,
+    "scale-up link": 1413.9267566007245,
+    "host link": 1191.6493616771183,
+    "board power": 240.98551625090928
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 105.9286432798905,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 116.47710581445743,
+    "headroom_to_next": 1.0995808329829657,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 140,
+    "slo_attainment": 0.8655136809499225,
+    "ttft_miss": 0.0,
+    "tpot_miss": 0.12267657992565056,
+    "kv_peak": 0.9899954133700264,
+    "preemptions": 0,
+    "busy": 1.0,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.02373153809838957,
+     "steps_per_s_per_instance": 42.14715404194055,
+     "host_decision_time_for_5pct_of_step_s": 0.0011865769049194787,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.009502482021366826,
+     "task_latency_p50_change_with_host_scheduler": 0.006425199421295824,
+     "slo_attainment_with_host_scheduler": 0.9273121779224301
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 6255644497.33252,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.12160783522951707,
+     "binds_at_sessions_derived": 1191.6493616771183,
+     "host_link_share_of_task_wall_time": 0.08042645814660682,
+     "waits_parked": 3891,
+     "waits_kept": 75,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.30310063585173147,
+     "static_share_of_energy": 0.6477871941685358,
+     "idle_in_waits_share_of_energy": 0.4514424837194436,
+     "tool_share_of_task": 0.5877332685103211,
+     "task_latency_s": 142.97107548970467,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.46127843807110086,
+     "static_share_of_energy": 0.5480176560953595,
+     "idle_in_waits_share_of_energy": 0.2952289276563064,
+     "tool_share_of_task": 0.5360717880837949,
+     "task_latency_s": 246.84622272887742,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.5092248742017113,
+     "static_share_of_energy": 0.5217952293294134,
+     "idle_in_waits_share_of_energy": 0.2560841193150898,
+     "tool_share_of_task": 0.5798233917102324,
+     "task_latency_s": 270.8248683910915,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9937618660157309,
+    "meets": true,
+    "kv_peak": 0.9913284027061117,
+    "latency_p50_vs_park": -0.09999673890099792,
+    "preemptions": 0
+   },
+   "cf_verdict": {
+    "limit": "HBM bandwidth",
+    "primary": "bw",
+    "regains_target": true,
+    "also_restores": [
+     "KV capacity",
+     "compute"
+    ],
+    "gain": {
+     "kvcap": 0.11770779556014455,
+     "bw": 0.12777490965410432,
+     "flops": 0.12080536912751683
+    },
+    "recovers": {
+     "kvcap": true,
+     "bw": true,
+     "flops": true
+    },
+    "base": 0.8655136809499225,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.9832214765100671,
+    "bw": 0.9932885906040269,
+    "flops": 0.9863190500774394
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.9832214765100671,
+     "kv_peak": 0.6828536705194839,
+     "ttft_miss": 0.00023234200743494423,
+     "tpot_miss": 0.016728624535315983
+    },
+    "bw": {
+     "slo": 0.9932885906040269,
+     "kv_peak": 0.990009746588694,
+     "ttft_miss": 0.00023234200743494423,
+     "tpot_miss": 0.006273234200743495
+    },
+    "flops": {
+     "slo": 0.9863190500774394,
+     "kv_peak": 0.990009746588694,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.012314126394052044
+    }
+   },
+   "context": {
+    "task_max_median": 22530,
+    "task_max_p95": 75768,
+    "kv_gb_per_session_at_median_ctx": 3.6913152,
+    "kv_bytes_per_token": 163840.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 77857.06515962588,
+    "output": 3116.158282037731
+   },
+   "tool_share_of_task": 0.4480213800148999,
+   "binding_measured": "HBM bandwidth"
+  },
+  {
+   "key": "70b|b200|reasoning|park-host",
+   "model": "70b",
+   "system": "b200",
+   "workload": "reasoning",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 440,
+    "misses_at_sessions": 480,
+    "runs": 8
+   },
+   "parallelism": {
+    "chips_per_instance": 2,
+    "tp": 2,
+    "instances_simulated": 2,
+    "gpus_simulated": 4,
+    "instances_per_node": 4
+   },
+   "sessions": {
+    "in_progress_simulated": 408.21484550355154,
+    "per_gpu": 102.05371137588789,
+    "per_node_derived": 816.4296910071031,
+    "slo_attainment_at_capacity": 0.9009661835748792,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 5.1956184791069475,
+    "prefill": 0.08935264402407668,
+    "decode": 332.4374230901857,
+    "host": 5.297029845545462,
+    "tool": 28.976623672727186,
+    "latency": 371.9960477315894,
+    "tasks": 440
+   },
+   "task_budget_share": {
+    "queue": 0.013966864730928008,
+    "prefill": 0.00024019783158703967,
+    "decode": 0.89365848136659,
+    "host": 0.0142394788273866,
+    "tool": 0.07789497724350831
+   },
+   "task_host_plus_sched_share": 0.0142394788273866,
+   "device_time_share": {
+    "prefill": 0.022189644281682578,
+    "decode": 0.9687325997255701,
+    "host_link": 0.009070729831679841,
+    "idle": 7.026161067402725e-06
+   },
+   "utilisation": {
+    "busy": 0.9999929738389326,
+    "hbm_bandwidth": 0.6737967373774048,
+    "hbm_bandwidth_when_busy": 0.6738014716150716,
+    "compute": 0.32240103897938394,
+    "compute_bound_share_of_busy": 0.00566439435517242,
+    "scale_up_share_of_busy": 0.10987746368450482,
+    "host_link": 0.007290759299560563,
+    "host_link_bytes_per_s_per_gpu": 466608595.171876,
+    "kv_peak": 0.9999713335626649,
+    "board_w": 805.1606094863652,
+    "tdp_w": 1000.0
+   },
+   "energy_share": {
+    "active_prefill": 0.018498654519952615,
+    "active_decode": 0.8075951762476846,
+    "host_link": 2.781707438785147e-05,
+    "static_while_busy": 0.17387713046066663,
+    "static_idle_in_waits": 1.2216973083872847e-06,
+    "static_total": 0.17387835215797504
+   },
+   "energy_per_task_j": {
+    "mean": 7419.474267310752,
+    "dynamic": 5362.219347971846,
+    "static": 2057.254919338906
+   },
+   "limits_sessions": {
+    "KV capacity": 367.40389311387503,
+    "HBM bandwidth": 408.2177137069586,
+    "scale-up link": 3715.2087427053198,
+    "host link": 55990.717664778196,
+    "board power": 527.7894723864442
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 367.40389311387503,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 408.2177137069586,
+    "headroom_to_next": 1.111087066190759,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 480,
+    "slo_attainment": 0.8646063281824872,
+    "ttft_miss": 0.11125827814569536,
+    "tpot_miss": 0.012582781456953643,
+    "kv_peak": 1.0,
+    "preemptions": 31,
+    "busy": 1.0,
+    "mostly": "first token (queueing for prefill)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.01981079749802074,
+     "steps_per_s_per_instance": 50.47716902557003,
+     "host_decision_time_for_5pct_of_step_s": 0.0009905398749010372,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.011700822328694085,
+     "task_latency_p50_change_with_host_scheduler": 0.037454043044444996,
+     "slo_attainment_with_host_scheduler": 0.9049919484702094
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 466608595.171876,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.009070729831679841,
+     "binds_at_sessions_derived": 55990.717664778196,
+     "host_link_share_of_task_wall_time": 0.0142394788273866,
+     "waits_parked": 940,
+     "waits_kept": 0,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.5918571173763522,
+     "static_share_of_energy": 0.49093161750811654,
+     "idle_in_waits_share_of_energy": 0.20037024554085278,
+     "tool_share_of_task": 0.10534811567672994,
+     "task_latency_s": 60.395180864211696,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.7577057073723035,
+     "static_share_of_energy": 0.4262898893693881,
+     "idle_in_waits_share_of_energy": 0.1032876071990949,
+     "tool_share_of_task": 0.12423275561496525,
+     "task_latency_s": 191.70740343081508,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.7988625482799442,
+     "static_share_of_energy": 0.41209991011674296,
+     "idle_in_waits_share_of_energy": 0.08288872577494573,
+     "tool_share_of_task": 0.11891140333650073,
+     "task_latency_s": 195.52376523595674,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.7793880837359098,
+    "meets": false,
+    "kv_peak": 1.0,
+    "latency_p50_vs_park": 0.06230546823660421,
+    "preemptions": 18
+   },
+   "cf_verdict": {
+    "limit": "HBM bandwidth",
+    "primary": "bw",
+    "regains_target": true,
+    "also_restores": [],
+    "gain": {
+     "kvcap": 0.00367917586460631,
+     "bw": 0.054451802796173565,
+     "flops": 0.0
+    },
+    "recovers": {
+     "kvcap": false,
+     "bw": true,
+     "flops": false
+    },
+    "base": 0.8646063281824872,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.8682855040470935,
+    "bw": 0.9190581309786607,
+    "flops": 0.8646063281824872
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.8682855040470935,
+     "kv_peak": 0.999777622630776,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.1185430463576159
+    },
+    "bw": {
+     "slo": 0.9190581309786607,
+     "kv_peak": 1.0,
+     "ttft_miss": 0.0728476821192053,
+     "tpot_miss": 0.0
+    },
+    "flops": {
+     "slo": 0.8646063281824872,
+     "kv_peak": 0.9999570003439973,
+     "ttft_miss": 0.11258278145695365,
+     "tpot_miss": 0.009933774834437087
+    }
+   },
+   "context": {
+    "task_max_median": 12283,
+    "task_max_p95": 47003,
+    "kv_gb_per_session_at_median_ctx": 2.01244672,
+    "kv_bytes_per_token": 163840.0
+   },
+   "preemptions_at_capacity": 18,
+   "tokens_per_s_at_capacity": {
+    "prompt": 2336.835803575183,
+    "output": 8344.626355903603
+   },
+   "tool_share_of_task": 0.07789497724350831,
+   "binding_measured": "HBM bandwidth"
+  },
+  {
+   "key": "70b|h100|interactive|park-host",
+   "model": "70b",
+   "system": "h100",
+   "workload": "interactive",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 13,
+    "misses_at_sessions": 15,
+    "runs": 6
+   },
+   "parallelism": {
+    "chips_per_instance": 4,
+    "tp": 4,
+    "instances_simulated": 2,
+    "gpus_simulated": 8,
+    "instances_per_node": 2
+   },
+   "sessions": {
+    "in_progress_simulated": 12.736357207897916,
+    "per_gpu": 1.5920446509872395,
+    "per_node_derived": 12.736357207897916,
+    "slo_attainment_at_capacity": 0.9034090909090909,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 16.114803462705304,
+    "prefill": 10.224914595861076,
+    "decode": 309.2573052804921,
+    "host": 8.08525961538462,
+    "tool": 48.48733446153847,
+    "latency": 392.1696174159816,
+    "tasks": 13
+   },
+   "task_budget_share": {
+    "queue": 0.04109141235592464,
+    "prefill": 0.026072684220754715,
+    "decode": 0.7885804803498002,
+    "host": 0.02061674147186276,
+    "tool": 0.12363868160165771
+   },
+   "task_host_plus_sched_share": 0.02061674147186276,
+   "device_time_share": {
+    "prefill": 0.28368553163961197,
+    "decode": 0.6933221007381188,
+    "host_link": 0.024109627809610817,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.4362914356636579,
+    "hbm_bandwidth_when_busy": 0.4358045286143739,
+    "compute": 0.1657192460511764,
+    "compute_bound_share_of_busy": 0.3071967353762045,
+    "scale_up_share_of_busy": 0.15953268982505,
+    "host_link": 0.016199644932441915,
+    "host_link_bytes_per_s_per_gpu": 1036777275.6762824,
+    "kv_peak": 0.6806874152330644,
+    "board_w": 351.71493965050325,
+    "tdp_w": 700.0
+   },
+   "energy_share": {
+    "active_prefill": 0.20767235570629183,
+    "active_decode": 0.5075473292252143,
+    "host_link": 0.00014149330500977015,
+    "static_while_busy": 0.2846388217634841,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.2846388217634841
+   },
+   "energy_per_task_j": {
+    "mean": 116002.37917384182,
+    "dynamic": 65944.37181735976,
+    "static": 50058.00735648206
+   },
+   "limits_sessions": {
+    "KV capacity": 16.839919808394487,
+    "HBM bandwidth": 12.736357207897916,
+    "scale-up link": 79.83540691168136,
+    "host link": 786.2121213775303,
+    "board power": 30.35900187469652
+   },
+   "binding": {
+    "limit": "HBM bandwidth",
+    "binds_at_sessions": 12.736357207897916,
+    "next": "KV capacity",
+    "next_binds_at_sessions": 16.839919808394487,
+    "headroom_to_next": 1.3221928007760273,
+    "co_binding": false,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 15,
+    "slo_attainment": 0.8502202643171806,
+    "ttft_miss": 0.09523809523809523,
+    "tpot_miss": 0.15873015873015872,
+    "kv_peak": 0.7872439146263116,
+    "preemptions": 0,
+    "busy": 1.0,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.03479497057068003,
+     "steps_per_s_per_instance": 28.771895586281442,
+     "host_decision_time_for_5pct_of_step_s": 0.0017397485285340017,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.006584243159832175,
+     "task_latency_p50_change_with_host_scheduler": 0.007197932148655051,
+     "slo_attainment_with_host_scheduler": 0.8920454545454546
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 1036777275.6762824,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.024109627809610817,
+     "binds_at_sessions_derived": 786.2121213775303,
+     "host_link_share_of_task_wall_time": 0.02061674147186276,
+     "waits_parked": 179,
+     "waits_kept": 0,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.49430485438303046,
+     "static_share_of_energy": 0.5528872907969018,
+     "idle_in_waits_share_of_energy": 0.2795924190293111,
+     "tool_share_of_task": 0.11922101865410253,
+     "task_latency_s": 188.8327515915358,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.6902402849823447,
+     "static_share_of_energy": 0.4858834972244757,
+     "idle_in_waits_share_of_energy": 0.1505071336320353,
+     "tool_share_of_task": 0.17864556181888436,
+     "task_latency_s": 339.72974199342474,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.7701598567959907,
+     "static_share_of_energy": 0.44072645851634634,
+     "idle_in_waits_share_of_energy": 0.10129663233919288,
+     "tool_share_of_task": 0.1369971964379711,
+     "task_latency_s": 350.82827179188416,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9147727272727273,
+    "meets": true,
+    "kv_peak": 0.5824113070169177,
+    "latency_p50_vs_park": -0.026068832128427144,
+    "preemptions": 0
+   },
+   "cf_verdict": {
+    "limit": "HBM bandwidth",
+    "primary": "bw",
+    "regains_target": true,
+    "also_restores": [
+     "KV capacity",
+     "compute"
+    ],
+    "gain": {
+     "kvcap": 0.07048458149779746,
+     "bw": 0.10572687224669608,
+     "flops": 0.09251101321585908
+    },
+    "recovers": {
+     "kvcap": true,
+     "bw": true,
+     "flops": true
+    },
+    "base": 0.8502202643171806,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.920704845814978,
+    "bw": 0.9559471365638766,
+    "flops": 0.9427312775330396
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.920704845814978,
+     "kv_peak": 0.26958571178849783,
+     "ttft_miss": 0.09523809523809523,
+     "tpot_miss": 0.09126984126984126
+    },
+    "bw": {
+     "slo": 0.9559471365638766,
+     "kv_peak": 0.8137090441858805,
+     "ttft_miss": 0.0992063492063492,
+     "tpot_miss": 0.03571428571428571
+    },
+    "flops": {
+     "slo": 0.9427312775330396,
+     "kv_peak": 0.807427368120494,
+     "ttft_miss": 0.07539682539682539,
+     "tpot_miss": 0.09126984126984126
+    }
+   },
+   "context": {
+    "task_max_median": 90412,
+    "task_max_p95": 124148,
+    "kv_gb_per_session_at_median_ctx": 14.81310208,
+    "kv_bytes_per_token": 163840.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 26632.23311658986,
+    "output": 286.5010568045653
+   },
+   "tool_share_of_task": 0.12363868160165771,
+   "binding_measured": "HBM bandwidth"
+  },
+  {
+   "key": "70b|h100|public|park-host",
+   "model": "70b",
+   "system": "h100",
+   "workload": "public",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 95,
+    "misses_at_sessions": 100,
+    "runs": 7
+   },
+   "parallelism": {
+    "chips_per_instance": 4,
+    "tp": 4,
+    "instances_simulated": 2,
+    "gpus_simulated": 8,
+    "instances_per_node": 2
+   },
+   "sessions": {
+    "in_progress_simulated": 85.55604425529204,
+    "per_gpu": 10.694505531911505,
+    "per_node_derived": 85.55604425529204,
+    "slo_attainment_at_capacity": 0.9039039039039038,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 1.0059694195784967,
+    "prefill": 2.5352686071327093,
+    "decode": 203.54064243478606,
+    "host": 13.076330838315789,
+    "tool": 160.2569616526317,
+    "latency": 380.4151729524448,
+    "tasks": 95
+   },
+   "task_budget_share": {
+    "queue": 0.002644398780866324,
+    "prefill": 0.006664478147536034,
+    "decode": 0.5350486965466817,
+    "host": 0.034373841444937436,
+    "tool": 0.42126858507997844
+   },
+   "task_host_plus_sched_share": 0.034373841444937436,
+   "device_time_share": {
+    "prefill": 0.19198691307968865,
+    "decode": 0.7600753714406868,
+    "host_link": 0.0482599689387656,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.4665202970437288,
+    "hbm_bandwidth_when_busy": 0.46637000769550935,
+    "compute": 0.14226985186999153,
+    "compute_bound_share_of_busy": 0.18467889647533892,
+    "scale_up_share_of_busy": 0.2079990594197067,
+    "host_link": 0.03242664579612597,
+    "host_link_bytes_per_s_per_gpu": 2075305330.952062,
+    "kv_peak": 0.9899350417588693,
+    "board_w": 333.8601542209581,
+    "tdp_w": 700.0
+   },
+   "energy_share": {
+    "active_prefill": 0.14117344138408663,
+    "active_decode": 0.5589050533513776,
+    "host_link": 0.00029837240121734075,
+    "static_while_busy": 0.2996231328633184,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.2996231328633184
+   },
+   "energy_per_task_j": {
+    "mean": 26135.305266421135,
+    "dynamic": 15502.106218133158,
+    "static": 10633.199048287981
+   },
+   "limits_sessions": {
+    "KV capacity": 77.78332575534667,
+    "HBM bandwidth": 85.55604425529204,
+    "scale-up link": 411.3289958809597,
+    "host link": 2638.4487866306995,
+    "board power": 219.50565595143524
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 77.78332575534667,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 85.55604425529204,
+    "headroom_to_next": 1.0999278241765214,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 100,
+    "slo_attainment": 0.8928825622775801,
+    "ttft_miss": 0.0012812299807815502,
+    "tpot_miss": 0.09993593850096093,
+    "kv_peak": 0.9898993504175887,
+    "preemptions": 0,
+    "busy": 1.0,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.027100568335641846,
+     "steps_per_s_per_instance": 36.911486175127465,
+     "host_decision_time_for_5pct_of_step_s": 0.0013550284167820924,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.008138705258890086,
+     "task_latency_p50_change_with_host_scheduler": -0.022269444031213448,
+     "slo_attainment_with_host_scheduler": 0.8704954954954955
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 2075305330.952062,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.0482599689387656,
+     "binds_at_sessions_derived": 2638.4487866306995,
+     "host_link_share_of_task_wall_time": 0.034373841444937436,
+     "waits_parked": 2864,
+     "waits_kept": 0,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.33333740261954486,
+     "static_share_of_energy": 0.7109993198075661,
+     "idle_in_waits_share_of_energy": 0.473996653278649,
+     "tool_share_of_task": 0.503849130366861,
+     "task_latency_s": 166.7738464464892,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.523306953548211,
+     "static_share_of_energy": 0.6076350558453025,
+     "idle_in_waits_share_of_energy": 0.2896554059018002,
+     "tool_share_of_task": 0.45462209953588495,
+     "task_latency_s": 291.0709711100503,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.6659594978905505,
+     "static_share_of_energy": 0.5474883786879834,
+     "idle_in_waits_share_of_energy": 0.18288329291602237,
+     "tool_share_of_task": 0.5011898613653115,
+     "task_latency_s": 313.31558328459926,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9384384384384384,
+    "meets": true,
+    "kv_peak": 0.9913805410807338,
+    "latency_p50_vs_park": -0.05569964837228558,
+    "preemptions": 0
+   },
+   "cf_verdict": {
+    "limit": "HBM bandwidth",
+    "primary": "bw",
+    "regains_target": true,
+    "also_restores": [
+     "compute"
+    ],
+    "gain": {
+     "kvcap": -0.03274021352313172,
+     "bw": 0.0996441281138789,
+     "flops": 0.05729537366548043
+    },
+    "recovers": {
+     "kvcap": false,
+     "bw": true,
+     "flops": true
+    },
+    "base": 0.8928825622775801,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.8601423487544484,
+    "bw": 0.992526690391459,
+    "flops": 0.9501779359430605
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.8601423487544484,
+     "kv_peak": 0.5706845731439008,
+     "ttft_miss": 0.0012812299807815502,
+     "tpot_miss": 0.12812299807815503
+    },
+    "bw": {
+     "slo": 0.992526690391459,
+     "kv_peak": 0.9898993504175887,
+     "ttft_miss": 0.00032030749519538755,
+     "tpot_miss": 0.0064061499039077515
+    },
+    "flops": {
+     "slo": 0.9501779359430605,
+     "kv_peak": 0.9899885787707902,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.04516335682254965
+    }
+   },
+   "context": {
+    "task_max_median": 22530,
+    "task_max_p95": 75768,
+    "kv_gb_per_session_at_median_ctx": 3.6913152,
+    "kv_bytes_per_token": 163840.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 51139.585775771564,
+    "output": 2118.877320991498
+   },
+   "tool_share_of_task": 0.42126858507997844,
+   "binding_measured": "HBM bandwidth"
+  },
+  {
+   "key": "70b|h100|reasoning|park-host",
+   "model": "70b",
+   "system": "h100",
+   "workload": "reasoning",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 260,
+    "misses_at_sessions": 280,
+    "runs": 7
+   },
+   "parallelism": {
+    "chips_per_instance": 4,
+    "tp": 4,
+    "instances_simulated": 2,
+    "gpus_simulated": 8,
+    "instances_per_node": 2
+   },
+   "sessions": {
+    "in_progress_simulated": 242.28972302152226,
+    "per_gpu": 30.286215377690283,
+    "per_node_derived": 242.28972302152226,
+    "slo_attainment_at_capacity": 0.955617198335645,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 0.0415040712197982,
+    "prefill": 0.0994194339622679,
+    "decode": 362.9048186843773,
+    "host": 1.8326531409230786,
+    "tool": 27.994615957692297,
+    "latency": 392.8730112881747,
+    "tasks": 260
+   },
+   "task_budget_share": {
+    "queue": 0.00010564245959199959,
+    "prefill": 0.00025305742849651523,
+    "decode": 0.9237204090310607,
+    "host": 0.004664746847624045,
+    "tool": 0.07125614423322674
+   },
+   "task_host_plus_sched_share": 0.004664746847624045,
+   "device_time_share": {
+    "prefill": 0.014351185219598968,
+    "decode": 0.9829121066682628,
+    "host_link": 0.002728913548178335,
+    "idle": 7.794563960050738e-06
+   },
+   "utilisation": {
+    "busy": 0.99999220543604,
+    "hbm_bandwidth": 0.5777585939039398,
+    "hbm_bandwidth_when_busy": 0.5777630973153556,
+    "compute": 0.18471023924389557,
+    "compute_bound_share_of_busy": 0.002633765927441137,
+    "scale_up_share_of_busy": 0.24738055181125398,
+    "host_link": 0.0018336007042878048,
+    "host_link_bytes_per_s_per_gpu": 117350445.07441951,
+    "kv_peak": 0.9998572346348776,
+    "board_w": 398.4940856299408,
+    "tdp_w": 700.0
+   },
+   "energy_share": {
+    "active_prefill": 0.010779127052033016,
+    "active_decode": 0.7382619844031739,
+    "host_link": 1.4135269673244343e-05,
+    "static_while_busy": 0.2509427972701901,
+    "static_idle_in_waits": 1.956004929847128e-06,
+    "static_total": 0.2509447532751199
+   },
+   "energy_per_task_j": {
+    "mean": 14724.576980928767,
+    "dynamic": 9370.303952902605,
+    "static": 5354.273028026162
+   },
+   "limits_sessions": {
+    "KV capacity": 218.09188668720319,
+    "HBM bandwidth": 242.2916115789857,
+    "scale-up link": 979.4286972237371,
+    "host link": 132138.75979374192,
+    "board power": 487.02416835535274
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 218.09188668720319,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 242.2916115789857,
+    "headroom_to_next": 1.1109611423853232,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 280,
+    "slo_attainment": 0.7828282828282829,
+    "ttft_miss": 0.0125,
+    "tpot_miss": 0.19545454545454546,
+    "kv_peak": 1.0,
+    "preemptions": 4,
+    "busy": 1.0,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.023604010240187427,
+     "steps_per_s_per_instance": 42.36535212705024,
+     "host_decision_time_for_5pct_of_step_s": 0.0011802005120093715,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.00869445219106346,
+     "task_latency_p50_change_with_host_scheduler": -0.0017579420798626844,
+     "slo_attainment_with_host_scheduler": 0.8349514563106796
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 117350445.07441951,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.002728913548178335,
+     "binds_at_sessions_derived": 132138.75979374192,
+     "host_link_share_of_task_wall_time": 0.004664746847624045,
+     "waits_parked": 541,
+     "waits_kept": 0,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.6171557278895917,
+     "static_share_of_energy": 0.5816915280011664,
+     "idle_in_waits_share_of_energy": 0.22269726963039774,
+     "tool_share_of_task": 0.07712153429104715,
+     "task_latency_s": 82.49989524311901,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.8269812412028018,
+     "static_share_of_energy": 0.5050697882436347,
+     "idle_in_waits_share_of_energy": 0.08738654786787739,
+     "tool_share_of_task": 0.0918353658544509,
+     "task_latency_s": 259.33733457049993,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.8174003254251371,
+     "static_share_of_energy": 0.5054069253842516,
+     "idle_in_waits_share_of_energy": 0.09228714010304637,
+     "tool_share_of_task": 0.08751912747767417,
+     "task_latency_s": 266.1727715249715,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9750346740638003,
+    "meets": true,
+    "kv_peak": 1.0,
+    "latency_p50_vs_park": -0.004637464926634083,
+    "preemptions": 0
+   },
+   "cf_verdict": {
+    "limit": "HBM bandwidth",
+    "primary": "bw",
+    "regains_target": true,
+    "also_restores": [],
+    "gain": {
+     "kvcap": -0.0012626262626262985,
+     "bw": 0.21717171717171713,
+     "flops": 0.08585858585858586
+    },
+    "recovers": {
+     "kvcap": false,
+     "bw": true,
+     "flops": false
+    },
+    "base": 0.7828282828282829,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.7815656565656566,
+    "bw": 1.0,
+    "flops": 0.8686868686868687
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.7815656565656566,
+     "kv_peak": 0.8938209392461679,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.1965909090909091
+    },
+    "bw": {
+     "slo": 1.0,
+     "kv_peak": 0.9999821543293597,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.0
+    },
+    "flops": {
+     "slo": 0.8686868686868687,
+     "kv_peak": 1.0,
+     "ttft_miss": 0.0022727272727272726,
+     "tpot_miss": 0.11818181818181818
+    }
+   },
+   "context": {
+    "task_max_median": 12283,
+    "task_max_p95": 47003,
+    "kv_gb_per_session_at_median_ctx": 2.01244672,
+    "kv_bytes_per_token": 163840.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 1129.775780965867,
+    "output": 4006.851161729168
+   },
+   "tool_share_of_task": 0.07125614423322674,
+   "binding_measured": "HBM bandwidth"
+  },
+  {
+   "key": "8b|b200|interactive|park-host",
+   "model": "8b",
+   "system": "b200",
+   "workload": "interactive",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 85,
+    "misses_at_sessions": 90,
+    "runs": 7
+   },
+   "parallelism": {
+    "chips_per_instance": 1,
+    "tp": 1,
+    "instances_simulated": 2,
+    "gpus_simulated": 2,
+    "instances_per_node": 8
+   },
+   "sessions": {
+    "in_progress_simulated": 80.0860572541646,
+    "per_gpu": 40.0430286270823,
+    "per_node_derived": 320.3442290166584,
+    "slo_attainment_at_capacity": 0.9782135076252724,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 21.72481355208984,
+    "prefill": 2.222842757368056,
+    "decode": 189.6075675312784,
+    "host": 1.2583711660235295,
+    "tool": 42.8178608235293,
+    "latency": 257.6314558302891,
+    "tasks": 85
+   },
+   "task_budget_share": {
+    "queue": 0.08432515929421577,
+    "prefill": 0.00862799439689663,
+    "decode": 0.7359643523350641,
+    "host": 0.0048843847967558075,
+    "tool": 0.16619810917706776
+   },
+   "task_host_plus_sched_share": 0.0048843847967558075,
+   "device_time_share": {
+    "prefill": 0.35480097138500094,
+    "decode": 0.6452194033479265,
+    "host_link": 0.0,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.5330426555135418,
+    "hbm_bandwidth_when_busy": 0.5330317951330741,
+    "compute": 0.2623281557083074,
+    "compute_bound_share_of_busy": 0.4093488806423435,
+    "scale_up_share_of_busy": 0.0,
+    "host_link": 0.0,
+    "host_link_bytes_per_s_per_gpu": 0.0,
+    "kv_peak": 0.9900487860956035,
+    "board_w": 685.4637788399622,
+    "tdp_w": 1000.0
+   },
+   "energy_share": {
+    "active_prefill": 0.28232873780096535,
+    "active_decode": 0.5134258202304711,
+    "host_link": 0.0,
+    "static_while_busy": 0.20424544196856367,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.20424544196856367
+   },
+   "energy_per_task_j": {
+    "mean": 6880.093161485719,
+    "dynamic": 4788.071763557561,
+    "static": 2092.0213979281593
+   },
+   "limits_sessions": {
+    "KV capacity": 72.80191899734123,
+    "HBM bandwidth": 80.0860572541646,
+    "scale-up link": null,
+    "host link": null,
+    "board power": 126.26687950766576
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 72.80191899734123,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 80.0860572541646,
+    "headroom_to_next": 1.1000542067728927,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 90,
+    "slo_attainment": 0.8575819672131147,
+    "ttft_miss": 0.09686346863468635,
+    "tpot_miss": 0.22324723247232472,
+    "kv_peak": 0.9916654092930687,
+    "preemptions": 0,
+    "busy": 1.0,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.03668532542848677,
+     "steps_per_s_per_instance": 27.25941130554603,
+     "host_decision_time_for_5pct_of_step_s": 0.0018342662714243387,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.014159984455941988,
+     "task_latency_p50_change_with_host_scheduler": 0.004016439604717981,
+     "slo_attainment_with_host_scheduler": 0.9607843137254902
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 0.0,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.0,
+     "binds_at_sessions_derived": null,
+     "host_link_share_of_task_wall_time": 0.0048843847967558075,
+     "waits_parked": 96,
+     "waits_kept": 824,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.4198579932231318,
+     "static_share_of_energy": 0.5338502980827162,
+     "idle_in_waits_share_of_energy": 0.3097089832481363,
+     "tool_share_of_task": 0.3906581369403872,
+     "task_latency_s": 57.62796386712755,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.5002140762605295,
+     "static_share_of_energy": 0.49514344553362344,
+     "idle_in_waits_share_of_energy": 0.2474657243095662,
+     "tool_share_of_task": 0.5017828214297672,
+     "task_latency_s": 120.9511526362501,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.6255408073475243,
+     "static_share_of_energy": 0.43683857577830204,
+     "idle_in_waits_share_of_energy": 0.16357822040540032,
+     "tool_share_of_task": 0.43691657958014185,
+     "task_latency_s": 110.0038128854086,
+     "window": "whole run"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9782135076252724,
+    "meets": true,
+    "kv_peak": 0.9910546849740263,
+    "latency_p50_vs_park": -0.0044979407915060055,
+    "preemptions": 0
+   },
+   "cf_verdict": {
+    "limit": "HBM bandwidth",
+    "primary": "bw",
+    "regains_target": true,
+    "also_restores": [
+     "compute"
+    ],
+    "gain": {
+     "kvcap": 0.0,
+     "bw": 0.13319672131147542,
+     "flops": 0.08504098360655743
+    },
+    "recovers": {
+     "kvcap": false,
+     "bw": true,
+     "flops": true
+    },
+    "base": 0.8575819672131147,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.8575819672131147,
+    "bw": 0.9907786885245902,
+    "flops": 0.9426229508196722
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.8575819672131147,
+     "kv_peak": 0.6432404639157705,
+     "ttft_miss": 0.09686346863468635,
+     "tpot_miss": 0.22324723247232472
+    },
+    "bw": {
+     "slo": 0.9907786885245902,
+     "kv_peak": 0.9914498595334066,
+     "ttft_miss": 0.10055350553505535,
+     "tpot_miss": 0.05719557195571956
+    },
+    "flops": {
+     "slo": 0.9426229508196722,
+     "kv_peak": 0.990925355118229,
+     "ttft_miss": 0.09225092250922509,
+     "tpot_miss": 0.14760147601476015
+    }
+   },
+   "context": {
+    "task_max_median": 85298,
+    "task_max_p95": 121764,
+    "kv_gb_per_session_at_median_ctx": 5.590089728,
+    "kv_bytes_per_token": 65536.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 137479.12455009564,
+    "output": 1447.6096341233824
+   },
+   "tool_share_of_task": 0.16619810917706776,
+   "binding_measured": "HBM bandwidth"
+  },
+  {
+   "key": "8b|b200|public|park-host",
+   "model": "8b",
+   "system": "b200",
+   "workload": "public",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 440,
+    "misses_at_sessions": 480,
+    "runs": 8
+   },
+   "parallelism": {
+    "chips_per_instance": 1,
+    "tp": 1,
+    "instances_simulated": 2,
+    "gpus_simulated": 2,
+    "instances_per_node": 8
+   },
+   "sessions": {
+    "in_progress_simulated": 384.9081946441588,
+    "per_gpu": 192.4540973220794,
+    "per_node_derived": 1539.6327785766352,
+    "slo_attainment_at_capacity": 0.9122251967226414,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 0.797929874116161,
+    "prefill": 0.7761068308451626,
+    "decode": 118.25649117815229,
+    "host": 53.248298886000214,
+    "tool": 159.82766789545363,
+    "latency": 332.90649466456745,
+    "tasks": 440
+   },
+   "task_budget_share": {
+    "queue": 0.0023968588384559618,
+    "prefill": 0.002331305766885559,
+    "decode": 0.3552243439927662,
+    "host": 0.15994971482804068,
+    "tool": 0.4800977765738516
+   },
+   "task_host_plus_sched_share": 0.15994971482804068,
+   "device_time_share": {
+    "prefill": 0.18398941447842876,
+    "decode": 0.5725280458878405,
+    "host_link": 0.2435206240400576,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.4829130874294733,
+    "hbm_bandwidth_when_busy": 0.4828946966716321,
+    "compute": 0.17791139366125916,
+    "compute_bound_share_of_busy": 0.15431453552361124,
+    "scale_up_share_of_busy": 0.0,
+    "host_link": 0.18658071007633295,
+    "host_link_bytes_per_s_per_gpu": 11941165444.88531,
+    "kv_peak": 0.9899841211677048,
+    "board_w": 550.7244176315069,
+    "tdp_w": 1000.0
+   },
+   "energy_share": {
+    "active_prefill": 0.18112480627754476,
+    "active_decode": 0.5636141171157117,
+    "host_link": 0.0010407672567334944,
+    "static_while_busy": 0.25422030935001,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.25422030935001
+   },
+   "energy_per_task_j": {
+    "mean": 1925.059114414583,
+    "dynamic": 1227.4638557050907,
+    "static": 697.5952587094926
+   },
+   "limits_sessions": {
+    "KV capacity": 349.92215306558364,
+    "HBM bandwidth": 384.9081946441588,
+    "scale-up link": null,
+    "host link": 2062.958140135104,
+    "board power": 805.9444074517176
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 349.92215306558364,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 384.9081946441588,
+    "headroom_to_next": 1.0999823568530054,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 480,
+    "slo_attainment": 0.8209421745925429,
+    "ttft_miss": 0.0,
+    "tpot_miss": 0.1611520428667113,
+    "kv_peak": 0.9900056761436711,
+    "preemptions": 0,
+    "busy": 0.9999809781687002,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.017022368535068926,
+     "steps_per_s_per_instance": 58.74846866028551,
+     "host_decision_time_for_5pct_of_step_s": 0.0008511184267534464,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.016455189394258992,
+     "task_latency_p50_change_with_host_scheduler": 0.02087926701455567,
+     "slo_attainment_with_host_scheduler": 0.9325058813985561
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 11941165444.88531,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.2435206240400576,
+     "binds_at_sessions_derived": 2062.958140135104,
+     "host_link_share_of_task_wall_time": 0.15994971482804068,
+     "waits_parked": 8642,
+     "waits_kept": 4614,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.12120561198105692,
+     "static_share_of_energy": 0.8257944320559581,
+     "idle_in_waits_share_of_energy": 0.7257035125480664,
+     "tool_share_of_task": 0.8631435642209628,
+     "task_latency_s": 97.35212192173489,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.18677778735405245,
+     "static_share_of_energy": 0.7599961493131991,
+     "idle_in_waits_share_of_energy": 0.6180457501468797,
+     "tool_share_of_task": 0.825722488118091,
+     "task_latency_s": 160.25637899433733,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.20893155517086795,
+     "static_share_of_energy": 0.7386051352973699,
+     "idle_in_waits_share_of_energy": 0.5842872157225011,
+     "tool_share_of_task": 0.8511386855148596,
+     "task_latency_s": 184.4947203345729,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9998377545225927,
+    "meets": true,
+    "kv_peak": 0.9909325401102178,
+    "latency_p50_vs_park": -0.25954437543895026,
+    "preemptions": 0
+   },
+   "cf_verdict": {
+    "limit": "KV capacity",
+    "primary": "kvcap",
+    "regains_target": true,
+    "also_restores": [
+     "HBM bandwidth"
+    ],
+    "gain": {
+     "kvcap": 0.17846245441690856,
+     "bw": 0.1760809704547146,
+     "flops": 0.07494232343529061
+    },
+    "recovers": {
+     "kvcap": true,
+     "bw": true,
+     "flops": false
+    },
+    "base": 0.8209421745925429,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.9994046290094515,
+    "bw": 0.9970231450472575,
+    "flops": 0.8958844980278335
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.9994046290094515,
+     "kv_peak": 0.990189802297786,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.0005358338914936369
+    },
+    "bw": {
+     "slo": 0.9970231450472575,
+     "kv_peak": 0.990034416111626,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.0026791694574681848
+    },
+    "flops": {
+     "slo": 0.8958844980278335,
+     "kv_peak": 0.990034416111626,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.09370395177494976
+    }
+   },
+   "context": {
+    "task_max_median": 22358,
+    "task_max_p95": 75768,
+    "kv_gb_per_session_at_median_ctx": 1.465253888,
+    "kv_bytes_per_token": 65536.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 335179.65337400394,
+    "output": 12196.921068323829
+   },
+   "tool_share_of_task": 0.4800977765738516,
+   "binding_measured": "KV capacity"
+  },
+  {
+   "key": "8b|b200|reasoning|park-host",
+   "model": "8b",
+   "system": "b200",
+   "workload": "reasoning",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 600,
+    "misses_at_sessions": 640,
+    "runs": 8
+   },
+   "parallelism": {
+    "chips_per_instance": 1,
+    "tp": 1,
+    "instances_simulated": 2,
+    "gpus_simulated": 2,
+    "instances_per_node": 8
+   },
+   "sessions": {
+    "in_progress_simulated": 528.1829556037081,
+    "per_gpu": 264.09147780185407,
+    "per_node_derived": 2112.7318224148325,
+    "slo_attainment_at_capacity": 0.9575221238938053,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 0.5536697496928755,
+    "prefill": 0.03896429465983594,
+    "decode": 202.4301212366212,
+    "host": 0.004546879919999998,
+    "tool": 8.570315204999986,
+    "latency": 211.5976173658939,
+    "tasks": 600
+   },
+   "task_budget_share": {
+    "queue": 0.002616616182097512,
+    "prefill": 0.0001841433525806626,
+    "decode": 0.9566748612607471,
+    "host": 2.1488332319628855e-05,
+    "tool": 0.04050289087225507
+   },
+   "task_host_plus_sched_share": 2.1488332319628855e-05,
+   "device_time_share": {
+    "prefill": 0.015158126818723082,
+    "decode": 0.9848665285450052,
+    "host_link": 0.0,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.7588714111752989,
+    "hbm_bandwidth_when_busy": 0.75885270138593,
+    "compute": 0.18792643114238589,
+    "compute_bound_share_of_busy": 0.0,
+    "scale_up_share_of_busy": 0.0,
+    "host_link": 0.0,
+    "host_link_bytes_per_s_per_gpu": 0.0,
+    "kv_peak": 0.9999712600320451,
+    "board_w": 665.2447975283147,
+    "tdp_w": 1000.0
+   },
+   "energy_share": {
+    "active_prefill": 0.011967742801085245,
+    "active_decode": 0.7775782224269058,
+    "host_link": 0.0,
+    "static_while_busy": 0.21045403477200894,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.21045403477200894
+   },
+   "energy_per_task_j": {
+    "mean": 1423.2254225903782,
+    "dynamic": 1023.0895824507203,
+    "static": 400.1358401396578
+   },
+   "limits_sessions": {
+    "KV capacity": 475.3783224010896,
+    "HBM bandwidth": 528.1829556037081,
+    "scale-up link": null,
+    "host link": null,
+    "board power": 864.8107395955733
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 475.3783224010896,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 528.1829556037081,
+    "headroom_to_next": 1.1110791778133835,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 640,
+    "slo_attainment": 0.8919068736141907,
+    "ttft_miss": 0.09730538922155689,
+    "tpot_miss": 0.0,
+    "kv_peak": 1.0,
+    "preemptions": 0,
+    "busy": 0.9999491309716365,
+    "mostly": "first token (queueing for prefill)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.01010907495721577,
+     "steps_per_s_per_instance": 98.9234583377898,
+     "host_decision_time_for_5pct_of_step_s": 0.0005054537478607885,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.022453337590897113,
+     "task_latency_p50_change_with_host_scheduler": 0.04267540370042178,
+     "slo_attainment_with_host_scheduler": 0.9516224188790561
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 0.0,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.0,
+     "binds_at_sessions_derived": null,
+     "host_link_share_of_task_wall_time": 2.1488332319628855e-05,
+     "waits_parked": 4,
+     "waits_kept": 1279,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.5608025072677948,
+     "static_share_of_energy": 0.5078758997835898,
+     "idle_in_waits_share_of_energy": 0.22305782180406536,
+     "tool_share_of_task": 0.1369836985374549,
+     "task_latency_s": 13.856575784314975,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.7486471645345657,
+     "static_share_of_energy": 0.4303270377714437,
+     "idle_in_waits_share_of_energy": 0.10816392112129342,
+     "tool_share_of_task": 0.15473383088079112,
+     "task_latency_s": 45.91826628705306,
+     "window": "whole run"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.7284510658792256,
+     "static_share_of_energy": 0.43786946586097525,
+     "idle_in_waits_share_of_energy": 0.11890298673858064,
+     "tool_share_of_task": 0.1480429956156175,
+     "task_latency_s": 46.75093220412287,
+     "window": "whole run"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9575221238938053,
+    "meets": true,
+    "kv_peak": 0.9999712600320451,
+    "latency_p50_vs_park": 0.0,
+    "preemptions": 0
+   },
+   "cf_verdict": {
+    "limit": "HBM bandwidth",
+    "primary": "bw",
+    "regains_target": true,
+    "also_restores": [],
+    "gain": {
+     "kvcap": 0.0,
+     "bw": 0.0942350332594234,
+     "flops": -0.009977827050997812
+    },
+    "recovers": {
+     "kvcap": false,
+     "bw": true,
+     "flops": false
+    },
+    "base": 0.8919068736141907,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.8919068736141907,
+    "bw": 0.9861419068736141,
+    "flops": 0.8819290465631929
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.8919068736141907,
+     "kv_peak": 0.9959104312945647,
+     "ttft_miss": 0.09730538922155689,
+     "tpot_miss": 0.0
+    },
+    "bw": {
+     "slo": 0.9861419068736141,
+     "kv_peak": 0.9999137800961352,
+     "ttft_miss": 0.0124750499001996,
+     "tpot_miss": 0.0
+    },
+    "flops": {
+     "slo": 0.8819290465631929,
+     "kv_peak": 0.9999497050560788,
+     "ttft_miss": 0.1062874251497006,
+     "tpot_miss": 0.0
+    }
+   },
+   "context": {
+    "task_max_median": 12597,
+    "task_max_p95": 47003,
+    "kv_gb_per_session_at_median_ctx": 0.825556992,
+    "kv_bytes_per_token": 65536.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 7925.343329177303,
+    "output": 27064.61229991284
+   },
+   "tool_share_of_task": 0.04050289087225507,
+   "binding_measured": "HBM bandwidth"
+  },
+  {
+   "key": "8b|h100|interactive|park-host",
+   "model": "8b",
+   "system": "h100",
+   "workload": "interactive",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 22,
+    "misses_at_sessions": 25,
+    "runs": 5
+   },
+   "parallelism": {
+    "chips_per_instance": 1,
+    "tp": 1,
+    "instances_simulated": 2,
+    "gpus_simulated": 2,
+    "instances_per_node": 8
+   },
+   "sessions": {
+    "in_progress_simulated": 21.600421760552432,
+    "per_gpu": 10.800210880276216,
+    "per_node_derived": 86.40168704220973,
+    "slo_attainment_at_capacity": 0.9637681159420289,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 12.30512509876836,
+    "prefill": 5.429632991006266,
+    "decode": 210.70197784068895,
+    "host": 14.316024240000006,
+    "tool": 46.77761263636364,
+    "latency": 289.53037280682724,
+    "tasks": 22
+   },
+   "task_budget_share": {
+    "queue": 0.04250029100393642,
+    "prefill": 0.018753241459157313,
+    "decode": 0.727737044642525,
+    "host": 0.049445673354455155,
+    "tool": 0.161563749539926
+   },
+   "task_host_plus_sched_share": 0.049445673354455155,
+   "device_time_share": {
+    "prefill": 0.3174501524116562,
+    "decode": 0.6307129728978161,
+    "host_link": 0.053201532219889575,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.49894858511007484,
+    "hbm_bandwidth_when_busy": 0.4982686190873925,
+    "compute": 0.20536606493123843,
+    "compute_bound_share_of_busy": 0.35527042888945853,
+    "scale_up_share_of_busy": 0.0,
+    "host_link": 0.04076196707307664,
+    "host_link_bytes_per_s_per_gpu": 2608765892.6769047,
+    "kv_peak": 0.9897465696933343,
+    "board_w": 403.5688150002248,
+    "tdp_w": 700.0
+   },
+   "energy_share": {
+    "active_prefill": 0.25162714870753694,
+    "active_decode": 0.49993520499977606,
+    "host_link": 0.00031028354569076814,
+    "static_while_busy": 0.24812736274699623,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.24812736274699623
+   },
+   "energy_per_task_j": {
+    "mean": 14929.920753506442,
+    "dynamic": 9579.743733299074,
+    "static": 5350.177020207367
+   },
+   "limits_sessions": {
+    "KV capacity": 19.641775157170436,
+    "HBM bandwidth": 21.600421760552432,
+    "scale-up link": null,
+    "host link": 529.916078922981,
+    "board power": 42.692965864500486
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 19.641775157170436,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 21.600421760552432,
+    "headroom_to_next": 1.0997184107703712,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 25,
+    "slo_attainment": 0.8996539792387543,
+    "ttft_miss": 0.11214953271028037,
+    "tpot_miss": 0.1277258566978193,
+    "kv_peak": 0.96260403389068,
+    "preemptions": 0,
+    "busy": 1.0,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.03319558138403182,
+     "steps_per_s_per_instance": 30.165600835388638,
+     "host_decision_time_for_5pct_of_step_s": 0.0016597790692015912,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.011369257174957789,
+     "task_latency_p50_change_with_host_scheduler": -0.016924438484072213,
+     "slo_attainment_with_host_scheduler": 0.9818840579710145
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 2608765892.6769047,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.053201532219889575,
+     "binds_at_sessions_derived": 529.916078922981,
+     "host_link_share_of_task_wall_time": 0.049445673354455155,
+     "waits_parked": 279,
+     "waits_kept": 0,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.4672162441582352,
+     "static_share_of_energy": 0.5195244953197616,
+     "idle_in_waits_share_of_energy": 0.2767942118682599,
+     "tool_share_of_task": 0.22091428588923528,
+     "task_latency_s": 101.90754712571083,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.6298148110626128,
+     "static_share_of_energy": 0.4606399057574203,
+     "idle_in_waits_share_of_energy": 0.17052207054491086,
+     "tool_share_of_task": 0.2956161982713903,
+     "task_latency_s": 205.3040766368373,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.7392883577579704,
+     "static_share_of_energy": 0.41878021474832083,
+     "idle_in_waits_share_of_energy": 0.10918087752550454,
+     "tool_share_of_task": 0.23413826618769354,
+     "task_latency_s": 205.27396247197828,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9927536231884058,
+    "meets": true,
+    "kv_peak": 0.9023393566769139,
+    "latency_p50_vs_park": -0.08083095664169293,
+    "preemptions": 0
+   },
+   "cf_verdict": {
+    "limit": "HBM bandwidth",
+    "primary": "bw",
+    "regains_target": true,
+    "also_restores": [
+     "KV capacity",
+     "compute"
+    ],
+    "gain": {
+     "kvcap": 0.0692041522491349,
+     "bw": 0.08650519031141868,
+     "flops": 0.08650519031141868
+    },
+    "recovers": {
+     "kvcap": true,
+     "bw": true,
+     "flops": true
+    },
+    "base": 0.8996539792387543,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.9688581314878892,
+    "bw": 0.986159169550173,
+    "flops": 0.986159169550173
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.9688581314878892,
+     "kv_peak": 0.5080442247957185,
+     "ttft_miss": 0.09968847352024922,
+     "tpot_miss": 0.07476635514018691
+    },
+    "bw": {
+     "slo": 0.986159169550173,
+     "kv_peak": 0.9758566394241583,
+     "ttft_miss": 0.09345794392523364,
+     "tpot_miss": 0.04672897196261682
+    },
+    "flops": {
+     "slo": 0.986159169550173,
+     "kv_peak": 0.9894841418609882,
+     "ttft_miss": 0.08099688473520249,
+     "tpot_miss": 0.07476635514018691
+    }
+   },
+   "context": {
+    "task_max_median": 90412,
+    "task_max_p95": 121764,
+    "kv_gb_per_session_at_median_ctx": 5.925240832,
+    "kv_bytes_per_token": 65536.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 43313.83901052281,
+    "output": 460.0909901327972
+   },
+   "tool_share_of_task": 0.161563749539926,
+   "binding_measured": "HBM bandwidth"
+  },
+  {
+   "key": "8b|h100|public|park-host",
+   "model": "8b",
+   "system": "h100",
+   "workload": "public",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 180,
+    "misses_at_sessions": 190,
+    "runs": 8
+   },
+   "parallelism": {
+    "chips_per_instance": 1,
+    "tp": 1,
+    "instances_simulated": 2,
+    "gpus_simulated": 2,
+    "instances_per_node": 8
+   },
+   "sessions": {
+    "in_progress_simulated": 159.77927368111472,
+    "per_gpu": 79.88963684055736,
+    "per_node_derived": 639.1170947244589,
+    "slo_attainment_at_capacity": 0.9221936250247476,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 0.8664287074610886,
+    "prefill": 1.3122840008399228,
+    "decode": 148.05159517619634,
+    "host": 32.44020361560002,
+    "tool": 158.982579494444,
+    "latency": 341.65309099454134,
+    "tasks": 180
+   },
+   "task_budget_share": {
+    "queue": 0.002535989664073994,
+    "prefill": 0.00384098383837215,
+    "decode": 0.43333896012830686,
+    "host": 0.09495071015212422,
+    "tool": 0.46533335621712285
+   },
+   "task_host_plus_sched_share": 0.09495071015212422,
+   "device_time_share": {
+    "prefill": 0.16549873968905082,
+    "decode": 0.6746858196558573,
+    "host_link": 0.15992084820042723,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.5487877015160958,
+    "hbm_bandwidth_when_busy": 0.5487298612483694,
+    "compute": 0.15275157433218367,
+    "compute_bound_share_of_busy": 0.1492889213790866,
+    "scale_up_share_of_busy": 0.0,
+    "host_link": 0.12252820692647773,
+    "host_link_bytes_per_s_per_gpu": 7841805243.294575,
+    "kv_peak": 0.9899902526805129,
+    "board_w": 360.349295200714,
+    "tdp_w": 700.0
+   },
+   "energy_share": {
+    "active_prefill": 0.14210415238536667,
+    "active_decode": 0.5793135144639711,
+    "host_link": 0.0010445605324924576,
+    "static_while_busy": 0.27753777261816986,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.27753777261816986
+   },
+   "energy_per_task_j": {
+    "mean": 3309.335075161977,
+    "dynamic": 2084.0470127175795,
+    "static": 1225.2880624443976
+   },
+   "limits_sessions": {
+    "KV capacity": 145.25531531613015,
+    "HBM bandwidth": 159.77927368111472,
+    "scale-up link": null,
+    "host link": 1304.020336941593,
+    "board power": 368.2267091783774
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 145.25531531613015,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 159.77927368111472,
+    "headroom_to_next": 1.0999891696450141,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 190,
+    "slo_attainment": 0.8667168674698795,
+    "ttft_miss": 0.00033886818027787193,
+    "tpot_miss": 0.11995933581836665,
+    "kv_peak": 0.9900652320611831,
+    "preemptions": 0,
+    "busy": 1.0,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.019584350159973486,
+     "steps_per_s_per_instance": 51.06656076796215,
+     "host_decision_time_for_5pct_of_step_s": 0.0009792175079986743,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.011465831224667973,
+     "task_latency_p50_change_with_host_scheduler": -0.02387471446364209,
+     "slo_attainment_with_host_scheduler": 0.8697287665808751
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 7841805243.294575,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.15992084820042723,
+     "binds_at_sessions_derived": 1304.020336941593,
+     "host_link_share_of_task_wall_time": 0.09495071015212422,
+     "waits_parked": 5432,
+     "waits_kept": 0,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.22810835079435388,
+     "static_share_of_energy": 0.7396023692834609,
+     "idle_in_waits_share_of_energy": 0.570892892582614,
+     "tool_share_of_task": 0.7475436968288682,
+     "task_latency_s": 112.40661630411196,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.3077354245160452,
+     "static_share_of_energy": 0.6770835732204151,
+     "idle_in_waits_share_of_energy": 0.4687209723825899,
+     "tool_share_of_task": 0.6920684853339891,
+     "task_latency_s": 191.2054931039656,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.3727556419540927,
+     "static_share_of_energy": 0.6335706254913445,
+     "idle_in_waits_share_of_energy": 0.3974036002630623,
+     "tool_share_of_task": 0.7301628361787345,
+     "task_latency_s": 215.06242987086367,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9695109879231836,
+    "meets": true,
+    "kv_peak": 0.9915085851390868,
+    "latency_p50_vs_park": -0.11964529045277672,
+    "preemptions": 0
+   },
+   "cf_verdict": {
+    "limit": "HBM bandwidth",
+    "primary": "bw",
+    "regains_target": true,
+    "also_restores": [
+     "KV capacity",
+     "compute"
+    ],
+    "gain": {
+     "kvcap": 0.03426204819277112,
+     "bw": 0.13102409638554213,
+     "flops": 0.0768072289156626
+    },
+    "recovers": {
+     "kvcap": true,
+     "bw": true,
+     "flops": true
+    },
+    "base": 0.8667168674698795,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 0.9009789156626506,
+    "bw": 0.9977409638554217,
+    "flops": 0.9435240963855421
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 0.9009789156626506,
+     "kv_peak": 0.9899928696122544,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.0891223314130803
+    },
+    "bw": {
+     "slo": 0.9977409638554217,
+     "kv_peak": 0.9899902526805129,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.0020332090816672314
+    },
+    "flops": {
+     "slo": 0.9435240963855421,
+     "kv_peak": 0.9899902526805129,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.05083022704168079
+    }
+   },
+   "context": {
+    "task_max_median": 22358,
+    "task_max_p95": 75768,
+    "kv_gb_per_session_at_median_ctx": 1.465253888,
+    "kv_bytes_per_token": 65536.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 120368.3077595105,
+    "output": 4787.419417963886
+   },
+   "tool_share_of_task": 0.46533335621712285,
+   "binding_measured": "HBM bandwidth"
+  },
+  {
+   "key": "8b|h100|reasoning|park-host",
+   "model": "8b",
+   "system": "h100",
+   "workload": "reasoning",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 300,
+    "misses_at_sessions": 320,
+    "runs": 7
+   },
+   "parallelism": {
+    "chips_per_instance": 1,
+    "tp": 1,
+    "instances_simulated": 2,
+    "gpus_simulated": 2,
+    "instances_per_node": 8
+   },
+   "sessions": {
+    "in_progress_simulated": 273.9822403946842,
+    "per_gpu": 136.9911201973421,
+    "per_node_derived": 1095.9289615787368,
+    "slo_attainment_at_capacity": 0.9455621301775148,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 2.052520751330393,
+    "prefill": 0.05669137731873759,
+    "decode": 280.73990587180145,
+    "host": 3.3559666826400028,
+    "tool": 8.59198706999999,
+    "latency": 294.79707175309056,
+    "tasks": 300
+   },
+   "task_budget_share": {
+    "queue": 0.006962486903701325,
+    "prefill": 0.00019230644653831525,
+    "decode": 0.9523157886281083,
+    "host": 0.011383989205465437,
+    "tool": 0.02914542881618672
+   },
+   "task_host_plus_sched_share": 0.011383989205465437,
+   "device_time_share": {
+    "prefill": 0.010892211095450416,
+    "decode": 0.9803911062352245,
+    "host_link": 0.008660879451719871,
+    "idle": 5.580321760523255e-05
+   },
+   "utilisation": {
+    "busy": 0.9999441967823948,
+    "hbm_bandwidth": 0.7629121610586782,
+    "hbm_bandwidth_when_busy": 0.7629547363878559,
+    "compute": 0.15859423934061995,
+    "compute_bound_share_of_busy": 0.0,
+    "scale_up_share_of_busy": 0.0,
+    "host_link": 0.0066357954048343794,
+    "host_link_bytes_per_s_per_gpu": 424690905.9094002,
+    "kv_peak": 0.9999437654644973,
+    "board_w": 409.6799579003404,
+    "tdp_w": 700.0
+   },
+   "energy_share": {
+    "active_prefill": 0.00830535201255483,
+    "active_decode": 0.7475519135561585,
+    "host_link": 4.975875214430223e-05,
+    "static_while_busy": 0.244079354505705,
+    "static_idle_in_waits": 1.3621173437737412e-05,
+    "static_total": 0.24409297567914273
+   },
+   "energy_per_task_j": {
+    "mean": 2428.7865186016465,
+    "dynamic": 1622.4336550751434,
+    "static": 806.3528635265036
+   },
+   "limits_sessions": {
+    "KV capacity": 246.5978836726601,
+    "HBM bandwidth": 273.997530338493,
+    "scale-up link": null,
+    "host link": 41288.530414165536,
+    "board power": 530.8362392948704
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 246.5978836726601,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 273.997530338493,
+    "headroom_to_next": 1.1111106318422581,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 320,
+    "slo_attainment": 0.882943143812709,
+    "ttft_miss": 0.10140562248995984,
+    "tpot_miss": 0.004016064257028112,
+    "kv_peak": 0.9998312963934918,
+    "preemptions": 10,
+    "busy": 1.0,
+    "mostly": "first token (queueing for prefill)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.014501847056014847,
+     "steps_per_s_per_instance": 68.95288530626543,
+     "host_decision_time_for_5pct_of_step_s": 0.0007250923528007424,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.01388742022655557,
+     "task_latency_p50_change_with_host_scheduler": 0.020513933564322073,
+     "slo_attainment_with_host_scheduler": 0.9372781065088758
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 424690905.9094002,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.008660879451719871,
+     "binds_at_sessions_derived": 41288.530414165536,
+     "host_link_share_of_task_wall_time": 0.011383989205465437,
+     "waits_parked": 638,
+     "waits_kept": 0,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.6221420170774291,
+     "static_share_of_energy": 0.5158513513720082,
+     "idle_in_waits_share_of_energy": 0.1949185511173094,
+     "tool_share_of_task": 0.06884181085420525,
+     "task_latency_s": 27.5722700557644,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.7567718747422579,
+     "static_share_of_energy": 0.46169113436182196,
+     "idle_in_waits_share_of_energy": 0.11229626905894625,
+     "tool_share_of_task": 0.07809478955384695,
+     "task_latency_s": 90.9805800180942,
+     "window": "whole run"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.7966592252075319,
+     "static_share_of_energy": 0.44852290861209826,
+     "idle_in_waits_share_of_energy": 0.09120299574935545,
+     "tool_share_of_task": 0.07400396304990511,
+     "task_latency_s": 94.10135852244674,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9207100591715977,
+    "meets": true,
+    "kv_peak": 0.9999812551548324,
+    "latency_p50_vs_park": 0.006242286219643178,
+    "preemptions": 12
+   },
+   "cf_verdict": {
+    "limit": "KV capacity",
+    "primary": "kvcap",
+    "regains_target": true,
+    "also_restores": [
+     "HBM bandwidth",
+     "compute"
+    ],
+    "gain": {
+     "kvcap": 0.117056856187291,
+     "bw": 0.04124860646599782,
+     "flops": 0.01783723522853964
+    },
+    "recovers": {
+     "kvcap": true,
+     "bw": true,
+     "flops": true
+    },
+    "base": 0.882943143812709,
+    "within_noise": false
+   },
+   "cf": {
+    "kvcap": 1.0,
+    "bw": 0.9241917502787068,
+    "flops": 0.9007803790412486
+   },
+   "cf_detail": {
+    "kvcap": {
+     "slo": 1.0,
+     "kv_peak": 0.9999918041520166,
+     "ttft_miss": 0.0,
+     "tpot_miss": 0.0
+    },
+    "bw": {
+     "slo": 0.9241917502787068,
+     "kv_peak": 0.9991189922771238,
+     "ttft_miss": 0.06827309236947791,
+     "tpot_miss": 0.0
+    },
+    "flops": {
+     "slo": 0.9007803790412486,
+     "kv_peak": 0.9999437654644973,
+     "ttft_miss": 0.08634538152610442,
+     "tpot_miss": 0.004016064257028112
+    }
+   },
+   "context": {
+    "task_max_median": 12283,
+    "task_max_p95": 47003,
+    "kv_gb_per_session_at_median_ctx": 0.804978688,
+    "kv_bytes_per_token": 65536.0
+   },
+   "preemptions_at_capacity": 6,
+   "tokens_per_s_at_capacity": {
+    "prompt": 2481.0240551797538,
+    "output": 8463.265017919848
+   },
+   "tool_share_of_task": 0.02914542881618672,
+   "binding_measured": "KV capacity"
+  },
+  {
+   "key": "mixtral|b200|interactive|park-host",
+   "model": "mixtral",
+   "system": "b200",
+   "workload": "interactive",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 40,
+    "misses_at_sessions": 42,
+    "runs": 6
+   },
+   "parallelism": {
+    "chips_per_instance": 1,
+    "tp": 1,
+    "instances_simulated": 2,
+    "gpus_simulated": 2,
+    "instances_per_node": 8
+   },
+   "sessions": {
+    "in_progress_simulated": 37.74478685435354,
+    "per_gpu": 18.87239342717677,
+    "per_node_derived": 150.97914741741417,
+    "slo_attainment_at_capacity": 0.949874686716792,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 9.70728759956387,
+    "prefill": 2.63052778138755,
+    "decode": 185.90980797827987,
+    "host": 13.908327344999993,
+    "tool": 37.233592999999985,
+    "latency": 249.38954370423127,
+    "tasks": 40
+   },
+   "task_budget_share": {
+    "queue": 0.03892419648145485,
+    "prefill": 0.01054786717324155,
+    "decode": 0.7454595137267002,
+    "host": 0.055769488722008584,
+    "tool": 0.14929893389659488
+   },
+   "task_host_plus_sched_share": 0.055769488722008584,
+   "device_time_share": {
+    "prefill": 0.2281015152685018,
+    "decode": 0.7306104070192598,
+    "host_link": 0.04189008266489655,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.5920099671160652,
+    "hbm_bandwidth_when_busy": 0.591653788605066,
+    "compute": 0.1691283442795327,
+    "compute_bound_share_of_busy": 0.28646207568055787,
+    "scale_up_share_of_busy": 0.0,
+    "host_link": 0.032095357013732936,
+    "host_link_bytes_per_s_per_gpu": 2054102848.878908,
+    "kv_peak": 0.9893911368604491,
+    "board_w": 581.3552619653723,
+    "tdp_w": 1000.0
+   },
+   "energy_share": {
+    "active_prefill": 0.1805538501838524,
+    "active_decode": 0.578314974437764,
+    "host_link": 0.00016959842491639886,
+    "static_while_busy": 0.24096157695346723,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.24096157695346723
+   },
+   "energy_per_task_j": {
+    "mean": 12902.618675378497,
+    "dynamic": 8682.969106631124,
+    "static": 4219.649568747373
+   },
+   "limits_sessions": {
+    "KV capacity": 34.33455880422912,
+    "HBM bandwidth": 37.74478685435354,
+    "scale-up link": null,
+    "host link": 1176.0201588723046,
+    "board power": 73.54736533602453
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 34.33455880422912,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 37.74478685435354,
+    "headroom_to_next": 1.099323485400499,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 42,
+    "slo_attainment": 0.84,
+    "ttft_miss": 0.09218436873747494,
+    "tpot_miss": 0.22244488977955912,
+    "kv_peak": 0.9891924117584114,
+    "preemptions": 0,
+    "busy": 1.0,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.03462289897125904,
+     "steps_per_s_per_instance": 28.900006489441346,
+     "host_decision_time_for_5pct_of_step_s": 0.001731144948562952,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.011902777992488888,
+     "task_latency_p50_change_with_host_scheduler": 0.00034730368228741426,
+     "slo_attainment_with_host_scheduler": 0.9348370927318296
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 2054102848.878908,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.04189008266489655,
+     "binds_at_sessions_derived": 1176.0201588723046,
+     "host_link_share_of_task_wall_time": 0.055769488722008584,
+     "waits_parked": 345,
+     "waits_kept": 52,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.4386194985165992,
+     "static_share_of_energy": 0.5118683474184266,
+     "idle_in_waits_share_of_energy": 0.2873529095672359,
+     "tool_share_of_task": 0.2687820159759118,
+     "task_latency_s": 83.75870282190903,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.604041676008758,
+     "static_share_of_energy": 0.44286747521557396,
+     "idle_in_waits_share_of_energy": 0.17535706323659156,
+     "tool_share_of_task": 0.33572853349823634,
+     "task_latency_s": 180.7746574073032,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.7263139660070086,
+     "static_share_of_energy": 0.39826742180165847,
+     "idle_in_waits_share_of_energy": 0.10900023114150975,
+     "tool_share_of_task": 0.27309458003128695,
+     "task_latency_s": 175.99210376551744,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9949874686716792,
+    "meets": true,
+    "kv_peak": 0.9915465398902426,
+    "latency_p50_vs_park": -0.06473920011813628,
+    "preemptions": 0
+   },
+   "cf_verdict": null,
+   "cf": {},
+   "cf_detail": {},
+   "context": {
+    "task_max_median": 82614,
+    "task_max_p95": 124148,
+    "kv_gb_per_session_at_median_ctx": 5.414191104,
+    "kv_bytes_per_token": 65536.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 72730.79497115522,
+    "output": 779.073758695872
+   },
+   "tool_share_of_task": 0.14929893389659488,
+   "binding_measured": "n/a"
+  },
+  {
+   "key": "mixtral|b200|public|park-host",
+   "model": "mixtral",
+   "system": "b200",
+   "workload": "public",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 190,
+    "misses_at_sessions": 200,
+    "runs": 8
+   },
+   "parallelism": {
+    "chips_per_instance": 1,
+    "tp": 1,
+    "instances_simulated": 2,
+    "gpus_simulated": 2,
+    "instances_per_node": 8
+   },
+   "sessions": {
+    "in_progress_simulated": 171.34593911119148,
+    "per_gpu": 85.67296955559574,
+    "per_node_derived": 685.3837564447659,
+    "slo_attainment_at_capacity": 0.943335843373494,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 0.5949801510200972,
+    "prefill": 0.9930817147552011,
+    "decode": 163.57315866635395,
+    "host": 35.07740039065265,
+    "tool": 159.1985328842101,
+    "latency": 359.437153806992,
+    "tasks": 190
+   },
+   "task_budget_share": {
+    "queue": 0.0016553106564481238,
+    "prefill": 0.002762879975642304,
+    "decode": 0.4550813874800163,
+    "host": 0.09758980121873617,
+    "tool": 0.44291062066915704
+   },
+   "task_host_plus_sched_share": 0.09758980121873617,
+   "device_time_share": {
+    "prefill": 0.1199158641734137,
+    "decode": 0.7317513081632225,
+    "host_link": 0.14843964669447518,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.6210894958406965,
+    "hbm_bandwidth_when_busy": 0.6210231587485813,
+    "compute": 0.09952781582731748,
+    "compute_bound_share_of_busy": 0.06776058744082238,
+    "scale_up_share_of_busy": 0.0,
+    "host_link": 0.11373153626273293,
+    "host_link_bytes_per_s_per_gpu": 7278818320.814908,
+    "kv_peak": 0.9900025987128728,
+    "board_w": 496.09021043393767,
+    "tdp_w": 1000.0
+   },
+   "energy_share": {
+    "active_prefill": 0.10096283343572889,
+    "active_decode": 0.6160960099125891,
+    "host_link": 0.0007042736825899158,
+    "static_while_busy": 0.2822368829690922,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.2822368829690922
+   },
+   "energy_per_task_j": {
+    "mean": 4726.851415157304,
+    "dynamic": 3079.0170687595855,
+    "static": 1647.834346397718
+   },
+   "limits_sessions": {
+    "KV capacity": 155.7686266688253,
+    "HBM bandwidth": 171.34593911119148,
+    "scale-up link": null,
+    "host link": 1506.5824725638336,
+    "board power": 413.8207210359765
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 155.7686266688253,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 171.34593911119148,
+    "headroom_to_next": 1.1000028874587475,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 200,
+    "slo_attainment": 0.8568116975748931,
+    "ttft_miss": 0.0,
+    "tpot_miss": 0.12887177018135132,
+    "kv_peak": 0.9900025987128728,
+    "preemptions": 0,
+    "busy": 0.9999666998569645,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.023400582015332197,
+     "steps_per_s_per_instance": 42.73854463858359,
+     "host_decision_time_for_5pct_of_step_s": 0.0011700291007666098,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.011062679394087508,
+     "task_latency_p50_change_with_host_scheduler": 0.014626247874233389,
+     "slo_attainment_with_host_scheduler": 0.9399472891566265
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 7278818320.814908,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.14843964669447518,
+     "binds_at_sessions_derived": 1506.5824725638336,
+     "host_link_share_of_task_wall_time": 0.09758980121873617,
+     "waits_parked": 5692,
+     "waits_kept": 20,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.17713989123788476,
+     "static_share_of_energy": 0.7499081033419347,
+     "idle_in_waits_share_of_energy": 0.6170694634775359,
+     "tool_share_of_task": 0.8020793382807465,
+     "task_latency_s": 104.76377272118175,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.27028827238311676,
+     "static_share_of_energy": 0.6641406009064861,
+     "idle_in_waits_share_of_energy": 0.4846311852679869,
+     "tool_share_of_task": 0.7084854472526723,
+     "task_latency_s": 186.77489638373214,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.3075703788728697,
+     "static_share_of_energy": 0.6350676967456869,
+     "idle_in_waits_share_of_energy": 0.43973968464769525,
+     "tool_share_of_task": 0.7584945975112481,
+     "task_latency_s": 207.02928440788438,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9998117469879518,
+    "meets": true,
+    "kv_peak": 0.9915465398902426,
+    "latency_p50_vs_park": -0.11987252393045333,
+    "preemptions": 0
+   },
+   "cf_verdict": null,
+   "cf": {},
+   "cf_detail": {},
+   "context": {
+    "task_max_median": 22530,
+    "task_max_p95": 75768,
+    "kv_gb_per_session_at_median_ctx": 1.47652608,
+    "kv_bytes_per_token": 65536.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 111554.57461060521,
+    "output": 4709.868869202628
+   },
+   "tool_share_of_task": 0.44291062066915704,
+   "binding_measured": "n/a"
+  },
+  {
+   "key": "mixtral|h100|interactive|park-host",
+   "model": "mixtral",
+   "system": "h100",
+   "workload": "interactive",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 25,
+    "misses_at_sessions": 27,
+    "runs": 5
+   },
+   "parallelism": {
+    "chips_per_instance": 2,
+    "tp": 2,
+    "instances_simulated": 2,
+    "gpus_simulated": 4,
+    "instances_per_node": 4
+   },
+   "sessions": {
+    "in_progress_simulated": 23.57472777017481,
+    "per_gpu": 5.893681942543703,
+    "per_node_derived": 47.14945554034962,
+    "slo_attainment_at_capacity": 0.903114186851211,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 8.885987636581733,
+    "prefill": 3.5832789645439913,
+    "decode": 223.1343390356225,
+    "host": 9.261497423360003,
+    "tool": 42.243211679999995,
+    "latency": 287.1083147401082,
+    "tasks": 25
+   },
+   "task_budget_share": {
+    "queue": 0.03094994878370336,
+    "prefill": 0.012480582346727201,
+    "decode": 0.7771782549648719,
+    "host": 0.03225785164648943,
+    "tool": 0.1471333622582082
+   },
+   "task_host_plus_sched_share": 0.03225785164648943,
+   "device_time_share": {
+    "prefill": 0.1615038840309961,
+    "decode": 0.7990923443819499,
+    "host_link": 0.039957381180200806,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.6228242147411828,
+    "hbm_bandwidth_when_busy": 0.6224796040608365,
+    "compute": 0.10286725533822043,
+    "compute_bound_share_of_busy": 0.19091472224916003,
+    "scale_up_share_of_busy": 0.02663856212092646,
+    "host_link": 0.024812831005776605,
+    "host_link_bytes_per_s_per_gpu": 1588021184.3697026,
+    "kv_peak": 0.9889743217757145,
+    "board_w": 326.94899346901934,
+    "tdp_w": 700.0
+   },
+   "energy_share": {
+    "active_prefill": 0.11663757227438597,
+    "active_decode": 0.5771018550480823,
+    "host_link": 0.00023314039306552743,
+    "static_while_busy": 0.30602743228446616,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.30602743228446616
+   },
+   "energy_per_task_j": {
+    "mean": 25284.467233799696,
+    "dynamic": 15360.554067441362,
+    "static": 9923.913166358332
+   },
+   "limits_sessions": {
+    "KV capacity": 21.45379766287714,
+    "HBM bandwidth": 23.57472777017481,
+    "scale-up link": 884.9849951794209,
+    "host link": 950.1022984715627,
+    "board power": 62.326060344637696
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 21.45379766287714,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 23.57472777017481,
+    "headroom_to_next": 1.0988603575285718,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 27,
+    "slo_attainment": 0.8774834437086093,
+    "ttft_miss": 0.08656716417910448,
+    "tpot_miss": 0.191044776119403,
+    "kv_peak": 0.9898033201384427,
+    "preemptions": 0,
+    "busy": 1.0,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.032196669398983864,
+     "steps_per_s_per_instance": 31.076307837751834,
+     "host_decision_time_for_5pct_of_step_s": 0.0016098334699491932,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.01082524272991492,
+     "task_latency_p50_change_with_host_scheduler": 0.007749402716388909,
+     "slo_attainment_with_host_scheduler": 0.8858131487889274
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 1588021184.3697026,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.039957381180200806,
+     "binds_at_sessions_derived": 950.1022984715627,
+     "host_link_share_of_task_wall_time": 0.03225785164648943,
+     "waits_parked": 291,
+     "waits_kept": 0,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.4570333749935265,
+     "static_share_of_energy": 0.5591261506897274,
+     "idle_in_waits_share_of_energy": 0.3035868389928622,
+     "tool_share_of_task": 0.22535255985849892,
+     "task_latency_s": 99.90049819773971,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.6350105303663012,
+     "static_share_of_energy": 0.48934107024015716,
+     "idle_in_waits_share_of_energy": 0.17860433769694153,
+     "tool_share_of_task": 0.28651804240669143,
+     "task_latency_s": 211.82334667376114,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.7343591437418215,
+     "static_share_of_energy": 0.4504300232088358,
+     "idle_in_waits_share_of_energy": 0.11965261704958634,
+     "tool_share_of_task": 0.2181728704374416,
+     "task_latency_s": 220.29544539749728,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9930795847750865,
+    "meets": true,
+    "kv_peak": 0.9908810180099894,
+    "latency_p50_vs_park": -0.04364840475063336,
+    "preemptions": 0
+   },
+   "cf_verdict": null,
+   "cf": {},
+   "cf_detail": {},
+   "context": {
+    "task_max_median": 86841,
+    "task_max_p95": 121764,
+    "kv_gb_per_session_at_median_ctx": 5.691211776,
+    "kv_bytes_per_token": 65536.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 51940.33514896419,
+    "output": 563.5187338289363
+   },
+   "tool_share_of_task": 0.1471333622582082,
+   "binding_measured": "n/a"
+  },
+  {
+   "key": "mixtral|h100|public|park-host",
+   "model": "mixtral",
+   "system": "h100",
+   "workload": "public",
+   "status": "bracketed",
+   "bracket": {
+    "meets_at_sessions": 150,
+    "misses_at_sessions": 160,
+    "runs": 6
+   },
+   "parallelism": {
+    "chips_per_instance": 2,
+    "tp": 2,
+    "instances_simulated": 2,
+    "gpus_simulated": 4,
+    "instances_per_node": 4
+   },
+   "sessions": {
+    "in_progress_simulated": 135.61449670740453,
+    "per_gpu": 33.90362417685113,
+    "per_node_derived": 271.22899341480905,
+    "slo_attainment_at_capacity": 0.9407706945765937,
+    "window": "steady"
+   },
+   "task_budget_s": {
+    "queue": 0.5390307862959115,
+    "prefill": 1.2421538037774214,
+    "decode": 189.51942776656867,
+    "host": 17.326235954986704,
+    "tool": 159.49317463999972,
+    "latency": 368.1200229516284,
+    "tasks": 150
+   },
+   "task_budget_share": {
+    "queue": 0.0014642799975233649,
+    "prefill": 0.003374317413700266,
+    "decode": 0.5148305333868564,
+    "host": 0.047066812112155604,
+    "tool": 0.4332640570897644
+   },
+   "task_host_plus_sched_share": 0.047066812112155604,
+   "device_time_share": {
+    "prefill": 0.1258033874339097,
+    "decode": 0.8054088410674637,
+    "host_link": 0.06890293966044021,
+    "idle": 0.0
+   },
+   "utilisation": {
+    "busy": 1.0,
+    "hbm_bandwidth": 0.6529584524039311,
+    "hbm_bandwidth_when_busy": 0.6528832610388785,
+    "compute": 0.08611781183141379,
+    "compute_bound_share_of_busy": 0.05998643865090687,
+    "scale_up_share_of_busy": 0.035038974912300486,
+    "host_link": 0.042787513773372206,
+    "host_link_bytes_per_s_per_gpu": 2738400881.4958215,
+    "kv_peak": 0.989927669892852,
+    "board_w": 315.425163373675,
+    "tdp_w": 700.0
+   },
+   "energy_share": {
+    "active_prefill": 0.09220520924817872,
+    "active_decode": 0.5903091501409079,
+    "host_link": 0.0004167176800542145,
+    "static_while_busy": 0.317068922930859,
+    "static_idle_in_waits": 0.0,
+    "static_total": 0.317068922930859
+   },
+   "energy_per_task_j": {
+    "mean": 7782.850210818249,
+    "dynamic": 4775.926630157697,
+    "static": 3006.9235806605525
+   },
+   "limits_sessions": {
+    "KV capacity": 123.29491411213397,
+    "HBM bandwidth": 135.61449670740453,
+    "scale-up link": 3870.3899599470546,
+    "host link": 3169.487655340259,
+    "board power": 377.7121333003291
+   },
+   "binding": {
+    "limit": "KV capacity",
+    "binds_at_sessions": 123.29491411213397,
+    "next": "HBM bandwidth",
+    "next_binds_at_sessions": 135.61449670740453,
+    "headroom_to_next": 1.0999196332142798,
+    "co_binding": true,
+    "device_time_is": "HBM bandwidth"
+   },
+   "first_miss": {
+    "sessions": 160,
+    "slo_attainment": 0.8883157658667863,
+    "ttft_miss": 0.0,
+    "tpot_miss": 0.1005248284214776,
+    "kv_peak": 0.9897411452612381,
+    "preemptions": 0,
+    "busy": 0.9999917146441559,
+    "mostly": "per-token time (decode step)"
+   },
+   "thresholds": {
+    "scheduling": {
+     "mean_step_s": 0.02563328754935073,
+     "steps_per_s_per_instance": 39.01626610462401,
+     "host_decision_time_for_5pct_of_step_s": 0.0012816643774675365,
+     "host_scheduler_200us_exposed_share_of_instance_time": 0.01104268232880413,
+     "task_latency_p50_change_with_host_scheduler": 0.01194084746671531,
+     "slo_attainment_with_host_scheduler": 0.9410085632730733
+    },
+    "host_link": {
+     "bytes_per_s_per_gpu": 2738400881.4958215,
+     "available_bytes_per_s_per_gpu": 64000000000.0,
+     "link_busy_time_share_of_instance_time": 0.06890293966044021,
+     "binds_at_sessions_derived": 3169.487655340259,
+     "host_link_share_of_task_wall_time": 0.047066812112155604,
+     "waits_parked": 4521,
+     "waits_kept": 0,
+     "waits_dropped": 0
+    }
+   },
+   "whole_run": {
+    "c2": {
+     "sessions": 2,
+     "busy": 0.21965746964354213,
+     "static_share_of_energy": 0.7696830877534769,
+     "idle_in_waits_share_of_energy": 0.6006164482701197,
+     "tool_share_of_task": 0.7565299822499937,
+     "task_latency_s": 111.07141748710342,
+     "window": "whole run"
+    },
+    "c8": {
+     "sessions": 8,
+     "busy": 0.3174379769300845,
+     "static_share_of_energy": 0.6909260301577613,
+     "idle_in_waits_share_of_energy": 0.47159986893614697,
+     "tool_share_of_task": 0.6535271326937354,
+     "task_latency_s": 202.48171710112146,
+     "window": "steady"
+    },
+    "light": {
+     "sessions": 12,
+     "busy": 0.3681072895023657,
+     "static_share_of_energy": 0.6592712663603884,
+     "idle_in_waits_share_of_energy": 0.4165887074536736,
+     "tool_share_of_task": 0.7080765854957477,
+     "task_latency_s": 221.77063465537094,
+     "window": "steady"
+    }
+   },
+   "keep_instead_of_park": {
+    "slo_attainment": 0.9795432921027593,
+    "meets": true,
+    "kv_peak": 0.991647841495513,
+    "latency_p50_vs_park": -0.05326859326305988,
+    "preemptions": 0
+   },
+   "cf_verdict": null,
+   "cf": {},
+   "cf_detail": {},
+   "context": {
+    "task_max_median": 22358,
+    "task_max_p95": 75768,
+    "kv_gb_per_session_at_median_ctx": 1.465253888,
+    "kv_bytes_per_token": 65536.0
+   },
+   "preemptions_at_capacity": 0,
+   "tokens_per_s_at_capacity": {
+    "prompt": 83849.60989461042,
+    "output": 3454.913834071313
+   },
+   "tool_share_of_task": 0.4332640570897644,
+   "binding_measured": "n/a"
+  }
+ ],
+ "text": {
+  "limits_note": [
+   "Largest gain from one doubling (the named limit): HBM bandwidth in 9 of 12 cells, KV capacity in 2, compute in 1. By workload (cells with a test): interactive 3 bandwidth, 1 compute, 0 KV of 4; public trajectories 3 bandwidth, 0 compute, 1 KV of 4; reasoning-heavy 3 bandwidth, 0 compute, 1 KV of 4. Doubling bandwidth alone regains the 90% target in 12 of 12 cells, doubling HBM capacity alone in 6, so KV capacity is a second limit close behind bandwidth in those 6 cells (co-binding) and not the first elsewhere. The target is a threshold on one seed's burst; 0 cells have a largest gain under 2 points (inside the probe's noise, INV-19), and a doubling that scores lower than the base is noise too.",
+   "The KV pool is 90% or more occupied at the capacity run in 15 of 16 cells (68% to 100% across cells), but that includes the prefix cache filling free memory: 2 capacity runs preempted a request and 3 of the 16 first-miss runs did. A utilisation-law ceiling on KV occupancy alone would call every cell KV-bound; the doubling test names KV first in 2.",
+   "At capacity the device is 100% busy by construction of the probe (a burst keeps it saturated), so the derived device-time ceiling is the capacity itself; the derived columns give the order of the ceilings and the doubling test gives the measured answer. Interactive cells show the compute doubling helping because prefill of 80,000-token contexts is 16% to 48% of device time (attribution, see Method)."
+  ],
+  "negatives_note": [
+   "Host link: the largest share of task wall time is 16.0% (Llama-3-8B public trajectories on B200); 5 of 16 cells exceed the 5% line of RQ-17: Llama-3-70B public trajectories on B200 (8.0%), Llama-3-8B public trajectories on B200 (16.0%), Llama-3-8B public trajectories on H100 (9.5%), Mixtral-8x7B interactive (author, measured) on B200 (5.6%), Mixtral-8x7B public trajectories on B200 (9.8%). This is the time KV swaps stalled steps the request was in. In the simulator a swap is added to the next step's time, serial with compute, which is pessimistic against a copy engine that overlaps it. The link itself is lightly used: the busiest is 18.7% of 64 GB/s per GPU (Llama-3-8B public trajectories on B200), so the cost is the serialisation and not the bandwidth. The 'binds at' column is the derived session count at which the link would be 100% busy; it also binds if KV is parked on every tool wait: at a fixed session count the bytes moved scale with the number of parked waits, and the adaptive policy already parks the waits it expects to be long (the counts are in the JSON).",
+   "Scheduling: a host scheduler at INV-12's 200 us base exposes at most 2.25% of device time (Llama-3-8B reasoning-heavy shape on B200). Mean steps are 10 to 47 ms, so the decision time that costs 5% of a step is 0.5 to 2.4 ms (table): above INV-12's 200 us case, below its 2 ms case.",
+   "Scale-up link: at most 24.7% of device time (Llama-3-70B reasoning-heavy shape on H100); NVLink does not set the capacity of any cell.",
+   "Board power: at most 81% of the board limit (Llama-3-70B reasoning-heavy shape on B200): power does not bind.",
+   "Tool wait is 3% to 48% of task wall time across the cells (12% to 17% for the interactive preset); a capacity-loaded task is mostly decode (36% to 96%) because decode steps are slow at capacity. At 2 sessions started together the tool share of the whole run is 7% to 86%."
+  ],
+  "idle_note": [
+   "INV-04b measured idle power at 45% to 73% of task energy on an L4 (concurrency 2 and 8, tool waits capped at 5 s). The simulated static share at 2 and 8 sessions (whole run, static power over mean power) is 42% to 83% (4 of 32 below, 23 inside and 5 above that range); at capacity it is 17% to 32% because the device is saturated and its dynamic energy is large. The simulator's static power is an assumed fraction of the board limit (100 W of 700 W for H100, 140 W of 1,000 W for B200), against 40% to 46% measured on the L4, so agreement is of the share, not of the watts."
+  ],
+  "explorer_note": [
+   "Parameters both sides hold agree closely: HBM bandwidth within 2.4%, PCIe within 1.5%, KV per token identical. The differences that matter are the weight precision (the simulator's 70B cells hold BF16 weights, the explorer's preset FP8), the explorer's 0.90 NVLink efficiency and TLP efficiency, and the level at which decode stops. The explorer names device DRAM as the first limit of 70B decode on 8 x H100 (golden.json llmdc, 80% utilised at 2.3 TB/s a GPU); the simulator's doubling test names HBM bandwidth first in 3 of 3 of its 70B H100 cells, with its own utilisation of the HBM pins lower because busy time holds prefill and swap steps. The explorer's LLM serving preset (llmserve, 16 H200-class accelerators, 500 users per copy, 4k contexts) names accelerator compute first (golden.json, 42% utilised); in the simulator compute doubling alone regains the target in 4 of 4 interactive cells, whose prefill is a larger share of device time than decode steps of short contexts. Where the two disagree on a number, the reason is in the table; no figure was fitted to the other."
+  ],
+  "win": [
+   "HBM bandwidth in decode: doubling it gives the largest gain at the first miss in 9 of 12 cells and regains the target in 12 (R4, doubling test, tested one count above capacity, so the size of the capacity gain is not measured); decode is 52% to 98% of device time at capacity and 36% to 96% of task wall time (decisions 3 and 8).",
+   "Prefill compute on long interactive contexts: compute is the largest gain in 1 of 4 interactive cells; prefill is 16% to 48% of their device time (R4, attribution) (decision 8).",
+   "KV capacity per session: named first in 2 cells and a close second where doubling HBM capacity alone regains the target (6 cells: Llama-3-70B interactive (author, measured) on H100, Llama-3-70B public trajectories on B200, Llama-3-8B interactive (author, measured) on H100, Llama-3-8B public trajectories on B200, Llama-3-8B public trajectories on H100, Llama-3-8B reasoning-heavy shape on H100 (R4)); one 70B interactive session holds 14.1 to 14.8 GB of FP8 KV at its median longest context (decisions 3 and 4)."
+  ],
+  "software": [
+   "Scheduling: a host scheduler exposes at most 2.2% of device time at INV-12's 200 us base (R4, re-run at each capacity count): software already handles it (decision 11).",
+   "Scale-up link and board power: at most 25% of device time on NVLink and 81% of the board limit (R4): neither binds (decision 9).",
+   "Host link bandwidth: at most 19% of a PCIe Gen5 x16 link (R4); the host link costs more than 5% of task wall time in 5 of 16 cells because the swap is serial with compute in the simulator, which an overlapped copy (software) removes; it is not a bandwidth shortage (decisions 4 and 9). INV-08's parked-KV result (+3% median, R4) is the same finding."
+  ],
+  "nochip": [
+   "Tool wait: 3% to 48% of a capacity-loaded task (R4); in the trace statistics it is 53% to 88% for the author's sessions (INV-03) and 20% to 48% for TraceLab (INV-23): no inference chip changes it (decisions 6 and 12).",
+   "The person: a median 114 s between a person's turns against a simulated interactive task of 249 to 392 s (INV-03, trace statistics, indicative): an interactive task is paced by the person (decision 12)."
+  ],
+  "verdict": [
+   "Expectation (written before measuring): decode is bandwidth- and KV-capacity-bound, tool time dominates task time on agent workloads, and the host link and scheduling are negligible below a stated rate. Contradicted if the host link or scheduling exceeds 5% of task time at the measured workloads.",
+   "Result (R4, one seed, 16 cells, 12 with a doubling test): (1) Decode is bandwidth-bound first in 9 of 12 cells and KV capacity is a second limit close behind in 6; compute (prefill of long contexts) is first in 1 (Llama-3-70B interactive (author, measured) on B200), so that clause holds with one addition. (2) Tool time does not dominate a capacity-loaded task: it is 3% to 48% of task wall time (12% to 17% for the interactive preset) against decode 36% to 96%; at 2 sessions started together it is 7% to 86% of the whole run and above half in 6 of 16 cells, so that clause is contradicted at capacity for these workloads. (3) Scheduling is negligible: at most 2.2% of device time. (4) The host link exceeds 5% of task wall time in 5 of 16 cells (Llama-3-70B public trajectories on B200 8.0%, Llama-3-8B public trajectories on B200 16.0%, Llama-3-8B public trajectories on H100 9.5%, Mixtral-8x7B interactive (author, measured) on B200 5.6%, Mixtral-8x7B public trajectories on B200 9.8%), in the workloads interactive (author, measured), public trajectories, so the contradiction condition is met in the simulator's model of a serial swap; the link bandwidth is at most 19% used. The verdict on RQ-17 is therefore: partly held (bandwidth, scheduling), partly contradicted (tool time dominance at capacity, host link above 5% where KV is parked often)."
+  ]
+ }
+}
