@@ -503,7 +503,7 @@ def hero_graphic(doc):
     if not pub:
         raise SystemExit("flow.py: the INV-11 prefix share was not found in results/investigation/inv11_public_traces.md")
     sh = {k: v["ratio"] / (1 + v["ratio"]) * 100 for k, v in src.items()}
-    intro = ('<p class="hero-intro">Where one task\'s time goes, for each way agents are used. Each figure stands alone; the two kinds of task differ in length.</p>')
+    intro = ('<p class="hero-intro">Shares of one task\'s time. Each figure stands alone: the tasks differ in length.</p>')
     method = ('Method: calls × model time per call; tool wait = measured ratio × model time; person = median gap (indicative).')
 
     def cell(m, w, f):
