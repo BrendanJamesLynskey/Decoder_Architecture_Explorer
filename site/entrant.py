@@ -374,7 +374,7 @@ def questions_body():
         return (f'<div class="qgrp {cls}"><h3 class="qgh">{ico}{title} <span>{desc}: {n} questions, {got} with a result</span></h3>'
                 f'<ul class="lgrid tqgrid">{"".join(card_html(c) for c in items)}</ul></div>')
     arch = grp("arch", "Architecture", "What to build, and why", [c for c in cs if c["rq"] not in VAL])
-    val = grp("valid", "Is this study valid?", "How far the answers can be trusted (check mark, purple edge)", [c for c in cs if c["rq"] in VAL], icon)
+    val = grp("valid", "Is this study valid?", "How far the answers can be trusted", [c for c in cs if c["rq"] in VAL], icon)
     sec = ('<section id="questions"><div class="wrap"><h2>Each question, its answer and whether the expectation held</h2>'
            f'{strip}{arch}{val}'
            '<p class="src">Every result is simulated (R4) or counted from recorded traces unless its tag says otherwise. The expectation and the result of each question are copied from '

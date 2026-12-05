@@ -103,7 +103,7 @@ def answers(approaches=False):
     import entrant
     reads = re.findall(r'<li class="find"><b>(.*?)</b>', screen.readings(), re.S)
     rows = [("Which improvement pays most?", reads[1], "r4", "R4 system sim", "/what-pays#screen"),
-            ("Is the tool or the model the slow part?", cards.title_of(arch.tools_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/tool-calls"),
+            ("Is the tool or the model the slow part?", cards.title_of(arch.tools_headlines()[0]) + " (simulated on the author's traces; 42% to 48% in public timed traces).", "r4", "R4 system sim", "/levers/tool-calls"),
             ("How firm is the HBM chip's cost lead?", cards.title_of(arch.memory_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/memory-hierarchy"),
             ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", "36 of 36", "RQ-15"),
             ("Do real GPU runs match the predictions?", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "/gpu-check"),
@@ -111,7 +111,7 @@ def answers(approaches=False):
     icon = ('<svg class="gico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
     arch_g = (f'<div class="agrp"><h3 class="agh">Architecture <span>What to build, and why</span></h3>'
               f'<ol class="anslist cards">{flow.cards(rows[:4])}</ol></div>')
-    val_g = (f'<div class="agrp valid"><h3 class="agh">{icon}Is this study valid? <span>How far the answers can be trusted (check mark, purple edge)</span></h3>'
+    val_g = (f'<div class="agrp valid"><h3 class="agh">{icon}Is this study valid? <span>How far the answers can be trusted</span></h3>'
              f'<ol class="anslist cards">{flow.cards(rows[4:])}</ol></div>')
     return f'<section class="answers" id="answers"><div class="wrap"><h2 class="h-sm">Questions for building a new agentic system</h2><div class="agroups">{arch_g}{val_g}</div></div></section>'
 
