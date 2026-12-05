@@ -102,13 +102,13 @@ def answers(approaches=False):
     import flow
     import entrant
     reads = re.findall(r'<li class="find"><b>(.*?)</b>', screen.readings(), re.S)
-    rows = [("Biggest win", reads[1], "r4", "R4 system sim", "/what-pays#screen"),
-            ("Tool calls", cards.title_of(arch.tools_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/tool-calls"),
-            ("Memory hierarchy", cards.title_of(arch.memory_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/memory-hierarchy"),
-            ("Speed-first or capacity-first", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", entrant.fx(entrant.facts24()["f10"]["cost_ratio"])),
-            ("GPU check", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "/gpu-check"),
-            ("Hardware test engine", "The test engine measures one mechanism's cycle and power cost, in RTL simulation; it is too small to show a system gain and no board result exists yet.", "r2", "R2 RTL simulation", "/hardware")]
-    return f'<section class="answers" id="answers"><div class="wrap"><h2 class="h-sm">The answers in brief</h2><ol class="anslist cards">{flow.cards(rows)}</ol></div></section>'
+    rows = [("Which improvement pays most?", reads[1], "r4", "R4 system sim", "/what-pays#screen"),
+            ("Is the tool or the model the slow part?", cards.title_of(arch.tools_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/tool-calls"),
+            ("Is an HBM chip the cheaper memory design?", cards.title_of(arch.memory_headlines()[0]) + ".", "r4", "R4 system sim", "/levers/memory-hierarchy"),
+            ("Speed-first or capacity-first: which is cheaper?", entrant.exception_short(), "r4", "R4 system sim", "/levers/speed-vs-capacity", entrant.fx(entrant.facts24()["f10"]["cost_ratio"]), "RQ-15"),
+            ("Do real GPU runs match the predictions?", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "/gpu-check"),
+            ("Can the test engine show a system gain?", "The test engine measures one mechanism's cycle and power cost, in RTL simulation; it is too small to show a system gain and no board result exists yet.", "r2", "R2 RTL simulation", "/hardware")]
+    return f'<section class="answers" id="answers"><div class="wrap"><h2 class="h-sm">Questions a new entrant asks</h2><ol class="anslist cards">{flow.cards(rows)}</ol></div></section>'
 
 
 SECT = re.compile(r'(<section\b[^>]*\bid="([^"]+)"[^>]*><div class="wrap">\s*)(<h2[^>]*>.*?</h2>)(.*?)(\s*</div>\s*</section>)', re.S)

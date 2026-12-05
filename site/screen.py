@@ -589,7 +589,7 @@ def lever_summary(slug, lv, doc):
     """The short summary box that opens every lever page: what it is, the screen verdict, the GPU result, the test-engine result,
     each with its rung tag. Every figure is a string the page shows again below (tables, bullets, evidence rows)."""
     rows = []
-    rows.append(("What it is", "", escape(first_sentence(lv["what"]))))
+    rows.append(("What is it?", "", escape(first_sentence(lv["what"]))))
     codes = LEVER_CODES.get(slug, [])
     sr = [_single(c) for c in codes if _single(c)]
     if sr:
@@ -597,11 +597,11 @@ def lever_summary(slug, lv, doc):
         for rank, lever, lat, en, cost, rob, dep, lim, rung in sr:
             lines.append(f'{name_cell(lever, False)}: energy per task {escape(minus(en))}, task latency {escape(minus(lat))}, cost per successful task {escape(minus(cost))}; '
                          + ("robust." if rob == "yes" else "not robust."))
-        rows.append(("Screen", lab.mtag("R4"), "<br>".join(lines)))
+        rows.append(("Does it pay in simulation?", lab.mtag("R4"), "<br>".join(lines)))
     else:
-        rows.append(("Screen", lab.mtag("R4"), "Not in the screen: the simulator has no model of this lever."))
+        rows.append(("Does it pay in simulation?", lab.mtag("R4"), "Not in the screen: the simulator has no model of this lever."))
     tg, tx = _gpu_line(slug)
-    rows.append(("Real GPU", tg, escape(tx) if "<" not in tx else tx))
+    rows.append(("Does it hold on a real GPU?", tg, escape(tx) if "<" not in tx else tx))
     eng = []
     for e in doc.get("evidence", {}).get(slug, []):
         if e["rung"] == "R2":
@@ -613,7 +613,7 @@ def lever_summary(slug, lv, doc):
     if not eng:
         eng.append((lab.mtag("R2"), "Not yet measured on the test engine."))
     for tag, tx in eng:
-        rows.append(("Test engine", tag, tx))
+        rows.append(("What does it cost on the test engine?", tag, tx))
     dl = "".join(f'<div><dt>{k}</dt><dd>{t} {x}</dd></div>' for k, t, x in rows)
     return f'<section class="lsum" id="summary"><div class="wrap"><h2 class="h-sm">In brief</h2><dl class="sumbox">{dl}</dl></div></section>'
 

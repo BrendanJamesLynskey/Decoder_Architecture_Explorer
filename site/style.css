@@ -730,3 +730,9 @@ svg.nhsvg text.lab{fill:var(--mut);font-size:12px}
 .seg.ng{fill:#5f5f5c}.seg.nh{fill:var(--c-ok)}.seg.ns{fill:var(--c-a)}.seg.nn{fill:var(--c-warn)}
 .sw.seg.ng{background:#5f5f5c}.sw.seg.nh{background:var(--c-ok)}.sw.seg.ns{background:var(--c-a)}.sw.seg.nn{background:var(--c-warn)}
 svg.nhsvg .seg.hatch{fill:var(--c-a);opacity:.55}
+
+/* answer cards lead with the question (site-13d) */
+.card .an{color:var(--fg);font-size:15px;line-height:1.3}
+.card .alinks{display:flex;gap:16px;margin-top:auto}
+.card .alinks a{margin-top:0}
+@media (max-width:760px){.anslist.cards li.card{padding:9px 16px 6px;gap:3px}.anslist.cards .card .at{line-height:1.4}.anslist.cards .card .an{line-height:1.25}}

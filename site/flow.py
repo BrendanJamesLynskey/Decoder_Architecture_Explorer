@@ -559,10 +559,11 @@ def cards(rows):
     out = []
     for row in rows:
         n, t, c, g, h = row[:5]
+        rq = f'<a href="/questions#q-rq{row[6][3:]}">{row[6]} \u2192</a>' if len(row) > 6 else ""
         plain_t = re.sub(r"<[^>]+>", "", t)
         m = NUM_RE.search(plain_t)
         big = f'<span class="kn">{html.escape(row[5] if len(row) > 5 else m.group(1).strip())}</span>' if (m or len(row) > 5) else ""
-        out.append(f'<li class="card"><span class="an">{n}</span>{big}<span class="at">{t}</span><span class="mtag {c}">{g}</span><a href="{h}">Detail</a></li>')
+        out.append(f'<li class="card"><span class="an">{n}</span>{big}<span class="at">{t}</span><span class="mtag {c}">{g}</span><span class="alinks"><a href="{h}">Detail</a>{rq}</span></li>')
     return "".join(out)
 
 
