@@ -47,7 +47,7 @@
   });
 
   /* the architect's decision rows are open in the HTML; on a phone each is a collapsed row */
-  if (window.matchMedia && window.matchMedia("(max-width: 860px)").matches) {
+  if (false) {
     $$("details.decision").forEach(function (d) { if (!(location.hash && d.id === location.hash.slice(1))) d.open = false; });
   }
 

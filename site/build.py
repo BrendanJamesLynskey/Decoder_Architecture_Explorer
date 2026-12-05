@@ -32,6 +32,7 @@ import sections  # noqa: E402
 import lab  # noqa: E402
 import arch  # noqa: E402
 import drawers  # noqa: E402
+import flow  # noqa: E402
 from facts import FACTS  # noqa: E402
 
 PUBLIC = os.path.join(HERE, "public")
@@ -113,7 +114,7 @@ def check_page(page):
     return errors
 
 
-NAV = [("screen", "Screen", False), ("gpus", "GPUs", False), ("/method", "Method", False), ("/instrument", "Test engine", False),
+NAV = [("answers", "Key results", False), ("screen", "What pays", False), ("gpus", "GPUs", False), ("/method", "Method", False), ("/instrument", "Test engine", False),
        ("/instrument#spec", "Specification", True), ("/instrument#verification", "Verification", True), ("/decisions", "Decisions", True)]
 
 
@@ -201,12 +202,13 @@ def build():
     LEVER_SLUGS = {lv["slug"] for lv in doc["levers"]}
     for path, (title, desc, body, script) in bodies.items():
         if path == "index.html":
-            body = body.replace("{{answers}}", drawers.answers(body))
+            body = body.replace("{{answers}}", drawers.answers(body)).replace("{{herograph}}", flow.hero_graphic(doc))
         body = drawers.drawerise(body)
         if path.startswith("levers/") and path[7:-5] in LEVER_SLUGS:
             body = drawers.fold_lever(body)
         if path in ("method.html", "instrument.html"):
             body = drawers.fold_sections(body)
+        body = flow.flow(body, path)
         scr = '<script src="/app.js"></script>'
         if script:
             scr = f'<script type="application/json" id="r3">{html.escape(r3json, quote=False)}</script>\n<script src="/lab.js"></script>\n' + scr
@@ -231,6 +233,7 @@ def main():
     for p, c in files.items():
         if p.endswith(".html"):
             errs += [f"{p}: {e}" for e in check_page(c)]
+            errs += [f"{p}: {e}" for e in flow.check(c, p[len("public/"):])]
     idx = files["public/index.html"]
     lead_ok = f'<p class="lead">{LEAD_Q} ' in idx and f"<h1>{H1}</h1>" in idx and f'<meta property="og:description" content="{LEAD_Q} ' in idx
     errs += [f"index.html: {e}" for e in arch.trace_check(idx)]

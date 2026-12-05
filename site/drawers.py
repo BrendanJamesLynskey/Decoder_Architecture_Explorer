@@ -112,8 +112,8 @@ def answers(body):
     import screen
     rows.append(("GPU check", screen.gpu_answer(), "rn", "R1-GPU measured, R4 prediction", "#gpus"))
     rows.append(("Hardware test engine", "The test engine measures one mechanism's cycle and power cost, in RTL simulation; it is too small to show a system gain and no board result exists yet.", "r2", "R2 RTL simulation", "#hardware"))
-    li = "".join(f'<li><span class="an">{n}</span><span class="at">{t} <span class="mtag {c}">{g}</span></span><a href="{h}">Detail</a></li>' for n, t, c, g, h in rows)
-    return f'<section class="answers" id="answers"><div class="wrap"><h2 class="h-sm">The answers in brief</h2><ol class="anslist">{li}</ol></div></section>'
+    import flow
+    return f'<section class="answers" id="answers"><div class="wrap"><h2 class="h-sm">The answers in brief</h2><ol class="anslist cards">{flow.cards(rows)}</ol></div></section>'
 
 
 SECT = re.compile(r'(<section\b[^>]*\bid="([^"]+)"[^>]*><div class="wrap">\s*)(<h2[^>]*>.*?</h2>)(.*?)(\s*</div>\s*</section>)', re.S)

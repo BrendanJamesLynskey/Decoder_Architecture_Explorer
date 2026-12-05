@@ -1,0 +1,436 @@
+"""Flow pass for every page: drawers closed, a visible-text budget per page, paragraphs of at most 70 words, an "In short"
+opening for long drawers, plain labels, and tap or hover explanations for the rung tags. Everything moved out of sight is
+kept in a closed drawer on the same page (so the number trace still covers it); nothing is deleted. Also the home page's
+hero graphic and key-number cards, drawn from the INV-03 tables. Standard library only."""
+import html
+import re
+
+from mdlite import read
+
+TAG = re.compile(r"<(/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>")
+VOID = {"br", "img", "hr", "input", "meta", "link", "source", "col", "wbr"}
+BUDGET = {"index.html": 700, "instrument.html": 500, "decisions.html": 500}   # every other page: 300
+PARA_MAX = 70
+DRAWER_SHORT = 150
+
+
+def budget_for(path):
+    return BUDGET.get(path, 300)
+
+
+def split_blocks(s):
+    """Top-level elements (and loose text) of an HTML fragment, in order."""
+    out, depth, start = [], 0, 0
+    for m in TAG.finditer(s):
+        close, name, attrs = m.group(1), m.group(2).lower(), m.group(3)
+        if name in VOID or attrs.rstrip().endswith("/"):
+            if depth == 0:
+                out.append(s[start:m.end()]); start = m.end()
+            continue
+        depth += -1 if close else 1
+        if depth < 0:
+            depth = 0
+        if depth == 0:
+            out.append(s[start:m.end()]); start = m.end()
+    if s[start:].strip():
+        out.append(s[start:])
+    return out
+
+
+def head_of(block):
+    m = TAG.search(block)
+    return (m.group(2).lower(), m.group(3)) if m else ("", "")
+
+
+def skip_in_count(name, attrs):
+    return (name in ("details", "svg", "figure", "table", "script", "style", "nav", "header", "footer", "canvas")
+            or re.search(r'class="[^"]*\b(anim|calc|tw|fig|only-wide|only-narrow|whatgrid|rchips|sr|lgrid|jump)\b', attrs) is not None
+            or re.search(r'id="(anim|calc)-', attrs) is not None)
+
+
+def words_of(fragment):
+    """Words a reader sees without opening anything: not inside a drawer, a chart, a table, a calculator or an animation."""
+    n = 0
+    for b in split_blocks(fragment):
+        name, attrs = head_of(b)
+        if not name:
+            n += len(html.unescape(re.sub(r"<[^>]+>", " ", b)).split()); continue
+        if skip_in_count(name, attrs):
+            continue
+        inner = re.match(r"\s*<[^>]+>(.*)</\w+>\s*$", b, re.S)
+        if inner and TAG.search(inner.group(1)) and name not in ("p", "li", "dd", "dt", "h1", "h2", "h3", "h4", "summary", "span", "a", "b"):
+            n += words_of(inner.group(1))
+        else:
+            n += len(html.unescape(re.sub(r"<[^>]+>", " ", b)).split())
+    return n
+
+
+def main_of(page):
+    m = re.search(r"<main[^>]*>(.*)</main>", page, re.S)
+    return m.group(1) if m else page
+
+
+def find_close(s, start):
+    depth = 0
+    for m in re.finditer(r"<details\b|</details>", s[start:]):
+        depth += 1 if m.group(0) != "</details>" else -1
+        if depth == 0:
+            return start + m.end()
+    return len(s)
+
+
+# ---- 1. drawers closed ---------------------------------------------------------------------------------------------
+def close_all(body):
+    return re.sub(r"(<details\b[^>]*?)\s+open(?=[\s>])", r"\1", body)
+
+
+# ---- 2. paragraphs of at most 70 words -----------------------------------------------------------------------------
+ABBR = ("e.g.", "i.e.", "vs.", "Fig.", "approx.", "etc.", "No.", "cf.")
+
+
+def split_sentences(inner):
+    toks = re.split(r"(<[^>]+>)", inner)
+    out, cur = [], ""
+    for i, t in enumerate(toks):
+        if t.startswith("<"):
+            cur += t; continue
+        parts = re.split(r"(?<=[.!?])(\s+)(?=[A-Z0-9`(])", t)
+        for j in range(0, len(parts), 2):
+            seg = parts[j]
+            cur += seg
+            if j + 1 < len(parts):
+                if seg.endswith(ABBR) or re.search(r"\b[A-Z]\.$", seg):
+                    cur += parts[j + 1]
+                else:
+                    out.append(cur); cur = ""
+    if cur.strip():
+        out.append(cur)
+    return out
+
+
+def wc(s):
+    return len(html.unescape(re.sub(r"<[^>]+>", " ", s)).split())
+
+
+def split_para(m):
+    attrs, inner = m.group(1) or "", m.group(2)
+    if wc(inner) <= PARA_MAX or "<ul" in inner or "<table" in inner:
+        return m.group(0)
+    sents = split_sentences(inner)
+    chunks, cur = [], ""
+    for s in sents:
+        if cur and wc(cur) + wc(s) > PARA_MAX:
+            chunks.append(cur); cur = s
+        else:
+            cur = (cur + " " + s).strip() if cur else s
+    if cur:
+        chunks.append(cur)
+    # tags opened in one chunk must close in it: only split when each chunk is balanced
+    bal = all(len(re.findall(r"<(?!/)(?!br)[a-z]", c)) == len(re.findall(r"</", c)) for c in chunks)
+    if len(chunks) == 1 and bal:
+        bul = clause_list(attrs, chunks[0])
+        if bul:
+            return bul
+    if len(chunks) < 2 or not bal:
+        return m.group(0)
+    return "".join(f"<p{attrs}>{c.strip()}</p>" for c in chunks)
+
+
+def clause_cuts(text):
+    """Offsets after a ';' or ':' that is outside brackets and outside tags, followed by a space."""
+    depth, cuts, intag = 0, [], False
+    for i, ch in enumerate(text):
+        if ch == "<": intag = True
+        elif ch == ">": intag = False
+        elif intag: continue
+        elif ch in "([": depth += 1
+        elif ch in ")]": depth = max(0, depth - 1)
+        elif ch in ";:" and depth == 0 and text[i + 1:i + 2] == " ":
+            cuts.append(i + 1)
+    return cuts
+
+
+def clause_list(attrs, inner):
+    cuts = clause_cuts(inner)
+    if not cuts:
+        return None
+    pieces, last = [], 0
+    for c in cuts:
+        pieces.append(inner[last:c].strip()); last = c
+    pieces.append(inner[last:].strip())
+    pieces = [x for x in pieces if x]
+    if len(pieces) < 2 or any(len(re.findall(r"<(?!/)(?!br)[a-z]", x)) != len(re.findall(r"</", x)) for x in pieces):
+        return None
+    lead, items = pieces[0], pieces[1:]
+    items = [x[:-1].rstrip() + ("." if x.endswith(";") else x[-1]) if x.endswith(";") else x for x in items]
+    return f"<p{attrs}>{lead}</p><ul class=\"clauses\">" + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
+
+
+def split_paragraphs(body):
+    return re.sub(r"<p((?:\s[^>]*)?)>((?:(?!</p>).)*)</p>", split_para, body, flags=re.S)
+
+
+# ---- 3. "In short" opening for a long drawer -------------------------------------------------------------------------
+def in_short(body):
+    out, pos = [], 0
+    for m in re.finditer(r'<details\b[^>]*>\s*<summary>.*?</summary>', body, re.S):
+        if m.start() < pos:
+            continue
+        end = find_close(body, m.start())
+        inner = body[m.end():end - len("</details>")]
+        pm = re.match(r"\s*<p((?:\s[^>]*)?)>(.*?)</p>", inner, re.S)
+        if not pm or wc(strip_nontext(inner)) <= DRAWER_SHORT or 'class="inshort"' in inner[:200] or 'class="terms"' in pm.group(1):
+            continue
+        sents = split_sentences(pm.group(2))
+        if len(sents) < 2 and wc(pm.group(2)) < 25:
+            continue
+        first, rest = sents[0], " ".join(s.strip() for s in sents[1:])
+        new = f'<p class="inshort"><b>In short.</b> {first.strip()}</p>' + (f"<p{pm.group(1)}>{rest}</p>" if rest else "")
+        out.append((m.end() + pm.start(), m.end() + pm.end(), new))
+        pos = m.end() + pm.end()
+    for a, b, new in reversed(out):
+        body = body[:a] + new + body[b:]
+    return body
+
+
+def strip_nontext(s):
+    s = re.sub(r"(?is)<(table|svg|figure|script|style)\b.*?</\1>", " ", s)
+    return s
+
+
+# ---- 4. the budget fold ---------------------------------------------------------------------------------------------
+SECT = re.compile(r'(<section\b([^>]*)>\s*<div class="wrap">)(.*?)(</div>\s*</section>)', re.S)
+EXEMPT_ID = {"top", "answers", "summary", "hero-graphic", "levers", "more"}
+
+
+def first_sentence(p_html):
+    m = re.match(r"\s*<p((?:\s[^>]*)?)>(.*)</p>\s*$", p_html, re.S)
+    if not m:
+        return "", p_html, ""
+    sents = split_sentences(m.group(2))
+    return m.group(1), sents[0], " ".join(x.strip() for x in sents[1:])
+
+
+def is_visual(name, attrs, b):
+    return name in ("figure", "svg") or (name == "div" and ("<svg" in b or "<table" in b) and "anim" not in attrs and "calc" not in attrs)
+
+
+def fold_section(inner, title, level, hero=False):
+    blocks = split_blocks(inner)
+    keep, rest, seen_text, seen_vis, seen_h2 = [], [], False, False, False
+    for b in blocks:
+        name, attrs = head_of(b)
+        if not name:
+            rest.append(b); continue
+        if name in ("h2",) and not seen_h2:
+            seen_h2 = True; keep.append(b); continue
+        if 'class="dr-ctl"' in attrs:
+            keep.append(b); continue
+        if hero and (name == "h1" or re.search(r'class="(kicker|lead|stats)"', attrs)):
+            keep.append(b); continue
+        if name == "details" or name == "nav":
+            keep.append(b) if name == "nav" else rest.append(b); continue
+        if re.search(r'class="[^"]*\b(anim|calc)\b', attrs) or re.search(r'id="(anim|calc)-', attrs):
+            keep.append(b); continue
+        if is_visual(name, attrs, b):
+            if not seen_vis:
+                seen_vis = True; keep.append(b)
+            else:
+                rest.append(b)
+            continue
+        if name == "p" and not seen_text and "class=" not in attrs.replace('class="lead"', ""):
+            seen_text = True
+            if level == 1:
+                keep.append(b)
+            elif level == 2:
+                a, first, more = first_sentence(b)
+                keep.append(f"<p{a}>{first.strip()}</p>")
+                if more:
+                    rest.append(f"<p{a}>{more}</p>")
+            else:
+                rest.append(b)
+            continue
+        if name == "p" and not seen_text:
+            seen_text = True
+            if level == 1:
+                keep.append(b)
+            else:
+                a, first, more = first_sentence(b)
+                keep.append(f"<p{a}>{first.strip()}</p>") if level == 2 else rest.append(b)
+                if level == 2 and more:
+                    rest.append(f"<p{a}>{more}</p>")
+            continue
+        rest.append(b)
+    if not "".join(rest).strip():
+        return inner
+    real = [x for x in rest if x.strip()]
+    if len(real) == 1 and head_of(real[0])[0] == "details":
+        return "".join(keep) + real[0]
+    d = f'<details class="drawer more" id="more-{re.sub(chr(91)+"^a-z0-9"+chr(93)+"+", "-", title.lower()).strip("-")[:40]}"><summary>More: {title}</summary>{"".join(rest)}</details>'
+    return "".join(keep) + d
+
+
+def sectionise(body, level, ids_taken):
+    def one(m):
+        pre, attrs, inner, post = m.groups()
+        sid = re.search(r'id="([^"]+)"', attrs)
+        hero = bool(sid and sid.group(1) == "top" and "stats" in inner)
+        if not hero and ((sid and sid.group(1) in EXEMPT_ID) or re.search(r'class="[^"]*\b(hero|answers|lsum)\b', attrs)):
+            return m.group(0)
+        h = re.search(r"<h2[^>]*>(.*?)</h2>", inner, re.S)
+        title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", h.group(1)))).strip() if h else "this section"
+        title = re.sub(r"^\d+\.\s*", "", title)
+        new = fold_section(inner, title if not hero else "how to read this page", level, hero)
+        # a drawer id must stay unique on the page
+        new = re.sub(r'id="(more-[^"]+)"', lambda mm: f'id="{mm.group(1)}{(sid.group(1) if sid else "")}"', new, count=1)
+        return pre + new + post
+    return SECT.sub(one, body)
+
+
+def fold_to_budget(body, path):
+    limit = budget_for(path)
+    best = body
+    if words_of(body) <= limit:
+        return body
+    for level in (1, 2, 3):
+        cand = sectionise(body, level, set())
+        best = cand
+        if words_of(cand) <= limit:
+            break
+    return best
+
+
+# ---- 5. plain labels and rung explanations -----------------------------------------------------------------------------
+RUNG = {"r1": "R1: measured on real hardware (a GPU)", "r2": "R2: measured in RTL simulation of the test engine",
+        "r3": "R3: from the model of the test engine, calibrated on R2", "r4": "R4: from the system simulation, driven by agent traces",
+        "rn": "Not a measured rung: a check of a prediction or a state"}
+SUBS = [(r"\b[Tt]he screen\b", lambda m: m.group(0)[0] + "he simulation study"), (r"\bScreen\b(?! figures)", "Simulation"), (r"\bScreen figures\b", "Simulation figures")]
+
+
+def plain_labels(page):
+    parts = re.split(r"(<[^>]+>)", page)
+    out, skip = [], 0
+    for t in parts:
+        if t.startswith("<"):
+            low = t.lower()
+            if re.match(r"<(script|style)\b", low): skip += 1
+            elif re.match(r"</(script|style)\b", low): skip -= 1
+            out.append(t); continue
+        if skip:
+            out.append(t); continue
+        for pat, rep in SUBS:
+            t = re.sub(pat, rep, t)
+        out.append(t)
+    page = "".join(out)
+
+    def tag(m):
+        cls = m.group(1)
+        key = next((k for k in RUNG if re.search(r"\b" + k + r"\b", cls)), None)
+        return m.group(0) if not key or "title=" in m.group(0) else f'<span class="mtag {cls}" tabindex="0" title="{RUNG[key]}">'
+    return re.sub(r'<span class="mtag ([^"]*)">', tag, page)
+
+
+# ---- 6. home: hero graphic and key-number cards -------------------------------------------------------------------------
+def trace_rows():
+    t = read("results/investigation/inv03_real_traces.md")
+    ratio = re.search(r"interactive ([\d.]+); unattended ([\d.]+)", t)
+    cached = {}
+    for key in ("interactive coding", "unattended coding"):
+        m = re.search(r"\| " + key + r"[^|]*\|[^|]*\|[^|]*\|[^|]*\|[^|]*\|[^|]*\|[^|]*\| ([\d.]+)%", t)
+        cached[key] = m.group(1) if m else None
+    if not ratio or not all(cached.values()):
+        raise SystemExit("flow.py: the INV-03 wait ratios or cached shares were not found in results/investigation/inv03_real_traces.md")
+    return [("Interactive coding", float(ratio.group(1)), cached["interactive coding"]), ("Unattended coding", float(ratio.group(2)), cached["unattended coding"])]
+
+
+def hero_svg(narrow):
+    W = 360 if narrow else 720
+    pad, calls = (16, 4)
+    rows = trace_rows()
+    rh = 104 if narrow else 90
+    H = 40 + rh * len(rows) + 26
+    fs = 13 if narrow else 13
+    out = [f'<svg class="herochart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="hg-t hg-d{"n" if narrow else "w"}"><title id="hg-t">One agent task over time</title>'
+           f'<desc id="hg-d{"n" if narrow else "w"}">Two tasks, each four model calls separated by tool waits, drawn to scale: total tool wait is {rows[0][1]} times the model time for interactive coding and {rows[1][1]} times for unattended coding (INV-03). Most of each call\'s input is a prefix already in the cache.</desc>']
+    y = 14
+    n = 0
+    for name, ratio, cached in rows:
+        usable = W - 2 * pad
+        unit = usable / (1 + ratio)            # model time = 1 unit, tool wait = ratio units
+        mseg, wseg = unit / calls, unit * ratio / calls
+        out.append(f'<text x="{pad}" y="{y + 12}" font-size="{fs}" font-weight="650" fill="currentColor">{name}</text>')
+        out.append(f'<text x="{W - pad}" y="{y + 12}" font-size="{fs}" text-anchor="end" fill="currentColor" class="mut">wait {ratio} times model time</text>')
+        x = pad
+        for c in range(calls):
+            ym = y + 22
+            out.append(f'<g class="hseg" style="--i:{n}"><rect x="{x:.1f}" y="{ym}" width="{mseg:.1f}" height="22" rx="3" class="hm"><title>Model call: prefill, then decode</title></rect></g>')
+            n += 1
+            x += mseg
+            if c < calls - 1 or True:
+                out.append(f'<g class="hseg" style="--i:{n}"><rect x="{x:.1f}" y="{ym}" width="{wseg:.1f}" height="22" rx="3" class="hw"><title>Tool wait: the model is idle, its KV is kept or parked</title></rect></g>')
+                n += 1
+                x += wseg
+        kept = float(cached)
+        out.append(f'<g class="hseg" style="--i:{n}"><rect x="{pad}" y="{y + 50}" width="{usable * kept / 100:.1f}" height="9" rx="2" class="hk"/><rect x="{pad + usable * kept / 100:.1f}" y="{y + 50}" width="{usable * (100 - kept) / 100:.1f}" height="9" rx="2" class="hn"/></g>')
+        out.append(f'<text x="{pad}" y="{y + 74}" font-size="{fs - 1}" fill="currentColor" class="mut">{cached}% of input already cached (token-weighted)</text>')
+        n += 1
+        y += rh
+    lx = pad
+    out.append(f'<g font-size="{fs - 1}" fill="currentColor"><rect x="{lx}" y="{H - 17}" width="12" height="10" class="hm"/><text x="{lx + 16}" y="{H - 8}">model call</text>'
+               f'<rect x="{lx + 96}" y="{H - 17}" width="12" height="10" class="hw"/><text x="{lx + 112}" y="{H - 8}">tool wait</text>'
+               f'<rect x="{lx + 190}" y="{H - 17}" width="12" height="10" class="hk"/><text x="{lx + 206}" y="{H - 8}">input already cached</text><rect x="{lx + 340}" y="{H - 17}" width="12" height="10" class="hn"/><text x="{lx + 356}" y="{H - 8}">new input</text></g>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+ACTS = [("The model call", "Prefill and decode: what the engine computes.", ["prefix-reuse", "prefill-mode", "disaggregation", "speculative", "token-mask", "precision", "kv-precision", "weights-placement", "parallelism", "concurrency"]),
+        ("The tool wait", "The model is idle while a tool runs.", ["park-resume", "idle-power"])]
+
+
+def hero_graphic(doc):
+    names = {lv["slug"]: lv["name"] for lv in doc["levers"]}
+    acts = "".join(
+        f'<div class="acts"><h3 class="sub">{t}</h3><p class="src">{d}</p><ul class="chips">'
+        + "".join(f'<li><a href="/levers/{s}">{html.escape(re.sub(r" [(].*$", "", names[s]))}</a></li>' for s in sl if s in names) + "</ul></div>" for t, d, sl in ACTS)
+    return ('<section class="herofig" id="hero-graphic"><div class="wrap"><h2 class="h-sm">An agent task over time, and where each lever acts</h2>'
+            '<figure class="fig hero-fig"><div class="only-wide">' + hero_svg(False) + '</div><div class="only-narrow">' + hero_svg(True) + "</div>"
+            '<figcaption>Measured on the author\'s own agent sessions (INV-03): each bar is one call or one wait, drawn to scale from the total tool wait over total model time.</figcaption></figure>'
+            f'<div class="actrow">{acts}</div></div></section>')
+
+
+NUM_RE = re.compile(r"(\d[\d,.]*\s?(?:%|percent|times|x|×)|\b\d+ of \d+\b)")
+
+
+def cards(rows):
+    """rows: (name, text, tagclass, tagtext, href). A card with the key number large, one line of label, the rung tag and a link."""
+    out = []
+    for n, t, c, g, h in rows:
+        plain_t = re.sub(r"<[^>]+>", "", t)
+        m = NUM_RE.search(plain_t)
+        big = f'<span class="kn">{html.escape(m.group(1).strip())}</span>' if m else ""
+        out.append(f'<li class="card"><span class="an">{n}</span>{big}<span class="at">{t}</span><span class="mtag {c}">{g}</span><a href="{h}">Detail</a></li>')
+    return "".join(out)
+
+
+def flow(body, path):
+    body = close_all(body)
+    body = split_paragraphs(body)
+    body = fold_to_budget(body, path)
+    body = split_paragraphs(in_short(body))
+    return plain_labels(body)
+
+
+def check(page, path):
+    """Rules 1 to 4 for one built page; returns error strings."""
+    errs = []
+    if re.search(r"<details\b[^>]*\sopen[\s>]", page):
+        errs.append("a <details> is open by default (rule 1)")
+    n, lim = words_of(main_of(page)), budget_for(path)
+    if n > lim:
+        errs.append(f"{n} visible words outside closed drawers, budget {lim} (rule 2)")
+    for p in re.findall(r"<p(?:\s[^>]*)?>((?:(?!</p>).)*)</p>", main_of(page), re.S):
+        if wc(p) > PARA_MAX + 15 and "<table" not in p:
+            errs.append(f"a paragraph of {wc(p)} words (limit {PARA_MAX}): {html.unescape(re.sub('<[^>]+>', '', p))[:60]!r} (rule 3)")
+    if re.search(r">\s*Screen\s*<|The screen:", page):
+        errs.append("the label 'Screen' is back (rule 4)")
+    return errs

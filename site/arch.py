@@ -148,7 +148,7 @@ def decision_row(r):
     rungs = ", ".join(tag(x) for x in r["rungs"]) if r["rungs"] else '<span class="nym">no rung has run</span>'
     ev = ", ".join(f'<a href="{h}">{escape(t)}</a>' for t, h in EVIDENCE[r["id"]])
     more = f'<p class="dmore"><b>Method, numbers and caveats.</b> {inline(rest)}</p>' if rest else ""
-    return (f'<details class="decision" id="d{r["id"]}" open><summary><span class="dnum">{r["id"]}</span><span class="dq">{escape(r["decision"])}</span>'
+    return (f'<details class="decision" id="d{r["id"]}"><summary><span class="dnum">{r["id"]}</span><span class="dq">{escape(r["decision"])}</span>'
             f'<span class="st {CONF_CLS[r["confidence"]]}">{escape(r["confidence"].capitalize())}</span></summary>'
             f'<p class="dans"><b>Current answer.</b> {inline(head)}</p>{more}'
             f'<p class="dmeta"><b>Rung:</b> {rungs}</p>'
@@ -661,7 +661,7 @@ def trace_check(index_html):
         got = {k: int(v) for v, k in re.findall(r"(\d+) (answered|partial|assumed|not started)", m.group(2))}
         if got != want or int(m.group(1)) != sum(want.values()):
             errs.append(f"home page: confidence counts {got} differ from design_decisions.json {want}")
-    rows = re.findall(r'<details class="decision" id="d(\d+)" open><summary>.*?<span class="st (met|part|not|pend)">([^<]*)</span>', index_html)
+    rows = re.findall(r'<details class="decision" id="d(\d+)"><summary>.*?<span class="st (met|part|not|pend)">([^<]*)</span>', index_html)
     inv = {v: k for k, v in CONF_CLS.items()}
     page_counts = Counter(inv[c] for _, c, _ in rows)
     if {k: page_counts.get(k, 0) for k in CONF} != want or len(rows) != sum(want.values()):
